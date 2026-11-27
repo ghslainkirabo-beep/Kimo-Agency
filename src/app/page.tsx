@@ -21,7 +21,7 @@ export default function Home() {
           <div className="mx-auto max-w-3xl text-center">
             <p className="eyebrow" style={{ animation: "pop .5s both" }}>Kigali · to anywhere</p>
             <h1 className="mt-4 text-balance text-[2.6rem] font-semibold leading-[1.02] tracking-[-0.045em] sm:text-7xl">
-              Your world, <span className="bg-gradient-to-r from-[var(--teal)] to-[var(--gold-ink)] bg-clip-text text-transparent">planned in Kigali.</span>
+              Your world, <span className="bg-gradient-to-r from-[var(--teal-ink)] to-[var(--gold)] bg-clip-text text-transparent">planned in Kigali.</span>
             </h1>
             <p className="mx-auto mt-5 max-w-xl text-pretty text-lg text-ink-2 sm:text-xl">
               Study, work, visit or travel. Pick where and why — we turn it into a clear plan, a written price and a journey you can track.
@@ -79,7 +79,7 @@ export default function Home() {
           <ul className="space-y-3">
             {["They ask you to pay to 'reserve' a job", "The contract arrives only after you pay", "Pressure: “answer today or lose it”", "A personal phone number instead of a company"].map((t, i) => (
               <li key={t} className="reveal flex items-center gap-3 rounded-2xl bg-bg-2 px-4 py-3.5 text-[15px]" style={{ transitionDelay: `${i * 80}ms` }}>
-                <span className="grid size-7 shrink-0 place-items-center rounded-full bg-[oklch(0.64_0.2_25)] text-white"><Icon name="x" size={14} strokeWidth={2.6} /></span>{t}
+                <span className="grid size-7 shrink-0 place-items-center rounded-full bg-[#C2412D] text-white"><Icon name="x" size={14} strokeWidth={2.6} /></span>{t}
               </li>
             ))}
           </ul>
@@ -91,11 +91,11 @@ export default function Home() {
         <div className="-mx-5 flex snap-x snap-mandatory gap-4 overflow-x-auto px-5 pb-2 [scrollbar-width:none]">
           {rwandaTrips.map((t, i) => (
             <Link key={t.name} href="/travel#rwanda" className="card reveal group w-[78%] shrink-0 snap-start overflow-hidden sm:w-[340px]" style={{ transitionDelay: `${i * 70}ms` }}>
-              <div className="relative h-40 overflow-hidden" style={{ background: `linear-gradient(160deg, var(--teal) 0%, color-mix(in oklch, var(--teal) 40%, var(--night)) 100%)` }}>
+              <div className="relative h-40 overflow-hidden" style={{ background: `linear-gradient(160deg, #D9C9B2 0%, #6B7F5B 70%, #2E3A2F 100%)` }}>
                 <svg viewBox="0 0 320 160" className="absolute inset-0 size-full" preserveAspectRatio="none" aria-hidden>
-                  <circle cx={240 - i * 30} cy="48" r="20" fill="var(--gold)" opacity=".9" />
-                  <path d={`M0 ${110 - i * 4} Q80 ${70 + i * 6} 160 ${100} T320 ${90 - i * 3} V160 H0Z`} fill="oklch(0.3 0.06 200)" opacity=".7" />
-                  <path d="M0 130 Q90 105 180 125 T320 118 V160 H0Z" fill="oklch(0.22 0.05 230)" />
+                  <circle cx={240 - i * 30} cy="48" r="20" fill="#C96F4F" opacity=".95" />
+                  <path d={`M0 ${110 - i * 4} Q80 ${70 + i * 6} 160 ${100} T320 ${90 - i * 3} V160 H0Z`} fill="#6B7F5B" opacity=".85" />
+                  <path d="M0 130 Q90 105 180 125 T320 118 V160 H0Z" fill="#2E3A2F" />
                 </svg>
                 <span className="glass absolute bottom-3 left-3 rounded-full px-3 py-1 text-xs font-semibold">{t.days}</span>
               </div>

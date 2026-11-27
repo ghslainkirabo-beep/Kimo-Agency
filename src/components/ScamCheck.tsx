@@ -33,7 +33,7 @@ export function ScamCheck() {
                 return (
                   <button key={String(v)} type="button" onClick={() => { const n = [...a]; n[i] = v; setA(n); navigator.vibrate?.(bad ? [10, 40, 10] : 6); }}
                     aria-pressed={on}
-                    className={`btn h-10 min-h-0 w-20 text-sm ${on ? (bad ? "bg-[oklch(0.64_0.2_25)] text-white" : "bg-teal text-white") : "btn-ghost"}`}>
+                    className={`btn h-10 min-h-0 w-20 text-sm ${on ? (bad ? "bg-[#C2412D] text-white" : "bg-teal text-white") : "btn-ghost"}`}>
                     {v ? "Yes" : "No"}
                   </button>
                 );
@@ -49,7 +49,7 @@ export function ScamCheck() {
         </div>
         {verdict && (
           <div className="mt-4 flex gap-4" style={{ animation: "pop .5s cubic-bezier(.3,1.5,.5,1) both" }}>
-            <span className={`grid size-12 shrink-0 place-items-center rounded-full text-white ${verdict === "ok" ? "bg-teal" : verdict === "care" ? "bg-gold" : "bg-[oklch(0.64_0.2_25)]"}`}>
+            <span className={`grid size-12 shrink-0 place-items-center rounded-full text-white ${verdict === "ok" ? "bg-teal" : verdict === "care" ? "bg-gold" : "bg-[#C2412D]"}`}>
               <Icon name={verdict === "ok" ? "check" : verdict === "care" ? "spark" : "x"} size={22} strokeWidth={2.4} />
             </span>
             <div>

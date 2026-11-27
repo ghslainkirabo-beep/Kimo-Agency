@@ -80,7 +80,7 @@ export function Nav() {
           return (
             <Link key={t.href} href={t.href} aria-current={on ? "page" : undefined}
               className={`flex min-w-14 flex-col items-center gap-0.5 rounded-2xl px-2 py-1.5 text-[11px] font-medium transition active:scale-90 ${on ? "text-ink" : "text-ink-3"}`}>
-              <span className={`grid h-7 w-11 place-items-center rounded-full transition ${on ? "bg-[color-mix(in_oklch,var(--gold)_30%,transparent)]" : ""}`}>
+              <span className={`grid h-7 w-11 place-items-center rounded-full transition ${on ? "bg-[color-mix(in_oklch,var(--sand)_70%,transparent)]" : ""}`}>
                 <Icon name={t.icon} size={21} />
               </span>
               {t.label}

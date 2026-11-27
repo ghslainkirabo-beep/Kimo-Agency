@@ -83,7 +83,7 @@ export function BoardingPass() {
           <div className="-mx-1 mt-5 flex gap-2 overflow-x-auto px-1 pb-1 [scrollbar-width:none]">
             {destinations.slice(0, 9).map((x, i) => (
               <button key={x.code} onClick={() => pick(i)}
-                className={`chip shrink-0 py-1.5 transition active:scale-95 ${i === to ? "!bg-ink !text-bg" : "hover:!text-ink"}`}>
+                className={`chip shrink-0 py-1.5 transition active:scale-95 ${i === to ? "!bg-primary !text-[var(--on-primary)]" : "hover:!text-ink"}`}>
                 <span className={`fi fi-${x.code} rounded-[2px]`} /> {x.country}
               </button>
             ))}

@@ -4,40 +4,54 @@
 @custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
 
 :root {
-  --bg: oklch(0.985 0.006 85);          /* warm paper */
-  --bg-2: oklch(0.965 0.009 85);
-  --card: oklch(1 0 0);
-  --ink: oklch(0.22 0.045 258);         /* deep navy ink */
-  --ink-2: oklch(0.45 0.03 258);
-  --ink-3: oklch(0.62 0.02 258);
-  --line: oklch(0.9 0.01 258);
-  --gold: oklch(0.76 0.15 70);          /* savannah sun */
-  --gold-ink: oklch(0.55 0.13 62);
-  --teal: oklch(0.58 0.11 185);         /* lake & forest */
-  --teal-ink: oklch(0.46 0.09 185);
-  --night: oklch(0.2 0.05 260);
-  --glass: oklch(1 0 0 / 0.62);
-  --glass-rim: oklch(1 0 0 / 0.9);
-  --shadow: 0 1px 2px oklch(0.2 0.05 260 / 0.06), 0 12px 32px -12px oklch(0.2 0.05 260 / 0.18);
+  /* Earthy Minimal (brand) + Apple Modern (structure) */
+  --bg: #F8F6EE;          /* Earthy background */
+  --bg-2: #F5F5F7;        /* Apple surface grey */
+  --card: #FFFFFF;
+  --ink: #1D1D1F;         /* Apple ink */
+  --ink-2: #48484A;
+  --ink-3: #6E6E73;
+  --mute: #AAAAAA;        /* Apple grey: borders, placeholders, disabled */
+  --line: #E6DFD1;        /* sand hairline */
+  --primary: #2E3A2F;     /* Earthy primary — forest */
+  --on-primary: #F8F6EE;
+  --gold: #C96F4F;        /* Earthy accent — terracotta */
+  --gold-ink: #A4502F;    /* terracotta for text (AA on cream) */
+  --on-accent: #1D1D1F;
+  --teal: #6B7F5B;        /* Earthy secondary — sage */
+  --teal-ink: #4F6142;    /* sage for text (AA on cream) */
+  --sand: #D9C9B2;        /* Earthy tertiary */
+  --link: #007AFF;        /* Apple blue: links & focus */
+  --night: #2E3A2F;
+  --glass: rgb(255 255 255 / 0.66);
+  --glass-rim: rgb(255 255 255 / 0.92);
+  --shadow: 0 1px 2px rgb(46 58 47 / 0.06), 0 12px 32px -12px rgb(46 58 47 / 0.2);
   --radius: 28px;
   color-scheme: light;
 }
 
 [data-theme="dark"] {
-  --bg: oklch(0.17 0.03 260);
-  --bg-2: oklch(0.21 0.035 260);
-  --card: oklch(0.235 0.035 260);
-  --ink: oklch(0.96 0.008 85);
-  --ink-2: oklch(0.78 0.015 258);
-  --ink-3: oklch(0.62 0.02 258);
-  --line: oklch(0.32 0.03 260);
-  --gold: oklch(0.8 0.14 72);
-  --gold-ink: oklch(0.82 0.13 72);
-  --teal: oklch(0.7 0.11 185);
-  --teal-ink: oklch(0.78 0.1 185);
-  --glass: oklch(0.24 0.035 260 / 0.62);
-  --glass-rim: oklch(1 0 0 / 0.16);
-  --shadow: 0 1px 2px oklch(0 0 0 / 0.3), 0 16px 40px -16px oklch(0 0 0 / 0.6);
+  --bg: #161A17;
+  --bg-2: #1E241F;
+  --card: #222923;
+  --ink: #F8F6EE;
+  --ink-2: #D2CCBF;
+  --ink-3: #A3A39A;
+  --mute: #6E6E73;
+  --line: #333B34;
+  --primary: #D9C9B2;
+  --on-primary: #1D1D1F;
+  --gold: #D9825F;
+  --gold-ink: #E59A7B;
+  --on-accent: #1D1D1F;
+  --teal: #8FA47D;
+  --teal-ink: #A9BC97;
+  --sand: #D9C9B2;
+  --link: #0A84FF;
+  --night: #2E3A2F;
+  --glass: rgb(34 41 35 / 0.66);
+  --glass-rim: rgb(255 255 255 / 0.14);
+  --shadow: 0 1px 2px rgb(0 0 0 / 0.3), 0 16px 40px -16px rgb(0 0 0 / 0.6);
   color-scheme: dark;
 }
 
@@ -54,6 +68,10 @@
   --color-teal: var(--teal);
   --color-teal-ink: var(--teal-ink);
   --color-night: var(--night);
+  --color-primary: var(--primary);
+  --color-sand: var(--sand);
+  --color-mute: var(--mute);
+  --color-link: var(--link);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
 }
@@ -67,7 +85,7 @@ body {
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
 }
-::selection { background: color-mix(in oklch, var(--gold) 45%, transparent); }
+::selection { background: color-mix(in oklch, var(--sand) 80%, transparent); }
 .tnum { font-variant-numeric: tabular-nums; }
 
 @layer components {
@@ -95,20 +113,21 @@ body {
   -webkit-tap-highlight-color: transparent; white-space: nowrap;
 }
 .btn:active { transform: scale(.95); }
-.btn-primary { background: var(--ink); color: var(--bg); }
-.btn-primary:hover { box-shadow: 0 10px 24px -10px color-mix(in oklch, var(--ink) 60%, transparent); }
-.btn-gold { background: var(--gold); color: oklch(0.22 0.045 258); }
+.btn-primary { background: var(--primary); color: var(--on-primary); }
+.btn-primary:hover { box-shadow: 0 10px 24px -10px color-mix(in oklch, var(--primary) 70%, transparent); }
+.btn-gold { background: var(--gold); color: var(--on-accent); }
+.btn-gold:hover { box-shadow: 0 10px 24px -10px color-mix(in oklch, var(--gold) 70%, transparent); }
 .btn-ghost { background: color-mix(in oklch, var(--ink) 6%, transparent); color: var(--ink); }
 .btn-ghost:hover { background: color-mix(in oklch, var(--ink) 10%, transparent); }
 
-:focus-visible { outline: 2.5px solid var(--teal); outline-offset: 3px; border-radius: 10px; }
+:focus-visible { outline: 2.5px solid var(--link); outline-offset: 3px; border-radius: 10px; }
 
 .eyebrow { font-size: .78rem; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; color: var(--teal-ink); }
 .chip {
   display: inline-flex; align-items: center; gap: .35rem; padding: .2rem .6rem; border-radius: 999px;
   font-size: .75rem; font-weight: 600; background: color-mix(in oklch, var(--ink) 6%, transparent); color: var(--ink-2);
 }
-.chip-todo { background: color-mix(in oklch, var(--gold) 22%, transparent); color: var(--gold-ink); }
+.chip-todo { background: color-mix(in oklch, var(--sand) 55%, transparent); color: var(--gold-ink); }
 
 }
 
@@ -119,8 +138,8 @@ body {
 /* Hero sky */
 .sky {
   background:
-    radial-gradient(120% 80% at 85% 0%, color-mix(in oklch, var(--gold) 38%, transparent) 0%, transparent 55%),
-    radial-gradient(90% 70% at 0% 100%, color-mix(in oklch, var(--teal) 30%, transparent) 0%, transparent 60%),
+    radial-gradient(120% 80% at 85% 0%, color-mix(in oklch, var(--sand) 70%, transparent) 0%, transparent 58%),
+    radial-gradient(90% 70% at 0% 100%, color-mix(in oklch, var(--teal) 24%, transparent) 0%, transparent 60%),
     var(--bg);
 }
 
@@ -150,3 +169,10 @@ details[open] .faq-plus { transform: rotate(45deg); }
 /* Lightweight mode for slow networks / low-end phones */
 [data-lite="1"] .glass { backdrop-filter: none; -webkit-backdrop-filter: none; background: var(--card); }
 [data-lite="1"] .reveal { opacity: 1; transform: none; transition: none; }
+
+[data-theme="dark"] .sky {
+  background:
+    radial-gradient(120% 80% at 85% 0%, color-mix(in oklch, var(--sand) 16%, transparent) 0%, transparent 58%),
+    radial-gradient(90% 70% at 0% 100%, color-mix(in oklch, var(--teal) 20%, transparent) 0%, transparent 60%),
+    var(--bg);
+}

@@ -19,7 +19,7 @@ export default function Work() {
       <section className="mx-auto max-w-6xl px-5 pt-10">
         <div className="reveal flex flex-col gap-4 rounded-[var(--radius)] border border-[color-mix(in_oklch,var(--gold)_45%,transparent)] bg-[color-mix(in_oklch,var(--gold)_10%,var(--card))] p-6 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex gap-4">
-            <span className="grid size-11 shrink-0 place-items-center rounded-2xl bg-gold text-[oklch(0.22_0.045_258)]"><Icon name="shield" size={22} /></span>
+            <span className="grid size-11 shrink-0 place-items-center rounded-2xl bg-gold text-[var(--on-accent)]"><Icon name="shield" size={22} /></span>
             <div>
               <p className="font-semibold">Recruitment for jobs abroad is licensed work.</p>
               <p className="mt-1 text-[15px] text-ink-2">Our licence number is shown here once confirmed with the Ministry of Public Service and Labour (MIFOTRA).</p>

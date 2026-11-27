@@ -59,7 +59,7 @@ export function useEnquiry() {
 
 export function ErrorNote({ error, fallback, shake }: { error: string; fallback: string | null; shake: number }) {
   return (
-    <div key={shake} className="shake rounded-2xl border border-[oklch(0.64_0.2_25/0.35)] bg-[oklch(0.64_0.2_25/0.08)] p-4 text-sm" role="alert">
+    <div key={shake} className="shake rounded-2xl border border-[#C2412D59] bg-[#C2412D14] p-4 text-sm" role="alert">
       <p className="font-semibold">{error}</p>
       <p className="mt-1 text-ink-2">
         {fallback ? <a href={fallback} className="font-semibold underline">Send it on WhatsApp instead</a> : <>Or reach us on the <Link href="/contact" className="font-semibold underline">contact page</Link>.</>}
