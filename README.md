@@ -27,5 +27,5 @@ Pushing to `main` deploys automatically once the repository is connected in Clou
 
 | Variable | Where | Secret? |
 |---|---|---|
-| `SUPABASE_URL` | Cloudflare → Worker → Settings → Variables | No |
+| `SUPABASE_URL` | `wrangler.jsonc` → vars (project kimo-travel-agency) | No |
 | `SUPABASE_PUBLISHABLE_KEY` | same | No (public key, insert-only by RLS) |

@@ -4,6 +4,8 @@
 // publish a fake phone, address, licence or number.
 // ─────────────────────────────────────────────────────────────
 
+export const SITE_URL = "https://kimotravelagency.com";
+
 export const company = {
   name: "KIMO SAFARIS",
   tagline: "Study, work, visit and travel — from Rwanda to the world.",

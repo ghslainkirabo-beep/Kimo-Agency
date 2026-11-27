@@ -6,15 +6,13 @@ Plain steps, in order. ☐ = to do.
 ☐ Open `src/content/site.ts` and fill: phone, WhatsApp (digits only, e.g. 250788000000), email, office address, opening hours, social links.
 ☐ Leave `licence` empty until MIFOTRA confirms the licence for jobs abroad.
 
-## 2. Supabase (10 minutes)
-☐ Supabase → your project → SQL Editor → paste `supabase/migrations/0001_enquiries.sql` → Run.
-☐ Project Settings → API: copy the **Project URL** and the **publishable (anon) key**. Never copy the service-role/secret key anywhere.
+## 2. Supabase — done ✅
+Project **kimo-travel-agency** (separate from every other project), table `enquiries` with insert-only security. The public URL and publishable key are already in `wrangler.jsonc`. Tested: a real enquiry was saved.
 
 ## 3. Cloudflare (15 minutes)
 ☐ Cloudflare dashboard → Workers & Pages → Create → **Import a repository** → GitHub → `Kimo-Agency`.
 ☐ Build command: `npx opennextjs-cloudflare build` · Deploy command: `npx opennextjs-cloudflare deploy`.
-☐ Settings → Variables: add `SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY`.
-☐ Settings → Domains & Routes → add your **.com** domain (and `www`). If the domain is bought elsewhere, move its nameservers to Cloudflare first.
+☐ Settings → Domains & Routes → add **kimotravelagency.com** and **www.kimotravelagency.com**. If the domain is bought elsewhere, move its nameservers to Cloudflare first.
 ☐ Every push to `main` now deploys with no downtime.
 
 ## 4. Law (start now, runs in the background)

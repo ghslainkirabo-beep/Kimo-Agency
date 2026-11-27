@@ -11,5 +11,10 @@
   "services": [
     { "binding": "WORKER_SELF_REFERENCE", "service": "kimo-agency" }
   ],
+  // Public, insert-only key (Row Level Security lets it add enquiries, never read them).
+  "vars": {
+    "SUPABASE_URL": "https://acyevlqalzzlvmrbwywv.supabase.co",
+    "SUPABASE_PUBLISHABLE_KEY": "sb_publishable_lq_B10Z9E14Bs6ewC49q1Q_xryjw7IO"
+  },
   "observability": { "enabled": true }
 }
