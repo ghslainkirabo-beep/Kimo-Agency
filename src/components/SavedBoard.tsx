@@ -18,7 +18,7 @@ export function SavedBoard() {
         <span className="grid size-16 place-items-center rounded-full bg-bg-2 text-ink-3"><Icon name="heart" size={28} /></span>
         <h2 className="mt-5 text-2xl font-semibold tracking-tight">Nothing saved yet.</h2>
         <p className="mt-2 max-w-sm text-ink-2">Tap the heart on any tour or destination to keep it here. Your board stays on this device.</p>
-        <div className="mt-6 flex gap-3"><Link href="/tours" className="btn btn-primary">Browse tours</Link><Link href="/#destinations" className="btn btn-ghost">Destinations</Link></div>
+        <div className="mt-6 flex flex-wrap justify-center gap-3"><Link href="/tours" className="btn btn-primary">Browse tours</Link><Link href="/#destinations" className="btn btn-ghost">Destinations</Link></div>
       </div>
     );
 

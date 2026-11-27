@@ -3,6 +3,7 @@ import { company } from "@/content/site";
 import { Logo } from "./Logo";
 import { Icon } from "./Icon";
 import { Socials } from "./Socials";
+import { ThemeToggle } from "./ThemeToggle";
 
 export function ToAdd({ label = "To add" }: { label?: string }) {
   return <span className="chip chip-todo">{label}</span>;
@@ -17,7 +18,7 @@ const cols = [
 
 export function Footer() {
   return (
-    <footer className="mt-24 border-t border-line bg-bg-2 pb-28 pt-16 md:pb-12">
+    <footer className="mt-24 border-t border-line bg-bg-2 pb-28 pt-16 lg:pb-12">
       <div className="mx-auto max-w-6xl px-5">
         <div className="grid gap-12 lg:grid-cols-[1.2fr_2fr]">
           <div className="space-y-5">
@@ -27,11 +28,12 @@ export function Footer() {
               <li className="flex items-center gap-2.5"><Icon name="pin" className="text-teal-ink" />{company.address ?? <>Kigali, Rwanda <ToAdd label="Full address to add" /></>}</li>
               <li className="flex items-center gap-2.5"><Icon name="phone" className="text-teal-ink" />{company.phone ? <a href={`tel:${company.phone}`}>{company.phone}</a> : <ToAdd label="Phone to add" />}</li>
               {company.emails.length ? company.emails.map((e) => (
-                <li key={e} className="flex items-center gap-2.5"><Icon name="mail" className="text-teal-ink" /><a href={`mailto:${e}`} className="hover:underline">{e}</a></li>
+                <li key={e} className="flex items-center gap-2.5"><Icon name="mail" className="text-teal-ink" /><a href={`mailto:${e}`} className="inline-block py-1 hover:underline">{e}</a></li>
               )) : <li className="flex items-center gap-2.5"><Icon name="mail" className="text-teal-ink" /><ToAdd label="Email to add" /></li>}
               <li className="flex items-center gap-2.5"><Icon name="clock" className="text-teal-ink" />{company.hours ?? <ToAdd label="Opening hours to add" />}</li>
             </ul>
             <Socials labels />
+            <div className="flex items-center gap-2 text-sm text-ink-2"><ThemeToggle /> Light / dark</div>
           </div>
           <div className="grid grid-cols-2 gap-8 sm:grid-cols-4">
             {cols.map((c) => (
@@ -39,7 +41,7 @@ export function Footer() {
                 <p className="mb-3 text-sm font-semibold">{c.title}</p>
                 <ul className="space-y-2">
                   {c.links.map(([l, h]) => (
-                    <li key={h}><Link href={h} className="text-[15px] text-ink-2 transition hover:text-ink">{l}</Link></li>
+                    <li key={h}><Link href={h} className="inline-block py-1 text-[15px] text-ink-2 transition hover:text-ink">{l}</Link></li>
                   ))}
                 </ul>
               </div>

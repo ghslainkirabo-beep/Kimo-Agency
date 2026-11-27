@@ -21,7 +21,7 @@ export default function Privacy() {
     <>
       <PageHero icon="shield" eyebrow="Privacy" title="Your data, in plain words." intro="What we keep, why, and how to have it deleted." />
       <article className="mx-auto max-w-3xl space-y-8 px-5 pt-10">
-        <p className="chip chip-todo">Draft — to be confirmed with our Data Protection Officer before launch</p>
+        <p className="chip chip-todo max-w-full !whitespace-normal">Draft — to be confirmed with our Data Protection Officer before launch</p>
         {parts.map(([h, t]) => (
           <section key={h} className="reveal"><h2 className="text-xl font-semibold tracking-tight">{h}</h2><p className="mt-2 leading-relaxed text-ink-2">{t}</p></section>
         ))}
