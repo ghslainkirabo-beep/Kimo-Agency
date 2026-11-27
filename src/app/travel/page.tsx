@@ -1,0 +1,48 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { FareForm } from "@/components/FareForm";
+import { Icon } from "@/components/Icon";
+import { CtaBand, Feature, PageHero, Section } from "@/components/ui";
+import { rwandaTrips } from "@/content/site";
+
+export const metadata: Metadata = { title: "Flights, stays & Rwanda safaris", description: "Best-fare flights, hotels and stays worldwide, and gorilla trekking, Akagera and Nyungwe trips in Rwanda." };
+
+export default function Travel() {
+  return (
+    <>
+      <PageHero icon="plane" eyebrow="Travel" title="Flights, stays and Rwanda — arranged." intro="Tell us the trip. We compare airlines and hotels and send you real options with the full price. Pay once you are happy.">
+        <Link href="#flights" className="btn btn-primary">Request fares <Icon name="arrow" size={18} /></Link>
+        <Link href="#rwanda" className="btn btn-ghost">Explore Rwanda</Link>
+      </PageHero>
+
+      <Section id="flights" eyebrow="Flights" title="Where are you flying?" intro="One-way, return, multi-city or a whole group. An advisor sends you real fares, usually the same working day.">
+        <FareForm />
+        <p className="mt-3 text-sm text-ink-3">Instant online booking is on our roadmap. Today a person checks every fare and rule for you.</p>
+      </Section>
+
+      <Section id="stays" eyebrow="Stays" title="A good place to sleep, near what matters.">
+        <div className="grid gap-4 sm:grid-cols-3">
+          <Feature icon="hotel" title="Hotels" text="From simple to luxury, near your embassy appointment, campus or meeting." />
+          <Feature icon="home" title="Apartments & long stays" text="For students and families moving: monthly stays while you find a home." />
+          <Feature icon="users" title="Groups & events" text="Conferences, weddings, sports teams and church groups — rooms and transfers together." />
+        </div>
+      </Section>
+
+      <Section id="rwanda" eyebrow="Explore Rwanda" title="The land of a thousand hills.">
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {rwandaTrips.map((t) => <Feature key={t.name} icon="leaf" title={t.name} text={<><span className="font-medium text-ink">{t.place} · {t.days}</span><br />{t.note}</>} href={`/plan?for=travel`} />)}
+          <Feature tone="night" icon="spark" title="Made for you" text="Mix them, add Kigali, or plan for a diaspora family visit. Tell us who is coming." href="/plan?for=travel" />
+        </div>
+      </Section>
+
+      <Section id="extras" eyebrow="And the rest" title="The small things that save a trip.">
+        <div className="grid gap-4 sm:grid-cols-3">
+          <Feature icon="umbrella" title="Travel insurance" text="Medical and trip cover — often required for Schengen and student visas." />
+          <Feature icon="car" title="Car hire & transfers" text="Airport pickup in Kigali and abroad, drivers and 4×4 for safaris." />
+          <Feature icon="globe" title="Arrival tips" text="SIM card, money, transport and what to do in the first 48 hours." />
+        </div>
+      </Section>
+      <CtaBand title="Where to next?" />
+    </>
+  );
+}

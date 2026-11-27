@@ -1,0 +1,110 @@
+// ─────────────────────────────────────────────────────────────
+// KIMO SAFARIS — every company fact lives here.
+// Anything set to null is shown on the site as "To add" so we never
+// publish a fake phone, address, licence or number.
+// ─────────────────────────────────────────────────────────────
+
+export const company = {
+  name: "KIMO SAFARIS",
+  tagline: "Study, work, visit and travel — from Rwanda to the world.",
+  // Fill these in (src/content/site.ts) — they appear everywhere automatically.
+  phone: null as string | null, // e.g. "+250 788 000 000"
+  whatsapp: null as string | null, // digits only, e.g. "250788000000"
+  email: null as string | null, // e.g. "hello@kimosafaris.com"
+  address: null as string | null, // e.g. "KG 9 Ave, Kimironko, Kigali"
+  hours: null as string | null, // e.g. "Mon–Fri 8:00–17:00 · Sat 8:00–12:00"
+  // Recruitment-abroad licence number, shown only after MIFOTRA confirms it.
+  licence: null as string | null,
+  socials: {
+    instagram: null as string | null,
+    tiktok: null as string | null,
+    facebook: null as string | null,
+    youtube: null as string | null,
+  },
+};
+
+export type Purpose = "study" | "work" | "visit" | "travel" | "live";
+
+export const purposes: { id: Purpose; label: string; verb: string; href: string }[] = [
+  { id: "study", label: "Study", verb: "Study abroad", href: "/study" },
+  { id: "work", label: "Work", verb: "Work abroad", href: "/work" },
+  { id: "visit", label: "Visit", verb: "Get a visa", href: "/visas" },
+  { id: "travel", label: "Travel", verb: "Fly & explore", href: "/travel" },
+  { id: "live", label: "Live", verb: "Move & settle", href: "/plan?for=live" },
+];
+
+export type Destination = {
+  code: string; // ISO 3166-1 alpha-2, lowercase (flag-icons)
+  iata: string; // main airport
+  city: string;
+  country: string;
+  tz: string;
+  currency: string;
+  language: string;
+  for: Purpose[];
+};
+
+// Popular destinations for people leaving Rwanda. Facts only: time zone,
+// money, language. Which services we offer there is confirmed per case.
+export const destinations: Destination[] = [
+  { code: "ca", iata: "YYZ", city: "Toronto", country: "Canada", tz: "America/Toronto", currency: "CAD", language: "English · French", for: ["study", "work", "visit", "live"] },
+  { code: "us", iata: "JFK", city: "New York", country: "United States", tz: "America/New_York", currency: "USD", language: "English", for: ["study", "visit"] },
+  { code: "gb", iata: "LHR", city: "London", country: "United Kingdom", tz: "Europe/London", currency: "GBP", language: "English", for: ["study", "visit", "work"] },
+  { code: "fr", iata: "CDG", city: "Paris", country: "France", tz: "Europe/Paris", currency: "EUR", language: "French", for: ["study", "visit"] },
+  { code: "de", iata: "FRA", city: "Frankfurt", country: "Germany", tz: "Europe/Berlin", currency: "EUR", language: "German", for: ["study", "work", "visit"] },
+  { code: "be", iata: "BRU", city: "Brussels", country: "Belgium", tz: "Europe/Brussels", currency: "EUR", language: "French · Dutch", for: ["study", "visit"] },
+  { code: "pl", iata: "WAW", city: "Warsaw", country: "Poland", tz: "Europe/Warsaw", currency: "PLN", language: "Polish", for: ["study", "work"] },
+  { code: "mt", iata: "MLA", city: "Valletta", country: "Malta", tz: "Europe/Malta", currency: "EUR", language: "English · Maltese", for: ["study", "work"] },
+  { code: "cy", iata: "LCA", city: "Nicosia", country: "Cyprus", tz: "Asia/Nicosia", currency: "EUR", language: "Greek · English", for: ["study"] },
+  { code: "tr", iata: "IST", city: "Istanbul", country: "Türkiye", tz: "Europe/Istanbul", currency: "TRY", language: "Turkish", for: ["study", "visit"] },
+  { code: "ae", iata: "DXB", city: "Dubai", country: "United Arab Emirates", tz: "Asia/Dubai", currency: "AED", language: "Arabic · English", for: ["work", "visit", "travel"] },
+  { code: "qa", iata: "DOH", city: "Doha", country: "Qatar", tz: "Asia/Qatar", currency: "QAR", language: "Arabic · English", for: ["work", "visit"] },
+  { code: "my", iata: "KUL", city: "Kuala Lumpur", country: "Malaysia", tz: "Asia/Kuala_Lumpur", currency: "MYR", language: "Malay · English", for: ["study"] },
+  { code: "mu", iata: "MRU", city: "Port Louis", country: "Mauritius", tz: "Indian/Mauritius", currency: "MUR", language: "English · French", for: ["study", "travel"] },
+  { code: "cn", iata: "PVG", city: "Shanghai", country: "China", tz: "Asia/Shanghai", currency: "CNY", language: "Mandarin", for: ["study", "visit"] },
+  { code: "au", iata: "SYD", city: "Sydney", country: "Australia", tz: "Australia/Sydney", currency: "AUD", language: "English", for: ["study", "visit"] },
+];
+
+// Rwanda experiences — real places. Prices are quoted per trip, never invented.
+export const rwandaTrips = [
+  { name: "Gorilla trekking", place: "Volcanoes National Park", days: "1–3 days", note: "Permits are limited and sell out — book early." },
+  { name: "Big Five safari", place: "Akagera National Park", days: "1–2 days", note: "Savannah game drives in the east of Rwanda." },
+  { name: "Canopy walk & chimps", place: "Nyungwe National Park", days: "2–3 days", note: "Rainforest walkway high above the trees." },
+  { name: "Lake Kivu escape", place: "Rubavu · Karongi", days: "2–4 days", note: "Beaches, boat trips and coffee islands." },
+  { name: "Kigali city day", place: "Kigali", days: "1 day", note: "Memorial, markets, art and the car-free zone." },
+];
+
+export const faqs = [
+  {
+    q: "How long does a visa take?",
+    a: "It depends on the country and the visa type. Tourist visas can take days to weeks; student visas and work permits often take several weeks. We tell you the expected time for your case before you pay anything.",
+  },
+  {
+    q: "Do you guarantee my visa?",
+    a: "No one honest can. The embassy or immigration office decides. What we do is make your application complete, correct and on time — and tell you plainly if your case is weak before you spend money.",
+  },
+  {
+    q: "What does it cost?",
+    a: "It depends on the service and the destination. You get a written price before we start: our fee, embassy fees and any other costs, each shown separately. No hidden fees.",
+  },
+  {
+    q: "Can you find me a job abroad?",
+    a: "We only share jobs we have checked with the employer. You will never pay to 'reserve' a job. If anyone asks you to, that is a scam — see our Safety page.",
+  },
+  {
+    q: "Which documents do I need?",
+    a: "Usually: a valid passport, photos, and proof for your purpose (admission letter, job contract or invitation), plus proof of money. We give you a personal checklist for your exact case.",
+  },
+  {
+    q: "Can I start online?",
+    a: "Yes. Tell us your plan on the Plan page; an advisor calls or messages you, usually the same working day.",
+  },
+];
+
+export const steps = [
+  { n: "01", title: "Tell us your plan", text: "Where, why and when. Two minutes, online or at the office." },
+  { n: "02", title: "Get a clear plan & price", text: "Your options, documents, timeline and full cost, in writing." },
+  { n: "03", title: "We prepare everything", text: "Applications, forms, appointments, bookings — checked twice." },
+  { n: "04", title: "Track every step", text: "You always know what is done and what is next." },
+  { n: "05", title: "Fly, land, settle", text: "Tickets, arrival tips and someone to call when you get there." },
+];

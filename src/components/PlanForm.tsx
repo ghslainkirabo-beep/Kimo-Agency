@@ -1,0 +1,157 @@
+"use client";
+import { useSearchParams } from "next/navigation";
+import { useEffect, useState } from "react";
+import { destinations, purposes, type Purpose } from "@/content/site";
+import { Consent, Done, ErrorNote, Field, inputCls, useEnquiry } from "./forms";
+import { Icon } from "./Icon";
+
+const stepsTitles = ["Why", "Where", "When", "You"];
+
+export function PlanForm() {
+  const sp = useSearchParams();
+  const [step, setStep] = useState(0);
+  const [why, setWhy] = useState<Purpose | "">("");
+  const [to, setTo] = useState("");
+  const [other, setOther] = useState("");
+  const [when, setWhen] = useState("");
+  const [notes, setNotes] = useState("");
+  const [name, setName] = useState("");
+  const [phone, setPhone] = useState("");
+  const [email, setEmail] = useState("");
+  const [via, setVia] = useState("whatsapp");
+  const [consent, setConsent] = useState(false);
+  const [hp, setHp] = useState("");
+  const q = useEnquiry();
+
+  // Arriving from the boarding pass or a destination card: skip what we know.
+  useEffect(() => {
+    const f = sp.get("for") as Purpose | null, t = sp.get("to"), w = sp.get("when");
+    if (f && purposes.some((p) => p.id === f)) setWhy(f);
+    if (t && destinations.some((d) => d.code === t)) setTo(t);
+    if (w) setWhen(w);
+    if (f && t) setStep(2); else if (f) setStep(1);
+  }, [sp]);
+
+  const dest = destinations.find((d) => d.code === to);
+  const canNext = [why !== "", to !== "" && (to !== "other" || other.trim() !== ""), true, name.trim() && phone.trim().length >= 6 && consent][step];
+
+  const submit = () =>
+    q.submit({
+      kind: "plan", purpose: why, destination: to === "other" ? other : dest?.country, travel_month: when,
+      name, phone, email, contact_via: via, message: notes, consent, website: hp,
+    });
+
+  if (q.state === "done")
+    return (
+      <div className="card p-8 sm:p-12">
+        <Done refCode={q.ref} title="Your plan is on its way.">
+          An advisor will {via === "call" ? "call" : via === "email" ? "email" : "message"} you, usually within one working day. Keep your reference — it is how you track every step.
+        </Done>
+      </div>
+    );
+
+  return (
+    <div className="card overflow-hidden">
+      {/* progress */}
+      <div className="flex border-b border-line">
+        {stepsTitles.map((t, i) => (
+          <button key={t} disabled={i > step} onClick={() => setStep(i)}
+            className={`relative flex-1 py-4 text-sm font-semibold transition ${i === step ? "text-ink" : i < step ? "text-teal-ink" : "text-ink-3"}`}>
+            <span className="tnum mr-1.5 opacity-60">{i + 1}</span>{t}
+            <span className={`absolute inset-x-3 bottom-0 h-[3px] rounded-full transition-all duration-500 ${i <= step ? "bg-[var(--teal)]" : "bg-transparent"}`} />
+          </button>
+        ))}
+      </div>
+
+      <div className="p-5 sm:p-9">
+        {step === 0 && (
+          <fieldset>
+            <legend className="text-2xl font-semibold tracking-tight">What is this journey for?</legend>
+            <div className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-3">
+              {purposes.map((p) => (
+                <button key={p.id} type="button" onClick={() => { setWhy(p.id); setStep(1); navigator.vibrate?.(6); }}
+                  className={`rounded-3xl border p-5 text-left transition active:scale-[.97] ${why === p.id ? "border-[var(--teal)] bg-[color-mix(in_oklch,var(--teal)_10%,transparent)]" : "border-line hover:border-ink-3"}`}>
+                  <Icon name={{ study: "study", work: "work", visit: "visa", travel: "plane", live: "home" }[p.id]} size={26} className="text-teal-ink" />
+                  <p className="mt-4 text-lg font-semibold">{p.label}</p>
+                  <p className="text-sm text-ink-3">{p.verb}</p>
+                </button>
+              ))}
+            </div>
+          </fieldset>
+        )}
+
+        {step === 1 && (
+          <fieldset>
+            <legend className="text-2xl font-semibold tracking-tight">Where to?</legend>
+            <div className="mt-6 grid grid-cols-2 gap-2.5 sm:grid-cols-4">
+              {destinations.map((d) => (
+                <button key={d.code} type="button" onClick={() => { setTo(d.code); setStep(2); navigator.vibrate?.(6); }}
+                  className={`flex items-center gap-3 rounded-2xl border px-3.5 py-3 text-left text-[15px] font-medium transition active:scale-[.97] ${to === d.code ? "border-[var(--teal)] bg-[color-mix(in_oklch,var(--teal)_10%,transparent)]" : "border-line hover:border-ink-3"}`}>
+                  <span className={`fi fi-${d.code} shrink-0 rounded-[3px]`} />{d.country}
+                </button>
+              ))}
+              <button type="button" onClick={() => setTo("other")}
+                className={`rounded-2xl border px-3.5 py-3 text-left text-[15px] font-medium ${to === "other" ? "border-[var(--teal)]" : "border-line"}`}>Somewhere else…</button>
+            </div>
+            {to === "other" && (
+              <div className="mt-4 max-w-sm"><Field label="Which country?"><input autoFocus className={inputCls} value={other} onChange={(e) => setOther(e.target.value)} /></Field></div>
+            )}
+          </fieldset>
+        )}
+
+        {step === 2 && (
+          <fieldset className="space-y-5">
+            <legend className="text-2xl font-semibold tracking-tight">When, and anything we should know?</legend>
+            <Field label="When would you like to go?" hint="(optional)">
+              <input type="month" className={inputCls} value={when} onChange={(e) => setWhen(e.target.value)} />
+            </Field>
+            <Field label="Tell us more" hint="(optional)">
+              <textarea rows={4} className={`${inputCls} h-auto py-3`} value={notes} onChange={(e) => setNotes(e.target.value)}
+                placeholder={why === "study" ? "Course you want, your last diploma, budget…" : why === "work" ? "Your trade or profession, years of experience, languages…" : "Who is travelling, dates, budget…"} />
+            </Field>
+          </fieldset>
+        )}
+
+        {step === 3 && (
+          <fieldset className="space-y-4">
+            <legend className="text-2xl font-semibold tracking-tight">How do we reach you?</legend>
+            <div className="grid gap-4 sm:grid-cols-2">
+              <Field label="Full name"><input autoComplete="name" className={inputCls} value={name} onChange={(e) => setName(e.target.value)} /></Field>
+              <Field label="Phone / WhatsApp"><input type="tel" autoComplete="tel" inputMode="tel" placeholder="+250 7…" className={inputCls} value={phone} onChange={(e) => setPhone(e.target.value)} /></Field>
+              <Field label="Email" hint="(optional)"><input type="email" autoComplete="email" className={inputCls} value={email} onChange={(e) => setEmail(e.target.value)} /></Field>
+              <Field label="Best way to reach you">
+                <select className={inputCls} value={via} onChange={(e) => setVia(e.target.value)}>
+                  <option value="whatsapp">WhatsApp</option><option value="call">Phone call</option><option value="email">Email</option>
+                </select>
+              </Field>
+            </div>
+            <input tabIndex={-1} autoComplete="off" aria-hidden className="absolute -left-[9999px]" value={hp} onChange={(e) => setHp(e.target.value)} name="website" />
+            <Consent checked={consent} onChange={setConsent} />
+            {q.state === "error" && <ErrorNote error={q.error} fallback={q.fallback} shake={q.shake} />}
+          </fieldset>
+        )}
+
+        <div className="mt-8 flex items-center justify-between gap-3">
+          <button type="button" onClick={() => setStep((s) => Math.max(0, s - 1))} className={`btn btn-ghost ${step === 0 ? "invisible" : ""}`}>Back</button>
+          {step < 3 ? (
+            <button type="button" disabled={!canNext} onClick={() => setStep((s) => s + 1)} className="btn btn-primary disabled:opacity-40">Continue <Icon name="arrow" size={18} /></button>
+          ) : (
+            <button type="button" disabled={!canNext || q.state === "sending"} onClick={submit} className="btn btn-gold disabled:opacity-40">
+              {q.state === "sending" ? "Sending…" : "Send my plan"} <Icon name="plane" size={18} />
+            </button>
+          )}
+        </div>
+      </div>
+
+      {/* Live summary — a little boarding pass */}
+      {(why || to) && (
+        <div className="flex flex-wrap items-center gap-x-5 gap-y-1 border-t border-dashed border-line bg-bg-2/60 px-5 py-3 text-sm sm:px-9">
+          <span className="font-semibold text-ink-3">Your pass</span>
+          {why && <span className="capitalize">{why}</span>}
+          <span className="tnum font-semibold">KGL → {dest?.iata ?? (to === "other" ? other || "…" : "…")}</span>
+          {when && <span className="tnum">{when}</span>}
+        </div>
+      )}
+    </div>
+  );
+}

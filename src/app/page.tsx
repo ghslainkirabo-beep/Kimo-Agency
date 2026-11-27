@@ -1,0 +1,120 @@
+import Link from "next/link";
+import { BoardingPass } from "@/components/BoardingPass";
+import { DestinationGrid } from "@/components/DestinationGrid";
+import { JourneyLine } from "@/components/JourneyLine";
+import { Icon } from "@/components/Icon";
+import { CtaBand, Faq, Feature, Section } from "@/components/ui";
+import { rwandaTrips } from "@/content/site";
+
+const promises = [
+  { icon: "doc", text: "A written price before you pay" },
+  { icon: "shield", text: "Every job & school offer checked" },
+  { icon: "clock", text: "Each step tracked, nothing hidden" },
+];
+
+export default function Home() {
+  return (
+    <>
+      {/* Hero */}
+      <section className="sky relative overflow-hidden pb-10 pt-32 sm:pt-40">
+        <div className="mx-auto max-w-6xl px-5">
+          <div className="mx-auto max-w-3xl text-center">
+            <p className="eyebrow" style={{ animation: "pop .5s both" }}>Kigali · to anywhere</p>
+            <h1 className="mt-4 text-balance text-[2.6rem] font-semibold leading-[1.02] tracking-[-0.045em] sm:text-7xl">
+              Your world, <span className="bg-gradient-to-r from-[var(--teal)] to-[var(--gold-ink)] bg-clip-text text-transparent">planned in Kigali.</span>
+            </h1>
+            <p className="mx-auto mt-5 max-w-xl text-pretty text-lg text-ink-2 sm:text-xl">
+              Study, work, visit or travel. Pick where and why — we turn it into a clear plan, a written price and a journey you can track.
+            </p>
+          </div>
+          <div className="mt-10 sm:mt-14"><BoardingPass /></div>
+          <ul className="mx-auto mt-8 flex max-w-3xl flex-wrap justify-center gap-x-6 gap-y-3 text-sm text-ink-2">
+            {promises.map((p) => (
+              <li key={p.text} className="flex items-center gap-2"><Icon name={p.icon} size={18} className="text-teal-ink" />{p.text}</li>
+            ))}
+          </ul>
+        </div>
+      </section>
+
+      {/* Services bento */}
+      <Section eyebrow="One place for the whole journey" title="Everything between here and there." intro="From the first question to the day you land — admissions, permits, visas, tickets, stays and the safari on your way home.">
+        <div className="grid gap-4 md:grid-cols-6">
+          <Link href="/study" className="reveal group relative overflow-hidden rounded-[var(--radius)] bg-night p-7 text-white shadow-[var(--shadow)] dark:border dark:border-line md:col-span-4 md:row-span-2 sm:p-9">
+            <div aria-hidden className="absolute -right-16 -top-16 size-72 rounded-full bg-[var(--teal)] opacity-30 blur-3xl transition duration-700 group-hover:opacity-50" />
+            <span className="relative grid size-12 place-items-center rounded-2xl bg-white/10 text-[var(--gold)]"><Icon name="study" size={24} /></span>
+            <p className="relative mt-16 text-sm font-semibold uppercase tracking-[.14em] text-white/60">Study abroad</p>
+            <h3 className="relative mt-2 max-w-md text-3xl font-semibold tracking-[-0.03em] sm:text-4xl">The right university, admission and student visa.</h3>
+            <p className="relative mt-3 max-w-md text-white/70">Course and school choice, applications, scholarships search, the visa file and your pre-departure checklist.</p>
+            <span className="relative mt-8 inline-flex items-center gap-2 font-semibold">Explore study <Icon name="arrow" size={18} className="transition group-hover:translate-x-1" /></span>
+          </Link>
+          <div className="md:col-span-2"><Feature icon="work" title="Work abroad" text="Work permits and checked job offers — never pay to reserve a job." href="/work" /></div>
+          <div className="md:col-span-2"><Feature icon="visa" title="Visit visas" text="Tourism, business and family visits — documents, forms and appointments." href="/visas" /></div>
+          <div className="md:col-span-2"><Feature icon="plane" title="Flights" text="Best-fare tickets, one-way, return or multi-city, for one or a whole group." href="/travel#flights" /></div>
+          <div className="md:col-span-2"><Feature icon="hotel" title="Hotels & stays" text="Hotels, apartments and student housing near where you need to be." href="/travel#stays" /></div>
+          <div className="md:col-span-2"><Feature icon="leaf" title="Rwanda safaris" text="Gorillas, Akagera, Nyungwe and Lake Kivu — for visitors and returning families." href="/travel#rwanda" /></div>
+          <div className="md:col-span-3"><Feature icon="map" title="Study & work in Rwanda" text="Coming to Rwanda? Universities, internships and jobs here, with the right permit." href="/study#rwanda" /></div>
+          <div className="md:col-span-3"><Feature icon="home" title="Live abroad" text="Moving for good: residency path, housing, school for children and settling in." href="/plan?for=live" /></div>
+        </div>
+      </Section>
+
+      {/* Destinations */}
+      <Section id="destinations" eyebrow="Where people go" title="Pick a place. See it from here." intro="Live local time, money and language for popular destinations. Tap one to start your plan.">
+        <DestinationGrid />
+      </Section>
+
+      {/* How it works */}
+      <Section eyebrow="How it works" title="Five steps. You see every one." intro="Like tracking a parcel — you always know what is done, what is next and who is on it.">
+        <JourneyLine />
+      </Section>
+
+      {/* Safety */}
+      <section className="mx-auto max-w-6xl px-5 pt-24">
+        <div className="reveal grid items-center gap-8 overflow-hidden rounded-[36px] border border-line bg-card p-7 shadow-[var(--shadow)] md:grid-cols-[1.1fr_1fr] sm:p-12">
+          <div>
+            <p className="eyebrow">Scam shield</p>
+            <h2 className="mt-3 text-balance text-3xl font-semibold tracking-[-0.03em] sm:text-4xl">Real offer, or a trap?</h2>
+            <p className="mt-4 text-lg text-ink-2">Fake recruiters and fake schools take money from families every year. Check any offer you received in one minute — free, no sign-up.</p>
+            <Link href="/safety" className="btn btn-primary mt-7">Check an offer <Icon name="shield" size={18} /></Link>
+          </div>
+          <ul className="space-y-3">
+            {["They ask you to pay to 'reserve' a job", "The contract arrives only after you pay", "Pressure: “answer today or lose it”", "A personal phone number instead of a company"].map((t, i) => (
+              <li key={t} className="reveal flex items-center gap-3 rounded-2xl bg-bg-2 px-4 py-3.5 text-[15px]" style={{ transitionDelay: `${i * 80}ms` }}>
+                <span className="grid size-7 shrink-0 place-items-center rounded-full bg-[oklch(0.64_0.2_25)] text-white"><Icon name="x" size={14} strokeWidth={2.6} /></span>{t}
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+
+      {/* Rwanda */}
+      <Section eyebrow="Explore Rwanda" title="Coming home, or visiting? See Rwanda properly." intro="Permits, transport and lodges arranged for visitors, diaspora families and groups. Prices quoted per trip.">
+        <div className="-mx-5 flex snap-x snap-mandatory gap-4 overflow-x-auto px-5 pb-2 [scrollbar-width:none]">
+          {rwandaTrips.map((t, i) => (
+            <Link key={t.name} href="/travel#rwanda" className="card reveal group w-[78%] shrink-0 snap-start overflow-hidden sm:w-[340px]" style={{ transitionDelay: `${i * 70}ms` }}>
+              <div className="relative h-40 overflow-hidden" style={{ background: `linear-gradient(160deg, var(--teal) 0%, color-mix(in oklch, var(--teal) 40%, var(--night)) 100%)` }}>
+                <svg viewBox="0 0 320 160" className="absolute inset-0 size-full" preserveAspectRatio="none" aria-hidden>
+                  <circle cx={240 - i * 30} cy="48" r="20" fill="var(--gold)" opacity=".9" />
+                  <path d={`M0 ${110 - i * 4} Q80 ${70 + i * 6} 160 ${100} T320 ${90 - i * 3} V160 H0Z`} fill="oklch(0.3 0.06 200)" opacity=".7" />
+                  <path d="M0 130 Q90 105 180 125 T320 118 V160 H0Z" fill="oklch(0.22 0.05 230)" />
+                </svg>
+                <span className="glass absolute bottom-3 left-3 rounded-full px-3 py-1 text-xs font-semibold">{t.days}</span>
+              </div>
+              <div className="p-5">
+                <h3 className="text-lg font-semibold tracking-tight">{t.name}</h3>
+                <p className="text-sm text-ink-3">{t.place}</p>
+                <p className="mt-2 text-[15px] text-ink-2">{t.note}</p>
+              </div>
+            </Link>
+          ))}
+        </div>
+      </Section>
+
+      {/* FAQ */}
+      <Section eyebrow="Questions" title="Straight answers.">
+        <Faq />
+      </Section>
+
+      <CtaBand />
+    </>
+  );
+}

@@ -1,0 +1,152 @@
+@import "tailwindcss";
+
+/* ── KIMO Horizon design system ─────────────────────────────── */
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
+:root {
+  --bg: oklch(0.985 0.006 85);          /* warm paper */
+  --bg-2: oklch(0.965 0.009 85);
+  --card: oklch(1 0 0);
+  --ink: oklch(0.22 0.045 258);         /* deep navy ink */
+  --ink-2: oklch(0.45 0.03 258);
+  --ink-3: oklch(0.62 0.02 258);
+  --line: oklch(0.9 0.01 258);
+  --gold: oklch(0.76 0.15 70);          /* savannah sun */
+  --gold-ink: oklch(0.55 0.13 62);
+  --teal: oklch(0.58 0.11 185);         /* lake & forest */
+  --teal-ink: oklch(0.46 0.09 185);
+  --night: oklch(0.2 0.05 260);
+  --glass: oklch(1 0 0 / 0.62);
+  --glass-rim: oklch(1 0 0 / 0.9);
+  --shadow: 0 1px 2px oklch(0.2 0.05 260 / 0.06), 0 12px 32px -12px oklch(0.2 0.05 260 / 0.18);
+  --radius: 28px;
+  color-scheme: light;
+}
+
+[data-theme="dark"] {
+  --bg: oklch(0.17 0.03 260);
+  --bg-2: oklch(0.21 0.035 260);
+  --card: oklch(0.235 0.035 260);
+  --ink: oklch(0.96 0.008 85);
+  --ink-2: oklch(0.78 0.015 258);
+  --ink-3: oklch(0.62 0.02 258);
+  --line: oklch(0.32 0.03 260);
+  --gold: oklch(0.8 0.14 72);
+  --gold-ink: oklch(0.82 0.13 72);
+  --teal: oklch(0.7 0.11 185);
+  --teal-ink: oklch(0.78 0.1 185);
+  --glass: oklch(0.24 0.035 260 / 0.62);
+  --glass-rim: oklch(1 0 0 / 0.16);
+  --shadow: 0 1px 2px oklch(0 0 0 / 0.3), 0 16px 40px -16px oklch(0 0 0 / 0.6);
+  color-scheme: dark;
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-bg-2: var(--bg-2);
+  --color-card: var(--card);
+  --color-ink: var(--ink);
+  --color-ink-2: var(--ink-2);
+  --color-ink-3: var(--ink-3);
+  --color-line: var(--line);
+  --color-gold: var(--gold);
+  --color-gold-ink: var(--gold-ink);
+  --color-teal: var(--teal);
+  --color-teal-ink: var(--teal-ink);
+  --color-night: var(--night);
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+}
+
+html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-geist-sans), system-ui, sans-serif;
+  font-feature-settings: "kern", "ss01";
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+::selection { background: color-mix(in oklch, var(--gold) 45%, transparent); }
+.tnum { font-variant-numeric: tabular-nums; }
+
+@layer components {
+/* Surfaces */
+.card {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+}
+.glass {
+  background: var(--glass);
+  backdrop-filter: blur(18px) saturate(1.6);
+  -webkit-backdrop-filter: blur(18px) saturate(1.6);
+  border: 1px solid var(--glass-rim);
+  box-shadow: inset 0 1px 0 var(--glass-rim), var(--shadow);
+}
+
+/* Buttons: sink under the finger, spring back */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: .5rem;
+  min-height: 44px; padding: 0 1.25rem; border-radius: 999px;
+  font-weight: 600; font-size: .95rem; letter-spacing: -.005em;
+  transition: transform .18s cubic-bezier(.3,1.6,.5,1), background .2s, box-shadow .2s, color .2s;
+  -webkit-tap-highlight-color: transparent; white-space: nowrap;
+}
+.btn:active { transform: scale(.95); }
+.btn-primary { background: var(--ink); color: var(--bg); }
+.btn-primary:hover { box-shadow: 0 10px 24px -10px color-mix(in oklch, var(--ink) 60%, transparent); }
+.btn-gold { background: var(--gold); color: oklch(0.22 0.045 258); }
+.btn-ghost { background: color-mix(in oklch, var(--ink) 6%, transparent); color: var(--ink); }
+.btn-ghost:hover { background: color-mix(in oklch, var(--ink) 10%, transparent); }
+
+:focus-visible { outline: 2.5px solid var(--teal); outline-offset: 3px; border-radius: 10px; }
+
+.eyebrow { font-size: .78rem; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; color: var(--teal-ink); }
+.chip {
+  display: inline-flex; align-items: center; gap: .35rem; padding: .2rem .6rem; border-radius: 999px;
+  font-size: .75rem; font-weight: 600; background: color-mix(in oklch, var(--ink) 6%, transparent); color: var(--ink-2);
+}
+.chip-todo { background: color-mix(in oklch, var(--gold) 22%, transparent); color: var(--gold-ink); }
+
+}
+
+/* Reveal on scroll (once) */
+.reveal { opacity: 0; transform: translateY(18px); transition: opacity .7s cubic-bezier(.2,.7,.2,1), transform .7s cubic-bezier(.2,.7,.2,1); }
+.reveal.in { opacity: 1; transform: none; }
+
+/* Hero sky */
+.sky {
+  background:
+    radial-gradient(120% 80% at 85% 0%, color-mix(in oklch, var(--gold) 38%, transparent) 0%, transparent 55%),
+    radial-gradient(90% 70% at 0% 100%, color-mix(in oklch, var(--teal) 30%, transparent) 0%, transparent 60%),
+    var(--bg);
+}
+
+/* Boarding pass perforation */
+.perf { background-image: radial-gradient(circle, var(--bg) 5px, transparent 5.5px); background-size: 100% 18px; background-repeat: repeat-y; }
+
+@keyframes fly {
+  0% { offset-distance: 0%; opacity: 0; }
+  8% { opacity: 1; }
+  100% { offset-distance: 100%; opacity: 1; }
+}
+@keyframes dash { to { stroke-dashoffset: 0; } }
+@keyframes float { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
+@keyframes shake { 10%,90% { transform: translateX(-1px); } 20%,80% { transform: translateX(3px); } 30%,50%,70% { transform: translateX(-6px); } 40%,60% { transform: translateX(6px); } }
+.shake { animation: shake .45s cubic-bezier(.36,.07,.19,.97) both; }
+@keyframes pop { 0% { transform: scale(.85); opacity: 0; } 60% { transform: scale(1.04); opacity: 1; } 100% { transform: scale(1); } }
+
+details > summary { list-style: none; cursor: pointer; }
+details > summary::-webkit-details-marker { display: none; }
+details[open] .faq-plus { transform: rotate(45deg); }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
+  .reveal { opacity: 1; transform: none; }
+}
+
+/* Lightweight mode for slow networks / low-end phones */
+[data-lite="1"] .glass { backdrop-filter: none; -webkit-backdrop-filter: none; background: var(--card); }
+[data-lite="1"] .reveal { opacity: 1; transform: none; transition: none; }

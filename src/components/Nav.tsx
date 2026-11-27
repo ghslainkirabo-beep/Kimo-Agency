@@ -1,0 +1,93 @@
+"use client";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { Logo } from "./Logo";
+import { ThemeToggle } from "./ThemeToggle";
+import { Icon } from "./Icon";
+
+const links = [
+  { href: "/study", label: "Study" },
+  { href: "/work", label: "Work" },
+  { href: "/visas", label: "Visas" },
+  { href: "/travel", label: "Travel" },
+  { href: "/safety", label: "Safety" },
+];
+
+const tabs = [
+  { href: "/", label: "Home", icon: "home" },
+  { href: "/study", label: "Study", icon: "study" },
+  { href: "/work", label: "Work", icon: "work" },
+  { href: "/visas", label: "Visas", icon: "visa" },
+  { href: "/travel", label: "Travel", icon: "plane" },
+];
+
+export function Nav() {
+  const path = usePathname();
+  const [hidden, setHidden] = useState(false);
+  const [drop, setDrop] = useState<{ x: number; w: number } | null>(null);
+  const listRef = useRef<HTMLDivElement>(null);
+  const last = useRef(0);
+
+  // Navbar tucks away while reading down, returns on scroll up.
+  useEffect(() => {
+    const on = () => {
+      const y = window.scrollY;
+      setHidden(y > 120 && y > last.current + 4);
+      if (y < last.current - 4 || y < 120) setHidden(false);
+      last.current = y;
+    };
+    window.addEventListener("scroll", on, { passive: true });
+    return () => window.removeEventListener("scroll", on);
+  }, []);
+
+  // Glass droplet glides under the active link.
+  useLayoutEffect(() => {
+    const el = listRef.current?.querySelector<HTMLElement>(`[data-href="${links.find((l) => path.startsWith(l.href))?.href}"]`);
+    setDrop(el ? { x: el.offsetLeft, w: el.offsetWidth } : null);
+  }, [path]);
+
+  return (
+    <>
+      <header className={`fixed inset-x-0 top-0 z-50 px-3 pt-3 transition-transform duration-500 ease-[cubic-bezier(.2,.8,.2,1)] sm:px-5 ${hidden ? "-translate-y-[120%]" : ""}`}>
+        <nav aria-label="Main" className="glass mx-auto flex h-16 max-w-6xl items-center justify-between gap-3 rounded-full pl-4 pr-2">
+          <Link href="/" aria-label="KIMO SAFARIS home" className="shrink-0"><Logo /></Link>
+          <div ref={listRef} className="relative hidden items-center md:flex">
+            {drop && (
+              <span aria-hidden className="absolute top-1/2 h-10 -translate-y-1/2 rounded-full bg-[color-mix(in_oklch,var(--ink)_8%,transparent)] shadow-[inset_0_1px_0_var(--glass-rim)] transition-all duration-500 ease-[cubic-bezier(.3,1.4,.5,1)]"
+                style={{ left: drop.x, width: drop.w }} />
+            )}
+            {links.map((l) => (
+              <Link key={l.href} href={l.href} data-href={l.href}
+                className={`relative rounded-full px-4 py-2.5 text-[15px] font-medium transition-colors ${path.startsWith(l.href) ? "text-ink" : "text-ink-2 hover:text-ink"}`}>
+                {l.label}
+              </Link>
+            ))}
+          </div>
+          <div className="flex items-center gap-1">
+            <ThemeToggle />
+            <Link href="/plan" className="btn btn-primary">
+              <span className="hidden sm:inline">Plan my journey</span><span className="sm:hidden">Plan</span>
+            </Link>
+          </div>
+        </nav>
+      </header>
+
+      {/* Phones: thumb-reach tab bar */}
+      <nav aria-label="Sections" className="glass fixed inset-x-3 bottom-3 z-50 flex h-16 items-center justify-around rounded-[26px] px-1 pb-[env(safe-area-inset-bottom)] md:hidden">
+        {tabs.map((t) => {
+          const on = t.href === "/" ? path === "/" : path.startsWith(t.href);
+          return (
+            <Link key={t.href} href={t.href} aria-current={on ? "page" : undefined}
+              className={`flex min-w-14 flex-col items-center gap-0.5 rounded-2xl px-2 py-1.5 text-[11px] font-medium transition active:scale-90 ${on ? "text-ink" : "text-ink-3"}`}>
+              <span className={`grid h-7 w-11 place-items-center rounded-full transition ${on ? "bg-[color-mix(in_oklch,var(--gold)_30%,transparent)]" : ""}`}>
+                <Icon name={t.icon} size={21} />
+              </span>
+              {t.label}
+            </Link>
+          );
+        })}
+      </nav>
+    </>
+  );
+}

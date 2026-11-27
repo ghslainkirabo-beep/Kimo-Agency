@@ -1,0 +1,94 @@
+import Link from "next/link";
+import type { ReactNode } from "react";
+import { faqs as allFaqs } from "@/content/site";
+import { Icon } from "./Icon";
+
+export function Section({ id, eyebrow, title, intro, children, className = "" }: { id?: string; eyebrow?: string; title: ReactNode; intro?: ReactNode; children?: ReactNode; className?: string }) {
+  return (
+    <section id={id} className={`mx-auto max-w-6xl scroll-mt-28 px-5 pt-24 ${className}`}>
+      <div className="reveal max-w-2xl">
+        {eyebrow && <p className="eyebrow">{eyebrow}</p>}
+        <h2 className="mt-3 text-balance text-3xl font-semibold tracking-[-0.03em] sm:text-5xl">{title}</h2>
+        {intro && <p className="mt-4 text-pretty text-lg text-ink-2">{intro}</p>}
+      </div>
+      {children && <div className="mt-10">{children}</div>}
+    </section>
+  );
+}
+
+export function PageHero({ eyebrow, title, intro, icon, children }: { eyebrow: string; title: ReactNode; intro: ReactNode; icon: string; children?: ReactNode }) {
+  return (
+    <div className="sky pb-6 pt-36 sm:pt-44">
+      <div className="mx-auto max-w-6xl px-5">
+        <span className="glass grid size-14 place-items-center rounded-2xl text-teal-ink" style={{ animation: "pop .6s cubic-bezier(.3,1.5,.5,1) both" }}>
+          <Icon name={icon} size={26} />
+        </span>
+        <p className="eyebrow mt-6">{eyebrow}</p>
+        <h1 className="mt-3 max-w-3xl text-balance text-4xl font-semibold tracking-[-0.035em] sm:text-6xl">{title}</h1>
+        <p className="mt-5 max-w-2xl text-pretty text-lg text-ink-2 sm:text-xl">{intro}</p>
+        {children && <div className="mt-8 flex flex-wrap gap-3">{children}</div>}
+      </div>
+    </div>
+  );
+}
+
+export function Feature({ icon, title, text, href, tone = "card" }: { icon: string; title: string; text: ReactNode; href?: string; tone?: "card" | "night" }) {
+  const inner = (
+    <>
+      <span className={`grid size-11 place-items-center rounded-2xl ${tone === "night" ? "bg-white/10 text-[var(--gold)]" : "bg-bg-2 text-teal-ink"}`}><Icon name={icon} size={22} /></span>
+      <h3 className="mt-5 text-lg font-semibold tracking-tight">{title}</h3>
+      <div className={`mt-2 text-[15px] leading-relaxed ${tone === "night" ? "text-white/70" : "text-ink-2"}`}>{text}</div>
+      {href && <span className="mt-5 inline-flex items-center gap-1.5 text-sm font-semibold">Open <Icon name="arrow" size={16} className="transition group-hover:translate-x-1" /></span>}
+    </>
+  );
+  const cls = `reveal group block h-full p-6 transition duration-300 ${tone === "night" ? "rounded-[var(--radius)] bg-night text-white shadow-[var(--shadow)]" : "card hover:-translate-y-1"}`;
+  return href ? <Link href={href} className={cls}>{inner}</Link> : <div className={cls}>{inner}</div>;
+}
+
+export function Checklist({ items }: { items: string[] }) {
+  return (
+    <ul className="space-y-3">
+      {items.map((t) => (
+        <li key={t} className="flex gap-3 text-[15px] leading-relaxed">
+          <span className="mt-0.5 grid size-6 shrink-0 place-items-center rounded-full bg-[color-mix(in_oklch,var(--teal)_16%,transparent)] text-teal-ink"><Icon name="check" size={14} strokeWidth={2.4} /></span>
+          <span>{t}</span>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+export function Faq({ items = allFaqs }: { items?: { q: string; a: string }[] }) {
+  return (
+    <div className="divide-y divide-line overflow-hidden rounded-[var(--radius)] border border-line bg-card">
+      {items.map((f) => (
+        <details key={f.q} className="group px-6 py-5">
+          <summary className="flex items-center justify-between gap-6 text-[17px] font-semibold">
+            {f.q}
+            <span className="faq-plus grid size-8 shrink-0 place-items-center rounded-full bg-bg-2 text-xl font-light transition-transform duration-300">+</span>
+          </summary>
+          <p className="mt-3 max-w-3xl text-[15px] leading-relaxed text-ink-2">{f.a}</p>
+        </details>
+      ))}
+    </div>
+  );
+}
+
+export function CtaBand({ title = "Ready when you are.", text = "Tell us where you want to go. An advisor replies with a clear plan and a written price." }: { title?: string; text?: string }) {
+  return (
+    <section className="mx-auto max-w-6xl px-5 pt-24">
+      <div className="reveal relative overflow-hidden rounded-[36px] bg-night px-6 py-14 text-white dark:border dark:border-line sm:px-14">
+        <div aria-hidden className="absolute -right-24 -top-24 size-80 rounded-full bg-[var(--gold)] opacity-25 blur-3xl" />
+        <div aria-hidden className="absolute -bottom-32 left-10 size-80 rounded-full bg-[var(--teal)] opacity-25 blur-3xl" />
+        <div className="relative max-w-2xl">
+          <h2 className="text-balance text-3xl font-semibold tracking-[-0.03em] sm:text-5xl">{title}</h2>
+          <p className="mt-4 text-lg text-white/75">{text}</p>
+          <div className="mt-8 flex flex-wrap gap-3">
+            <Link href="/plan" className="btn btn-gold">Plan my journey <Icon name="arrow" size={18} /></Link>
+            <Link href="/contact" className="btn bg-white/12 text-white hover:bg-white/20">Visit or call us</Link>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}

@@ -1,0 +1,10 @@
+{
+  "name": "KIMO SAFARIS",
+  "short_name": "KIMO",
+  "description": "Study, work, visit and travel — from Rwanda to the world.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#fbf8f2",
+  "theme_color": "#14213d",
+  "icons": [{ "src": "/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }]
+}
