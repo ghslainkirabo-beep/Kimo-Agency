@@ -5,12 +5,14 @@ import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Logo } from "./Logo";
 import { ThemeToggle } from "./ThemeToggle";
 import { Icon } from "./Icon";
+import { useSaved } from "@/lib/saved";
 
 const links = [
   { href: "/study", label: "Study" },
   { href: "/work", label: "Work" },
   { href: "/visas", label: "Visas" },
   { href: "/travel", label: "Travel" },
+  { href: "/tours", label: "Tours" },
   { href: "/safety", label: "Safety" },
 ];
 
@@ -28,6 +30,7 @@ export function Nav() {
   const [drop, setDrop] = useState<{ x: number; w: number } | null>(null);
   const listRef = useRef<HTMLDivElement>(null);
   const last = useRef(0);
+  const { items: saved } = useSaved();
 
   // Navbar tucks away while reading down, returns on scroll up.
   useEffect(() => {
@@ -65,6 +68,10 @@ export function Nav() {
             ))}
           </div>
           <div className="flex items-center gap-1">
+            <Link href="/saved" aria-label={`Dream Board, ${saved.length} saved`} className="relative grid size-11 place-items-center rounded-full transition active:scale-90 hover:bg-[color-mix(in_oklch,var(--ink)_8%,transparent)]">
+              <Icon name="heart" size={20} />
+              {saved.length > 0 && <span key={saved.length} className="tnum absolute right-1 top-1 grid min-w-4 place-items-center rounded-full bg-gold px-1 text-[10px] font-bold text-[var(--on-accent)]" style={{ animation: "pop .4s cubic-bezier(.3,1.8,.5,1) both" }}>{saved.length}</span>}
+            </Link>
             <ThemeToggle />
             <Link href="/plan" className="btn btn-primary">
               <span className="hidden sm:inline">Plan my journey</span><span className="sm:hidden">Plan</span>

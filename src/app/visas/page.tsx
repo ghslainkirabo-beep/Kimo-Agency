@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Icon } from "@/components/Icon";
+import { VisaFinder } from "@/components/VisaFinder";
 import { Checklist, CtaBand, Faq, Feature, PageHero, Section } from "@/components/ui";
 
 export const metadata: Metadata = { title: "Visas", description: "Tourist, business, family-visit, student and work visas — the right documents, forms and appointments." };
@@ -20,10 +21,15 @@ export default function Visas() {
   return (
     <>
       <PageHero icon="visa" eyebrow="Visas" title="The right visa, a complete file." intro="Most refusals come from missing papers, weak proof or the wrong visa type. We get those right with you — then the embassy decides.">
-        <Link href="/plan?for=visit" className="btn btn-primary">Start my visa <Icon name="arrow" size={18} /></Link>
+        <Link href="#finder" className="btn btn-primary">Find my visa <Icon name="arrow" size={18} /></Link>
+        <Link href="/plan?for=visit" className="btn btn-ghost">Start my visa</Link>
       </PageHero>
 
-      <Section eyebrow="Visa types" title="Which one do you need?">
+      <Section id="finder" eyebrow="Visa finder" title="Which visa do I need?" intro="Pick your passport, where you are going and why.">
+        <VisaFinder />
+      </Section>
+
+      <Section eyebrow="Visa types" title="Every kind of visa.">
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {types.map((x) => <Feature key={x.t} icon={x.icon} title={x.t} text={x.d} href="/plan?for=visit" />)}
         </div>

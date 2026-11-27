@@ -4,6 +4,8 @@ import { DestinationGrid } from "@/components/DestinationGrid";
 import { JourneyLine } from "@/components/JourneyLine";
 import { Icon } from "@/components/Icon";
 import { CtaBand, Faq, Feature, Section } from "@/components/ui";
+import { Reviews } from "@/components/Reviews";
+import { TrustStrip } from "@/components/TrustStrip";
 import { rwandaTrips } from "@/content/site";
 
 const promises = [
@@ -35,6 +37,8 @@ export default function Home() {
           </ul>
         </div>
       </section>
+
+      <TrustStrip />
 
       {/* Services bento */}
       <Section eyebrow="One place for the whole journey" title="Everything between here and there." intro="From the first question to the day you land — admissions, permits, visas, tickets, stays and the safari on your way home.">
@@ -90,7 +94,7 @@ export default function Home() {
       <Section eyebrow="Explore Rwanda" title="Coming home, or visiting? See Rwanda properly." intro="Permits, transport and lodges arranged for visitors, diaspora families and groups. Prices quoted per trip.">
         <div className="-mx-5 flex snap-x snap-mandatory gap-4 overflow-x-auto px-5 pb-2 [scrollbar-width:none]">
           {rwandaTrips.map((t, i) => (
-            <Link key={t.name} href="/travel#rwanda" className="card reveal group w-[78%] shrink-0 snap-start overflow-hidden sm:w-[340px]" style={{ transitionDelay: `${i * 70}ms` }}>
+            <Link key={t.name} href="/tours" className="card reveal group w-[78%] shrink-0 snap-start overflow-hidden sm:w-[340px]" style={{ transitionDelay: `${i * 70}ms` }}>
               <div className="relative h-40 overflow-hidden" style={{ background: `linear-gradient(160deg, #D9C9B2 0%, #6B7F5B 70%, #2E3A2F 100%)` }}>
                 <svg viewBox="0 0 320 160" className="absolute inset-0 size-full" preserveAspectRatio="none" aria-hidden>
                   <circle cx={240 - i * 30} cy="48" r="20" fill="#C96F4F" opacity=".95" />
@@ -107,6 +111,10 @@ export default function Home() {
             </Link>
           ))}
         </div>
+      </Section>
+
+      <Section eyebrow="Reviews" title="From the people we helped." intro="Every review comes from a real client and is checked by our team before it appears.">
+        <Reviews />
       </Section>
 
       {/* FAQ */}

@@ -1,0 +1,99 @@
+"use client";
+import { useEffect, useState } from "react";
+import { Field, inputCls } from "./forms";
+import { Icon } from "./Icon";
+
+type Review = { id: number; name: string; country: string | null; service: string; rating: number; body: string; created_at: string };
+const services = [["study", "Study abroad"], ["work", "Work abroad"], ["visa", "Visa"], ["flight", "Flights"], ["tour", "Tour / safari"], ["other", "Other"]] as const;
+
+function Stars({ n, size = 16 }: { n: number; size?: number }) {
+  return <span className="flex text-gold" aria-label={`${n} out of 5`}>{[1, 2, 3, 4, 5].map((i) => (
+    <svg key={i} width={size} height={size} viewBox="0 0 24 24" aria-hidden><path d="m12 3 2.8 5.8 6.2.9-4.5 4.4 1 6.2L12 17.4 6.5 20.3l1-6.2L3 9.7l6.2-.9z" fill={i <= n ? "currentColor" : "none"} stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round" /></svg>
+  ))}</span>;
+}
+
+/** Real reviews only: submitted by clients, shown after staff approve them. */
+export function Reviews() {
+  const [list, setList] = useState<Review[] | null>(null);
+  const [open, setOpen] = useState(false);
+  useEffect(() => { fetch("/api/reviews").then((r) => r.json()).then((j) => setList(j.reviews ?? [])).catch(() => setList([])); }, []);
+
+  return (
+    <div>
+      {list === null ? <div className="card h-40 animate-pulse" /> : list.length === 0 ? (
+        <div className="card flex flex-col items-start gap-4 p-7 sm:flex-row sm:items-center sm:justify-between">
+          <div>
+            <p className="text-xl font-semibold tracking-tight">Our first stories are being written.</p>
+            <p className="mt-1 text-ink-2">We only show reviews from real clients, checked by our team. Travelled with us? Be one of the first.</p>
+          </div>
+          <button onClick={() => setOpen(true)} className="btn btn-primary shrink-0">Write a review</button>
+        </div>
+      ) : (
+        <>
+          <div className="-mx-5 flex snap-x gap-4 overflow-x-auto px-5 pb-2 [scrollbar-width:none]">
+            {list.map((r) => (
+              <figure key={r.id} className="card w-[84%] shrink-0 snap-start p-6 sm:w-[360px]">
+                <Stars n={r.rating} />
+                <blockquote className="mt-3 text-[15px] leading-relaxed">“{r.body}”</blockquote>
+                <figcaption className="mt-4 text-sm"><span className="font-semibold">{r.name}</span>{r.country && <span className="text-ink-3"> · {r.country}</span>}
+                  <span className="chip ml-2 !text-[11px]">{services.find((s) => s[0] === r.service)?.[1]}</span></figcaption>
+              </figure>
+            ))}
+          </div>
+          <button onClick={() => setOpen(true)} className="btn btn-ghost mt-5">Write a review</button>
+        </>
+      )}
+      {open && <ReviewForm onClose={() => setOpen(false)} />}
+    </div>
+  );
+}
+
+function ReviewForm({ onClose }: { onClose: () => void }) {
+  const [name, setName] = useState(""); const [country, setCountry] = useState(""); const [service, setService] = useState("");
+  const [rating, setRating] = useState(0); const [body, setBody] = useState(""); const [phone, setPhone] = useState("");
+  const [consent, setConsent] = useState(false); const [hp, setHp] = useState("");
+  const [state, setState] = useState<"idle" | "sending" | "done" | "error">("idle"); const [err, setErr] = useState("");
+  const ok = name.trim() && service && rating && body.trim().length >= 20 && consent;
+  const send = async () => {
+    setState("sending");
+    const r = await fetch("/api/reviews", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ name, country, service, rating, body, phone, consent, website: hp }) }).catch(() => null);
+    const j = r ? await r.json().catch(() => ({})) : {};
+    if (r?.ok) { setState("done"); navigator.vibrate?.([12, 60, 12]); } else { setErr(j.error ?? "You seem to be offline."); setState("error"); navigator.vibrate?.([20, 40, 20, 40, 20]); }
+  };
+  return (
+    <div role="dialog" aria-modal="true" aria-label="Write a review" className="fixed inset-0 z-[70] grid place-items-end bg-black/40 p-3 backdrop-blur-sm sm:place-items-center" onClick={onClose}>
+      <div className="card max-h-[92dvh] w-full max-w-lg overflow-y-auto p-6" onClick={(e) => e.stopPropagation()} style={{ animation: "pop .45s cubic-bezier(.3,1.3,.5,1) both" }}>
+        {state === "done" ? (
+          <div className="py-6 text-center">
+            <span className="mx-auto grid size-14 place-items-center rounded-full bg-teal text-white"><Icon name="check" size={26} strokeWidth={2.6} /></span>
+            <p className="mt-4 text-xl font-semibold">Thank you!</p><p className="mt-1 text-ink-2">Our team checks every review before it appears.</p>
+            <button onClick={onClose} className="btn btn-primary mt-6">Close</button>
+          </div>
+        ) : (
+          <div className="space-y-4">
+            <div className="flex items-center justify-between"><p className="text-xl font-semibold">Your experience</p>
+              <button onClick={onClose} aria-label="Close" className="grid size-10 place-items-center rounded-full hover:bg-bg-2"><Icon name="x" /></button></div>
+            <div>
+              <span className="text-sm font-medium">Rating</span>
+              <div className="mt-1.5 flex gap-1">{[1, 2, 3, 4, 5].map((i) => (
+                <button key={i} type="button" aria-label={`${i} star${i > 1 ? "s" : ""}`} onClick={() => { setRating(i); navigator.vibrate?.(6); }} className="grid size-11 place-items-center rounded-xl text-gold transition active:scale-90">
+                  <svg width="28" height="28" viewBox="0 0 24 24" aria-hidden><path d="m12 3 2.8 5.8 6.2.9-4.5 4.4 1 6.2L12 17.4 6.5 20.3l1-6.2L3 9.7l6.2-.9z" fill={i <= rating ? "currentColor" : "none"} stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round" /></svg>
+                </button>))}</div>
+            </div>
+            <Field label="Service"><select className={inputCls} value={service} onChange={(e) => setService(e.target.value)}><option value="">Choose…</option>{services.map(([v, l]) => <option key={v} value={v}>{l}</option>)}</select></Field>
+            <div className="grid grid-cols-2 gap-3">
+              <Field label="Your name"><input className={inputCls} value={name} onChange={(e) => setName(e.target.value)} /></Field>
+              <Field label="Country" hint="(optional)"><input className={inputCls} value={country} onChange={(e) => setCountry(e.target.value)} /></Field>
+            </div>
+            <Field label="Your review"><textarea rows={4} className={`${inputCls} h-auto py-3`} value={body} onChange={(e) => setBody(e.target.value)} placeholder="What did we help with, and how did it go?" /></Field>
+            <Field label="Phone" hint="(optional — only so we can confirm you are a client; never shown)"><input type="tel" className={inputCls} value={phone} onChange={(e) => setPhone(e.target.value)} /></Field>
+            <input tabIndex={-1} autoComplete="off" aria-hidden className="absolute -left-[9999px]" value={hp} onChange={(e) => setHp(e.target.value)} name="website" />
+            <label className="flex items-start gap-3 rounded-2xl bg-bg-2 p-4 text-sm"><input type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)} className="mt-0.5 size-5 accent-[var(--teal)]" />I agree that my name, country and review may be published on this website.</label>
+            {state === "error" && <p role="alert" className="shake rounded-2xl bg-[#C2412D14] p-3 text-sm font-semibold">{err}</p>}
+            <button disabled={!ok || state === "sending"} onClick={send} className="btn btn-primary w-full disabled:opacity-40">{state === "sending" ? "Sending…" : "Send review"}</button>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}

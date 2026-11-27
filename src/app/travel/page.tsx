@@ -30,8 +30,16 @@ export default function Travel() {
 
       <Section id="rwanda" eyebrow="Explore Rwanda" title="The land of a thousand hills.">
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {rwandaTrips.map((t) => <Feature key={t.name} icon="leaf" title={t.name} text={<><span className="font-medium text-ink">{t.place} · {t.days}</span><br />{t.note}</>} href={`/plan?for=travel`} />)}
+          {rwandaTrips.map((t) => <Feature key={t.name} icon="leaf" title={t.name} text={<><span className="font-medium text-ink">{t.place} · {t.days}</span><br />{t.note}</>} href="/tours" />)}
           <Feature tone="night" icon="spark" title="Made for you" text="Mix them, add Kigali, or plan for a diaspora family visit. Tell us who is coming." href="/plan?for=travel" />
+        </div>
+      </Section>
+
+      <Section id="business" eyebrow="For companies" title="Business travel, handled." intro="For companies, NGOs and institutions in Rwanda: one contact for every trip your team takes.">
+        <div className="grid gap-4 sm:grid-cols-3">
+          <Feature icon="plane" title="Tickets & changes" text="Fares compared, bookings, date changes and refunds handled for your staff." />
+          <Feature icon="visa" title="Visas for missions" text="Business visas and invitation letters for conferences and field missions." />
+          <Feature icon="users" title="Events & groups" text="Delegations, conferences and incentive trips — flights, rooms and transfers together." href="/contact" />
         </div>
       </Section>
 

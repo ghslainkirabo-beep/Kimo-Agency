@@ -10,9 +10,9 @@ export function ToAdd({ label = "To add" }: { label?: string }) {
 
 const cols = [
   { title: "Go abroad", links: [["Study abroad", "/study"], ["Work abroad", "/work"], ["Visas", "/visas"], ["Live abroad", "/plan?for=live"]] },
-  { title: "Travel", links: [["Flights", "/travel#flights"], ["Hotels & stays", "/travel#stays"], ["Rwanda safaris", "/travel#rwanda"], ["Insurance & transfers", "/travel#extras"]] },
+  { title: "Travel", links: [["Flights", "/travel#flights"], ["Hotels & stays", "/travel#stays"], ["Tours & safaris", "/tours"], ["Insurance & transfers", "/travel#extras"]] },
   { title: "Rwanda", links: [["Study in Rwanda", "/study#rwanda"], ["Work in Rwanda", "/work#rwanda"], ["Visit Rwanda", "/travel#rwanda"]] },
-  { title: "Trust", links: [["Real offer or scam?", "/safety"], ["Privacy", "/privacy"], ["Contact", "/contact"]] },
+  { title: "Trust", links: [["Visa finder", "/visas#finder"], ["Real offer or scam?", "/safety"], ["My Dream Board", "/saved"], ["Privacy", "/privacy"], ["Contact", "/contact"]] },
 ];
 
 export function Footer() {

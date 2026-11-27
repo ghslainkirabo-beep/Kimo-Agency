@@ -22,6 +22,12 @@ export const company = {
   licence: null as string | null,
 };
 
+// Licences, accreditations and memberships — shown only once real (e.g. RDB, RTTA, IATA).
+export const memberships: { name: string; detail: string }[] = [];
+
+// Current offers — shown on the home page only when there is at least one.
+export const offers: { title: string; text: string; until?: string; href: string }[] = [];
+
 // Social accounts. A null link shows the logo greyed out, not clickable ("Soon").
 export const socials: { id: "whatsapp" | "instagram" | "tiktok" | "linkedin"; label: string; href: string | null }[] = [
   { id: "whatsapp", label: "WhatsApp Channel", href: null },

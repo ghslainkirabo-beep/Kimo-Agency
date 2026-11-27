@@ -22,6 +22,7 @@ export default function Study() {
           <Feature icon="spark" title="Scholarship search" text="Scholarships and bursaries you actually qualify for, and how to apply in time." />
           <Feature icon="visa" title="Student visa file" text="The embassy checklist for your country, proof of funds guidance and the appointment." />
           <Feature icon="hotel" title="Housing & arrival" text="Student housing options, airport pickup and your first-week checklist." />
+          <Feature icon="doc" title="Exam preparation & booking" text="IELTS, TOEFL, DELF, Duolingo English Test, SAT: which one your school accepts, booking the date and practice materials." />
           <Feature icon="users" title="Parents in the loop" text="Families can follow the progress and payments with the student's permission." />
         </div>
       </Section>
