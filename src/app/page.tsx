@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { BoardingPass } from "@/components/BoardingPass";
 import { DestinationGrid } from "@/components/DestinationGrid";
@@ -13,6 +14,9 @@ const promises = [
   { icon: "shield", text: "Every job & school offer checked" },
   { icon: "clock", text: "Each step tracked, nothing hidden" },
 ];
+
+
+export const metadata: Metadata = { alternates: { canonical: "/" } };
 
 export default function Home() {
   return (

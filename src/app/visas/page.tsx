@@ -4,7 +4,8 @@ import { Icon } from "@/components/Icon";
 import { VisaFinder } from "@/components/VisaFinder";
 import { Checklist, CtaBand, Faq, Feature, PageHero, Section } from "@/components/ui";
 
-export const metadata: Metadata = { title: "Visas", description: "Tourist, business, family-visit, student and work visas — the right documents, forms and appointments." };
+export const metadata: Metadata = {
+  alternates: { canonical: "/visas" }, title: "Visas", description: "Tourist, business, family-visit, student and work visas — the right documents, forms and appointments." };
 
 const types = [
   { icon: "plane", t: "Tourist visa", d: "Holidays, events and sightseeing — including Schengen (Europe), UK, USA, Canada, UAE and more." },

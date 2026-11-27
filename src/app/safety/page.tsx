@@ -3,7 +3,8 @@ import { ContactForm } from "@/components/ContactForm";
 import { ScamCheck } from "@/components/ScamCheck";
 import { Checklist, PageHero, Section } from "@/components/ui";
 
-export const metadata: Metadata = { title: "Real offer or scam?", description: "Check any job, school or visa offer in one minute. Free, private, no sign-up." };
+export const metadata: Metadata = {
+  alternates: { canonical: "/safety" }, title: "Real offer or scam?", description: "Check any job, school or visa offer in one minute. Free, private, no sign-up." };
 
 export default function Safety() {
   return (

@@ -25,11 +25,11 @@ export function DestinationGrid({ only }: { only?: Purpose }) {
       )}
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
         {shown.map((d) => (
-          <Link key={d.code} href={`/plan?to=${d.code}${only ? `&for=${only}` : ""}`}
-            className="card group relative overflow-hidden p-4 transition duration-300 hover:-translate-y-1 sm:p-5">
+          <div key={d.code} className="card group relative overflow-hidden p-4 transition duration-300 hover:-translate-y-1 sm:p-5">
+            <Link href={`/plan?to=${d.code}${only ? `&for=${only}` : ""}`} className="absolute inset-0 z-0" aria-label={`Plan a trip to ${d.country}`} />
             <div className="flex items-start justify-between">
               <span className={`fi fi-${d.code} !h-7 !w-10 rounded-md shadow-sm`} />
-              <SaveButton item={{ kind: "place", id: d.code }} label={d.country} className="-mr-1 -mt-1 !size-9" />
+              <SaveButton item={{ kind: "place", id: d.code }} label={d.country} className="relative z-10 -mr-1 -mt-1 !size-9" />
             </div>
             <p className="mt-3 font-semibold leading-tight">{d.country} <span className="tnum text-xs font-semibold text-ink-3">{d.iata}</span></p>
             <p className="text-sm text-ink-3">{d.city}</p>
@@ -39,7 +39,7 @@ export function DestinationGrid({ only }: { only?: Purpose }) {
               <span className="chip !px-2 !py-0.5 !text-[11px]">{d.currency}</span>
               {d.for.slice(0, 2).map((p) => <span key={p} className="chip !px-2 !py-0.5 !text-[11px] capitalize">{p}</span>)}
             </div>
-          </Link>
+          </div>
         ))}
       </div>
     </div>

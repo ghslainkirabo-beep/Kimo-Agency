@@ -15,7 +15,7 @@ export function generateStaticParams() {
 export async function generateMetadata({ params }: PageProps<"/tours/[slug]">): Promise<Metadata> {
   const { slug } = await params;
   const t = tours.find((x) => x.slug === slug);
-  return t ? { title: t.name, description: t.summary } : {};
+  return t ? { title: t.name, description: t.summary, alternates: { canonical: `/tours/${t.slug}` } } : {};
 }
 
 export default async function TourPage({ params }: PageProps<"/tours/[slug]">) {

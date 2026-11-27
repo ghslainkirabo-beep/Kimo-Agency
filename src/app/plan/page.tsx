@@ -2,7 +2,8 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import { PlanForm } from "@/components/PlanForm";
 
-export const metadata: Metadata = { title: "Plan my journey", description: "Tell us where and why. An advisor replies with a clear plan and a written price." };
+export const metadata: Metadata = {
+  alternates: { canonical: "/plan" }, title: "Plan my journey", description: "Tell us where and why. An advisor replies with a clear plan and a written price." };
 
 export default function Plan() {
   return (

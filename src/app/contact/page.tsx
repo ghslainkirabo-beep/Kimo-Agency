@@ -6,7 +6,8 @@ import { PageHero } from "@/components/ui";
 import { Socials } from "@/components/Socials";
 import { company } from "@/content/site";
 
-export const metadata: Metadata = { title: "Contact", description: "Visit our office in Kigali, call, WhatsApp or write to KIMO Travel Agency." };
+export const metadata: Metadata = {
+  alternates: { canonical: "/contact" }, title: "Contact", description: "Visit our office in Kigali, call, WhatsApp or write to KIMO Travel Agency." };
 
 export default function Contact() {
   const rows = [

@@ -54,7 +54,7 @@ export function Nav() {
     <>
       <header className={`fixed inset-x-0 top-0 z-50 px-3 pt-3 transition-transform duration-500 ease-[cubic-bezier(.2,.8,.2,1)] sm:px-5 ${hidden ? "-translate-y-[120%]" : ""}`}>
         <nav aria-label="Main" className="glass mx-auto flex h-16 max-w-6xl items-center justify-between gap-3 rounded-full pl-4 pr-2">
-          <Link href="/" aria-label="KIMO Travel Agency home" className="shrink-0"><Logo /></Link>
+          <Link href="/" className="shrink-0"><Logo /><span className="sr-only"> — home</span></Link>
           <div ref={listRef} className="relative hidden items-center md:flex">
             {drop && (
               <span aria-hidden className="absolute top-1/2 h-10 -translate-y-1/2 rounded-full bg-[color-mix(in_oklch,var(--ink)_8%,transparent)] shadow-[inset_0_1px_0_var(--glass-rim)] transition-all duration-500 ease-[cubic-bezier(.3,1.4,.5,1)]"
@@ -86,7 +86,7 @@ export function Nav() {
           const on = t.href === "/" ? path === "/" : path.startsWith(t.href);
           return (
             <Link key={t.href} href={t.href} aria-current={on ? "page" : undefined}
-              className={`flex min-w-14 flex-col items-center gap-0.5 rounded-2xl px-2 py-1.5 text-[11px] font-medium transition active:scale-90 ${on ? "text-ink" : "text-ink-3"}`}>
+              className={`flex min-w-14 flex-col items-center gap-0.5 rounded-2xl px-2 py-1.5 text-[11px] font-medium transition active:scale-90 ${on ? "text-ink" : "text-ink-2"}`}>
               <span className={`grid h-7 w-11 place-items-center rounded-full transition ${on ? "bg-[color-mix(in_oklch,var(--sand)_70%,transparent)]" : ""}`}>
                 <Icon name={t.icon} size={21} />
               </span>

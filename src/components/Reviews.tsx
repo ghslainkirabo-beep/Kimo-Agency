@@ -14,14 +14,14 @@ function Stars({ n, size = 16 }: { n: number; size?: number }) {
 
 /** Real reviews only: submitted by clients, shown after staff approve them. */
 export function Reviews() {
-  const [list, setList] = useState<Review[] | null>(null);
+  const [list, setList] = useState<Review[]>([]);
   const [open, setOpen] = useState(false);
-  useEffect(() => { fetch("/api/reviews").then((r) => r.json()).then((j) => setList(j.reviews ?? [])).catch(() => setList([])); }, []);
+  useEffect(() => { fetch("/api/reviews").then((r) => r.json()).then((j) => { if (j.reviews?.length) setList(j.reviews); }).catch(() => {}); }, []);
 
   return (
     <div>
-      {list === null ? <div className="card h-40 animate-pulse" /> : list.length === 0 ? (
-        <div className="card flex flex-col items-start gap-4 p-7 sm:flex-row sm:items-center sm:justify-between">
+      {list.length === 0 ? (
+        <div className="card flex min-h-56 flex-col items-start justify-center gap-4 p-7 sm:min-h-32 sm:flex-row sm:items-center sm:justify-between">
           <div>
             <p className="text-xl font-semibold tracking-tight">Our first stories are being written.</p>
             <p className="mt-1 text-ink-2">We only show reviews from real clients, checked by our team. Travelled with us? Be one of the first.</p>

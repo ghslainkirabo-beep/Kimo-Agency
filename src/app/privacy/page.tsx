@@ -2,7 +2,8 @@ import type { Metadata } from "next";
 import { PageHero } from "@/components/ui";
 import { company } from "@/content/site";
 
-export const metadata: Metadata = { title: "Privacy notice" };
+export const metadata: Metadata = {
+  alternates: { canonical: "/privacy" }, title: "Privacy notice" };
 
 const parts: [string, string][] = [
   ["Who we are", "KIMO Travel Agency, Kigali, Rwanda, is responsible for the personal data you give us on this website. We follow Rwanda's Law Nº 058/2021 on the protection of personal data and privacy."],

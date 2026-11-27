@@ -2,7 +2,8 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import { TourCompare } from "@/components/TourCompare";
 
-export const metadata: Metadata = { title: "Compare tours" };
+export const metadata: Metadata = {
+  alternates: { canonical: "/tours/compare" }, title: "Compare tours" };
 
 export default function Compare() {
   return (

@@ -5,7 +5,8 @@ import { Icon } from "@/components/Icon";
 import { Checklist, CtaBand, Feature, PageHero, Section } from "@/components/ui";
 import { company } from "@/content/site";
 
-export const metadata: Metadata = { title: "Work abroad & in Rwanda", description: "Work permits, checked job offers, CV and interview preparation — and a contract you understand before you travel." };
+export const metadata: Metadata = {
+  alternates: { canonical: "/work" }, title: "Work abroad & in Rwanda", description: "Work permits, checked job offers, CV and interview preparation — and a contract you understand before you travel." };
 
 export default function Work() {
   return (

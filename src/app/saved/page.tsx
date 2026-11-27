@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import { SavedBoard } from "@/components/SavedBoard";
 
-export const metadata: Metadata = { title: "My Dream Board" };
+export const metadata: Metadata = {
+  alternates: { canonical: "/saved" }, title: "My Dream Board" };
 
 export default function Saved() {
   return (

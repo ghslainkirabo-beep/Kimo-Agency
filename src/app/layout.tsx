@@ -13,7 +13,6 @@ const geistMono = Geist_Mono({ variable: "--font-geist-mono", subsets: ["latin"]
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
-  alternates: { canonical: "/" },
   title: { default: "KIMO Travel Agency — Study, work, visit & travel from Rwanda", template: "%s · KIMO Travel Agency" },
   description:
     "Study abroad, work permits, visas, flights, hotels and Rwanda safaris — planned with you in Kigali, priced in writing, tracked step by step.",

@@ -127,7 +127,8 @@ body {
   display: inline-flex; align-items: center; gap: .35rem; padding: .2rem .6rem; border-radius: 999px; white-space: nowrap;
   font-size: .75rem; font-weight: 600; background: color-mix(in oklch, var(--ink) 6%, transparent); color: var(--ink-2);
 }
-.chip-todo { background: color-mix(in oklch, var(--sand) 55%, transparent); color: var(--gold-ink); }
+.chip-todo { background: color-mix(in oklch, var(--sand) 55%, transparent); color: #7E3A21; }
+[data-theme="dark"] .chip-todo { color: var(--gold-ink); }
 
 }
 

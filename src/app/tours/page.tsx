@@ -2,7 +2,8 @@ import type { Metadata } from "next";
 import { TourCatalog } from "@/components/TourCatalog";
 import { CtaBand, PageHero, Section } from "@/components/ui";
 
-export const metadata: Metadata = { title: "Tours & safaris", description: "Gorilla trekking, Akagera Big Five, Nyungwe chimps, Lake Kivu and multi-country safaris — day-by-day plans with a written quote." };
+export const metadata: Metadata = {
+  alternates: { canonical: "/tours" }, title: "Tours & safaris", description: "Gorilla trekking, Akagera Big Five, Nyungwe chimps, Lake Kivu and multi-country safaris — day-by-day plans with a written quote." };
 
 export default function Tours() {
   return (
