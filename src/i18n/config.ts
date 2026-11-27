@@ -1,7 +1,6 @@
-// Languages. English is the source; French and Kinyarwanda are phrasebooks keyed by the English text.
+// Languages. English is the source; French and Kinyarwanda are phrasebooks keyed by the English text
+// (loaded on the server in books.ts; each visitor is sent only their own language).
 // Anything not yet translated falls back to English, so a missing line never breaks a page.
-import fr from "./fr";
-import rw from "./rw";
 
 export const locales = ["en", "fr", "rw"] as const;
 export type Locale = (typeof locales)[number];
@@ -9,12 +8,12 @@ export const otherLocales = ["fr", "rw"] as const;
 export const localeNames: Record<Locale, string> = { en: "English", fr: "Français", rw: "Kinyarwanda" };
 export const htmlLang: Record<Locale, string> = { en: "en", fr: "fr", rw: "rw" };
 
-const books: Record<Locale, Record<string, string>> = { en: {}, fr, rw };
-
 /** Translate one English sentence. `{n}`-style holes are filled from `vars`. */
-export function tr(lang: Locale, s: string, vars?: Record<string, string | number>) {
+export type Book = Record<string, string>;
+
+export function translate(book: Book, s: string, vars?: Record<string, string | number>) {
   const clean = s.replace(/\s+/g, " ").trim();
-  let out = books[lang][clean] ?? clean;
+  let out = book[clean] ?? clean;
   if (vars) for (const [k, v] of Object.entries(vars)) out = out.replaceAll(`{${k}}`, String(v));
   // Keep the original surrounding spaces of JSX text.
   const lead = /^\s/.test(s) ? " " : "", trail = /\s$/.test(s) ? " " : "";

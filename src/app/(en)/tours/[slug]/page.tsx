@@ -10,6 +10,8 @@ import { TourRequest } from "@/components/TourRequest";
 import { Reviews } from "@/components/Reviews";
 import { Checklist } from "@/components/ui";
 import { tours } from "@/content/tours";
+import { isLocale } from "@/i18n/config";
+import { ldJson, tourPage } from "@/lib/schema";
 
 export function generateStaticParams() {
   return tours.map((t) => ({ slug: t.slug }));
@@ -22,12 +24,14 @@ export async function generateMetadata({ params }: PageProps<"/tours/[slug]">): 
 }
 
 export default async function TourPage({ params }: PageProps<"/tours/[slug]">) {
-  const { slug } = await params;
+  const { slug, lang: l } = (await params) as { slug: string; lang?: string };
+  const lang = l && isLocale(l) ? l : "en";
   const i = tours.findIndex((x) => x.slug === slug);
   if (i < 0) notFound();
   const t = tours[i];
   return (
     <>
+      <script type="application/ld+json" dangerouslySetInnerHTML={ldJson(tourPage(t, lang))} />
       <div className="relative h-[46vh] min-h-80 overflow-hidden">
         <TourArt colors={t.art} seed={i} className="absolute inset-0 size-full" />
         <div className="absolute inset-0 bg-gradient-to-t from-[var(--bg)] via-transparent to-transparent" />

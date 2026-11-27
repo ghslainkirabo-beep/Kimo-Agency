@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { SITE_URL } from "@/content/site";
-import { localePath, tr, type Locale } from "./config";
+import { localePath, type Locale } from "./config";
+import { tr } from "./books";
 
 /** Same page metadata, in another language, with hreflang links between the three versions. */
 export function localizeMeta(m: Metadata, lang: Locale, path: string): Metadata {

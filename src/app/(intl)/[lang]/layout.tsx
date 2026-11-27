@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Shell, baseMetadata } from "../../shell";
-import { isLocale, otherLocales, tr } from "@/i18n/config";
+import { isLocale, otherLocales } from "@/i18n/config";
+import { tr } from "@/i18n/books";
 
 export { viewport } from "../../shell";
 export const dynamicParams = false;

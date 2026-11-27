@@ -1,4 +1,6 @@
 import { languages } from "@/i18n/meta";
+import type { Locale } from "@/i18n/config";
+import { faqPage, ldJson } from "@/lib/schema";
 import type { Metadata } from "next";
 import { Link, T } from "@/i18n/client";
 import { BoardingPass } from "@/components/BoardingPass";
@@ -20,9 +22,10 @@ const promises = [
 
 export const metadata: Metadata = { alternates: { canonical: "/", languages: languages("/") } };
 
-export default function Home() {
+export function HomeView({ lang }: { lang: Locale }) {
   return (
     <>
+      <script type="application/ld+json" dangerouslySetInnerHTML={ldJson(faqPage(lang))} />
       {/* Hero */}
       <section className="sky relative overflow-hidden pb-10 pt-32 sm:pt-40">
         <div className="mx-auto max-w-6xl px-5">
@@ -129,4 +132,8 @@ export default function Home() {
       <CtaBand />
     </>
   );
+}
+
+export default function Home() {
+  return <HomeView lang="en" />;
 }

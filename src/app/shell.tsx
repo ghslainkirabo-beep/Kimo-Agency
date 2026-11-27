@@ -5,6 +5,8 @@ import "./globals.css";
 import type { ReactNode } from "react";
 import { LangProvider, T } from "@/i18n/client";
 import { htmlLang, type Locale } from "@/i18n/config";
+import { books } from "@/i18n/books";
+import { ldJson, organization } from "@/lib/schema";
 import { Nav } from "@/components/Nav";
 import { Footer } from "@/components/Footer";
 import { ChatButton } from "@/components/ChatButton";
@@ -45,7 +47,8 @@ export function Shell({ lang, children }: { lang: Locale; children: ReactNode })
         <script dangerouslySetInnerHTML={{ __html: boot }} />
       </head>
       <body className="min-h-dvh">
-        <LangProvider lang={lang}>
+        <script type="application/ld+json" dangerouslySetInnerHTML={ldJson(organization(lang))} />
+        <LangProvider lang={lang} book={books[lang]}>
         <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[60] focus:rounded-full focus:bg-ink focus:px-4 focus:py-2 focus:text-bg"><T>Skip to content</T></a>
         <Nav />
         <main id="main">{children}</main>
