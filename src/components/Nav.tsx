@@ -6,6 +6,7 @@ import { Logo } from "./Logo";
 import { ThemeToggle } from "./ThemeToggle";
 import { Icon } from "./Icon";
 import { useSaved } from "@/lib/saved";
+import { openSearch } from "./SearchPalette";
 
 const links = [
   { href: "/study", label: "Study" },
@@ -68,6 +69,11 @@ export function Nav() {
             ))}
           </div>
           <div className="flex items-center gap-1">
+            <button onClick={openSearch} aria-label="Search everywhere"
+              className="grid size-11 place-items-center rounded-full transition active:scale-90 hover:bg-[color-mix(in_oklch,var(--ink)_8%,transparent)] xl:flex xl:h-10 xl:w-auto xl:gap-2 xl:bg-bg-2 xl:px-3.5 xl:text-sm xl:text-ink-3">
+              <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden><circle cx="11" cy="11" r="6.5" /><path d="m20 20-4.2-4.2" /></svg>
+              <span className="hidden xl:inline">Search</span><kbd className="hidden rounded border border-line px-1 text-[11px] xl:inline">⌘K</kbd>
+            </button>
             <Link href="/saved" aria-label={`Dream Board, ${saved.length} saved`} className="relative grid size-11 place-items-center rounded-full transition active:scale-90 hover:bg-[color-mix(in_oklch,var(--ink)_8%,transparent)]">
               <Icon name="heart" size={20} />
               {saved.length > 0 && <span key={saved.length} className="tnum absolute right-1 top-1 grid min-w-4 place-items-center rounded-full bg-gold px-1 text-[10px] font-bold text-[var(--on-accent)]" style={{ animation: "pop .4s cubic-bezier(.3,1.8,.5,1) both" }}>{saved.length}</span>}

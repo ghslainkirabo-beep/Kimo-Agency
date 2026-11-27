@@ -5,6 +5,7 @@ import { DestinationGrid } from "@/components/DestinationGrid";
 import { JourneyLine } from "@/components/JourneyLine";
 import { Icon } from "@/components/Icon";
 import { CtaBand, Faq, Feature, Section } from "@/components/ui";
+import { FeaturedSlider } from "@/components/FeaturedSlider";
 import { Reviews } from "@/components/Reviews";
 import { TrustStrip } from "@/components/TrustStrip";
 import { rwandaTrips } from "@/content/site";
@@ -43,6 +44,7 @@ export default function Home() {
       </section>
 
       <TrustStrip />
+      <FeaturedSlider />
 
       {/* Services bento */}
       <Section eyebrow="One place for the whole journey" title="Everything between here and there." intro="From the first question to the day you land — admissions, permits, visas, tickets, stays and the safari on your way home.">

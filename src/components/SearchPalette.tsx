@@ -1,0 +1,119 @@
+"use client";
+import { useRouter } from "next/navigation";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { destinations } from "@/content/site";
+import { tours } from "@/content/tours";
+import { visaInfo } from "@/content/visas";
+import { Icon } from "./Icon";
+
+type Hit = { group: string; title: string; sub: string; href: string; icon?: string; flag?: string; keys: string };
+
+const pages: Hit[] = [
+  ["Home", "/", "home", "start kigali boarding pass"],
+  ["Study abroad", "/study", "study", "university school scholarship student visa ielts toefl exam"],
+  ["Study in Rwanda", "/study#rwanda", "study", "rwanda university student permit"],
+  ["Work abroad", "/work", "work", "job permit employer contract cv interview"],
+  ["Work in Rwanda", "/work#rwanda", "work", "rwanda work permit employers hiring"],
+  ["Visa finder", "/visas#finder", "visa", "which visa do i need passport check"],
+  ["Visas", "/visas", "visa", "tourist business family schengen embassy documents"],
+  ["Flights", "/travel#flights", "plane", "flight ticket fare airline book cheap"],
+  ["Hotels & stays", "/travel#stays", "hotel", "hotel apartment accommodation stay"],
+  ["Business travel", "/travel#business", "work", "company corporate ngo mission conference"],
+  ["Insurance, car hire & transfers", "/travel#extras", "car", "insurance car hire airport transfer pickup"],
+  ["Tours & safaris", "/tours", "leaf", "safari gorilla tour trip package"],
+  ["Real offer or scam?", "/safety", "shield", "scam fake recruiter fraud check report"],
+  ["Plan my journey", "/plan", "spark", "start plan apply enquiry"],
+  ["My Dream Board", "/saved", "heart", "saved wishlist favourites"],
+  ["Contact", "/contact", "chat", "phone whatsapp email address office remera"],
+  ["Privacy", "/privacy", "doc", "data protection delete my data"],
+].map(([title, href, icon, k]) => ({ group: "Pages", title, sub: href, href, icon, keys: `${title} ${k}`.toLowerCase() }));
+
+const index: Hit[] = [
+  ...pages,
+  ...tours.map((t) => ({ group: "Tours", title: t.name, sub: `${t.days} day${t.days > 1 ? "s" : ""} · ${t.style.join(" · ")}`, href: `/tours/${t.slug}`, flag: t.countries[0], keys: `${t.name} ${t.summary} ${t.style.join(" ")} ${t.start} ${t.end}`.toLowerCase() })),
+  ...visaInfo.map((v) => ({ group: "Visas", title: `Visa for ${v.country}`, sub: v.visit, href: `/visas?to=${v.code}#finder`, flag: v.code, keys: `${v.country} visa ${v.zone ?? ""} ${v.visit} ${v.study} ${v.work}`.toLowerCase() })),
+  ...destinations.map((d) => ({ group: "Destinations", title: d.country, sub: `${d.city} · ${d.currency} · ${d.language}`, href: `/plan?to=${d.code}`, flag: d.code, keys: `${d.country} ${d.city} ${d.iata} ${d.currency} ${d.language} ${d.for.join(" ")}`.toLowerCase() })),
+];
+
+function score(h: Hit, q: string) {
+  const t = h.title.toLowerCase();
+  if (t === q) return 100;
+  if (t.startsWith(q)) return 80;
+  if (t.split(/\s+/).some((w) => w.startsWith(q))) return 60;
+  const words = q.split(/\s+/).filter(Boolean);
+  return words.every((w) => h.keys.includes(w)) ? 30 + (t.includes(q) ? 10 : 0) : 0;
+}
+
+export const openSearch = () => window.dispatchEvent(new Event("kimo-search"));
+
+/** Search everywhere: ⌘K / Ctrl+K or "/" — pages, tours, visas and countries. */
+export function SearchPalette() {
+  const router = useRouter();
+  const [open, setOpen] = useState(false);
+  const [q, setQ] = useState("");
+  const [sel, setSel] = useState(0);
+  const input = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    const show = () => { setOpen(true); setQ(""); setSel(0); };
+    const key = (e: KeyboardEvent) => {
+      const typing = /INPUT|TEXTAREA|SELECT/.test((e.target as HTMLElement)?.tagName ?? "");
+      if ((e.key === "k" && (e.metaKey || e.ctrlKey)) || (e.key === "/" && !typing)) { e.preventDefault(); show(); }
+      if (e.key === "Escape") setOpen(false);
+    };
+    window.addEventListener("kimo-search", show);
+    window.addEventListener("keydown", key);
+    return () => { window.removeEventListener("kimo-search", show); window.removeEventListener("keydown", key); };
+  }, []);
+  useEffect(() => { if (open) setTimeout(() => input.current?.focus(), 30); }, [open]);
+
+  const results = useMemo(() => {
+    const s = q.trim().toLowerCase();
+    if (!s) return [...pages.slice(1, 7), ...index.filter((h) => h.group === "Tours").slice(0, 3)];
+    return index.map((h) => ({ h, s: score(h, s) })).filter((x) => x.s > 0).sort((a, b) => b.s - a.s).slice(0, 12).map((x) => x.h)
+      .map((h, r, all) => ({ h, g: all.findIndex((o) => o.group === h.group), r })).sort((a, b) => a.g - b.g || a.r - b.r).map((x) => x.h);
+  }, [q]);
+
+  const go = (h: Hit) => { setOpen(false); navigator.vibrate?.(6); router.push(h.href); };
+  if (!open) return null;
+
+  return (
+    <div role="dialog" aria-modal="true" aria-label="Search everywhere" className="fixed inset-0 z-[80] flex items-start justify-center bg-black/30 px-3 pt-[12vh] backdrop-blur-[3px]" onMouseDown={() => setOpen(false)}>
+      <div className="glass w-full max-w-xl overflow-hidden rounded-[28px] !bg-[var(--card)]" onMouseDown={(e) => e.stopPropagation()} style={{ animation: "pop .35s cubic-bezier(.3,1.4,.5,1) both" }}>
+        <div className="flex items-center gap-3 border-b border-line px-5">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" className="shrink-0 text-ink-3" aria-hidden><circle cx="11" cy="11" r="6.5" /><path d="m20 20-4.2-4.2" /></svg>
+          <input ref={input} value={q} onChange={(e) => { setQ(e.target.value); setSel(0); }} placeholder="Search countries, visas, tours, pages…" aria-label="Search"
+            onKeyDown={(e) => {
+              if (e.key === "ArrowDown") { e.preventDefault(); setSel((s) => Math.min(results.length - 1, s + 1)); }
+              if (e.key === "ArrowUp") { e.preventDefault(); setSel((s) => Math.max(0, s - 1)); }
+              if (e.key === "Enter" && results[sel]) go(results[sel]);
+            }}
+            className="h-16 w-full bg-transparent text-[17px] outline-none placeholder:text-ink-3" />
+          <kbd className="hidden rounded-md border border-line px-1.5 py-0.5 text-xs text-ink-3 sm:block">Esc</kbd>
+        </div>
+        <ul role="listbox" className="max-h-[60vh] overflow-y-auto p-2">
+          {results.length === 0 && <li className="px-4 py-8 text-center text-ink-2">No match. Try a country, &quot;visa&quot;, &quot;gorilla&quot; or &quot;flight&quot;.</li>}
+          {results.map((h, i) => {
+            const head = i === 0 || results[i - 1].group !== h.group ? h.group : null;
+            return (
+              <li key={h.href + h.title}>
+                {head && <p className="px-3 pb-1 pt-3 text-[11px] font-semibold uppercase tracking-[.12em] text-ink-3">{q ? head : i === 0 ? "Popular" : head === "Tours" ? "Trips" : null}</p>}
+                <button role="option" aria-selected={i === sel} onMouseEnter={() => setSel(i)} onClick={() => go(h)}
+                  className={`flex w-full items-center gap-3 rounded-2xl px-3 py-2.5 text-left transition ${i === sel ? "bg-bg-2" : ""}`}>
+                  <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-bg-2 text-teal-ink">
+                    {h.flag ? <span className={`fi fi-${h.flag} rounded-[2px]`} /> : <Icon name={h.icon ?? "arrow"} size={18} />}
+                  </span>
+                  <span className="min-w-0 flex-1"><span className="block truncate font-medium">{h.title}</span><span className="block truncate text-sm text-ink-3">{h.sub}</span></span>
+                  {i === sel && <Icon name="arrow" size={16} className="text-ink-3" />}
+                </button>
+              </li>
+            );
+          })}
+        </ul>
+        <div className="hidden items-center gap-4 border-t border-line px-5 py-2.5 text-xs text-ink-3 sm:flex">
+          <span><kbd className="font-sans">↑↓</kbd> move</span><span><kbd className="font-sans">↵</kbd> open</span><span className="ml-auto">⌘K / Ctrl+K anywhere</span>
+        </div>
+      </div>
+    </div>
+  );
+}

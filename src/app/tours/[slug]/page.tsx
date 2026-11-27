@@ -5,6 +5,7 @@ import { Icon } from "@/components/Icon";
 import { SaveButton } from "@/components/SaveButton";
 import { TourArt } from "@/components/TourArt";
 import { TourRequest } from "@/components/TourRequest";
+import { Reviews } from "@/components/Reviews";
 import { Checklist } from "@/components/ui";
 import { tours } from "@/content/tours";
 
@@ -75,6 +76,10 @@ export default async function TourPage({ params }: PageProps<"/tours/[slug]">) {
               </div>
             </section>
             <p className="rounded-3xl bg-bg-2 p-5 text-[15px] text-ink-2"><span className="font-semibold text-ink">Best time: </span>{t.bestTime}</p>
+            <section>
+              <h2 className="text-2xl font-semibold tracking-tight">Reviews of this trip</h2>
+              <div className="mt-5"><Reviews topic={t.slug} topicName={t.name} /></div>
+            </section>
           </div>
 
           <aside className="lg:sticky lg:top-28 lg:self-start">

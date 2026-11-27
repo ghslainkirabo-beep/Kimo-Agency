@@ -13,18 +13,18 @@ function Stars({ n, size = 16 }: { n: number; size?: number }) {
 }
 
 /** Real reviews only: submitted by clients, shown after staff approve them. */
-export function Reviews() {
+export function Reviews({ topic, topicName }: { topic?: string; topicName?: string } = {}) {
   const [list, setList] = useState<Review[]>([]);
   const [open, setOpen] = useState(false);
-  useEffect(() => { fetch("/api/reviews").then((r) => r.json()).then((j) => { if (j.reviews?.length) setList(j.reviews); }).catch(() => {}); }, []);
+  useEffect(() => { fetch(`/api/reviews${topic ? `?topic=${topic}` : ""}`).then((r) => r.json()).then((j) => { if (j.reviews?.length) setList(j.reviews); }).catch(() => {}); }, [topic]);
 
   return (
     <div>
       {list.length === 0 ? (
         <div className="card flex min-h-56 flex-col items-start justify-center gap-4 p-7 sm:min-h-32 sm:flex-row sm:items-center sm:justify-between">
           <div>
-            <p className="text-xl font-semibold tracking-tight">Our first stories are being written.</p>
-            <p className="mt-1 text-ink-2">We only show reviews from real clients, checked by our team. Travelled with us? Be one of the first.</p>
+            <p className="text-xl font-semibold tracking-tight">{topicName ? `No reviews of this trip yet.` : "Our first stories are being written."}</p>
+            <p className="mt-1 text-ink-2">{topicName ? "Did this trip with us? Your words help the next traveller decide." : "We only show reviews from real clients, checked by our team. Travelled with us? Be one of the first."}</p>
           </div>
           <button onClick={() => setOpen(true)} className="btn btn-primary shrink-0">Write a review</button>
         </div>
@@ -43,20 +43,20 @@ export function Reviews() {
           <button onClick={() => setOpen(true)} className="btn btn-ghost mt-5">Write a review</button>
         </>
       )}
-      {open && <ReviewForm onClose={() => setOpen(false)} />}
+      {open && <ReviewForm onClose={() => setOpen(false)} topic={topic} topicName={topicName} />}
     </div>
   );
 }
 
-function ReviewForm({ onClose }: { onClose: () => void }) {
-  const [name, setName] = useState(""); const [country, setCountry] = useState(""); const [service, setService] = useState("");
+function ReviewForm({ onClose, topic, topicName }: { onClose: () => void; topic?: string; topicName?: string }) {
+  const [name, setName] = useState(""); const [country, setCountry] = useState(""); const [service, setService] = useState(topic ? "tour" : "");
   const [rating, setRating] = useState(0); const [body, setBody] = useState(""); const [phone, setPhone] = useState("");
   const [consent, setConsent] = useState(false); const [hp, setHp] = useState("");
   const [state, setState] = useState<"idle" | "sending" | "done" | "error">("idle"); const [err, setErr] = useState("");
   const ok = name.trim() && service && rating && body.trim().length >= 20 && consent;
   const send = async () => {
     setState("sending");
-    const r = await fetch("/api/reviews", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ name, country, service, rating, body, phone, consent, website: hp }) }).catch(() => null);
+    const r = await fetch("/api/reviews", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ name, country, service, rating, body, phone, consent, topic, website: hp }) }).catch(() => null);
     const j = r ? await r.json().catch(() => ({})) : {};
     if (r?.ok) { setState("done"); navigator.vibrate?.([12, 60, 12]); } else { setErr(j.error ?? "You seem to be offline."); setState("error"); navigator.vibrate?.([20, 40, 20, 40, 20]); }
   };
@@ -71,7 +71,7 @@ function ReviewForm({ onClose }: { onClose: () => void }) {
           </div>
         ) : (
           <div className="space-y-4">
-            <div className="flex items-center justify-between"><p className="text-xl font-semibold">Your experience</p>
+            <div className="flex items-center justify-between"><p className="text-xl font-semibold">{topicName ? `Review: ${topicName}` : "Your experience"}</p>
               <button onClick={onClose} aria-label="Close" className="grid size-10 place-items-center rounded-full hover:bg-bg-2"><Icon name="x" /></button></div>
             <div>
               <span className="text-sm font-medium">Rating</span>

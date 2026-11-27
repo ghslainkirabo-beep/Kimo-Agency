@@ -6,6 +6,7 @@ import { Nav } from "@/components/Nav";
 import { Footer } from "@/components/Footer";
 import { ChatButton } from "@/components/ChatButton";
 import { Reveal } from "@/components/Reveal";
+import { SearchPalette } from "@/components/SearchPalette";
 import { SITE_URL } from "@/content/site";
 
 const geistSans = Geist({ variable: "--font-geist-sans", subsets: ["latin"] });
@@ -46,6 +47,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <Footer />
         <ChatButton />
         <Reveal />
+        <SearchPalette />
       </body>
     </html>
   );

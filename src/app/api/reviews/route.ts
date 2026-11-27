@@ -5,10 +5,12 @@ const cfg = () => ({ url: process.env.SUPABASE_URL, key: process.env.SUPABASE_PU
 export const dynamic = "force-dynamic";
 
 /** Approved reviews only (Row Level Security enforces it too). */
-export async function GET() {
+export async function GET(req: Request) {
   const { url, key } = cfg();
   if (!url || !key) return Response.json({ reviews: [] });
-  const r = await fetch(`${url}/rest/v1/reviews?select=id,name,country,service,rating,body,created_at&status=eq.approved&order=created_at.desc&limit=24`, {
+  const topic = new URL(req.url).searchParams.get("topic");
+  const filter = topic && /^[a-z0-9-]{1,80}$/.test(topic) ? `&topic=eq.${topic}` : "";
+  const r = await fetch(`${url}/rest/v1/reviews?select=id,name,country,service,rating,body,created_at,topic&status=eq.approved${filter}&order=created_at.desc&limit=24`, {
     headers: { apikey: key, authorization: `Bearer ${key}` },
   });
   const reviews = r.ok ? await r.json() : [];
@@ -30,7 +32,7 @@ export async function POST(req: Request) {
   const r = await fetch(`${url}/rest/v1/reviews`, {
     method: "POST",
     headers: { apikey: key, authorization: `Bearer ${key}`, "content-type": "application/json", prefer: "return=minimal" },
-    body: JSON.stringify({ name, country: clean(b.country, 60), service, rating, body, phone: clean(b.phone, 40), consent_at: new Date().toISOString() }),
+    body: JSON.stringify({ name, country: clean(b.country, 60), service, rating, body, phone: clean(b.phone, 40), topic: clean(b.topic, 80) || null, consent_at: new Date().toISOString() }),
   });
   if (!r.ok) return Response.json({ error: "Could not send your review. Please try again." }, { status: 502 });
   return Response.json({ ok: true });

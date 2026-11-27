@@ -14,6 +14,11 @@ export function VisaFinder() {
   const [names, setNames] = useState<Record<string, string>>({});
 
   useEffect(() => {
+    const t = new URLSearchParams(location.search).get("to");
+    if (t && visaInfo.some((v) => v.code === t)) setTo(t);
+  }, []);
+
+  useEffect(() => {
     const dn = new Intl.DisplayNames(["en"], { type: "region" });
     setNames(Object.fromEntries(nationalities.map((c) => [c, dn.of(c.toUpperCase()) ?? c])));
   }, []);
