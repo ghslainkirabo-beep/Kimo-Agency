@@ -22,11 +22,11 @@ export default function Work() {
           <div className="flex gap-4">
             <span className="grid size-11 shrink-0 place-items-center rounded-2xl bg-gold text-[var(--on-accent)]"><Icon name="shield" size={22} /></span>
             <div>
-              <p className="font-semibold">Recruitment for jobs abroad is licensed work.</p>
-              <p className="mt-1 text-[15px] text-ink-2">Our licence number is shown here once confirmed with the Ministry of Public Service and Labour (MIFOTRA).</p>
+              <p className="font-semibold">{company.licence ? "Recruitment for jobs abroad is licensed work." : "Ask any agency for its licence — including us."}</p>
+              <p className="mt-1 text-[15px] text-ink-2">{company.licence ? "Our licence from the Ministry of Public Service and Labour (MIFOTRA) is shown here." : "In Rwanda, recruiting for jobs abroad needs a licence from the Ministry of Public Service and Labour (MIFOTRA). Never pay anyone who cannot show one."}</p>
             </div>
           </div>
-          <span className={`chip shrink-0 ${company.licence ? "" : "chip-todo"}`}>{company.licence ?? "Licence: to add"}</span>
+          {company.licence && <span className="chip shrink-0">{company.licence}</span>}
         </div>
       </section>
 

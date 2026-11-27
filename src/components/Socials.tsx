@@ -27,7 +27,6 @@ export function Socials({ labels = false }: { labels?: boolean }) {
           <>
             <Mark id={s.id} />
             {labels && <span className="text-sm font-medium">{s.label}</span>}
-            {!s.href && labels && <span className="chip chip-todo !px-2 !py-0 !text-[10px]">Soon</span>}
           </>
         );
         const base = `flex h-11 items-center gap-2 rounded-full border border-line ${labels ? "px-4" : "w-11 justify-center"}`;
