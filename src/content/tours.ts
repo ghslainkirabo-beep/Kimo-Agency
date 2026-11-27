@@ -7,6 +7,8 @@ export type Tour = {
   slug: string;
   name: string;
   days: number;
+  /** Estimated starting price in USD per person: mid-range, two people sharing, official 2026 permit & park fees included. Final price is always quoted in writing. */
+  from: number;
   countries: string[]; // ISO codes for flags
   start: string;
   end: string;
@@ -35,6 +37,7 @@ export const tours: Tour[] = [
     slug: "gorilla-day-trek",
     name: "1-Day Gorilla Trek",
     days: 1,
+    from: 1700,
     countries: ["rw"],
     start: "Kigali",
     end: "Kigali",
@@ -54,6 +57,7 @@ export const tours: Tour[] = [
     slug: "gorillas-golden-monkeys-3-days",
     name: "3-Day Gorillas & Golden Monkeys",
     days: 3,
+    from: 2450,
     countries: ["rw"],
     start: "Kigali",
     end: "Kigali",
@@ -75,6 +79,7 @@ export const tours: Tour[] = [
     slug: "akagera-big-five-2-days",
     name: "2-Day Akagera Big Five Safari",
     days: 2,
+    from: 650,
     countries: ["rw"],
     start: "Kigali",
     end: "Kigali",
@@ -95,6 +100,7 @@ export const tours: Tour[] = [
     slug: "nyungwe-chimps-canopy-3-days",
     name: "3-Day Nyungwe Chimps & Canopy Walk",
     days: 3,
+    from: 1050,
     countries: ["rw"],
     start: "Kigali",
     end: "Kigali",
@@ -116,6 +122,7 @@ export const tours: Tour[] = [
     slug: "lake-kivu-escape-3-days",
     name: "3-Day Lake Kivu Escape",
     days: 3,
+    from: 680,
     countries: ["rw"],
     start: "Kigali",
     end: "Kigali",
@@ -137,6 +144,7 @@ export const tours: Tour[] = [
     slug: "kigali-city-day",
     name: "Kigali City Day",
     days: 1,
+    from: 90,
     countries: ["rw"],
     start: "Kigali",
     end: "Kigali",
@@ -156,6 +164,7 @@ export const tours: Tour[] = [
     slug: "rwanda-classic-7-days",
     name: "7-Day Rwanda Classic",
     days: 7,
+    from: 3850,
     countries: ["rw"],
     start: "Kigali",
     end: "Kigali",
@@ -181,6 +190,7 @@ export const tours: Tour[] = [
     slug: "rwanda-uganda-gorillas-8-days",
     name: "8-Day Rwanda & Uganda Gorillas",
     days: 8,
+    from: 4800,
     countries: ["rw", "ug"],
     start: "Kigali",
     end: "Entebbe",
@@ -207,6 +217,7 @@ export const tours: Tour[] = [
     slug: "bwindi-gorillas-from-kigali-3-days",
     name: "3-Day Uganda Gorillas from Kigali",
     days: 3,
+    from: 1600,
     countries: ["ug"],
     start: "Kigali",
     end: "Kigali",
@@ -228,6 +239,7 @@ export const tours: Tour[] = [
     slug: "masai-mara-safari-4-days",
     name: "4-Day Masai Mara Safari",
     days: 4,
+    from: 1450,
     countries: ["ke"],
     start: "Nairobi",
     end: "Nairobi",
@@ -250,6 +262,7 @@ export const tours: Tour[] = [
     slug: "serengeti-ngorongoro-5-days",
     name: "5-Day Serengeti & Ngorongoro",
     days: 5,
+    from: 1950,
     countries: ["tz"],
     start: "Arusha",
     end: "Arusha",
@@ -273,6 +286,7 @@ export const tours: Tour[] = [
     slug: "east-africa-grand-12-days",
     name: "12-Day East Africa Grand Safari",
     days: 12,
+    from: 6900,
     countries: ["rw", "ug", "ke"],
     start: "Kigali",
     end: "Nairobi",
@@ -296,5 +310,10 @@ export const tours: Tour[] = [
     art: ["#2E3A2F", "#D9C9B2"],
   },
 ];
+
+// Basis for the estimates (2026, foreign non-resident): Rwanda gorilla permit $1,500, golden monkeys $100 (RDB);
+// Uganda gorilla permit $800 (UWA); Masai Mara $100/day Jan–Jun, $200/day Jul–Dec (Narok County);
+// Serengeti $82.60/24h, Ngorongoro $70.80/24h + $295 crater fee per vehicle (TANAPA/NCAA).
+export const PRICES_UPDATED = "November 2026";
 
 export const tourStyles = Array.from(new Set(tours.flatMap((t) => t.style)));

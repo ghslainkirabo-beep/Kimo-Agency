@@ -43,7 +43,7 @@ Sources: the two Google searches the user shared (KTA alternatives), ktatravelag
 | Visa requirement checker by nationality → destination | VisaHQ | ✅ visa finder (type, documents, official link) |
 | Compare tour operators side by side | SafariBookings | ✅ compare up to 3 trips |
 | Mobile app / installable | all | ✅ installable web app |
-| Many languages & currencies | all | ❌ English only, no currency switch |
+| Many languages & currencies | all | ✅ English, French, Kinyarwanda (own URLs, hreflang) + USD / RWF / EUR prices |
 
 ## Where KIMO is already ahead
 - One place for study + work + visa + travel + Rwanda (no single competitor covers all).
@@ -55,4 +55,5 @@ Sources: the two Google searches the user shared (KTA alternatives), ktatravelag
 
 ## Count
 After the 27 Nov update: 31 features → KIMO ✅ 10 · 🟡 7 · ❌ 14.
-After Wave A (27 Nov): 31 features → KIMO ✅ 14 · 🟡 3 · ❌ 14. Most ❌ left need real material (clients, partners, prices) or paid accounts (booking data, payments).
+After Wave A (27 Nov): 31 features → KIMO ✅ 14 · 🟡 3 · ❌ 14.
+After Wave B (27 Nov): 31 features → KIMO ✅ 15 · 🟡 3 · ❌ 13. Tour prices now shown as clearly-marked estimates. Most ❌ left need real material (clients, partners, prices) or paid accounts (booking data, payments).

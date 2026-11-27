@@ -1,15 +1,17 @@
 "use client";
-import { useRouter } from "next/navigation";
+import { T, useLang, useLocaleRouter, useT } from "@/i18n/client";
 import { useEffect, useId, useState } from "react";
 import { destinations, purposes, type Purpose } from "@/content/site";
 import { clock, vsKigali } from "@/lib/time";
 import { Icon } from "./Icon";
 
-function months() {
+const RW_MONTHS = ["Mutarama", "Gashyantare", "Werurwe", "Mata", "Gicurasi", "Kamena", "Nyakanga", "Kanama", "Nzeri", "Ukwakira", "Ugushyingo", "Ukuboza"];
+
+function months(loc: string) {
   const out: { v: string; l: string }[] = [];
   const d = new Date(); d.setDate(1);
   for (let i = 0; i < 18; i++) {
-    out.push({ v: `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`, l: d.toLocaleDateString("en-GB", { month: "short", year: "numeric" }) });
+    out.push({ v: `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`, l: loc === "rw-RW" ? `${RW_MONTHS[d.getMonth()]} ${d.getFullYear()}` : d.toLocaleDateString(loc, { month: "short", year: "numeric" }) });
     d.setMonth(d.getMonth() + 1);
   }
   return out;
@@ -17,7 +19,9 @@ function months() {
 
 /** The hero: plan your journey as a boarding pass. */
 export function BoardingPass() {
-  const router = useRouter();
+  const tx = useT();
+  const lang = useLang();
+  const router = useLocaleRouter();
   const id = useId();
   const [to, setTo] = useState(0);
   const [why, setWhy] = useState<Purpose>("study");
@@ -29,10 +33,10 @@ export function BoardingPass() {
 
   useEffect(() => {
     setNow(new Date());
-    setList(months());
+    setList(months(lang === "fr" ? "fr-FR" : lang === "rw" ? "rw-RW" : "en-GB"));
     const t = setInterval(() => setNow(new Date()), 20_000);
     return () => clearInterval(t);
-  }, []);
+  }, [lang]);
 
   const pick = (i: number) => { setTo(i); setFlight((f) => f + 1); navigator.vibrate?.(8); };
   const go = () => {
@@ -48,16 +52,16 @@ export function BoardingPass() {
         {/* Main ticket */}
         <div className="min-w-0 p-5 sm:p-8">
           <div className="flex items-center justify-between">
-            <p className="eyebrow">Boarding pass · your plan</p>
-            <span className="chip hidden sm:inline-flex"><Icon name="plane" size={14} /> KIMO 001</span>
+            <p className="eyebrow"><T>{"Boarding pass · your plan"}</T></p>
+            <span className="chip hidden sm:inline-flex"><Icon name="plane" size={14} /> <T>{"KIMO 001"}</T></span>
           </div>
 
           {/* Route */}
           <div className="mt-6 grid grid-cols-[auto_1fr_auto] items-end gap-3 sm:gap-6">
             <div>
-              <p className="text-xs font-medium text-ink-3">From</p>
-              <p className="tnum text-[2.6rem] font-bold tracking-tight sm:text-7xl">KGL</p>
-              <p className="mt-1 flex items-center gap-1.5 text-sm text-ink-2"><span className="fi fi-rw rounded-[3px]" /> Kigali</p>
+              <p className="text-xs font-medium text-ink-3"><T>{"From"}</T></p>
+              <p className="tnum text-[2.6rem] font-bold tracking-tight sm:text-7xl"><T>{"KGL"}</T></p>
+              <p className="mt-1 flex items-center gap-1.5 text-sm text-ink-2"><span className="fi fi-rw rounded-[3px]" /> <T>{"Kigali"}</T></p>
             </div>
             <svg viewBox="0 0 200 60" className="mb-8 h-12 w-full overflow-visible sm:h-16" aria-hidden>
               <path id={`${id}-arc`} d="M4 52 Q100 -14 196 52" fill="none" stroke="var(--line)" strokeWidth="2" strokeDasharray="5 6" />
@@ -66,16 +70,16 @@ export function BoardingPass() {
               </g>
             </svg>
             <div className="text-right">
-              <p className="text-xs font-medium text-ink-3">To</p>
+              <p className="text-xs font-medium text-ink-3"><T>{"To"}</T></p>
               <label className="relative block">
-                <span className="sr-only">Destination</span>
-                <span key={d.iata} className="tnum block text-[2.6rem] font-bold tracking-tight sm:text-7xl" style={{ animation: "pop .45s cubic-bezier(.3,1.5,.5,1) both" }}>{d.iata}</span>
+                <span className="sr-only"><T>{"Destination"}</T></span>
+                <span key={d.iata} className="tnum block text-[2.6rem] font-bold tracking-tight sm:text-7xl" style={{ animation: "pop .45s cubic-bezier(.3,1.5,.5,1) both" }}><T>{d.iata}</T></span>
                 <select value={to} onChange={(e) => pick(Number(e.target.value))}
-                  className="absolute inset-0 cursor-pointer opacity-0" aria-label="Choose destination">
-                  {destinations.map((x, i) => <option key={x.code} value={i}>{x.city}, {x.country}</option>)}
+                  className="absolute inset-0 cursor-pointer opacity-0" aria-label={tx("Choose destination")}>
+                  {destinations.map((x, i) => <option key={x.code} value={i}>{tx(x.city)}, {tx(x.country)}</option>)}
                 </select>
               </label>
-              <p className="mt-1 flex items-center justify-end gap-1.5 text-sm text-ink-2"><span className={`fi fi-${d.code} rounded-[3px]`} /> {d.city}<Icon name="arrow" size={14} className="rotate-90 text-ink-3" /></p>
+              <p className="mt-1 flex items-center justify-end gap-1.5 text-sm text-ink-2"><span className={`fi fi-${d.code} rounded-[3px]`} /> <T>{d.city}</T><Icon name="arrow" size={14} className="rotate-90 text-ink-3" /></p>
             </div>
           </div>
 
@@ -84,21 +88,21 @@ export function BoardingPass() {
             {destinations.slice(0, 9).map((x, i) => (
               <button key={x.code} onClick={() => pick(i)}
                 className={`chip shrink-0 py-1.5 transition active:scale-95 ${i === to ? "!bg-primary !text-[var(--on-primary)]" : "hover:!text-ink"}`}>
-                <span className={`fi fi-${x.code} rounded-[2px]`} /> {x.country}
+                <span className={`fi fi-${x.code} rounded-[2px]`} /> <T>{x.country}</T>
               </button>
             ))}
           </div>
 
           {/* Purpose: sliding glass thumb */}
           <div className="mt-6">
-            <p className="mb-2 text-xs font-medium text-ink-3">Purpose of travel</p>
-            <div role="radiogroup" aria-label="Purpose" className="relative grid grid-cols-5 rounded-full bg-bg-2 p-1">
+            <p className="mb-2 text-xs font-medium text-ink-3"><T>{"Purpose of travel"}</T></p>
+            <div role="radiogroup" aria-label={tx("Purpose")} className="relative grid grid-cols-5 rounded-full bg-bg-2 p-1">
               <span aria-hidden className="glass absolute inset-y-1 rounded-full !shadow-[0_6px_16px_-8px_rgba(0,0,0,.35),inset_0_1px_0_var(--glass-rim)] transition-all duration-500 ease-[cubic-bezier(.3,1.5,.45,1)]"
                 style={{ left: `calc(${pIdx * 20}% + 4px)`, width: "calc(20% - 8px)" }} />
               {purposes.map((p) => (
                 <button key={p.id} role="radio" aria-checked={why === p.id} onClick={() => { setWhy(p.id); navigator.vibrate?.(6); }}
                   className={`relative z-10 h-11 rounded-full text-[13px] font-semibold transition-colors sm:text-sm ${why === p.id ? "text-ink" : "text-ink-3"}`}>
-                  {p.label}
+                  <T>{p.label}</T>
                 </button>
               ))}
             </div>
@@ -106,15 +110,14 @@ export function BoardingPass() {
 
           <div className="mt-6 grid grid-cols-[1fr_auto] items-end gap-3">
             <label className="block">
-              <span className="text-xs font-medium text-ink-3">When</span>
+              <span className="text-xs font-medium text-ink-3"><T>{"When"}</T></span>
               <select value={when} onChange={(e) => setWhen(e.target.value)}
                 className="mt-1 h-12 w-full rounded-2xl border border-line bg-card px-4 text-[15px] font-medium">
-                <option value="">I&apos;m flexible</option>
+                <option value="">{tx("I'm flexible")}</option>
                 {list.map((m) => <option key={m.v} value={m.v}>{m.l}</option>)}
               </select>
             </label>
-            <button onClick={go} className="btn btn-gold h-12 px-6 text-base">
-              Start my plan <Icon name="arrow" size={18} />
+            <button onClick={go} className="btn btn-gold h-12 px-6 text-base"> <T>{"Start my plan"}</T> <Icon name="arrow" size={18} />
             </button>
           </div>
         </div>
@@ -127,13 +130,13 @@ export function BoardingPass() {
 
         {/* Stub: live facts about the destination */}
         <aside className="bg-bg-2/60 p-5 sm:p-8" aria-live="polite">
-          <p className="eyebrow">Arrival facts</p>
-          <p className="mt-3 text-2xl font-semibold">{d.country}</p>
+          <p className="eyebrow"><T>{"Arrival facts"}</T></p>
+          <p className="mt-3 text-2xl font-semibold"><T>{d.country}</T></p>
           <dl className="mt-4 space-y-3 text-[15px]">
-            <div className="flex items-center justify-between gap-3"><dt className="text-ink-3">Local time</dt><dd className="tnum font-semibold">{now ? clock(d.tz, now) : "––:––"}</dd></div>
-            <div className="flex items-center justify-between gap-3"><dt className="text-ink-3">vs Kigali</dt><dd className="text-right font-medium">{now ? vsKigali(d.tz, now) : "…"}</dd></div>
-            <div className="flex items-center justify-between gap-3"><dt className="text-ink-3">Money</dt><dd className="tnum font-medium">{d.currency}</dd></div>
-            <div className="flex items-center justify-between gap-3"><dt className="text-ink-3">Language</dt><dd className="text-right font-medium">{d.language}</dd></div>
+            <div className="flex items-center justify-between gap-3"><dt className="text-ink-3"><T>{"Local time"}</T></dt><dd className="tnum font-semibold">{now ? clock(d.tz, now) : "––:––"}</dd></div>
+            <div className="flex items-center justify-between gap-3"><dt className="text-ink-3"><T>{"vs Kigali"}</T></dt><dd className="text-right font-medium">{now ? vsKigali(d.tz, now, tx) : "…"}</dd></div>
+            <div className="flex items-center justify-between gap-3"><dt className="text-ink-3"><T>{"Money"}</T></dt><dd className="tnum font-medium"><T>{d.currency}</T></dd></div>
+            <div className="flex items-center justify-between gap-3"><dt className="text-ink-3"><T>{"Language"}</T></dt><dd className="text-right font-medium"><T>{d.language}</T></dd></div>
           </dl>
           <div className="mt-6 flex h-12 items-end gap-[3px]" aria-hidden>
             {Array.from({ length: 34 }).map((_, i) => (

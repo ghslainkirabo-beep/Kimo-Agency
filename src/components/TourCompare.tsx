@@ -1,22 +1,23 @@
 "use client";
-import Link from "next/link";
+import { Link, T } from "@/i18n/client";
 import { useSearchParams } from "next/navigation";
 import { tours } from "@/content/tours";
+import { Days, Price } from "./Money";
 import { TourArt } from "./TourArt";
 
 export function TourCompare() {
   const ids = (useSearchParams().get("ids") ?? "").split(",").filter(Boolean);
   const list = ids.map((id) => tours.find((t) => t.slug === id)).filter((t): t is (typeof tours)[number] => !!t).slice(0, 3);
-  if (list.length < 2) return <p className="text-ink-2">Pick two or three trips to compare. <Link href="/tours" className="font-semibold underline">Browse tours</Link></p>;
+  if (list.length < 2) return <p className="text-ink-2"><T>{"Pick two or three trips to compare."}</T> <Link href="/tours" className="font-semibold underline"><T>{"Browse tours"}</T></Link></p>;
   const rows: [string, (t: (typeof tours)[number]) => React.ReactNode][] = [
-    ["Length", (t) => `${t.days} day${t.days > 1 ? "s" : ""}`],
+    ["Length", (t) => <Days n={t.days} />],
     ["Countries", (t) => t.countries.map((c) => <span key={c} className={`fi fi-${c} mr-1 rounded-[2px]`} />)],
-    ["Start → end", (t) => `${t.start} → ${t.end}`],
-    ["Style", (t) => t.style.join(" · ")],
-    ["Comfort levels", (t) => t.comfort.join(" · ")],
-    ["Highlights", (t) => <ul className="space-y-1">{t.highlights.map((h) => <li key={h}>• {h}</li>)}</ul>],
-    ["Best time", (t) => t.bestTime],
-    ["Price per person", () => "Written quote"],
+    ["Start → end", (t) => <><T>{t.start}</T> → <T>{t.end}</T></>],
+    ["Style", (t) => t.style.map((s, i) => <span key={s}>{i ? " · " : ""}<T>{s}</T></span>)],
+    ["Comfort levels", (t) => t.comfort.map((s, i) => <span key={s}>{i ? " · " : ""}<T>{s}</T></span>)],
+    ["Highlights", (t) => <ul className="space-y-1">{t.highlights.map((h) => <li key={h}>• <T>{h}</T></li>)}</ul>],
+    ["Best time", (t) => <T>{t.bestTime}</T>],
+    ["Estimated price per person", (t) => <><T>{"From"}</T> <Price usd={t.from} className="font-semibold" /></>],
   ];
   return (
     <div className="-mx-5 overflow-x-auto px-5">
@@ -28,7 +29,7 @@ export function TourCompare() {
               <th key={t.slug} className="p-2 align-top">
                 <Link href={`/tours/${t.slug}`} className="card block overflow-hidden">
                   <TourArt colors={t.art} seed={i} className="h-24 w-full" />
-                  <p className="p-4 font-semibold">{t.name}</p>
+                  <p className="p-4 font-semibold"><T>{t.name}</T></p>
                 </Link>
               </th>
             ))}
@@ -37,11 +38,11 @@ export function TourCompare() {
         <tbody>
           {rows.map(([label, f]) => (
             <tr key={label}>
-              <td className="border-t border-line p-3 align-top text-sm font-semibold text-ink-3">{label}</td>
+              <td className="border-t border-line p-3 align-top text-sm font-semibold text-ink-3"><T>{label}</T></td>
               {list.map((t) => <td key={t.slug} className="border-t border-line p-3 align-top">{f(t)}</td>)}
             </tr>
           ))}
-          <tr><td />{list.map((t) => <td key={t.slug} className="p-3"><Link href={`/tours/${t.slug}`} className="btn btn-primary w-full">Request</Link></td>)}</tr>
+          <tr><td />{list.map((t) => <td key={t.slug} className="p-3"><Link href={`/tours/${t.slug}`} className="btn btn-primary w-full"><T>{"Request"}</T></Link></td>)}</tr>
         </tbody>
       </table>
     </div>

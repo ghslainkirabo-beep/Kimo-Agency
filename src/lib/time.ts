@@ -9,13 +9,14 @@ export function tzOffset(tz: string, at = new Date()): number {
 }
 
 export function clock(tz: string, at = new Date()) {
-  return new Intl.DateTimeFormat("en-GB", { timeZone: tz, hour: "2-digit", minute: "2-digit" }).format(at);
+  return new Intl.DateTimeFormat("en-GB", /* 24 h everywhere */ { timeZone: tz, hour: "2-digit", minute: "2-digit" }).format(at);
 }
 
 /** "2 h behind Kigali", "same time as Kigali", "5 h 30 ahead…" */
-export function vsKigali(tz: string, at = new Date()) {
+export function vsKigali(tz: string, at = new Date(), t: (s: string, v?: Record<string, string | number>) => string = (s, v) => s.replace("{h}", String(v?.h ?? ""))) {
   const d = tzOffset(tz, at) - tzOffset("Africa/Kigali", at);
-  if (d === 0) return "Same time as Kigali";
+  if (d === 0) return t("Same time as Kigali");
   const h = Math.floor(Math.abs(d) / 60), m = Math.abs(d) % 60;
-  return `${h} h${m ? ` ${m}` : ""} ${d > 0 ? "ahead of" : "behind"} Kigali`;
+  const span = `${h} h${m ? ` ${m}` : ""}`;
+  return t(d > 0 ? "{h} ahead of Kigali" : "{h} behind Kigali", { h: span });
 }

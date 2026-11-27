@@ -1,0 +1,132 @@
+import { languages } from "@/i18n/meta";
+import type { Metadata } from "next";
+import { Link, T } from "@/i18n/client";
+import { BoardingPass } from "@/components/BoardingPass";
+import { DestinationGrid } from "@/components/DestinationGrid";
+import { JourneyLine } from "@/components/JourneyLine";
+import { Icon } from "@/components/Icon";
+import { CtaBand, Faq, Feature, Section } from "@/components/ui";
+import { FeaturedSlider } from "@/components/FeaturedSlider";
+import { Reviews } from "@/components/Reviews";
+import { TrustStrip } from "@/components/TrustStrip";
+import { rwandaTrips } from "@/content/site";
+
+const promises = [
+  { icon: "doc", text: "A written price before you pay" },
+  { icon: "shield", text: "Every job & school offer checked" },
+  { icon: "clock", text: "Each step tracked, nothing hidden" },
+];
+
+
+export const metadata: Metadata = { alternates: { canonical: "/", languages: languages("/") } };
+
+export default function Home() {
+  return (
+    <>
+      {/* Hero */}
+      <section className="sky relative overflow-hidden pb-10 pt-32 sm:pt-40">
+        <div className="mx-auto max-w-6xl px-5">
+          <div className="mx-auto max-w-3xl text-center">
+            <p className="eyebrow" style={{ animation: "pop .5s both" }}><T>{"Kigali · to anywhere"}</T></p>
+            <h1 className="mt-4 text-balance text-[2.6rem] font-semibold leading-[1.02] tracking-[-0.045em] sm:text-7xl"> <T>{"Your world,"}</T> <span className="bg-gradient-to-r from-[var(--teal-ink)] to-[var(--gold)] bg-clip-text text-transparent"><T>{"planned in Kigali."}</T></span>
+            </h1>
+            <p className="mx-auto mt-5 max-w-xl text-pretty text-lg text-ink-2 sm:text-xl"> <T>{"Study, work, visit or travel. Pick where and why — we turn it into a clear plan, a written price and a journey you can track."}</T> </p>
+          </div>
+          <div className="mt-10 sm:mt-14"><BoardingPass /></div>
+          <ul className="mx-auto mt-8 flex max-w-3xl flex-wrap justify-center gap-x-6 gap-y-3 text-sm text-ink-2">
+            {promises.map((p) => (
+              <li key={p.text} className="flex items-center gap-2"><Icon name={p.icon} size={18} className="text-teal-ink" /><T>{p.text}</T></li>
+            ))}
+          </ul>
+        </div>
+      </section>
+
+      <TrustStrip />
+      <FeaturedSlider />
+
+      {/* Services bento */}
+      <Section eyebrow="One place for the whole journey" title="Everything between here and there." intro="From the first question to the day you land — admissions, permits, visas, tickets, stays and the safari on your way home.">
+        <div className="grid gap-4 md:grid-cols-6">
+          <Link href="/study" className="reveal group relative overflow-hidden rounded-[var(--radius)] bg-night p-7 text-white shadow-[var(--shadow)] dark:border dark:border-line md:col-span-4 md:row-span-2 sm:p-9">
+            <div aria-hidden className="absolute -right-16 -top-16 size-72 rounded-full bg-[var(--teal)] opacity-30 blur-3xl transition duration-700 group-hover:opacity-50" />
+            <span className="relative grid size-12 place-items-center rounded-2xl bg-white/10 text-[var(--gold)]"><Icon name="study" size={24} /></span>
+            <p className="relative mt-16 text-sm font-semibold uppercase tracking-[.14em] text-white/60"><T>{"Study abroad"}</T></p>
+            <h3 className="relative mt-2 max-w-md text-3xl font-semibold tracking-[-0.03em] sm:text-4xl"><T>{"The right university, admission and student visa."}</T></h3>
+            <p className="relative mt-3 max-w-md text-white/70"><T>{"Course and school choice, applications, scholarships search, the visa file and your pre-departure checklist."}</T></p>
+            <span className="relative mt-8 inline-flex items-center gap-2 font-semibold"><T>{"Explore study"}</T> <Icon name="arrow" size={18} className="transition group-hover:translate-x-1" /></span>
+          </Link>
+          <div className="md:col-span-2"><Feature icon="work" title="Work abroad" text="Work permits and checked job offers — never pay to reserve a job." href="/work" /></div>
+          <div className="md:col-span-2"><Feature icon="visa" title="Visit visas" text="Tourism, business and family visits — documents, forms and appointments." href="/visas" /></div>
+          <div className="md:col-span-2"><Feature icon="plane" title="Flights" text="Best-fare tickets, one-way, return or multi-city, for one or a whole group." href="/travel#flights" /></div>
+          <div className="md:col-span-2"><Feature icon="hotel" title="Hotels & stays" text="Hotels, apartments and student housing near where you need to be." href="/travel#stays" /></div>
+          <div className="md:col-span-2"><Feature icon="leaf" title="Rwanda safaris" text="Gorillas, Akagera, Nyungwe and Lake Kivu — for visitors and returning families." href="/travel#rwanda" /></div>
+          <div className="md:col-span-3"><Feature icon="map" title="Study & work in Rwanda" text="Coming to Rwanda? Universities, internships and jobs here, with the right permit." href="/study#rwanda" /></div>
+          <div className="md:col-span-3"><Feature icon="home" title="Live abroad" text="Moving for good: residency path, housing, school for children and settling in." href="/plan?for=live" /></div>
+        </div>
+      </Section>
+
+      {/* Destinations */}
+      <Section id="destinations" eyebrow="Where people go" title="Pick a place. See it from here." intro="Live local time, money and language for popular destinations. Tap one to start your plan.">
+        <DestinationGrid />
+      </Section>
+
+      {/* How it works */}
+      <Section eyebrow="How it works" title="Five steps. You see every one." intro="Like tracking a parcel — you always know what is done, what is next and who is on it.">
+        <JourneyLine />
+      </Section>
+
+      {/* Safety */}
+      <section className="mx-auto max-w-6xl px-5 pt-24">
+        <div className="reveal grid items-center gap-8 overflow-hidden rounded-[36px] border border-line bg-card p-7 shadow-[var(--shadow)] md:grid-cols-[1.1fr_1fr] sm:p-12">
+          <div>
+            <p className="eyebrow"><T>{"Scam shield"}</T></p>
+            <h2 className="mt-3 text-balance text-3xl font-semibold tracking-[-0.03em] sm:text-4xl"><T>{"Real offer, or a trap?"}</T></h2>
+            <p className="mt-4 text-lg text-ink-2"><T>{"Fake recruiters and fake schools take money from families every year. Check any offer you received in one minute — free, no sign-up."}</T></p>
+            <Link href="/safety" className="btn btn-primary mt-7"><T>{"Check an offer"}</T> <Icon name="shield" size={18} /></Link>
+          </div>
+          <ul className="space-y-3">
+            {["They ask you to pay to 'reserve' a job", "The contract arrives only after you pay", "Pressure: “answer today or lose it”", "A personal phone number instead of a company"].map((t, i) => (
+              <li key={t} className="reveal flex items-center gap-3 rounded-2xl bg-bg-2 px-4 py-3.5 text-[15px]" style={{ transitionDelay: `${i * 80}ms` }}>
+                <span className="grid size-7 shrink-0 place-items-center rounded-full bg-[#C2412D] text-white"><Icon name="x" size={14} strokeWidth={2.6} /></span><T>{t}</T>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+
+      {/* Rwanda */}
+      <Section eyebrow="Explore Rwanda" title="Coming home, or visiting? See Rwanda properly." intro="Permits, transport and lodges arranged for visitors, diaspora families and groups. Prices quoted per trip.">
+        <div className="-mx-5 flex snap-x snap-mandatory gap-4 overflow-x-auto px-5 pb-2 [scrollbar-width:none]">
+          {rwandaTrips.map((t, i) => (
+            <Link key={t.name} href="/tours" className="card reveal group w-[78%] shrink-0 snap-start overflow-hidden sm:w-[340px]" style={{ transitionDelay: `${i * 70}ms` }}>
+              <div className="relative h-40 overflow-hidden" style={{ background: `linear-gradient(160deg, #D9C9B2 0%, #6B7F5B 70%, #2E3A2F 100%)` }}>
+                <svg viewBox="0 0 320 160" className="absolute inset-0 size-full" preserveAspectRatio="none" aria-hidden>
+                  <circle cx={240 - i * 30} cy="48" r="20" fill="#C96F4F" opacity=".95" />
+                  <path d={`M0 ${110 - i * 4} Q80 ${70 + i * 6} 160 ${100} T320 ${90 - i * 3} V160 H0Z`} fill="#6B7F5B" opacity=".85" />
+                  <path d="M0 130 Q90 105 180 125 T320 118 V160 H0Z" fill="#2E3A2F" />
+                </svg>
+                <span className="glass absolute bottom-3 left-3 rounded-full px-3 py-1 text-xs font-semibold"><T>{t.days}</T></span>
+              </div>
+              <div className="p-5">
+                <h3 className="text-lg font-semibold tracking-tight"><T>{t.name}</T></h3>
+                <p className="text-sm text-ink-3"><T>{t.place}</T></p>
+                <p className="mt-2 text-[15px] text-ink-2"><T>{t.note}</T></p>
+              </div>
+            </Link>
+          ))}
+        </div>
+      </Section>
+
+      <Section eyebrow="Reviews" title="From the people we helped." intro="Every review comes from a real client and is checked by our team before it appears.">
+        <Reviews />
+      </Section>
+
+      {/* FAQ */}
+      <Section eyebrow="Questions" title="Straight answers.">
+        <Faq />
+      </Section>
+
+      <CtaBand />
+    </>
+  );
+}

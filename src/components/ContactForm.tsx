@@ -1,4 +1,5 @@
 "use client";
+import { T } from "@/i18n/client";
 import { useState } from "react";
 import { Consent, Done, ErrorNote, Field, inputCls, useEnquiry } from "./forms";
 
@@ -26,7 +27,7 @@ export function ContactForm({ kind = "contact" as "contact" | "safety-report", c
       <Consent checked={consent} onChange={setConsent} />
       {q.state === "error" && <ErrorNote error={q.error} fallback={q.fallback} shake={q.shake} />}
       <button type="button" disabled={!ok || q.state === "sending"} onClick={() => q.submit({ kind, name, phone, email, message, consent, website: hp })}
-        className="btn btn-primary disabled:opacity-40">{q.state === "sending" ? "Sending…" : cta}</button>
+        className="btn btn-primary disabled:opacity-40"><T>{q.state === "sending" ? "Sending…" : cta}</T></button>
     </div>
   );
 }

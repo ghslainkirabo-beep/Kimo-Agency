@@ -1,5 +1,5 @@
 "use client";
-import Link from "next/link";
+import { Link, T } from "@/i18n/client";
 import { useState, type ReactNode } from "react";
 import { company } from "@/content/site";
 import { sendEnquiry, type Enquiry } from "@/lib/enquiry";
@@ -11,7 +11,7 @@ export const inputCls =
 export function Field({ label, hint, children }: { label: string; hint?: string; children: ReactNode }) {
   return (
     <label className="block">
-      <span className="text-sm font-medium">{label}{hint && <span className="ml-1.5 font-normal text-ink-3">{hint}</span>}</span>
+      <span className="text-sm font-medium"><T>{label}</T>{hint && <span className="ml-1.5 font-normal text-ink-3"><T>{hint}</T></span>}</span>
       {children}
     </label>
   );
@@ -22,9 +22,8 @@ export function Consent({ checked, onChange }: { checked: boolean; onChange: (v:
     <label className="flex cursor-pointer items-start gap-3 rounded-2xl bg-bg-2 p-4 text-sm leading-relaxed">
       <input type="checkbox" checked={checked} onChange={(e) => onChange(e.target.checked)} className="mt-0.5 size-5 shrink-0 accent-[var(--teal)]" required />
       <span>
-        KIMO Travel Agency may keep my details to contact me about this request, as explained in the{" "}
-        <Link href="/privacy" className="font-semibold underline underline-offset-2">privacy notice</Link>. I can ask to see or delete them at any time.
-      </span>
+        <T>{"KIMO Travel Agency may keep my details to contact me about this request, as explained in the"}</T>{" "}
+        <Link href="/privacy" className="font-semibold underline underline-offset-2"><T>{"privacy notice"}</T></Link><T>{". I can ask to see or delete them at any time."}</T> </span>
     </label>
   );
 }
@@ -60,9 +59,9 @@ export function useEnquiry() {
 export function ErrorNote({ error, fallback, shake }: { error: string; fallback: string | null; shake: number }) {
   return (
     <div key={shake} className="shake rounded-2xl border border-[#C2412D59] bg-[#C2412D14] p-4 text-sm" role="alert">
-      <p className="font-semibold">{error}</p>
+      <p className="font-semibold"><T>{error}</T></p>
       <p className="mt-1 text-ink-2">
-        {fallback ? <a href={fallback} className="font-semibold underline">Send it on WhatsApp instead</a> : <>Or reach us on the <Link href="/contact" className="font-semibold underline">contact page</Link>.</>}
+        {fallback ? <a href={fallback} className="font-semibold underline"><T>{"Send it on WhatsApp instead"}</T></a> : <><T>{"Or reach us on the"}</T> <Link href="/contact" className="font-semibold underline"><T>{"contact page"}</T></Link>.</>}
       </p>
     </div>
   );
@@ -72,10 +71,10 @@ export function Done({ refCode, title = "Request received.", children }: { refCo
   return (
     <div className="text-center" style={{ animation: "pop .6s cubic-bezier(.3,1.5,.5,1) both" }}>
       <span className="mx-auto grid size-16 place-items-center rounded-full bg-teal text-white"><Icon name="check" size={30} strokeWidth={2.6} /></span>
-      <h3 className="mt-5 text-2xl font-semibold tracking-tight">{title}</h3>
-      <p className="mt-2 text-ink-2">Your reference</p>
-      <p className="tnum mt-1 font-mono text-2xl font-semibold tracking-[0.12em]">{refCode}</p>
-      <div className="mt-4 text-ink-2">{children ?? "An advisor will contact you, usually within one working day."}</div>
+      <h3 className="mt-5 text-2xl font-semibold tracking-tight"><T>{title}</T></h3>
+      <p className="mt-2 text-ink-2"><T>{"Your reference"}</T></p>
+      <p className="tnum mt-1 font-mono text-2xl font-semibold tracking-[0.12em]"><T>{refCode}</T></p>
+      <div className="mt-4 text-ink-2">{children ?? <T>{"An advisor will contact you, usually within one working day."}</T>}</div>
     </div>
   );
 }

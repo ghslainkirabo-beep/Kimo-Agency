@@ -1,5 +1,5 @@
 "use client";
-import Link from "next/link";
+import { Link, T, useT } from "@/i18n/client";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Icon } from "./Icon";
 import { TourArt } from "./TourArt";
@@ -15,6 +15,7 @@ const DURATION = 6000;
 
 /** Featured journeys: story-style progress, swipe, keyboard, pauses when touched or hidden. */
 export function FeaturedSlider() {
+  const tx = useT();
   const [i, setI] = useState(0);
   const [paused, setPaused] = useState(false);
   const [still, setStill] = useState(false);
@@ -36,7 +37,7 @@ export function FeaturedSlider() {
 
   const s = slides[i];
   return (
-    <section aria-roledescription="carousel" aria-label="Featured journeys" className="mx-auto max-w-6xl px-5 pt-16"
+    <section aria-roledescription="carousel" aria-label={tx("Featured journeys")} className="mx-auto max-w-6xl px-5 pt-16"
       onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)} onFocus={() => setPaused(true)} onBlur={() => setPaused(false)}
       onKeyDown={(e) => { if (e.key === "ArrowRight") go(i + 1); if (e.key === "ArrowLeft") go(i - 1); }}>
       <div className="reveal relative overflow-hidden rounded-[36px] bg-night text-white shadow-[var(--shadow)] dark:border dark:border-line"
@@ -57,18 +58,18 @@ export function FeaturedSlider() {
             <span className="absolute bottom-5 right-5 overflow-hidden rounded-lg shadow-[0_4px_14px_rgba(0,0,0,.25)] ring-2 ring-white/70"><span className={`fi fi-${s.flag} block !h-9 !w-12`} /></span>
           </div>
           <div className="relative flex flex-col justify-center gap-4 p-7 pt-12 sm:p-12 md:pb-24" style={{ animation: still ? undefined : "rise .6s cubic-bezier(.2,.8,.2,1) both" }}>
-            <p className="text-xs font-semibold uppercase tracking-[.16em] text-[var(--sand)]">{s.eyebrow}</p>
-            <h2 className="text-balance text-3xl font-semibold tracking-[-0.03em] sm:text-5xl">{s.title}</h2>
-            <p className="max-w-md text-white/75">{s.text}</p>
+            <p className="text-xs font-semibold uppercase tracking-[.16em] text-[var(--sand)]"><T>{s.eyebrow}</T></p>
+            <h2 className="text-balance text-3xl font-semibold tracking-[-0.03em] sm:text-5xl"><T>{s.title}</T></h2>
+            <p className="max-w-md text-white/75"><T>{s.text}</T></p>
             <div className="mt-2 flex flex-wrap gap-3">
-              <Link href={s.href} className="btn btn-gold">{s.cta} <Icon name="arrow" size={18} /></Link>
-              <Link href={s.more} className="btn bg-white/12 text-white hover:bg-white/20">More on {s.eyebrow.toLowerCase()}</Link>
+              <Link href={s.href} className="btn btn-gold"><T>{s.cta}</T> <Icon name="arrow" size={18} /></Link>
+              <Link href={s.more} className="btn bg-white/12 text-white hover:bg-white/20">{tx("More on {topic}", { topic: tx(s.eyebrow) })}</Link>
             </div>
           </div>
         </div>
         <div className="absolute bottom-8 left-12 z-20 hidden gap-2 md:flex">
-          <button onClick={() => go(i - 1)} aria-label="Previous" className="grid size-10 place-items-center rounded-full bg-white/12 transition hover:bg-white/20 active:scale-90"><Icon name="arrow" size={18} className="rotate-180" /></button>
-          <button onClick={() => go(i + 1)} aria-label="Next" className="grid size-10 place-items-center rounded-full bg-white/12 transition hover:bg-white/20 active:scale-90"><Icon name="arrow" size={18} /></button>
+          <button onClick={() => go(i - 1)} aria-label={tx("Previous")} className="grid size-10 place-items-center rounded-full bg-white/12 transition hover:bg-white/20 active:scale-90"><Icon name="arrow" size={18} className="rotate-180" /></button>
+          <button onClick={() => go(i + 1)} aria-label={tx("Next")} className="grid size-10 place-items-center rounded-full bg-white/12 transition hover:bg-white/20 active:scale-90"><Icon name="arrow" size={18} /></button>
         </div>
       </div>
     </section>

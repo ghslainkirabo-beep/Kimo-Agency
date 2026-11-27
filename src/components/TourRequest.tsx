@@ -1,4 +1,5 @@
 "use client";
+import { T } from "@/i18n/client";
 import { useState } from "react";
 import type { Comfort } from "@/content/tours";
 import { Consent, Done, ErrorNote, Field, inputCls, useEnquiry } from "./forms";
@@ -13,16 +14,16 @@ export function TourRequest({ tour, comfort }: { tour: string; comfort: Comfort[
   const [consent, setConsent] = useState(false);
   const [hp, setHp] = useState("");
   const q = useEnquiry();
-  if (q.state === "done") return <Done refCode={q.ref} title="Trip request received.">You get a day-by-day plan and a written price per person.</Done>;
+  if (q.state === "done") return <Done refCode={q.ref} title="Trip request received."><T>{"You get a day-by-day plan and a written price per person."}</T></Done>;
   const ok = name.trim() && phone.trim().length >= 6 && consent;
   return (
     <div className="space-y-4">
       <div>
-        <span className="text-sm font-medium">Comfort level</span>
+        <span className="text-sm font-medium"><T>{"Comfort level"}</T></span>
         <div className="mt-1.5 grid grid-cols-3 gap-1 rounded-2xl bg-bg-2 p-1">
           {comfort.map((c) => (
             <button key={c} type="button" onClick={() => setLevel(c)} aria-pressed={level === c}
-              className={`h-10 rounded-xl text-sm font-semibold transition ${level === c ? "bg-card shadow-[var(--shadow)]" : "text-ink-3"}`}>{c}</button>
+              className={`h-10 rounded-xl text-sm font-semibold transition ${level === c ? "bg-card shadow-[var(--shadow)]" : "text-ink-3"}`}><T>{c}</T></button>
           ))}
         </div>
       </div>
@@ -37,7 +38,7 @@ export function TourRequest({ tour, comfort }: { tour: string; comfort: Comfort[
       {q.state === "error" && <ErrorNote error={q.error} fallback={q.fallback} shake={q.shake} />}
       <button type="button" disabled={!ok || q.state === "sending"} className="btn btn-gold w-full disabled:opacity-40"
         onClick={() => q.submit({ kind: "plan", purpose: "travel", destination: tour, travel_month: month, name, phone, consent, website: hp, details: { tour, comfort: level, travellers: people } })}>
-        {q.state === "sending" ? "Sending…" : "Request this trip"} <Icon name="arrow" size={18} />
+        <T>{q.state === "sending" ? "Sending…" : "Request this trip"}</T> <Icon name="arrow" size={18} />
       </button>
     </div>
   );

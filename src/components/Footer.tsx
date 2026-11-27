@@ -1,9 +1,11 @@
-import Link from "next/link";
+import { Link, T } from "@/i18n/client";
 import { company } from "@/content/site";
 import { Logo } from "./Logo";
 import { Icon } from "./Icon";
 import { Socials } from "./Socials";
 import { ThemeToggle } from "./ThemeToggle";
+import { LangSwitch } from "./LangSwitch";
+import { CurrencySwitch } from "./Money";
 
 const cols = [
   { title: "Go abroad", links: [["Study abroad", "/study"], ["Work abroad", "/work"], ["Visas", "/visas"], ["Live abroad", "/plan?for=live"]] },
@@ -19,25 +21,29 @@ export function Footer() {
         <div className="grid gap-12 lg:grid-cols-[1.2fr_2fr]">
           <div className="space-y-5">
             <Logo />
-            <p className="max-w-sm text-ink-2">{company.tagline}</p>
+            <p className="max-w-sm text-ink-2"><T>{company.tagline}</T></p>
             <ul className="space-y-2.5 text-[15px]">
               <li className="flex items-center gap-2.5"><Icon name="pin" className="text-teal-ink" />{company.address ?? "Kigali, Rwanda"}</li>
-              {company.phone && <li className="flex items-center gap-2.5"><Icon name="phone" className="text-teal-ink" /><a href={`tel:${company.phone}`} className="inline-block py-1">{company.phone}</a></li>}
+              {company.phone && <li className="flex items-center gap-2.5"><Icon name="phone" className="text-teal-ink" /><a href={`tel:${company.phone}`} className="inline-block py-1"><T>{company.phone}</T></a></li>}
               {company.emails.length ? company.emails.map((e) => (
-                <li key={e} className="flex items-center gap-2.5"><Icon name="mail" className="text-teal-ink" /><a href={`mailto:${e}`} className="inline-block py-1 hover:underline">{e}</a></li>
+                <li key={e} className="flex items-center gap-2.5"><Icon name="mail" className="text-teal-ink" /><a href={`mailto:${e}`} className="inline-block py-1 hover:underline"><T>{e}</T></a></li>
               )) : null}
-              {company.hours && <li className="flex items-center gap-2.5"><Icon name="clock" className="text-teal-ink" />{company.hours}</li>}
+              {company.hours && <li className="flex items-center gap-2.5"><Icon name="clock" className="text-teal-ink" /><T>{company.hours}</T></li>}
             </ul>
             <Socials labels />
-            <div className="flex items-center gap-2 text-sm text-ink-2"><ThemeToggle /> Light / dark</div>
+            <div className="flex flex-wrap items-center gap-3">
+              <LangSwitch />
+              <CurrencySwitch />
+            </div>
+            <div className="flex items-center gap-2 text-sm text-ink-2"><ThemeToggle /> <T>{"Light / dark"}</T></div>
           </div>
           <div className="grid grid-cols-2 gap-8 sm:grid-cols-4">
             {cols.map((c) => (
               <div key={c.title}>
-                <p className="mb-3 text-sm font-semibold">{c.title}</p>
+                <p className="mb-3 text-sm font-semibold"><T>{c.title}</T></p>
                 <ul className="space-y-2">
                   {c.links.map(([l, h]) => (
-                    <li key={h}><Link href={h} className="inline-block py-1 text-[15px] text-ink-2 transition hover:text-ink">{l}</Link></li>
+                    <li key={h}><Link href={h} className="inline-block py-1 text-[15px] text-ink-2 transition hover:text-ink"><T>{l}</T></Link></li>
                   ))}
                 </ul>
               </div>
@@ -45,8 +51,8 @@ export function Footer() {
           </div>
         </div>
         <div className="mt-14 flex flex-col gap-3 border-t border-line pt-6 text-sm text-ink-3 sm:flex-row sm:items-center sm:justify-between">
-          <p>© 2026 KIMO Travel Agency · Remera, Kigali, Rwanda</p>
-          {company.licence ? <p>Recruitment licence (MIFOTRA): {company.licence}</p> : <p>Every offer checked by two advisors before you see it.</p>}
+          <p><T>{"© 2026 KIMO Travel Agency · Remera, Kigali, Rwanda"}</T></p>
+          {company.licence ? <p>Recruitment licence (MIFOTRA): {company.licence}</p> : <p><T>{"Every offer checked by two advisors before you see it."}</T></p>}
         </div>
       </div>
     </footer>

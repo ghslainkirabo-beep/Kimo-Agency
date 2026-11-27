@@ -1,4 +1,5 @@
 "use client";
+import { T } from "@/i18n/client";
 import { useState } from "react";
 import { Icon } from "./Icon";
 
@@ -26,7 +27,7 @@ export function ScamCheck() {
       <ol className="divide-y divide-line">
         {qs.map((q, i) => (
           <li key={q.q} className="flex flex-col gap-3 p-5 sm:flex-row sm:items-center sm:justify-between sm:px-7">
-            <p className="text-[15px] leading-relaxed"><span className="tnum mr-2 font-semibold text-ink-3">{i + 1}.</span>{q.q}</p>
+            <p className="text-[15px] leading-relaxed"><span className="tnum mr-2 font-semibold text-ink-3">{i + 1}.</span><T>{q.q}</T></p>
             <div className="flex shrink-0 gap-2">
               {[true, false].map((v) => {
                 const on = a[i] === v; const bad = q.red ? v : !v;
@@ -34,7 +35,7 @@ export function ScamCheck() {
                   <button key={String(v)} type="button" onClick={() => { const n = [...a]; n[i] = v; setA(n); navigator.vibrate?.(bad ? [10, 40, 10] : 6); }}
                     aria-pressed={on}
                     className={`btn h-10 min-h-0 w-20 text-sm ${on ? (bad ? "bg-[#C2412D] text-white" : "bg-teal text-white") : "btn-ghost"}`}>
-                    {v ? "Yes" : "No"}
+                    <T>{v ? "Yes" : "No"}</T>
                   </button>
                 );
               })}
@@ -45,7 +46,7 @@ export function ScamCheck() {
       <div className="border-t border-line bg-bg-2/70 p-5 sm:px-7" aria-live="polite">
         <div className="flex items-center gap-3">
           <div className="h-2 flex-1 overflow-hidden rounded-full bg-line"><div className="h-full rounded-full bg-[var(--teal)] transition-all duration-500" style={{ width: `${(answered / qs.length) * 100}%` }} /></div>
-          <span className="tnum text-sm text-ink-3">{answered} of {qs.length}</span>
+          <span className="tnum text-sm text-ink-3"><T vars={{ a: answered, n: qs.length }}>{"{a} of {n}"}</T></span>
         </div>
         {verdict && (
           <div className="mt-4 flex gap-4" style={{ animation: "pop .5s cubic-bezier(.3,1.5,.5,1) both" }}>

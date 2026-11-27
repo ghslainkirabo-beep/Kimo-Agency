@@ -1,4 +1,5 @@
 "use client";
+import { T, useT } from "@/i18n/client";
 import { useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
 import { destinations, purposes, type Purpose } from "@/content/site";
@@ -8,6 +9,7 @@ import { Icon } from "./Icon";
 const stepsTitles = ["Why", "Where", "When", "You"];
 
 export function PlanForm() {
+  const tx = useT();
   const sp = useSearchParams();
   const [step, setStep] = useState(0);
   const [why, setWhy] = useState<Purpose | "">("");
@@ -45,7 +47,7 @@ export function PlanForm() {
     return (
       <div className="card p-8 sm:p-12">
         <Done refCode={q.ref} title="Your plan is on its way.">
-          An advisor will {via === "call" ? "call" : via === "email" ? "email" : "message"} you, usually within one working day. Keep your reference — it is how you track every step.
+          <T>{via === "call" ? "An advisor will call you, usually within one working day. Keep your reference — it is how you track every step." : via === "email" ? "An advisor will email you, usually within one working day. Keep your reference — it is how you track every step." : "An advisor will message you, usually within one working day. Keep your reference — it is how you track every step."}</T>
         </Done>
       </div>
     );
@@ -57,7 +59,7 @@ export function PlanForm() {
         {stepsTitles.map((t, i) => (
           <button key={t} disabled={i > step} onClick={() => setStep(i)}
             className={`relative flex-1 py-4 text-sm font-semibold transition ${i === step ? "text-ink" : i < step ? "text-teal-ink" : "text-ink-3"}`}>
-            <span className="tnum mr-1.5 opacity-60">{i + 1}</span>{t}
+            <span className="tnum mr-1.5 opacity-60">{i + 1}</span><T>{t}</T>
             <span className={`absolute inset-x-3 bottom-0 h-[3px] rounded-full transition-all duration-500 ${i <= step ? "bg-[var(--teal)]" : "bg-transparent"}`} />
           </button>
         ))}
@@ -66,14 +68,14 @@ export function PlanForm() {
       <div className="p-5 sm:p-9">
         {step === 0 && (
           <fieldset>
-            <legend className="text-2xl font-semibold tracking-tight">What is this journey for?</legend>
+            <legend className="text-2xl font-semibold tracking-tight"><T>{"What is this journey for?"}</T></legend>
             <div className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-3">
               {purposes.map((p) => (
                 <button key={p.id} type="button" onClick={() => { setWhy(p.id); setStep(1); navigator.vibrate?.(6); }}
                   className={`rounded-3xl border p-5 text-left transition active:scale-[.97] ${why === p.id ? "border-[var(--teal)] bg-[color-mix(in_oklch,var(--teal)_10%,transparent)]" : "border-line hover:border-ink-3"}`}>
                   <Icon name={{ study: "study", work: "work", visit: "visa", travel: "plane", live: "home" }[p.id]} size={26} className="text-teal-ink" />
-                  <p className="mt-4 text-lg font-semibold">{p.label}</p>
-                  <p className="text-sm text-ink-3">{p.verb}</p>
+                  <p className="mt-4 text-lg font-semibold"><T>{p.label}</T></p>
+                  <p className="text-sm text-ink-3"><T>{p.verb}</T></p>
                 </button>
               ))}
             </div>
@@ -82,16 +84,16 @@ export function PlanForm() {
 
         {step === 1 && (
           <fieldset>
-            <legend className="text-2xl font-semibold tracking-tight">Where to?</legend>
+            <legend className="text-2xl font-semibold tracking-tight"><T>{"Where to?"}</T></legend>
             <div className="mt-6 grid grid-cols-2 gap-2.5 sm:grid-cols-4">
               {destinations.map((d) => (
                 <button key={d.code} type="button" onClick={() => { setTo(d.code); setStep(2); navigator.vibrate?.(6); }}
                   className={`flex items-center gap-3 rounded-2xl border px-3.5 py-3 text-left text-[15px] font-medium transition active:scale-[.97] ${to === d.code ? "border-[var(--teal)] bg-[color-mix(in_oklch,var(--teal)_10%,transparent)]" : "border-line hover:border-ink-3"}`}>
-                  <span className={`fi fi-${d.code} shrink-0 rounded-[3px]`} />{d.country}
+                  <span className={`fi fi-${d.code} shrink-0 rounded-[3px]`} /><T>{d.country}</T>
                 </button>
               ))}
               <button type="button" onClick={() => setTo("other")}
-                className={`rounded-2xl border px-3.5 py-3 text-left text-[15px] font-medium ${to === "other" ? "border-[var(--teal)]" : "border-line"}`}>Somewhere else…</button>
+                className={`rounded-2xl border px-3.5 py-3 text-left text-[15px] font-medium ${to === "other" ? "border-[var(--teal)]" : "border-line"}`}><T>{"Somewhere else…"}</T></button>
             </div>
             {to === "other" && (
               <div className="mt-4 max-w-sm"><Field label="Which country?"><input autoFocus className={inputCls} value={other} onChange={(e) => setOther(e.target.value)} /></Field></div>
@@ -101,7 +103,7 @@ export function PlanForm() {
 
         {step === 2 && (
           <fieldset className="space-y-5">
-            <legend className="text-2xl font-semibold tracking-tight">When, and anything we should know?</legend>
+            <legend className="text-2xl font-semibold tracking-tight"><T>{"When, and anything we should know?"}</T></legend>
             <Field label="When would you like to go?" hint="(optional)">
               <input type="month" className={inputCls} value={when} onChange={(e) => setWhen(e.target.value)} />
             </Field>
@@ -114,14 +116,14 @@ export function PlanForm() {
 
         {step === 3 && (
           <fieldset className="space-y-4">
-            <legend className="text-2xl font-semibold tracking-tight">How do we reach you?</legend>
+            <legend className="text-2xl font-semibold tracking-tight"><T>{"How do we reach you?"}</T></legend>
             <div className="grid gap-4 sm:grid-cols-2">
               <Field label="Full name"><input autoComplete="name" className={inputCls} value={name} onChange={(e) => setName(e.target.value)} /></Field>
               <Field label="Phone / WhatsApp"><input type="tel" autoComplete="tel" inputMode="tel" placeholder="+250 7…" className={inputCls} value={phone} onChange={(e) => setPhone(e.target.value)} /></Field>
               <Field label="Email" hint="(optional)"><input type="email" autoComplete="email" className={inputCls} value={email} onChange={(e) => setEmail(e.target.value)} /></Field>
               <Field label="Best way to reach you">
                 <select className={inputCls} value={via} onChange={(e) => setVia(e.target.value)}>
-                  <option value="whatsapp">WhatsApp</option><option value="call">Phone call</option><option value="email">Email</option>
+                  <option value="whatsapp">{tx("WhatsApp")}</option><option value="call">{tx("Phone call")}</option><option value="email">{tx("Email")}</option>
                 </select>
               </Field>
             </div>
@@ -132,12 +134,12 @@ export function PlanForm() {
         )}
 
         <div className="mt-8 flex items-center justify-between gap-3">
-          <button type="button" onClick={() => setStep((s) => Math.max(0, s - 1))} className={`btn btn-ghost ${step === 0 ? "invisible" : ""}`}>Back</button>
+          <button type="button" onClick={() => setStep((s) => Math.max(0, s - 1))} className={`btn btn-ghost ${step === 0 ? "invisible" : ""}`}><T>{"Back"}</T></button>
           {step < 3 ? (
-            <button type="button" disabled={!canNext} onClick={() => setStep((s) => s + 1)} className="btn btn-primary disabled:opacity-40">Continue <Icon name="arrow" size={18} /></button>
+            <button type="button" disabled={!canNext} onClick={() => setStep((s) => s + 1)} className="btn btn-primary disabled:opacity-40"><T>{"Continue"}</T> <Icon name="arrow" size={18} /></button>
           ) : (
             <button type="button" disabled={!canNext || q.state === "sending"} onClick={submit} className="btn btn-gold disabled:opacity-40">
-              {q.state === "sending" ? "Sending…" : "Send my plan"} <Icon name="plane" size={18} />
+              <T>{q.state === "sending" ? "Sending…" : "Send my plan"}</T> <Icon name="plane" size={18} />
             </button>
           )}
         </div>
@@ -146,10 +148,10 @@ export function PlanForm() {
       {/* Live summary — a little boarding pass */}
       {(why || to) && (
         <div className="flex flex-wrap items-center gap-x-5 gap-y-1 border-t border-dashed border-line bg-bg-2/60 px-5 py-3 text-sm sm:px-9">
-          <span className="font-semibold text-ink-3">Your pass</span>
-          {why && <span className="capitalize">{why}</span>}
+          <span className="font-semibold text-ink-3"><T>{"Your pass"}</T></span>
+          {why && <span><T>{purposes.find((x) => x.id === why)?.label ?? why}</T></span>}
           <span className="tnum font-semibold">KGL → {dest?.iata ?? (to === "other" ? other || "…" : "…")}</span>
-          {when && <span className="tnum">{when}</span>}
+          {when && <span className="tnum"><T>{when}</T></span>}
         </div>
       )}
     </div>

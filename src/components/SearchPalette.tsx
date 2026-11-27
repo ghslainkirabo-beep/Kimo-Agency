@@ -1,12 +1,13 @@
 "use client";
-import { useRouter } from "next/navigation";
+import { T, useLocaleRouter, useT } from "@/i18n/client";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { destinations } from "@/content/site";
 import { tours } from "@/content/tours";
 import { visaInfo } from "@/content/visas";
 import { Icon } from "./Icon";
+import { Days } from "./Money";
 
-type Hit = { group: string; title: string; sub: string; href: string; icon?: string; flag?: string; keys: string };
+type Hit = { group: string; title: string; sub: string; href: string; icon?: string; flag?: string; keys: string; vars?: Record<string, string>; days?: number };
 
 const pages: Hit[] = [
   ["Home", "/", "home", "start kigali boarding pass"],
@@ -30,8 +31,8 @@ const pages: Hit[] = [
 
 const index: Hit[] = [
   ...pages,
-  ...tours.map((t) => ({ group: "Tours", title: t.name, sub: `${t.days} day${t.days > 1 ? "s" : ""} · ${t.style.join(" · ")}`, href: `/tours/${t.slug}`, flag: t.countries[0], keys: `${t.name} ${t.summary} ${t.style.join(" ")} ${t.start} ${t.end}`.toLowerCase() })),
-  ...visaInfo.map((v) => ({ group: "Visas", title: `Visa for ${v.country}`, sub: v.visit, href: `/visas?to=${v.code}#finder`, flag: v.code, keys: `${v.country} visa ${v.zone ?? ""} ${v.visit} ${v.study} ${v.work}`.toLowerCase() })),
+  ...tours.map((t) => ({ group: "Tours", title: t.name, sub: t.style.join(" · "), days: t.days, href: `/tours/${t.slug}`, flag: t.countries[0], keys: `${t.name} ${t.summary} ${t.style.join(" ")} ${t.start} ${t.end}`.toLowerCase() })),
+  ...visaInfo.map((v) => ({ group: "Visas", title: "Visa for {country}", vars: { country: v.country }, sub: v.visit, href: `/visas?to=${v.code}#finder`, flag: v.code, keys: `${v.country} visa ${v.zone ?? ""} ${v.visit} ${v.study} ${v.work}`.toLowerCase() })),
   ...destinations.map((d) => ({ group: "Destinations", title: d.country, sub: `${d.city} · ${d.currency} · ${d.language}`, href: `/plan?to=${d.code}`, flag: d.code, keys: `${d.country} ${d.city} ${d.iata} ${d.currency} ${d.language} ${d.for.join(" ")}`.toLowerCase() })),
 ];
 
@@ -48,7 +49,8 @@ export const openSearch = () => window.dispatchEvent(new Event("kimo-search"));
 
 /** Search everywhere: ⌘K / Ctrl+K or "/" — pages, tours, visas and countries. */
 export function SearchPalette() {
-  const router = useRouter();
+  const tx = useT();
+  const router = useLocaleRouter();
   const [open, setOpen] = useState(false);
   const [q, setQ] = useState("");
   const [sel, setSel] = useState(0);
@@ -67,43 +69,45 @@ export function SearchPalette() {
   }, []);
   useEffect(() => { if (open) setTimeout(() => input.current?.focus(), 30); }, [open]);
 
+  // Search works in the visitor's language too: add the translated words to every entry.
+  const local = useMemo(() => index.map((h) => ({ ...h, keys: `${h.keys} ${tx(h.title, h.vars && { country: tx(h.vars.country) })} ${tx(h.sub)}`.toLowerCase() })), [tx]);
   const results = useMemo(() => {
     const s = q.trim().toLowerCase();
     if (!s) return [...pages.slice(1, 7), ...index.filter((h) => h.group === "Tours").slice(0, 3)];
-    return index.map((h) => ({ h, s: score(h, s) })).filter((x) => x.s > 0).sort((a, b) => b.s - a.s).slice(0, 12).map((x) => x.h)
+    return local.map((h) => ({ h, s: score(h, s) })).filter((x) => x.s > 0).sort((a, b) => b.s - a.s).slice(0, 12).map((x) => x.h)
       .map((h, r, all) => ({ h, g: all.findIndex((o) => o.group === h.group), r })).sort((a, b) => a.g - b.g || a.r - b.r).map((x) => x.h);
-  }, [q]);
+  }, [q, local]);
 
   const go = (h: Hit) => { setOpen(false); navigator.vibrate?.(6); router.push(h.href); };
   if (!open) return null;
 
   return (
-    <div role="dialog" aria-modal="true" aria-label="Search everywhere" className="fixed inset-0 z-[80] flex items-start justify-center bg-black/30 px-3 pt-[12vh] backdrop-blur-[3px]" onMouseDown={() => setOpen(false)}>
+    <div role="dialog" aria-modal="true" aria-label={tx("Search everywhere")} className="fixed inset-0 z-[80] flex items-start justify-center bg-black/30 px-3 pt-[12vh] backdrop-blur-[3px]" onMouseDown={() => setOpen(false)}>
       <div className="glass w-full max-w-xl overflow-hidden rounded-[28px] !bg-[var(--card)]" onMouseDown={(e) => e.stopPropagation()} style={{ animation: "pop .35s cubic-bezier(.3,1.4,.5,1) both" }}>
         <div className="flex items-center gap-3 border-b border-line px-5">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" className="shrink-0 text-ink-3" aria-hidden><circle cx="11" cy="11" r="6.5" /><path d="m20 20-4.2-4.2" /></svg>
-          <input ref={input} value={q} onChange={(e) => { setQ(e.target.value); setSel(0); }} placeholder="Search countries, visas, tours, pages…" aria-label="Search"
+          <input ref={input} value={q} onChange={(e) => { setQ(e.target.value); setSel(0); }} placeholder={tx("Search countries, visas, tours, pages…")} aria-label={tx("Search")}
             onKeyDown={(e) => {
               if (e.key === "ArrowDown") { e.preventDefault(); setSel((s) => Math.min(results.length - 1, s + 1)); }
               if (e.key === "ArrowUp") { e.preventDefault(); setSel((s) => Math.max(0, s - 1)); }
               if (e.key === "Enter" && results[sel]) go(results[sel]);
             }}
             className="h-16 w-full bg-transparent text-[17px] outline-none placeholder:text-ink-3" />
-          <kbd className="hidden rounded-md border border-line px-1.5 py-0.5 text-xs text-ink-3 sm:block">Esc</kbd>
+          <kbd className="hidden rounded-md border border-line px-1.5 py-0.5 text-xs text-ink-3 sm:block"><T>{"Esc"}</T></kbd>
         </div>
         <ul role="listbox" className="max-h-[60vh] overflow-y-auto p-2">
-          {results.length === 0 && <li className="px-4 py-8 text-center text-ink-2">No match. Try a country, &quot;visa&quot;, &quot;gorilla&quot; or &quot;flight&quot;.</li>}
+          {results.length === 0 && <li className="px-4 py-8 text-center text-ink-2"><T>{"No match. Try a country, “visa”, “gorilla” or “flight”."}</T></li>}
           {results.map((h, i) => {
             const head = i === 0 || results[i - 1].group !== h.group ? h.group : null;
             return (
               <li key={h.href + h.title}>
-                {head && <p className="px-3 pb-1 pt-3 text-[11px] font-semibold uppercase tracking-[.12em] text-ink-3">{q ? head : i === 0 ? "Popular" : head === "Tours" ? "Trips" : null}</p>}
+                {head && <p className="px-3 pb-1 pt-3 text-[11px] font-semibold uppercase tracking-[.12em] text-ink-3">{tx(q ? head : i === 0 ? "Popular" : head === "Tours" ? "Trips" : "")}</p>}
                 <button role="option" aria-selected={i === sel} onMouseEnter={() => setSel(i)} onClick={() => go(h)}
                   className={`flex w-full items-center gap-3 rounded-2xl px-3 py-2.5 text-left transition ${i === sel ? "bg-bg-2" : ""}`}>
                   <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-bg-2 text-teal-ink">
                     {h.flag ? <span className={`fi fi-${h.flag} rounded-[2px]`} /> : <Icon name={h.icon ?? "arrow"} size={18} />}
                   </span>
-                  <span className="min-w-0 flex-1"><span className="block truncate font-medium">{h.title}</span><span className="block truncate text-sm text-ink-3">{h.sub}</span></span>
+                  <span className="min-w-0 flex-1"><span className="block truncate font-medium">{tx(h.title, h.vars && { country: tx(h.vars.country) })}</span><span className="block truncate text-sm text-ink-3">{h.days ? <><Days n={h.days} /> · </> : null}{h.sub.split(" · ").map((x) => tx(x)).join(" · ")}</span></span>
                   {i === sel && <Icon name="arrow" size={16} className="text-ink-3" />}
                 </button>
               </li>
@@ -111,7 +115,7 @@ export function SearchPalette() {
           })}
         </ul>
         <div className="hidden items-center gap-4 border-t border-line px-5 py-2.5 text-xs text-ink-3 sm:flex">
-          <span><kbd className="font-sans">↑↓</kbd> move</span><span><kbd className="font-sans">↵</kbd> open</span><span className="ml-auto">⌘K / Ctrl+K anywhere</span>
+          <span><kbd className="font-sans">↑↓</kbd> <T>{"move"}</T></span><span><kbd className="font-sans">↵</kbd> <T>{"open"}</T></span><span className="ml-auto"><T>{"⌘K / Ctrl+K anywhere"}</T></span>
         </div>
       </div>
     </div>

@@ -1,7 +1,7 @@
 // ─────────────────────────────────────────────────────────────
 // KIMO SAFARIS — every company fact lives here.
-// Anything set to null is shown on the site as "To add" so we never
-// publish a fake phone, address, licence or number.
+// Anything set to null is simply not shown, so we never publish a fake
+// phone, address, licence or number. Fill it in and it appears everywhere.
 // ─────────────────────────────────────────────────────────────
 
 export const SITE_URL = "https://kimotravelagency.com";
@@ -11,14 +11,13 @@ export const company = {
   // The wordmark alternates between these, every 3 seconds.
   wordmark: ["TRAVEL AGENCY", "SAFARIS"],
   tagline: "Study, work, visit and travel — from Rwanda to the world.",
-  // Fill these in — they appear everywhere automatically. null = shown as "To add".
-  phone: null as string | null, // e.g. "+250 788 000 000"
-  whatsapp: null as string | null, // digits only, e.g. "250788000000"
+  phone: "+250 736 151 515" as string | null,
+  whatsapp: "250736151515" as string | null, // digits only, for wa.me links
   // First address is the main one. Add the professional addresses here when bought.
   emails: ["kimoagency0@gmail.com"] as string[],
   address: "Prince House, 2nd floor, Remera, Kigali" as string | null,
-  hours: null as string | null, // e.g. "Mon–Fri 8:00–17:00 · Sat 8:00–12:00"
-  // Recruitment-abroad licence number, shown only after MIFOTRA confirms it.
+  hours: "09:00 – 18:00" as string | null, // add the days when confirmed, e.g. "Mon–Sat 09:00 – 18:00"
+  // Recruitment-abroad licence number from MIFOTRA. Placeholder: shown only once filled in.
   licence: null as string | null,
 };
 
@@ -28,12 +27,12 @@ export const memberships: { name: string; detail: string }[] = [];
 // Current offers — shown on the home page only when there is at least one.
 export const offers: { title: string; text: string; until?: string; href: string }[] = [];
 
-// Social accounts. A null link shows the logo greyed out, not clickable ("Soon").
+// Social accounts. A null link shows the logo greyed out and not clickable.
 export const socials: { id: "whatsapp" | "instagram" | "tiktok" | "linkedin"; label: string; href: string | null }[] = [
   { id: "whatsapp", label: "WhatsApp Channel", href: null },
   { id: "whatsapp", label: "WhatsApp Group", href: null },
-  { id: "instagram", label: "Instagram", href: null },
-  { id: "tiktok", label: "TikTok", href: null },
+  { id: "instagram", label: "Instagram", href: "https://www.instagram.com/kimo_travel_agency" },
+  { id: "tiktok", label: "TikTok", href: "https://www.tiktok.com/@first_option_int" },
   { id: "linkedin", label: "LinkedIn", href: null },
 ];
 

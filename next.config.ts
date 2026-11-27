@@ -6,6 +6,8 @@ const nextConfig: NextConfig = {
   cacheComponents: false,
   partialPrefetching: false,
   poweredByHeader: false,
+  // One root layout per language → a global 404 page for URLs that match nothing.
+  experimental: { globalNotFound: true },
   turbopack: {
     rules: {
       "*.css": { loaders: ["@tailwindcss/turbopack"], as: "*.css" },
