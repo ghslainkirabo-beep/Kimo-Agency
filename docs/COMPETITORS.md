@@ -14,15 +14,15 @@ Sources: the two Google searches the user shared (KTA alternatives), ktatravelag
 | Partner universities / employers logos | KTA | ❌ (need real signed partners) |
 | Stats counters (clients, countries, success rate) | KTA | ❌ on purpose until real numbers exist |
 | Offices abroad listed | KTA, Satguru | ❌ (one office) |
-| Ready tour packages with day-by-day itinerary, price per person, comfort level (budget / mid-range / luxury), lodge type | Hermosa (31 tours on SafariBookings) | 🟡 5 Rwanda trips, no itinerary or price |
-| Multi-country safaris (Uganda, Kenya, Tanzania) | Hermosa | ❌ |
+| Ready tour packages with day-by-day itinerary, price per person, comfort level (budget / mid-range / luxury), lodge type | Hermosa (31 tours on SafariBookings) | ✅ 8 packages, day by day, comfort levels (price = written quote) |
+| Multi-country safaris (Uganda, Kenya, Tanzania) | Hermosa | 🟡 Rwanda + Uganda |
 | Licences & memberships shown (RDB, RTTA, ASTA, IATA) | Hermosa, ITA | 🟡 licence slot only |
-| Verified reviews (Google / SafariBookings / TripAdvisor) | Hermosa (190+ on SafariBookings) | ❌ |
-| Corporate / business travel management | ITA (Amex GBT), Satguru | ❌ |
+| Verified reviews (Google / SafariBookings / TripAdvisor) | Hermosa (190+ on SafariBookings) | 🟡 review system live, staff-approved; no reviews yet |
+| Corporate / business travel management | ITA (Amex GBT), Satguru | ✅ business travel section |
 | Awards | Satguru (World Travel Awards) | ❌ |
-| Exam support (IELTS, TOEFL booking) | Travel Team Rwanda | ❌ |
+| Exam support (IELTS, TOEFL booking) | Travel Team Rwanda | ✅ |
 | Car hire, airport transfers, travel insurance | Imena, Gama, Travel Team | ✅ (as request) |
-| Promotions / discounts, student offers | Imena, Gama | ❌ |
+| Promotions / discounts, student offers | Imena, Gama | 🟡 offers slot ready, none yet |
 | Flight booking form | Gama | ✅ (better: trip type, passengers, cabin) |
 
 ## Global platforms
@@ -36,12 +36,12 @@ Sources: the two Google searches the user shared (KTA alternatives), ktatravelag
 | Live hotel inventory, map view, filters | Booking.com, Expedia, Agoda | ❌ |
 | Instant booking + online payment | all OTAs | ❌ (MoMo / card planned) |
 | Free-cancellation labels | Booking.com, Viator, GetYourGuide | ❌ |
-| Reviews & ratings on every product | all | ❌ |
-| Wishlists / saved trips | Airbnb, Booking.com | ❌ (Dream Boards planned) |
+| Reviews & ratings on every product | all | 🟡 site-wide reviews |
+| Wishlists / saved trips | Airbnb, Booking.com | ✅ Dream Boards |
 | Account with bookings, documents, trip timeline | all | ❌ (Kimo Passport, Journey Timeline planned) |
 | Loyalty program | Booking (Genius), Expedia | ❌ |
-| Visa requirement checker by nationality → destination | VisaHQ | ❌ (strong next feature) |
-| Compare tour operators side by side | SafariBookings | ❌ |
+| Visa requirement checker by nationality → destination | VisaHQ | ✅ visa finder (type, documents, official link) |
+| Compare tour operators side by side | SafariBookings | ✅ compare up to 3 trips |
 | Mobile app / installable | all | ✅ installable web app |
 | Many languages & currencies | all | ❌ English only, no currency switch |
 
@@ -54,4 +54,4 @@ Sources: the two Google searches the user shared (KTA alternatives), ktatravelag
 - Enquiries saved to our own database with consent.
 
 ## Count
-Local + global features catalogued above: 31 → KIMO ✅ 4 · 🟡 4 · ❌ 23.
+After the 27 Nov update: 31 features → KIMO ✅ 10 · 🟡 7 · ❌ 14.
