@@ -5,7 +5,7 @@ import { Icon } from "./Icon";
 /** Floating "talk to us" — WhatsApp when the number is set, else the plan form. */
 export function ChatButton() {
   const href = company.whatsapp
-    ? `https://wa.me/${company.whatsapp}?text=${encodeURIComponent("Hello KIMO SAFARIS, I would like help with my journey.")}`
+    ? `https://wa.me/${company.whatsapp}?text=${encodeURIComponent("Hello KIMO Travel Agency, I would like help with my journey.")}`
     : "/plan";
   return (
     <Link href={href} aria-label="Talk to an advisor"

@@ -22,7 +22,7 @@ export function Consent({ checked, onChange }: { checked: boolean; onChange: (v:
     <label className="flex cursor-pointer items-start gap-3 rounded-2xl bg-bg-2 p-4 text-sm leading-relaxed">
       <input type="checkbox" checked={checked} onChange={(e) => onChange(e.target.checked)} className="mt-0.5 size-5 shrink-0 accent-[var(--teal)]" required />
       <span>
-        KIMO SAFARIS may keep my details to contact me about this request, as explained in the{" "}
+        KIMO Travel Agency may keep my details to contact me about this request, as explained in the{" "}
         <Link href="/privacy" className="font-semibold underline underline-offset-2">privacy notice</Link>. I can ask to see or delete them at any time.
       </span>
     </label>
@@ -30,7 +30,7 @@ export function Consent({ checked, onChange }: { checked: boolean; onChange: (v:
 }
 
 function whatsappText(e: Enquiry) {
-  return [`Hello KIMO SAFARIS — ${e.kind} request`, e.purpose && `Purpose: ${e.purpose}`, e.destination && `Destination: ${e.destination}`,
+  return [`Hello KIMO Travel Agency — ${e.kind} request`, e.purpose && `Purpose: ${e.purpose}`, e.destination && `Destination: ${e.destination}`,
     e.travel_month && `When: ${e.travel_month}`, `Name: ${e.name}`, e.message].filter(Boolean).join("\n");
 }
 

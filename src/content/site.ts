@@ -7,23 +7,29 @@
 export const SITE_URL = "https://kimotravelagency.com";
 
 export const company = {
-  name: "KIMO SAFARIS",
+  name: "KIMO Travel Agency",
+  // The wordmark alternates between these, every 3 seconds.
+  wordmark: ["TRAVEL AGENCY", "SAFARIS"],
   tagline: "Study, work, visit and travel — from Rwanda to the world.",
-  // Fill these in (src/content/site.ts) — they appear everywhere automatically.
+  // Fill these in — they appear everywhere automatically. null = shown as "To add".
   phone: null as string | null, // e.g. "+250 788 000 000"
   whatsapp: null as string | null, // digits only, e.g. "250788000000"
-  email: null as string | null, // e.g. "hello@kimosafaris.com"
-  address: null as string | null, // e.g. "KG 9 Ave, Kimironko, Kigali"
+  // First address is the main one. Add the professional addresses here when bought.
+  emails: ["kimoagency0@gmail.com"] as string[],
+  address: "Prince House, 2nd floor, Remera, Kigali" as string | null,
   hours: null as string | null, // e.g. "Mon–Fri 8:00–17:00 · Sat 8:00–12:00"
   // Recruitment-abroad licence number, shown only after MIFOTRA confirms it.
   licence: null as string | null,
-  socials: {
-    instagram: null as string | null,
-    tiktok: null as string | null,
-    facebook: null as string | null,
-    youtube: null as string | null,
-  },
 };
+
+// Social accounts. A null link shows the logo greyed out, not clickable ("Soon").
+export const socials: { id: "whatsapp" | "instagram" | "tiktok" | "linkedin"; label: string; href: string | null }[] = [
+  { id: "whatsapp", label: "WhatsApp Channel", href: null },
+  { id: "whatsapp", label: "WhatsApp Group", href: null },
+  { id: "instagram", label: "Instagram", href: null },
+  { id: "tiktok", label: "TikTok", href: null },
+  { id: "linkedin", label: "LinkedIn", href: null },
+];
 
 export type Purpose = "study" | "work" | "visit" | "travel" | "live";
 

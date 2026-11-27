@@ -51,7 +51,7 @@ export function Nav() {
     <>
       <header className={`fixed inset-x-0 top-0 z-50 px-3 pt-3 transition-transform duration-500 ease-[cubic-bezier(.2,.8,.2,1)] sm:px-5 ${hidden ? "-translate-y-[120%]" : ""}`}>
         <nav aria-label="Main" className="glass mx-auto flex h-16 max-w-6xl items-center justify-between gap-3 rounded-full pl-4 pr-2">
-          <Link href="/" aria-label="KIMO SAFARIS home" className="shrink-0"><Logo /></Link>
+          <Link href="/" aria-label="KIMO Travel Agency home" className="shrink-0"><Logo /></Link>
           <div ref={listRef} className="relative hidden items-center md:flex">
             {drop && (
               <span aria-hidden className="absolute top-1/2 h-10 -translate-y-1/2 rounded-full bg-[color-mix(in_oklch,var(--ink)_8%,transparent)] shadow-[inset_0_1px_0_var(--glass-rim)] transition-all duration-500 ease-[cubic-bezier(.3,1.4,.5,1)]"

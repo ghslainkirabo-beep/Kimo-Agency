@@ -9,13 +9,15 @@ export function LogoMark({ size = 34 }: { size?: number }) {
   );
 }
 
+import { Wordmark } from "./Wordmark";
+
 export function Logo() {
   return (
     <span className="flex items-center gap-2.5">
       <LogoMark />
       <span className="leading-none">
         <span className="block text-[17px] font-bold tracking-[-0.02em]">KIMO</span>
-        <span className="block text-[9.5px] font-semibold tracking-[0.34em] text-ink-2">SAFARIS</span>
+        <Wordmark className="text-[9.5px] font-semibold tracking-[0.24em] text-ink-2" />
       </span>
     </span>
   );

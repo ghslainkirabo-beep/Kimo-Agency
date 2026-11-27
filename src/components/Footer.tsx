@@ -2,6 +2,7 @@ import Link from "next/link";
 import { company } from "@/content/site";
 import { Logo } from "./Logo";
 import { Icon } from "./Icon";
+import { Socials } from "./Socials";
 
 export function ToAdd({ label = "To add" }: { label?: string }) {
   return <span className="chip chip-todo">{label}</span>;
@@ -25,9 +26,12 @@ export function Footer() {
             <ul className="space-y-2.5 text-[15px]">
               <li className="flex items-center gap-2.5"><Icon name="pin" className="text-teal-ink" />{company.address ?? <>Kigali, Rwanda <ToAdd label="Full address to add" /></>}</li>
               <li className="flex items-center gap-2.5"><Icon name="phone" className="text-teal-ink" />{company.phone ? <a href={`tel:${company.phone}`}>{company.phone}</a> : <ToAdd label="Phone to add" />}</li>
-              <li className="flex items-center gap-2.5"><Icon name="mail" className="text-teal-ink" />{company.email ? <a href={`mailto:${company.email}`}>{company.email}</a> : <ToAdd label="Email to add" />}</li>
+              {company.emails.length ? company.emails.map((e) => (
+                <li key={e} className="flex items-center gap-2.5"><Icon name="mail" className="text-teal-ink" /><a href={`mailto:${e}`} className="hover:underline">{e}</a></li>
+              )) : <li className="flex items-center gap-2.5"><Icon name="mail" className="text-teal-ink" /><ToAdd label="Email to add" /></li>}
               <li className="flex items-center gap-2.5"><Icon name="clock" className="text-teal-ink" />{company.hours ?? <ToAdd label="Opening hours to add" />}</li>
             </ul>
+            <Socials labels />
           </div>
           <div className="grid grid-cols-2 gap-8 sm:grid-cols-4">
             {cols.map((c) => (
@@ -43,7 +47,7 @@ export function Footer() {
           </div>
         </div>
         <div className="mt-14 flex flex-col gap-3 border-t border-line pt-6 text-sm text-ink-3 sm:flex-row sm:items-center sm:justify-between">
-          <p>© 2026 KIMO SAFARIS · Kigali, Rwanda</p>
+          <p>© 2026 KIMO Travel Agency · Remera, Kigali, Rwanda</p>
           <p className="flex items-center gap-2">Recruitment licence: {company.licence ?? <ToAdd label="Shown once confirmed" />}</p>
         </div>
       </div>
