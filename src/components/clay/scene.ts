@@ -14,7 +14,7 @@ export type ClayKind = "home" | "study" | "work" | "visas" | "travel" | "tours" 
 
 const P = {
   forest: 0x2e3a2f, sage: 0x7d9168, leaf: 0x93a67c, sand: 0xdcccb4, terra: 0xc96f4f, peach: 0xe7a57f,
-  cream: 0xf6f1e6, white: 0xffffff, ink: 0x2a2d2b, sky: 0x9fbccb, gold: 0xe3b062, stone: 0xbfb6a6,
+  cream: 0xf6f1e6, white: 0xffffff, ink: 0x2a2d2b, sky: 0xe9e4d6, gold: 0xc9b48f, stone: 0xbfb6a6,
 };
 
 const mats = new Map<number, MeshStandardMaterial>();
@@ -141,7 +141,7 @@ function buildHome(): Built {
   // KIMO in clay blocks that drop in one by one.
   const word = new Group(); root.add(word);
   const blocks: { m: Object3D; y: number; d: number }[] = [];
-  const s = 0.2, gap = 0.03, letterColor = [P.terra, P.sage, P.gold, P.sky];
+  const s = 0.2, gap = 0.03, letterColor = [P.terra, P.sage, P.sand, P.forest];
   let x = 0, k = 0, li = 0;
   for (const ch of "KIMO") {
     const base = letterColor[li++];
@@ -172,7 +172,7 @@ function buildHome(): Built {
   const toys = [at(suitcase(P.terra), 1.15, 0.2, 1.35, 0, -0.5), at(suitcase(P.sky), 1.75, 0.2, 1.0, 0, 0.3), at(passport(), -1.15, 0.035, 1.5, -Math.PI / 2, 0, 0.35),
     at(passport(P.terra), -0.75, 0.105, 1.75, -Math.PI / 2, 0, -0.2), at(cloud(), 1.6, 2.4, -1.0), at(cloud(), -1.3, 2.7, -1.6)];
   toys.forEach((t) => root.add(t));
-  const floaters = [0xc96f4f, 0x7d9168, 0xe3b062, 0x9fbccb, 0xffffff, 0xc96f4f].map((c, i) => {
+  const floaters = [P.terra, P.sage, P.sand, P.forest, P.white, P.terra].map((c, i) => {
     const m = at(rbox(0.14, 0.14, 0.14, 0.04, c), Math.cos(i * 1.1) * 2.4, 1.2 + (i % 3) * 0.45, Math.sin(i * 1.7) * 1.6, i, i * 0.5, 0); root.add(m); return m;
   });
 

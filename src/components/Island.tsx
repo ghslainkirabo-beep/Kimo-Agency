@@ -27,7 +27,7 @@ export function Island() {
   return (
     <div role="status" aria-live="polite" className="pointer-events-none fixed inset-x-0 top-3 z-[90] flex justify-center">
       <div key={n} style={msg.undo ? ({ "--out": "5.1s" } as React.CSSProperties) : undefined} className="island pointer-events-auto flex items-center gap-2.5 overflow-hidden whitespace-nowrap rounded-full bg-[#0b0b0c] px-4 py-2.5 text-sm font-medium text-white shadow-[0_12px_32px_-8px_rgba(0,0,0,.45)]">
-        <span className={`island-dot grid size-6 shrink-0 place-items-center rounded-full ${msg.tone === "info" ? "bg-[var(--link)]" : "bg-[var(--gold)]"}`}>
+        <span className={`island-dot grid size-6 shrink-0 place-items-center rounded-full ${msg.tone === "info" ? "bg-[var(--teal)]" : "bg-[var(--gold)]"}`}>
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path className="island-tick" d="M5 12.5l4.5 4.5L19 7.5" /></svg>
         </span>
         <span className="island-text">{tx(msg.text)}</span>
