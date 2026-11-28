@@ -57,7 +57,8 @@ export function Nav() {
   return (
     <>
       <header className={`fixed inset-x-0 top-0 z-50 px-3 pt-3 transition-transform duration-500 ease-[cubic-bezier(.2,.8,.2,1)] sm:px-5 ${hidden ? "-translate-y-[120%]" : ""}`}>
-        <nav aria-label={tx("Main")} className="glass mx-auto flex h-16 max-w-6xl items-center justify-between gap-2 rounded-full pl-4 pr-2">
+        <nav aria-label={tx("Main")} className="glass relative mx-auto flex h-16 max-w-6xl items-center justify-between gap-2 rounded-full pl-4 pr-2">
+          <span aria-hidden className="read-progress pointer-events-none absolute inset-x-8 bottom-[3px] h-[2px] rounded-full bg-[var(--gold)]" />
           <Link href="/" className="shrink-0"><Logo /><span className="sr-only"> <T>{"— home"}</T></span></Link>
           <div ref={listRef} className="relative hidden items-center lg:flex">
             {drop && (

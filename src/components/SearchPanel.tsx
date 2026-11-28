@@ -1,7 +1,7 @@
 "use client";
 import { haptic } from "@/lib/haptics";
 import { T, useLocaleRouter, useT } from "@/i18n/client";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { destinations } from "@/content/site";
 import { tours } from "@/content/tours";
 import { visaInfo } from "@/content/visas";
@@ -55,6 +55,17 @@ export function SearchPanel({ startOpen = false }: { startOpen?: boolean }) {
   const [q, setQ] = useState("");
   const [sel, setSel] = useState(0);
   const input = useRef<HTMLInputElement>(null);
+  const panel = useRef<HTMLDivElement>(null);
+  // Grow out of the button that opened search (or drop from above for ⌘K).
+  useLayoutEffect(() => {
+    if (!open || !panel.current) return;
+    const w = window as unknown as { kimoOrigin?: [number, number] };
+    const r = panel.current.getBoundingClientRect();
+    const [ox, oy] = w.kimoOrigin ?? [r.left + r.width / 2, r.top - 40];
+    panel.current.style.setProperty("--ox", `${ox - (r.left + r.width / 2)}px`);
+    panel.current.style.setProperty("--oy", `${oy - (r.top + r.height / 2)}px`);
+    w.kimoOrigin = undefined;
+  }, [open]);
 
   useEffect(() => {
     const show = () => { setOpen(true); setQ(""); setSel(0); };
@@ -83,7 +94,7 @@ export function SearchPanel({ startOpen = false }: { startOpen?: boolean }) {
 
   return (
     <div role="dialog" aria-modal="true" aria-label={tx("Search everywhere")} className="fixed inset-0 z-[80] flex items-start justify-center bg-black/30 px-3 pt-[12vh] backdrop-blur-[3px]" onMouseDown={() => setOpen(false)}>
-      <div className="glass w-full max-w-xl overflow-hidden rounded-[28px] !bg-[var(--card)]" onMouseDown={(e) => e.stopPropagation()} style={{ animation: "pop .35s cubic-bezier(.3,1.4,.5,1) both" }}>
+      <div className="glass w-full max-w-xl overflow-hidden rounded-[28px] !bg-[var(--card)]" onMouseDown={(e) => e.stopPropagation()} ref={panel} style={{ animation: "grow-from .46s cubic-bezier(.2,1.25,.35,1) both" }}>
         <div className="flex items-center gap-3 border-b border-line px-5">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" className="shrink-0 text-ink-3" aria-hidden><circle cx="11" cy="11" r="6.5" /><path d="m20 20-4.2-4.2" /></svg>
           <input ref={input} value={q} onChange={(e) => { setQ(e.target.value); setSel(0); }} placeholder={tx("Search countries, visas, tours, pages…")} aria-label={tx("Search")}

@@ -14,6 +14,7 @@ import { Reveal } from "@/components/Reveal";
 import { SearchPalette } from "@/components/SearchPalette";
 import { HapticsRoot } from "@/components/HapticsRoot";
 import { TiltRoot } from "@/components/TiltRoot";
+import { Island } from "@/components/Island";
 import { SITE_URL } from "@/content/site";
 
 const geistSans = Geist({ variable: "--font-geist-sans", subsets: ["latin"] });
@@ -60,6 +61,7 @@ export function Shell({ lang, children }: { lang: Locale; children: ReactNode })
         <SearchPalette />
         <HapticsRoot />
         <TiltRoot />
+        <Island />
         </LangProvider>
       </body>
     </html>

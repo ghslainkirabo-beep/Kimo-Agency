@@ -201,7 +201,41 @@ details[open] .faq-plus { transform: rotate(45deg); }
 .spark { position: absolute; left: 50%; top: 50%; width: 7px; height: 7px; border-radius: 99px; animation: spark .9s cubic-bezier(.1, .8, .3, 1) .45s both; }
 @keyframes spark { from { transform: translate(-50%, -50%) scale(0); opacity: 1; } to { transform: translate(calc(-50% + var(--x)), calc(-50% + var(--y))) scale(1); opacity: 0; } }
 
+/* ---------- Motion batch B ---------- */
+/* G: the new theme spreads as a circle from the switch. */
+html[data-vt="theme"]::view-transition-old(root) { animation: none; }
+html[data-vt="theme"]::view-transition-new(root) { animation: theme-reveal .7s cubic-bezier(.65, 0, .25, 1) both; }
+@keyframes theme-reveal { from { clip-path: circle(0 at var(--vx, 50%) var(--vy, 0)); } to { clip-path: circle(150vmax at var(--vx, 50%) var(--vy, 0)); } }
+/* H: Dynamic Island — a dot drops, opens into a pill, then folds away. */
+.island { animation: island-in .55s cubic-bezier(.2, 1.4, .3, 1) both, island-out .45s cubic-bezier(.6, 0, .4, 1) 2.15s both; max-width: 90vw; }
+@keyframes island-in { 0% { transform: translateY(-28px) scale(.3); max-width: 44px; } 45% { transform: none; max-width: 44px; } 100% { max-width: 90vw; } }
+@keyframes island-out { to { transform: translateY(-34px) scale(.4); opacity: 0; max-width: 44px; } }
+.island-text { animation: fade-in .3s ease .3s both; }
+.island-tick { stroke-dasharray: 22; stroke-dashoffset: 22; animation: draw .4s ease .35s forwards; }
+@keyframes fade-in { from { opacity: 0; filter: blur(4px); } }
+@keyframes draw { to { stroke-dashoffset: 0; } }
+/* I: search grows out of the button that opened it. */
+@keyframes grow-from { from { transform: translate(var(--ox, 0), var(--oy, -40px)) scale(.12); opacity: 0; border-radius: 99px; filter: blur(6px); } 60% { opacity: 1; filter: blur(0); } }
+/* J: titles rise word by word. */
+.words .w, .words-now .w { display: inline-block; white-space: pre; }
+.words .w { opacity: 0; transform: translateY(.45em); filter: blur(8px); transition: opacity .7s cubic-bezier(.2, .7, .2, 1), transform .8s cubic-bezier(.2, .9, .2, 1.1), filter .7s; transition-delay: calc(var(--i) * 55ms + 80ms); }
+.reveal.in .words .w { opacity: 1; transform: none; filter: none; }
+.words-now .w { animation: word-in .8s cubic-bezier(.2, .9, .2, 1.05) both; animation-delay: calc(var(--i) * 60ms + 60ms); }
+@keyframes word-in { from { opacity: 0; transform: translateY(.45em); filter: blur(8px); } }
+/* K: reading progress along the bottom of the menu bar. */
+.read-progress { transform: scaleX(0); transform-origin: left; opacity: 0; }
+@supports (animation-timeline: scroll()) {
+  .read-progress { animation: read linear both; animation-timeline: scroll(root); }
+  @keyframes read { 0% { transform: scaleX(0); opacity: 0; } 4% { opacity: .9; } 100% { transform: scaleX(1); opacity: .9; } }
+}
+/* L: the journey line draws itself and a little plane rides it. */
+.reveal.line { opacity: 1; transform: scaleX(0); transform-origin: left; transition: transform 1.6s cubic-bezier(.65, 0, .25, 1) .2s; }
+.reveal.line.in { transform: scaleX(1); }
+.line-plane { opacity: 0; transition: left 1.6s cubic-bezier(.65, 0, .25, 1) .2s, opacity .3s .2s; }
+.reveal.line.in .line-plane { left: calc(100% - 20px); opacity: 1; }
+
 @media (prefers-reduced-motion: reduce) {
+  .words .w, .words-now .w, .reveal.line { opacity: 1 !important; transform: none !important; filter: none !important; }
   ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
   [data-tilt] { transform: none !important; }
   *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }

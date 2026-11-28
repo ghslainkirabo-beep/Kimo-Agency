@@ -1,14 +1,28 @@
 "use client";
 import { useEffect, useState } from "react";
+import { flushSync } from "react-dom";
+import { haptic } from "@/lib/haptics";
 
 export function ThemeToggle() {
   const [dark, setDark] = useState<boolean | null>(null);
   useEffect(() => setDark(document.documentElement.dataset.theme === "dark"), []);
-  const flip = () => {
+  const flip = (e: React.MouseEvent<HTMLButtonElement>) => {
     const next = !dark;
-    setDark(next);
-    document.documentElement.dataset.theme = next ? "dark" : "light";
-    try { localStorage.setItem("kimo-theme", next ? "dark" : "light"); } catch {}
+    const apply = () => {
+      setDark(next);
+      document.documentElement.dataset.theme = next ? "dark" : "light";
+      try { localStorage.setItem("kimo-theme", next ? "dark" : "light"); } catch {}
+    };
+    haptic("tick");
+    const root = document.documentElement;
+    const doc = document as Document & { startViewTransition?: (cb: () => void) => { finished: Promise<void> } };
+    if (!doc.startViewTransition || matchMedia("(prefers-reduced-motion: reduce)").matches) return apply();
+    // The new theme spreads as a circle from the switch that was tapped.
+    const r = e.currentTarget.getBoundingClientRect();
+    root.style.setProperty("--vx", `${r.left + r.width / 2}px`);
+    root.style.setProperty("--vy", `${r.top + r.height / 2}px`);
+    root.dataset.vt = "theme";
+    doc.startViewTransition(() => flushSync(apply)).finished.finally(() => delete root.dataset.vt);
   };
   return (
     <button onClick={flip} aria-label={dark ? "Switch to light mode" : "Switch to dark mode"}

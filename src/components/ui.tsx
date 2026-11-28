@@ -2,13 +2,14 @@ import { Link, T } from "@/i18n/client";
 import type { ReactNode } from "react";
 import { faqs as allFaqs } from "@/content/site";
 import { Icon } from "./Icon";
+import { Words } from "./Words";
 
 export function Section({ id, eyebrow, title, intro, children, className = "" }: { id?: string; eyebrow?: string; title: ReactNode; intro?: ReactNode; children?: ReactNode; className?: string }) {
   return (
     <section id={id} className={`mx-auto max-w-6xl scroll-mt-28 px-5 pt-24 ${className}`}>
       <div className="reveal max-w-2xl">
         {eyebrow && <p className="eyebrow"><T>{eyebrow}</T></p>}
-        <h2 className="mt-3 text-balance text-3xl font-semibold tracking-[-0.03em] sm:text-5xl"><T>{title}</T></h2>
+        <h2 className="mt-3 text-balance text-3xl font-semibold tracking-[-0.03em] sm:text-5xl">{typeof title === "string" ? <Words text={title} /> : title}</h2>
         {intro && <p className="mt-4 text-pretty text-lg text-ink-2"><T>{intro}</T></p>}
       </div>
       {children && <div className="mt-10">{children}</div>}
@@ -24,7 +25,7 @@ export function PageHero({ eyebrow, title, intro, icon, children }: { eyebrow: s
           <Icon name={icon} size={26} />
         </span>
         <p className="eyebrow mt-6"><T>{eyebrow}</T></p>
-        <h1 className="mt-3 max-w-3xl text-balance text-4xl font-semibold tracking-[-0.035em] sm:text-6xl"><T>{title}</T></h1>
+        <h1 className="mt-3 max-w-3xl text-balance text-4xl font-semibold tracking-[-0.035em] sm:text-6xl">{typeof title === "string" ? <Words text={title} now /> : title}</h1>
         <p className="mt-5 max-w-2xl text-pretty text-lg text-ink-2 sm:text-xl"><T>{intro}</T></p>
         {children && <div className="mt-8 flex flex-wrap gap-3">{children}</div>}
       </div>

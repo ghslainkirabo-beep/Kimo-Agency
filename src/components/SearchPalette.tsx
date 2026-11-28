@@ -5,7 +5,12 @@ import { lazy, Suspense, useEffect, useState } from "react";
 // the first time someone opens it — not on every page view.
 const SearchPanel = lazy(() => import("./SearchPanel").then((m) => ({ default: m.SearchPanel })));
 
-export const openSearch = () => window.dispatchEvent(new Event("kimo-search"));
+/** Open search; when called from a click, the window grows out of the button that was tapped. */
+export const openSearch = (e?: { currentTarget?: EventTarget | null }) => {
+  const el = e?.currentTarget as HTMLElement | undefined;
+  if (el?.getBoundingClientRect) { const r = el.getBoundingClientRect(); (window as unknown as { kimoOrigin?: [number, number] }).kimoOrigin = [r.left + r.width / 2, r.top + r.height / 2]; }
+  window.dispatchEvent(new Event("kimo-search"));
+};
 
 /** ⌘K / Ctrl+K, "/" or the magnifier opens search everywhere. */
 export function SearchPalette() {
