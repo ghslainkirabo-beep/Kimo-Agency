@@ -4,6 +4,7 @@ import type { Metadata } from "next";
 import { ContactForm } from "@/components/ContactForm";
 import { Icon } from "@/components/Icon";
 import { PageHero } from "@/components/ui";
+import { CopyButton } from "@/components/CopyButton";
 import { Socials } from "@/components/Socials";
 import { company } from "@/content/site";
 
@@ -15,9 +16,9 @@ export default function Contact() {
   // Only real channels are listed; a channel appears the day its detail is filled in site.ts.
   const rows = [
     { icon: "pin", label: "Office", value: <span className="flex flex-col"><T>{address}</T><a href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`Prince House Remera Kigali`)}`} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 py-1 text-sm font-semibold text-teal-ink hover:underline"><T>{"Directions"}</T> <Icon name="arrow" size={14} /></a></span> },
-    company.phone && { icon: "phone", label: "Phone", value: <a href={`tel:${company.phone}`} className="inline-block py-1"><T>{company.phone}</T></a> },
+    company.phone && { icon: "phone", label: "Phone", value: <span className="flex items-center gap-1"><a href={`tel:${company.phone}`} className="inline-block py-1"><T>{company.phone}</T></a><CopyButton text={company.phone} label="Copy phone number" /></span> },
     company.whatsapp && { icon: "chat", label: "WhatsApp", value: <a href={`https://wa.me/${company.whatsapp}`} className="inline-block py-1"><T>{"Chat now"}</T></a> },
-    company.emails.length > 0 && { icon: "mail", label: company.emails.length > 1 ? "Emails" : "Email", value: <span className="flex flex-col">{company.emails.map((e) => <a key={e} href={`mailto:${e}`} className="py-1 hover:underline"><T>{e}</T></a>)}</span> },
+    company.emails.length > 0 && { icon: "mail", label: company.emails.length > 1 ? "Emails" : "Email", value: <span className="flex flex-col">{company.emails.map((e) => <span key={e} className="flex items-center gap-1"><a href={`mailto:${e}`} className="py-1 hover:underline"><T>{e}</T></a><CopyButton text={e} label="Copy email" /></span>)}</span> },
     company.hours && { icon: "clock", label: "Opening hours", value: company.hours },
     { icon: "spark", label: "Fastest answer", value: <span><T>{"Send the form — an advisor writes back with a clear next step."}</T></span> },
   ].filter(Boolean) as { icon: string; label: string; value: React.ReactNode }[];
@@ -29,7 +30,7 @@ export default function Contact() {
         <ul className="card divide-y divide-line">
           {rows.map((r) => (
             <li key={r.label} className="flex items-center gap-4 p-5">
-              <span className="grid size-11 shrink-0 place-items-center rounded-2xl bg-bg-2 text-teal-ink"><Icon name={r.icon} size={20} /></span>
+              <span className="clay-tile size-11 shrink-0 text-teal-ink"><Icon name={r.icon} size={20} /></span>
               <div><p className="text-sm text-ink-3"><T>{r.label}</T></p><div className="font-medium"><T>{r.value}</T></div></div>
             </li>
           ))}

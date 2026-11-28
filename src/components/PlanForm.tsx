@@ -6,6 +6,7 @@ import { useEffect, useState } from "react";
 import { destinations, purposes, type Purpose } from "@/content/site";
 import { Consent, Done, ErrorNote, Field, MeNote, inputCls, phoneStart, tidyPhone, useEnquiry, useMe } from "./forms";
 import { Icon } from "./Icon";
+import { island } from "./Island";
 
 const stepsTitles = ["Why", "Where", "When", "You"];
 
@@ -46,7 +47,12 @@ export function PlanForm() {
     try { localStorage.setItem(DRAFT, JSON.stringify({ why, to, other, when, notes, step, at: Date.now() })); } catch {}
   }, [why, to, other, when, notes, step]);
   useEffect(() => { if (q.state === "done") try { localStorage.removeItem(DRAFT); } catch {} }, [q.state]);
-  const startOver = () => { try { localStorage.removeItem(DRAFT); } catch {} setWhy(""); setTo(""); setOther(""); setWhen(""); setNotes(""); setStep(0); setResumed(false); };
+  const startOver = () => {
+    const prev = { why, to, other, when, notes, step };
+    try { localStorage.removeItem(DRAFT); } catch {}
+    setWhy(""); setTo(""); setOther(""); setWhen(""); setNotes(""); setStep(0); setResumed(false);
+    island("Answers cleared", "info", () => { setWhy(prev.why); setTo(prev.to); setOther(prev.other); setWhen(prev.when); setNotes(prev.notes); setStep(prev.step); });
+  };
 
   // Arriving from the boarding pass or a destination card: skip what we know.
   useEffect(() => {

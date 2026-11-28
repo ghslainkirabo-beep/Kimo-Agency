@@ -24,6 +24,7 @@ export function useSaved() {
     return () => { window.removeEventListener(EVT, sync); window.removeEventListener("storage", sync); };
   }, []);
   const has = (i: SavedItem) => items.some((x) => x.kind === i.kind && x.id === i.id);
-  const toggle = (i: SavedItem) => write(has(i) ? items.filter((x) => !(x.kind === i.kind && x.id === i.id)) : [...items, i]);
+  // Reads the latest list each time, so an Undo a few seconds later still works.
+  const toggle = (i: SavedItem) => { const cur = read(); const on = cur.some((x) => x.kind === i.kind && x.id === i.id); write(on ? cur.filter((x) => !(x.kind === i.kind && x.id === i.id)) : [...cur, i]); };
   return { items, has, toggle };
 }

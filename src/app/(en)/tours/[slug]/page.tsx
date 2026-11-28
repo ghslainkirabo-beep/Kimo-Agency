@@ -11,7 +11,8 @@ import { CurrencySwitch, Days, Price } from "@/components/Money";
 import { TourRequest } from "@/components/TourRequest";
 import { Reviews } from "@/components/Reviews";
 import { Checklist } from "@/components/ui";
-import { tours } from "@/content/tours";
+import { PRICES_UPDATED, tours } from "@/content/tours";
+import { PrintButton } from "@/components/PrintButton";
 import { isLocale } from "@/i18n/config";
 import { ldJson, tourPage } from "@/lib/schema";
 
@@ -99,8 +100,10 @@ export default async function TourPage({ params }: PageProps<"/tours/[slug]">) {
               <p className="text-sm text-ink-3"><T>{"Estimated from, per person"}</T></p>
               <p className="text-3xl font-semibold tracking-tight"><Price usd={t.from} /></p>
               <p className="mt-1 text-sm text-ink-2"><T>{"Mid-range, two people sharing, with the official 2026 permit and park fees. Your final price comes in writing before you pay."}</T></p>
+              <p className="mt-2 text-xs text-ink-3"><T>{"Prices updated:"}</T> <T>{PRICES_UPDATED}</T></p>
               <CurrencySwitch className="mt-4" />
-              <div className="mt-6"><TourRequest tour={t.name} comfort={t.comfort} /></div>
+              <div className="mt-6 print:hidden"><TourRequest tour={t.name} comfort={t.comfort} /></div>
+              <div className="mt-3"><PrintButton label="Print this trip or save as PDF" /></div>
             </div>
           </aside>
         </div>

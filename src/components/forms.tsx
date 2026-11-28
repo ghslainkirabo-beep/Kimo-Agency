@@ -1,6 +1,8 @@
 "use client";
 import { haptic } from "@/lib/haptics";
 import { SplitTitle } from "./TextFx";
+import { island } from "./Island";
+import { CopyButton } from "./CopyButton";
 import { Link, T } from "@/i18n/client";
 import { useEffect, useState, type ReactNode } from "react";
 import { company } from "@/content/site";
@@ -45,7 +47,12 @@ export function useMe(fill: (m: Me) => void) {
     try { const m = JSON.parse(localStorage.getItem(ME) || "null") as Me | null; if (m?.name || m?.phone) { fill(m); setHad(true); } } catch {}
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
-  const forget = () => { try { localStorage.removeItem(ME); } catch {} fill({ name: "", phone: "", email: "" }); setHad(false); };
+  const forget = () => {
+    let prev: Me | null = null;
+    try { prev = JSON.parse(localStorage.getItem(ME) || "null"); localStorage.removeItem(ME); } catch {}
+    fill({ name: "", phone: "", email: "" }); setHad(false);
+    island("Your details were removed from this device", "info", prev ? () => { try { localStorage.setItem(ME, JSON.stringify(prev)); } catch {} fill(prev!); setHad(true); } : undefined);
+  };
   return { had, forget };
 }
 export function MeNote({ me }: { me: { had: boolean; forget: () => void } }) {
@@ -119,7 +126,7 @@ export function Done({ refCode, title = "Request received.", children }: { refCo
       </div>
       <h3 className="mt-5 text-2xl font-semibold tracking-tight"><SplitTitle text={title} /></h3>
       <p className="mt-2 text-ink-2"><T>{"Your reference"}</T></p>
-      <p className="tnum mt-1 font-mono text-2xl font-semibold tracking-[0.12em]"><T>{refCode}</T></p>
+      <p className="mt-1 flex items-center justify-center gap-1"><span className="tnum font-mono text-2xl font-semibold tracking-[0.12em]"><T>{refCode}</T></span><CopyButton text={refCode} label="Copy reference" /></p>
       <div className="mt-4 text-ink-2">{children ?? <T>{"An advisor will contact you, usually within one working day."}</T>}</div>
     </div>
   );

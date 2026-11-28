@@ -881,6 +881,22 @@ const fr: Record<string, string> = {
   "4 short steps, about two minutes": "4 petites étapes, environ deux minutes",
   "We kept your answers from last time.": "Nous avons gardé vos réponses de la dernière fois.",
   "Start over": "Recommencer",
+  "Undo": "Annuler",
+  "Answers cleared": "Réponses effacées",
+  "Your details were removed from this device": "Vos coordonnées ont été retirées de cet appareil",
+  "Copied": "Copié",
+  "Copy": "Copier",
+  "Copy reference": "Copier la référence",
+  "Copy phone number": "Copier le numéro",
+  "Copy email": "Copier l'e-mail",
+  "Back to top": "Retour en haut",
+  "Print or save as PDF": "Imprimer ou enregistrer en PDF",
+  "Print this trip or save as PDF": "Imprimer ce circuit ou l'enregistrer en PDF",
+  "Prices updated:": "Prix mis à jour :",
+  "What stays on your own device": "Ce qui reste sur votre appareil",
+  "This website uses no advertising or tracking cookies, so there is no cookie banner. A few choices are kept only in your own browser, never sent to us: light or dark mode, language, currency, vibration on/off, your Dream Board, an unfinished journey plan (for 30 days), and — after you send us a form — your name, phone and email so the next form is filled for you. You can remove your details with the “Clear” link on any form, or clear this site's data in your browser settings.": "Ce site n'utilise aucun cookie publicitaire ou de suivi, il n'y a donc pas de bandeau cookies. Quelques choix sont gardés uniquement dans votre navigateur, jamais envoyés chez nous : mode clair ou sombre, langue, devise, vibration, votre tableau de rêves, un plan de voyage inachevé (30 jours) et — après l'envoi d'un formulaire — votre nom, téléphone et e-mail pour remplir le prochain formulaire. Vous pouvez les retirer avec le lien « Effacer » sur chaque formulaire, ou effacer les données du site dans votre navigateur.",
+  "Visitor statistics": "Statistiques de visite",
+  "We count visits with Cloudflare Web Analytics, which does not use cookies and does not identify you.": "Nous comptons les visites avec Cloudflare Web Analytics, qui n'utilise pas de cookies et ne vous identifie pas.",
 };
 
 export default fr;

@@ -207,7 +207,7 @@ html[data-vt="theme"]::view-transition-old(root) { animation: none; }
 html[data-vt="theme"]::view-transition-new(root) { animation: theme-reveal .7s cubic-bezier(.65, 0, .25, 1) both; }
 @keyframes theme-reveal { from { clip-path: circle(0 at var(--vx, 50%) var(--vy, 0)); } to { clip-path: circle(150vmax at var(--vx, 50%) var(--vy, 0)); } }
 /* H: Dynamic Island — a dot drops, opens into a pill, then folds away. */
-.island { animation: island-in .55s cubic-bezier(.2, 1.4, .3, 1) both, island-out .45s cubic-bezier(.6, 0, .4, 1) 2.15s both; max-width: 90vw; }
+.island { animation: island-in .55s cubic-bezier(.2, 1.4, .3, 1) both, island-out .45s cubic-bezier(.6, 0, .4, 1) var(--out, 2.15s) both; max-width: 90vw; }
 @keyframes island-in { 0% { transform: translateY(-28px) scale(.3); max-width: 44px; } 45% { transform: none; max-width: 44px; } 100% { max-width: 90vw; } }
 @keyframes island-out { to { transform: translateY(-34px) scale(.4); opacity: 0; max-width: 44px; } }
 .island-text { animation: fade-in .3s ease .3s both; }
@@ -384,4 +384,17 @@ footer li a:hover, footer li a:focus-visible, main p a:not(.btn):hover { backgro
     radial-gradient(120% 80% at 85% 0%, color-mix(in oklch, var(--sand) 16%, transparent) 0%, transparent 58%),
     radial-gradient(90% 70% at 0% 100%, color-mix(in oklch, var(--teal) 20%, transparent) 0%, transparent 60%),
     var(--bg);
+}
+
+/* ---------- Print: clean pages for paper or PDF (trip plans, visa checklists) ---------- */
+@media print {
+  @page { margin: 14mm; }
+  html, body { background: #fff !important; color: #111 !important; }
+  .site-header, .tabbar, footer, .clay-stage, [aria-label="Search everywhere"], .island, .read-progress, .print\:hidden, button[aria-label^="Save"], button[aria-label="View photo full screen"], a[href^="https://wa.me"] { display: none !important; }
+  main { padding: 0 !important; }
+  main .btn, main button { display: none !important; }
+  .sky, .card, .glass, .glass-card { background: #fff !important; box-shadow: none !important; border: 1px solid #ddd !important; backdrop-filter: none !important; }
+  .reveal, .words .w, main * { opacity: 1 !important; transform: none !important; filter: none !important; animation: none !important; translate: none !important; scale: none !important; }
+  main p a[href^="http"]::after { content: " (" attr(href) ")"; font-size: .8em; color: #555; }
+  section, li, .card { break-inside: avoid; }
 }

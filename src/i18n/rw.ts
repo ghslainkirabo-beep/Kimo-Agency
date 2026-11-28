@@ -891,6 +891,22 @@ const rw: Record<string, string> = {
   "4 short steps, about two minutes": "Intambwe 4 ngufi, nk'iminota ibiri",
   "We kept your answers from last time.": "Twabitse ibisubizo byawe by'ubushize.",
   "Start over": "Tangira bushya",
+  "Undo": "Subiza",
+  "Answers cleared": "Ibisubizo byasibwe",
+  "Your details were removed from this device": "Amakuru yawe yakuwe kuri iki gikoresho",
+  "Copied": "Byakoporowe",
+  "Copy": "Koporora",
+  "Copy reference": "Koporora nimero",
+  "Copy phone number": "Koporora nimero ya telefone",
+  "Copy email": "Koporora imeri",
+  "Back to top": "Subira hejuru",
+  "Print or save as PDF": "Sohora cyangwa ubike nka PDF",
+  "Print this trip or save as PDF": "Sohora uru rugendo cyangwa urubike nka PDF",
+  "Prices updated:": "Ibiciro byavuguruwe:",
+  "What stays on your own device": "Ibisigara ku gikoresho cyawe",
+  "This website uses no advertising or tracking cookies, so there is no cookie banner. A few choices are kept only in your own browser, never sent to us: light or dark mode, language, currency, vibration on/off, your Dream Board, an unfinished journey plan (for 30 days), and — after you send us a form — your name, phone and email so the next form is filled for you. You can remove your details with the “Clear” link on any form, or clear this site's data in your browser settings.": "Uru rubuga ntirukoresha cookies zo kwamamaza cyangwa gukurikirana, niyo mpamvu nta tangazo rya cookies. Amahitamo make abikwa gusa muri mushakisha yawe, ntatwoherezwa: urumuri cyangwa umwijima, ururimi, ifaranga, guhinda, Dream Board yawe, gahunda y'urugendo itarangiye (iminsi 30), kandi — umaze kutwoherereza ifishi — izina, telefone n'imeri byawe kugira ngo ifishi ikurikira yuzuzwe. Ushobora kubikuraho ukoresheje “Siba” kuri buri fishi, cyangwa ugasiba amakuru y'uru rubuga muri mushakisha yawe.",
+  "Visitor statistics": "Imibare y'abasura",
+  "We count visits with Cloudflare Web Analytics, which does not use cookies and does not identify you.": "Tubara abasura dukoresheje Cloudflare Web Analytics, idakoresha cookies kandi itakumenya.",
 };
 
 export default rw;
