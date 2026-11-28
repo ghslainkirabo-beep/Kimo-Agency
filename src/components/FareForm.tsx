@@ -1,7 +1,7 @@
 "use client";
 import { T, useT } from "@/i18n/client";
 import { useState } from "react";
-import { Consent, Done, ErrorNote, Field, inputCls, useEnquiry } from "./forms";
+import { Consent, Done, ErrorNote, Field, inputCls, phoneStart, tidyPhone, useEnquiry } from "./forms";
 import { Icon } from "./Icon";
 
 function Stepper({ label, v, set, min }: { label: string; v: number; set: (n: number) => void; min: number }) {
@@ -57,7 +57,7 @@ export function FareForm() {
       {trip === "multi" && <p className="mt-3 text-sm text-ink-3"><T>{"Add the other legs in your message to the advisor after we call — or list them here in the “To” box."}</T></p>}
       <div className="mt-6 grid gap-4 border-t border-line pt-6 sm:grid-cols-2">
         <Field label="Your name"><input autoComplete="name" className={inputCls} value={name} onChange={(e) => setName(e.target.value)} /></Field>
-        <Field label="Phone / WhatsApp"><input type="tel" inputMode="tel" autoComplete="tel" className={inputCls} value={phone} onChange={(e) => setPhone(e.target.value)} /></Field>
+        <Field label="Phone / WhatsApp"><input type="tel" placeholder="+250 7…" onFocus={phoneStart(phone, setPhone)} inputMode="tel" autoComplete="tel" className={inputCls} value={phone} onChange={(e) => setPhone(tidyPhone(e.target.value))} /></Field>
       </div>
       <input tabIndex={-1} autoComplete="off" aria-hidden className="absolute -left-[9999px]" value={hp} onChange={(e) => setHp(e.target.value)} name="website" />
       <div className="mt-4"><Consent checked={consent} onChange={setConsent} /></div>

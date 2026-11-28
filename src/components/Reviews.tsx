@@ -2,7 +2,7 @@
 import { haptic } from "@/lib/haptics";
 import { T, useT } from "@/i18n/client";
 import { useEffect, useState } from "react";
-import { Field, inputCls } from "./forms";
+import { Field, inputCls, tidyPhone } from "./forms";
 import { Icon } from "./Icon";
 import { useSwipeClose } from "@/lib/swipe";
 
@@ -92,7 +92,7 @@ function ReviewForm({ onClose, topic, topicName }: { onClose: () => void; topic?
               <Field label="Country" hint="(optional)"><input className={inputCls} value={country} onChange={(e) => setCountry(e.target.value)} /></Field>
             </div>
             <Field label="Your review"><textarea rows={4} className={`${inputCls} h-auto py-3`} value={body} onChange={(e) => setBody(e.target.value)} placeholder={tx("What did we help with, and how did it go?")} /></Field>
-            <Field label="Phone" hint="(optional — only so we can confirm you are a client; never shown)"><input type="tel" className={inputCls} value={phone} onChange={(e) => setPhone(e.target.value)} /></Field>
+            <Field label="Phone" hint="(optional — only so we can confirm you are a client; never shown)"><input type="tel" className={inputCls} value={phone} onChange={(e) => setPhone(tidyPhone(e.target.value))} /></Field>
             <input tabIndex={-1} autoComplete="off" aria-hidden className="absolute -left-[9999px]" value={hp} onChange={(e) => setHp(e.target.value)} name="website" />
             <label className="flex items-start gap-3 rounded-2xl bg-bg-2 p-4 text-sm"><input type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)} className="mt-0.5 size-5 accent-[var(--teal)]" /><T>{"I agree that my name, country and review may be published on this website."}</T></label>
             {state === "error" && <p role="alert" className="shake rounded-2xl bg-[#C2412D14] p-3 text-sm font-semibold"><T>{err}</T></p>}

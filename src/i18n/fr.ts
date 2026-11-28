@@ -875,6 +875,12 @@ const fr: Record<string, string> = {
   "Real agencies see your documents in person": "Une vraie agence voit vos documents en personne",
   "Filled in from your last message on this device.": "Rempli avec votre dernier message sur cet appareil.",
   "More countries": "Plus de pays",
+  "Last step — almost done": "Dernière étape — presque fini",
+  "2 steps left": "Plus que 2 étapes",
+  "3 steps left": "Plus que 3 étapes",
+  "4 short steps, about two minutes": "4 petites étapes, environ deux minutes",
+  "We kept your answers from last time.": "Nous avons gardé vos réponses de la dernière fois.",
+  "Start over": "Recommencer",
 };
 
 export default fr;

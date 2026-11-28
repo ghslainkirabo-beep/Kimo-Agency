@@ -885,6 +885,12 @@ const rw: Record<string, string> = {
   "Real agencies see your documents in person": "Ikigo nyacyo kireba impapuro zawe imbonankubone",
   "Filled in from your last message on this device.": "Byujujwe hakurikijwe ubutumwa uheruka kohereza kuri iki gikoresho.",
   "More countries": "Ibindi bihugu",
+  "Last step — almost done": "Intambwe ya nyuma — hasigaye gato",
+  "2 steps left": "Hasigaye intambwe 2",
+  "3 steps left": "Hasigaye intambwe 3",
+  "4 short steps, about two minutes": "Intambwe 4 ngufi, nk'iminota ibiri",
+  "We kept your answers from last time.": "Twabitse ibisubizo byawe by'ubushize.",
+  "Start over": "Tangira bushya",
 };
 
 export default rw;

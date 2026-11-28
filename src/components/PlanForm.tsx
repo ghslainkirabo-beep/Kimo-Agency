@@ -4,7 +4,7 @@ import { T, useT } from "@/i18n/client";
 import { useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
 import { destinations, purposes, type Purpose } from "@/content/site";
-import { Consent, Done, ErrorNote, Field, inputCls, MeNote, phoneStart, useEnquiry, useMe } from "./forms";
+import { Consent, Done, ErrorNote, Field, MeNote, inputCls, phoneStart, tidyPhone, useEnquiry, useMe } from "./forms";
 import { Icon } from "./Icon";
 
 const stepsTitles = ["Why", "Where", "When", "You"];
@@ -27,6 +27,26 @@ export function PlanForm() {
   const q = useEnquiry();
   const me = useMe((m) => { setName(m.name); setPhone(m.phone); setEmail(m.email); });
   const [all, setAll] = useState(false);
+
+  // Zeigarnik effect: an unfinished plan is kept on this device, so people pick up where they stopped.
+  const DRAFT = "kimo-plan-draft";
+  const [resumed, setResumed] = useState(false);
+  useEffect(() => {
+    if (sp.get("for") || sp.get("to")) return;
+    try {
+      const d = JSON.parse(localStorage.getItem(DRAFT) || "null");
+      if (d && Date.now() - d.at < 30 * 864e5 && d.why) {
+        setWhy(d.why); setTo(d.to ?? ""); setOther(d.other ?? ""); setWhen(d.when ?? ""); setNotes(d.notes ?? ""); setStep(Math.min(d.step ?? 0, 3)); setResumed(true);
+      }
+    } catch {}
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  useEffect(() => {
+    if (!why) return;
+    try { localStorage.setItem(DRAFT, JSON.stringify({ why, to, other, when, notes, step, at: Date.now() })); } catch {}
+  }, [why, to, other, when, notes, step]);
+  useEffect(() => { if (q.state === "done") try { localStorage.removeItem(DRAFT); } catch {} }, [q.state]);
+  const startOver = () => { try { localStorage.removeItem(DRAFT); } catch {} setWhy(""); setTo(""); setOther(""); setWhen(""); setNotes(""); setStep(0); setResumed(false); };
 
   // Arriving from the boarding pass or a destination card: skip what we know.
   useEffect(() => {
@@ -78,6 +98,14 @@ export function PlanForm() {
             </li>
           ))}
         </ol>
+        {/* Goal gradient: show how close the finish is. */}
+        <p key={step} className="mt-3 text-center text-sm font-medium text-ink-3" style={{ animation: "fade-in .4s both" }}>
+          <T>{step === 3 ? "Last step — almost done" : step === 2 ? "2 steps left" : step === 1 ? "3 steps left" : "4 short steps, about two minutes"}</T>
+        </p>
+        {resumed && (
+          <p className="mt-2 flex flex-wrap items-center justify-center gap-x-2 text-sm text-ink-2"><T>{"We kept your answers from last time."}</T>
+            <button type="button" onClick={startOver} className="font-semibold underline underline-offset-2"><T>{"Start over"}</T></button></p>
+        )}
       </div>
 
       <div className="p-5 sm:p-9">
@@ -138,7 +166,7 @@ export function PlanForm() {
             <MeNote me={me} />
             <div className="grid gap-4 sm:grid-cols-2">
               <Field label="Full name"><input autoComplete="name" className={inputCls} value={name} onChange={(e) => setName(e.target.value)} /></Field>
-              <Field label="Phone / WhatsApp"><input type="tel" autoComplete="tel" inputMode="tel" placeholder="+250 7…" onFocus={phoneStart(phone, setPhone)} className={inputCls} value={phone} onChange={(e) => setPhone(e.target.value)} /></Field>
+              <Field label="Phone / WhatsApp"><input type="tel" autoComplete="tel" inputMode="tel" placeholder="+250 7…" onFocus={phoneStart(phone, setPhone)} className={inputCls} value={phone} onChange={(e) => setPhone(tidyPhone(e.target.value))} /></Field>
               <Field label="Email" hint="(optional)"><input type="email" autoComplete="email" className={inputCls} value={email} onChange={(e) => setEmail(e.target.value)} /></Field>
               <Field label="Best way to reach you">
                 <select className={inputCls} value={via} onChange={(e) => setVia(e.target.value)}>

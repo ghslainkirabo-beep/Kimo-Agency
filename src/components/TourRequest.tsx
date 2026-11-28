@@ -2,7 +2,7 @@
 import { T } from "@/i18n/client";
 import { useState } from "react";
 import type { Comfort } from "@/content/tours";
-import { Consent, Done, ErrorNote, Field, inputCls, useEnquiry } from "./forms";
+import { Consent, Done, ErrorNote, Field, inputCls, phoneStart, tidyPhone, useEnquiry } from "./forms";
 import { Icon } from "./Icon";
 
 export function TourRequest({ tour, comfort }: { tour: string; comfort: Comfort[] }) {
@@ -32,7 +32,7 @@ export function TourRequest({ tour, comfort }: { tour: string; comfort: Comfort[
         <Field label="Month"><input type="month" className={inputCls} value={month} onChange={(e) => setMonth(e.target.value)} /></Field>
       </div>
       <Field label="Full name"><input autoComplete="name" className={inputCls} value={name} onChange={(e) => setName(e.target.value)} /></Field>
-      <Field label="Phone / WhatsApp"><input type="tel" inputMode="tel" autoComplete="tel" className={inputCls} value={phone} onChange={(e) => setPhone(e.target.value)} /></Field>
+      <Field label="Phone / WhatsApp"><input type="tel" placeholder="+250 7…" onFocus={phoneStart(phone, setPhone)} inputMode="tel" autoComplete="tel" className={inputCls} value={phone} onChange={(e) => setPhone(tidyPhone(e.target.value))} /></Field>
       <input tabIndex={-1} autoComplete="off" aria-hidden className="absolute -left-[9999px]" value={hp} onChange={(e) => setHp(e.target.value)} name="website" />
       <Consent checked={consent} onChange={setConsent} />
       {q.state === "error" && <ErrorNote error={q.error} fallback={q.fallback} shake={q.shake} />}

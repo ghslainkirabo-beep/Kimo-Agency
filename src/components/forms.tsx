@@ -52,6 +52,15 @@ export function MeNote({ me }: { me: { had: boolean; forget: () => void } }) {
   if (!me.had) return null;
   return <p className="flex flex-wrap items-center gap-x-2 text-sm text-ink-3"><T>{"Filled in from your last message on this device."}</T> <button type="button" onClick={me.forget} className="font-semibold text-ink-2 underline underline-offset-2"><T>{"Clear"}</T></button></p>;
 }
+/** Postel's + Miller's laws: accept 07…, 2507… or +2507… and show it in easy chunks: +250 788 123 456. */
+export function tidyPhone(v: string) {
+  let d = v.replace(/[^\d+]/g, "");
+  if (/^0?7\d/.test(d)) d = "+250" + d.replace(/^0/, "");
+  else if (/^2507/.test(d)) d = "+" + d;
+  if (!d.startsWith("+250")) return v;
+  const r = d.slice(4, 13);
+  return ("+250 " + r.replace(/(\d{3})(?=\d)/g, "$1 ")).trimEnd();
+}
 /** Phone fields start with Rwanda's +250 so people type only their own number. */
 export const phoneStart = (v: string, set: (s: string) => void) => () => { if (!v) set("+250 "); };
 
