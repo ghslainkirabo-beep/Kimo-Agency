@@ -66,7 +66,7 @@ function ReviewForm({ onClose, topic, topicName }: { onClose: () => void; topic?
     if (r?.ok) { setState("done"); haptic("success"); } else { setErr(j.error ?? "You seem to be offline."); setState("error"); haptic("error"); }
   };
   return (
-    <div role="dialog" aria-modal="true" aria-label={tx("Write a review")} className="fixed inset-0 z-[70] grid place-items-end bg-black/40 p-3 backdrop-blur-sm sm:place-items-center" onClick={onClose}>
+    <div role="dialog" aria-modal="true" aria-label={tx("Write a review")} className="fixed inset-0 z-[70] grid place-items-end bg-black/55 p-3 backdrop-blur-md sm:place-items-center" onClick={onClose}>
       <div ref={sheet} data-scroll className="card max-h-[92dvh] w-full max-w-lg overflow-y-auto p-6 pt-3 sm:pt-6" onClick={(e) => e.stopPropagation()} style={{ animation: "pop .45s cubic-bezier(.3,1.3,.5,1) both" }}>
         <span aria-hidden className="mx-auto mb-3 block h-1.5 w-10 rounded-full bg-[color-mix(in_oklch,var(--ink)_18%,transparent)] sm:hidden" />
         {state === "done" ? (

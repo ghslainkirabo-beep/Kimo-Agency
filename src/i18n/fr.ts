@@ -873,6 +873,8 @@ const fr: Record<string, string> = {
   "Real offers give you time to check": "Une vraie offre vous laisse le temps de vérifier",
   "Send your passport by WhatsApp": "Envoyez votre passeport par WhatsApp",
   "Real agencies see your documents in person": "Une vraie agence voit vos documents en personne",
+  "Filled in from your last message on this device.": "Rempli avec votre dernier message sur cet appareil.",
+  "More countries": "Plus de pays",
 };
 
 export default fr;

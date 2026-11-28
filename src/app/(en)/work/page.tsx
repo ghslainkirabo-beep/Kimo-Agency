@@ -19,9 +19,10 @@ export default function Work() {
       </PageHero>
 
       <section className="mx-auto max-w-6xl px-5 pt-10">
-        <div className="reveal flex flex-col gap-4 rounded-[var(--radius)] border border-[color-mix(in_oklch,var(--gold)_45%,transparent)] bg-[color-mix(in_oklch,var(--gold)_10%,var(--card))] p-6 sm:flex-row sm:items-center sm:justify-between">
+        <div className="card reveal relative flex flex-col gap-4 overflow-hidden p-6 pl-8 sm:flex-row sm:items-center sm:justify-between">
+          <span aria-hidden className="absolute inset-y-5 left-0 w-1 rounded-r-full bg-[var(--gold)]" />
           <div className="flex gap-4">
-            <span className="grid size-11 shrink-0 place-items-center rounded-2xl bg-gold text-[var(--on-accent)]"><Icon name="shield" size={22} /></span>
+            <span className="clay-tile size-11 shrink-0 text-teal-ink"><Icon name="shield" size={22} /></span>
             <div>
               <p className="font-semibold"><T>{company.licence ? "Recruitment for jobs abroad is licensed work." : "Ask any agency for its licence — including us."}</T></p>
               <p className="mt-1 text-[15px] text-ink-2"><T>{company.licence ? "Our licence from the Ministry of Public Service and Labour (MIFOTRA) is shown here." : "In Rwanda, recruiting for jobs abroad needs a licence from the Ministry of Public Service and Labour (MIFOTRA). Never pay anyone who cannot show one."}</T></p>

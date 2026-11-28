@@ -2,7 +2,7 @@
 import { haptic } from "@/lib/haptics";
 import { SplitTitle } from "./TextFx";
 import { Link, T } from "@/i18n/client";
-import { useState, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { company } from "@/content/site";
 import { sendEnquiry, type Enquiry } from "@/lib/enquiry";
 import { Icon } from "./Icon";
@@ -35,6 +35,26 @@ function whatsappText(e: Enquiry) {
     e.travel_month && `When: ${e.travel_month}`, `Name: ${e.name}`, e.message].filter(Boolean).join("\n");
 }
 
+/** Parkinson's law — shrink the task: remember the visitor's own name, phone and email on this device only,
+ *  so the next form is already filled. Shown openly with a one-tap "Clear". Nothing extra is sent anywhere. */
+type Me = { name: string; phone: string; email: string };
+const ME = "kimo-me";
+export function useMe(fill: (m: Me) => void) {
+  const [had, setHad] = useState(false);
+  useEffect(() => {
+    try { const m = JSON.parse(localStorage.getItem(ME) || "null") as Me | null; if (m?.name || m?.phone) { fill(m); setHad(true); } } catch {}
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  const forget = () => { try { localStorage.removeItem(ME); } catch {} fill({ name: "", phone: "", email: "" }); setHad(false); };
+  return { had, forget };
+}
+export function MeNote({ me }: { me: { had: boolean; forget: () => void } }) {
+  if (!me.had) return null;
+  return <p className="flex flex-wrap items-center gap-x-2 text-sm text-ink-3"><T>{"Filled in from your last message on this device."}</T> <button type="button" onClick={me.forget} className="font-semibold text-ink-2 underline underline-offset-2"><T>{"Clear"}</T></button></p>;
+}
+/** Phone fields start with Rwanda's +250 so people type only their own number. */
+export const phoneStart = (v: string, set: (s: string) => void) => () => { if (!v) set("+250 "); };
+
 /** Submit + states shared by every form. */
 export function useEnquiry() {
   const [state, setState] = useState<"idle" | "sending" | "done" | "error">("idle");
@@ -47,7 +67,10 @@ export function useEnquiry() {
     setLast(e);
     setState("sending");
     const r = await sendEnquiry(e);
-    if (r.ok) { setRef(r.ref); setState("done"); haptic("success"); }
+    if (r.ok) {
+      setRef(r.ref); setState("done"); haptic("success");
+      try { if (e.name && e.phone) localStorage.setItem(ME, JSON.stringify({ name: e.name, phone: e.phone, email: e.email ?? "" })); } catch {}
+    }
     else { setError(r.error); setState("error"); setShake((s) => s + 1); haptic("error"); }
   }
 

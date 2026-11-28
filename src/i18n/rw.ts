@@ -883,6 +883,8 @@ const rw: Record<string, string> = {
   "Real offers give you time to check": "Amahirwe nyayo aguha igihe cyo kugenzura",
   "Send your passport by WhatsApp": "Ohereza pasiporo yawe kuri WhatsApp",
   "Real agencies see your documents in person": "Ikigo nyacyo kireba impapuro zawe imbonankubone",
+  "Filled in from your last message on this device.": "Byujujwe hakurikijwe ubutumwa uheruka kohereza kuri iki gikoresho.",
+  "More countries": "Ibindi bihugu",
 };
 
 export default rw;
