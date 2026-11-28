@@ -723,6 +723,7 @@ const rw: Record<string, string> = {
   "Travel plan: tickets on hold and hotel booking": "Gahunda y'urugendo: amatike yabitswe n'icumbi ryateganyijwe",
   "Travellers": "Abagenzi",
   "Tree-climbing lions in Queen Elizabeth National Park": "Intare zurira ibiti muri Pariki y'Igihugu ya Queen Elizabeth",
+  "Trip length": "Igihe urugendo rumara",
   "Trip request received.": "Ubusabe bw'urugendo bwakiriwe.",
   "Trips": "Ingendo",
   "Trust": "Icyizere",

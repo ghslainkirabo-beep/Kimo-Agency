@@ -713,6 +713,7 @@ const fr: Record<string, string> = {
   "Travel plan: tickets on hold and hotel booking": "Plan de voyage : billets en option et réservation d'hôtel",
   "Travellers": "Voyageurs",
   "Tree-climbing lions in Queen Elizabeth National Park": "Les lions grimpeurs du parc national Queen Elizabeth",
+  "Trip length": "Durée du circuit",
   "Trip request received.": "Demande de circuit reçue.",
   "Trips": "Circuits",
   "Trust": "Confiance",

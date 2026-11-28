@@ -32,7 +32,7 @@ export function TourCatalog() {
           <button key={s} onClick={() => setStyle(s)} className={`btn h-10 min-h-0 px-4 text-sm ${style === s ? "btn-primary" : "btn-ghost"}`}><T>{s}</T></button>
         ))}
         <span className="mx-1 hidden h-6 w-px bg-line sm:block" />
-        <select value={len} onChange={(e) => setLen(e.target.value as typeof len)} className="h-10 rounded-full border border-line bg-card px-4 text-sm font-medium">
+        <select aria-label={tx("Trip length")} value={len} onChange={(e) => setLen(e.target.value as typeof len)} className="h-10 rounded-full border border-line bg-card px-4 text-sm font-medium">
           {lengths.map((l) => <option key={l.id} value={l.id}>{tx(l.label)}</option>)}
         </select>
       </div>
@@ -57,7 +57,7 @@ export function TourCatalog() {
               <div className="relative z-10 mt-auto flex items-center justify-between gap-3 pt-5">
                 <span className="text-sm text-ink-3"><T>{"Est. from"}</T> <Price usd={t.from} className="font-semibold text-ink" /></span>
                 <label className="flex cursor-pointer items-center gap-2 text-sm font-medium">
-                  <input type="checkbox" className="size-4 accent-[var(--primary)]" checked={pick.includes(t.slug)} onChange={() => togglePick(t.slug)}
+                  <input type="checkbox" className="size-6 accent-[var(--primary)]" checked={pick.includes(t.slug)} onChange={() => togglePick(t.slug)}
                     disabled={!pick.includes(t.slug) && pick.length >= 3} /> <T>{"Compare"}</T> </label>
               </div>
             </div>
