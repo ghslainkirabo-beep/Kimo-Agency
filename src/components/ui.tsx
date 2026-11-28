@@ -3,6 +3,10 @@ import type { ReactNode } from "react";
 import { faqs as allFaqs } from "@/content/site";
 import { Icon } from "./Icon";
 import { Words } from "./Words";
+import { Clay3D } from "./clay/Clay3D";
+import type { ClayKind } from "./clay/scene";
+
+const clayFor: Record<string, ClayKind> = { study: "study", work: "work", visa: "visas", plane: "travel", leaf: "tours", shield: "safety", chat: "contact", spark: "plan", heart: "saved" };
 
 export function Section({ id, eyebrow, title, intro, children, className = "" }: { id?: string; eyebrow?: string; title: ReactNode; intro?: ReactNode; children?: ReactNode; className?: string }) {
   return (
@@ -17,17 +21,17 @@ export function Section({ id, eyebrow, title, intro, children, className = "" }:
   );
 }
 
-export function PageHero({ eyebrow, title, intro, icon, children }: { eyebrow: string; title: ReactNode; intro: ReactNode; icon: string; children?: ReactNode }) {
+export function PageHero({ eyebrow, title, intro, icon, clay, children }: { eyebrow: string; title: ReactNode; intro: ReactNode; icon: string; clay?: ClayKind; children?: ReactNode }) {
   return (
-    <div className="sky pb-6 pt-36 sm:pt-44">
-      <div className="mx-auto max-w-6xl px-5">
-        <span className="glass grid size-14 place-items-center rounded-2xl text-teal-ink" style={{ animation: "pop .6s cubic-bezier(.3,1.5,.5,1) both" }}>
-          <Icon name={icon} size={26} />
-        </span>
-        <p className="eyebrow mt-6"><T>{eyebrow}</T></p>
+    <div className="sky pb-6 pt-24 sm:pt-32">
+      <div className="mx-auto grid max-w-6xl items-center px-5 lg:grid-cols-[1.15fr_.85fr] lg:gap-6">
+        <Clay3D kind={clay ?? clayFor[icon] ?? "plan"} className="bare -mx-5 h-56 sm:h-72 lg:order-2 lg:mx-0 lg:h-[420px]" />
+        <div>
+        <p className="eyebrow mt-2 lg:mt-6"><T>{eyebrow}</T></p>
         <h1 className="mt-3 max-w-3xl text-balance text-4xl font-semibold tracking-[-0.035em] sm:text-6xl">{typeof title === "string" ? <Words text={title} now /> : title}</h1>
         <p className="mt-5 max-w-2xl text-pretty text-lg text-ink-2 sm:text-xl"><T>{intro}</T></p>
         {children && <div className="mt-8 flex flex-wrap gap-3">{children}</div>}
+        </div>
       </div>
     </div>
   );
@@ -36,7 +40,7 @@ export function PageHero({ eyebrow, title, intro, icon, children }: { eyebrow: s
 export function Feature({ icon, title, text, href, tone = "card" }: { icon: string; title: string; text: ReactNode; href?: string; tone?: "card" | "night" }) {
   const inner = (
     <>
-      <span className={`grid size-11 place-items-center rounded-2xl ${tone === "night" ? "bg-white/10 text-[var(--gold)]" : "bg-bg-2 text-teal-ink"}`}><Icon name={icon} size={22} /></span>
+      <span className={`grid size-11 place-items-center rounded-2xl ${tone === "night" ? "bg-white/10 text-[var(--gold)]" : "clay-tile text-teal-ink"}`}><Icon name={icon} size={22} /></span>
       <h3 className="mt-5 text-lg font-semibold tracking-tight"><T>{title}</T></h3>
       <div className={`mt-2 text-[15px] leading-relaxed ${tone === "night" ? "text-white/70" : "text-ink-2"}`}><T>{text}</T></div>
       {href && <span className="mt-5 inline-flex items-center gap-1.5 text-sm font-semibold"><T>{"Open"}</T> <Icon name="arrow" size={16} className="transition group-hover:translate-x-1" /></span>}

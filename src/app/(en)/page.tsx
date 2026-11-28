@@ -12,6 +12,13 @@ import { FeaturedSlider } from "@/components/FeaturedSlider";
 import { Reviews } from "@/components/Reviews";
 import { TrustStrip } from "@/components/TrustStrip";
 import { rwandaTrips } from "@/content/site";
+import { Clay3D } from "@/components/clay/Clay3D";
+
+const heroCards = [
+  { href: "/study", icon: "study", title: "Study abroad", text: "Course and school choice, applications, scholarships search, the visa file and your pre-departure checklist." },
+  { href: "/work", icon: "work", title: "Work abroad", text: "Work permits and checked job offers — never pay to reserve a job." },
+  { href: "/visas", icon: "visa", title: "Visit visas", text: "Tourism, business and family visits — documents, forms and appointments." },
+];
 
 const promises = [
   { icon: "doc", text: "A written price before you pay" },
@@ -26,14 +33,31 @@ export function HomeView({ lang }: { lang: Locale }) {
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={ldJson(faqPage(lang))} />
-      {/* Hero */}
-      <section className="sky relative overflow-hidden pb-10 pt-32 sm:pt-40">
-        <div className="mx-auto max-w-6xl px-5">
-          <div className="mx-auto max-w-3xl text-center">
-            <p className="eyebrow" style={{ animation: "pop .5s both" }}><T>{"Kigali · to anywhere"}</T></p>
-            <h1 className="mt-4 text-balance text-[2.6rem] font-semibold leading-[1.02] tracking-[-0.045em] sm:text-7xl"> <T>{"Your world,"}</T> <span className="bg-gradient-to-r from-[var(--teal-ink)] to-[var(--gold)] bg-clip-text text-transparent"><T>{"planned in Kigali."}</T></span>
-            </h1>
-            <p className="mx-auto mt-5 max-w-xl text-pretty text-lg text-ink-2 sm:text-xl"> <T>{"Study, work, visit or travel. Pick where and why — we turn it into a clear plan, a written price and a journey you can track."}</T> </p>
+      {/* Hero: a clay 3D world, the headline, and three glass cards rising over it */}
+      <section className="sky relative overflow-hidden pb-10 pt-24 sm:pt-28">
+        <div className="mx-auto max-w-6xl px-3 sm:px-5">
+          <div className="relative">
+            <Clay3D kind="home" className="h-[46svh] min-h-[320px] w-full sm:h-[60vh] sm:min-h-[480px] lg:max-h-[660px]" />
+            <div aria-hidden className="clay-fade pointer-events-none absolute inset-y-0 left-0 hidden w-[52%] rounded-l-[40px] lg:block" />
+            <div className="relative z-10 mx-auto mt-7 max-w-3xl px-2 text-center lg:pointer-events-none lg:absolute lg:left-12 lg:top-12 lg:mt-0 lg:max-w-[31rem] lg:px-0 lg:text-left">
+              <p className="eyebrow" style={{ animation: "pop .5s both" }}><T>{"Kigali · to anywhere"}</T></p>
+              <h1 className="mt-4 text-balance text-[2.6rem] font-semibold leading-[1.02] tracking-[-0.045em] sm:text-7xl lg:text-[4.1rem]"> <T>{"Your world,"}</T> <span className="bg-gradient-to-r from-[var(--teal-ink)] to-[var(--gold)] bg-clip-text text-transparent"><T>{"planned in Kigali."}</T></span>
+              </h1>
+              <p className="mx-auto mt-5 max-w-xl text-pretty text-lg text-ink-2 lg:mx-0 lg:max-w-[24rem] lg:text-[17px]"> <T>{"Study, work, visit or travel. Pick where and why — we turn it into a clear plan, a written price and a journey you can track."}</T> </p>
+              <Link href="/plan" className="btn btn-primary pointer-events-auto mt-7 h-12 px-6"><T>{"Plan my journey"}</T> <Icon name="arrow" size={18} /></Link>
+            </div>
+          </div>
+          <div className="relative z-10 -mx-3 mt-8 flex snap-x gap-3 overflow-x-auto px-3 pb-2 [scrollbar-width:none] sm:mx-0 sm:grid sm:grid-cols-3 sm:overflow-visible sm:px-0 lg:-mt-20 lg:px-8">
+            {heroCards.map((c, i) => (
+              <Link key={c.href} href={c.href} className="glass-card reveal group w-[80%] shrink-0 snap-start p-5 sm:w-auto" style={{ transitionDelay: `${i * 90}ms` }}>
+                <div className="flex items-start justify-between">
+                  <span className="clay-tile size-11 text-teal-ink"><Icon name={c.icon} size={22} /></span>
+                  <span className="grid size-9 place-items-center rounded-full border border-line text-ink-2 transition group-hover:rotate-[-45deg] group-hover:bg-ink group-hover:text-bg"><Icon name="arrow" size={16} /></span>
+                </div>
+                <p className="mt-4 font-semibold tracking-tight"><T>{c.title}</T></p>
+                <p className="mt-1 text-sm leading-relaxed text-ink-2"><T>{c.text}</T></p>
+              </Link>
+            ))}
           </div>
           <div className="mt-10 sm:mt-14"><BoardingPass /></div>
           <ul className="mx-auto mt-8 flex max-w-3xl flex-wrap justify-center gap-x-6 gap-y-3 text-sm text-ink-2">

@@ -299,6 +299,43 @@ footer li a:hover, footer li a:focus-visible, main p a:not(.btn):hover { backgro
 .js img[data-photo]:not(.loaded) { filter: blur(14px) saturate(.8); opacity: .6; }
 [data-lite="1"] img[data-photo] { filter: none !important; opacity: 1 !important; }
 
+/* ---------- Clay & glass (soft 3D clay + minimal + frosted glass) ---------- */
+:root { --clay-hi: rgb(255 255 255 / .95); --clay-lo: rgb(46 58 47 / .07); --clay-drop: 0 2px 3px rgb(46 58 47 / .06), 0 22px 44px -22px rgb(46 58 47 / .34); }
+[data-theme="dark"] { --clay-hi: rgb(255 255 255 / .08); --clay-lo: rgb(0 0 0 / .28); --clay-drop: 0 2px 3px rgb(0 0 0 / .3), 0 24px 48px -24px rgb(0 0 0 / .75); }
+@layer components {
+  .card { background: linear-gradient(180deg, var(--card), color-mix(in oklch, var(--card) 93%, var(--sand))); border-color: color-mix(in oklch, var(--line) 55%, transparent);
+    box-shadow: inset 0 1.5px 0 var(--clay-hi), inset 0 -4px 12px var(--clay-lo), var(--clay-drop); }
+  .btn-primary { background: linear-gradient(180deg, color-mix(in oklch, var(--primary) 88%, white), var(--primary));
+    box-shadow: inset 0 1.5px 0 rgb(255 255 255 / .22), inset 0 -3px 6px rgb(0 0 0 / .22), 0 10px 22px -12px color-mix(in oklch, var(--primary) 80%, transparent); }
+  .btn-primary:hover { box-shadow: inset 0 1.5px 0 rgb(255 255 255 / .26), inset 0 -3px 6px rgb(0 0 0 / .22), 0 14px 28px -12px color-mix(in oklch, var(--primary) 85%, transparent); }
+  .btn-gold { background: linear-gradient(180deg, color-mix(in oklch, var(--gold) 85%, white), var(--gold)); box-shadow: inset 0 1.5px 0 rgb(255 255 255 / .3), inset 0 -3px 6px rgb(0 0 0 / .14), 0 10px 22px -12px color-mix(in oklch, var(--gold) 80%, transparent); }
+  .btn-ghost { box-shadow: inset 0 1px 0 var(--clay-hi), inset 0 -2px 5px var(--clay-lo); }
+  .chip { box-shadow: inset 0 1px 0 var(--clay-hi), inset 0 -1.5px 3px var(--clay-lo); }
+  .clay-tile { display: grid; place-items: center; border-radius: 16px; background: linear-gradient(160deg, var(--card), color-mix(in oklch, var(--bg-2) 80%, var(--sand)));
+    box-shadow: inset 0 1.5px 0 var(--clay-hi), inset 0 -3px 7px var(--clay-lo), 0 8px 16px -10px rgb(46 58 47 / .45); }
+  .glass-card { position: relative; display: block; border-radius: 28px; background: rgb(255 255 255 / .58); border: 1px solid rgb(255 255 255 / .75);
+    backdrop-filter: blur(22px) saturate(1.7); -webkit-backdrop-filter: blur(22px) saturate(1.7);
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / .9), 0 1px 2px rgb(46 58 47 / .05), 0 24px 50px -26px rgb(46 58 47 / .38); transition: transform .45s cubic-bezier(.2, 1.3, .4, 1), box-shadow .45s; }
+  .glass-card:hover { transform: translateY(-4px); }
+  [data-theme="dark"] .glass-card { background: rgb(34 41 35 / .6); border-color: rgb(255 255 255 / .08); box-shadow: inset 0 1px 0 rgb(255 255 255 / .06), 0 24px 50px -26px rgb(0 0 0 / .8); }
+}
+/* The 3D stage: a soft clay table on the home page; page heroes float objects straight on the page. */
+.clay-stage { position: relative; overflow: hidden; border-radius: 40px; touch-action: pan-y;
+  background: radial-gradient(120% 95% at 50% 0%, #FFFDF8 0%, #F1EBDF 62%, #E9E1D2 100%);
+  box-shadow: inset 0 2px 0 rgb(255 255 255 / .95), inset 0 -24px 48px rgb(46 58 47 / .06), var(--clay-drop); }
+[data-theme="dark"] .clay-stage { background: radial-gradient(120% 95% at 50% 0%, #2A322B 0%, #1E241F 65%, #191E1A 100%); box-shadow: inset 0 1px 0 rgb(255 255 255 / .06), var(--clay-drop); }
+.clay-fade { background: linear-gradient(90deg, rgb(250 246 238 / .92) 0%, rgb(250 246 238 / .6) 55%, transparent 100%); }
+[data-theme="dark"] .clay-fade { background: linear-gradient(90deg, rgb(30 36 31 / .9) 0%, rgb(30 36 31 / .55) 55%, transparent 100%); }
+.clay-stage.bare { background: none; box-shadow: none; border-radius: 0; overflow: visible; }
+.clay-canvas { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity .9s ease; cursor: grab; }
+.clay-canvas.on { opacity: 1; }
+.clay-canvas:active { cursor: grabbing; }
+.clay-poster { position: absolute; inset: 0; transition: opacity .9s ease; pointer-events: none; }
+.clay-poster img { width: 100%; height: 100%; object-fit: contain; }
+.clay-stage:not(.bare) .clay-poster img { object-fit: cover; }
+.clay-stage.is-on .clay-poster { opacity: 0; }
+@keyframes clay-poster-in { from { opacity: 0; scale: .96; translate: 0 12px; } }
+
 @media (prefers-reduced-motion: reduce) {
   .words .w, .words-now .w, .reveal.line { opacity: 1 !important; transform: none !important; filter: none !important; }
   ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
