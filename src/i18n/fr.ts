@@ -513,6 +513,7 @@ const fr: Record<string, string> = {
   "Phone": "Téléphone",
   "Phone / WhatsApp": "Téléphone / WhatsApp",
   "Phone call": "Appel téléphonique",
+  "Photo:": "Photo :",
   "Photos to the embassy's size": "Photos au format de l'ambassade",
   "Pick a place. See it from here.": "Choisissez un lieu. Voyez-le d'ici.",
   "Pick two or three trips to compare.": "Choisissez deux ou trois circuits à comparer.",

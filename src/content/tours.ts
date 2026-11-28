@@ -1,3 +1,4 @@
+import type { PhotoName } from "./photos";
 // Tour packages. Places, routes and drive times are real; prices are quoted per
 // trip in writing (park permits are set by the authorities and change).
 
@@ -9,6 +10,8 @@ export type Tour = {
   days: number;
   /** Estimated starting price in USD per person: mid-range, two people sharing, official 2026 permit & park fees included. Final price is always quoted in writing. */
   from: number;
+  /** Licensed photo (see src/content/photos.ts). */
+  photo: PhotoName;
   countries: string[]; // ISO codes for flags
   start: string;
   end: string;
@@ -38,6 +41,7 @@ export const tours: Tour[] = [
     name: "1-Day Gorilla Trek",
     days: 1,
     from: 1700,
+    photo: "gorilla-rwanda",
     countries: ["rw"],
     start: "Kigali",
     end: "Kigali",
@@ -58,6 +62,7 @@ export const tours: Tour[] = [
     name: "3-Day Gorillas & Golden Monkeys",
     days: 3,
     from: 2450,
+    photo: "gorillas-volcanoes",
     countries: ["rw"],
     start: "Kigali",
     end: "Kigali",
@@ -80,6 +85,7 @@ export const tours: Tour[] = [
     name: "2-Day Akagera Big Five Safari",
     days: 2,
     from: 650,
+    photo: "akagera",
     countries: ["rw"],
     start: "Kigali",
     end: "Kigali",
@@ -101,6 +107,7 @@ export const tours: Tour[] = [
     name: "3-Day Nyungwe Chimps & Canopy Walk",
     days: 3,
     from: 1050,
+    photo: "nyungwe",
     countries: ["rw"],
     start: "Kigali",
     end: "Kigali",
@@ -123,6 +130,7 @@ export const tours: Tour[] = [
     name: "3-Day Lake Kivu Escape",
     days: 3,
     from: 680,
+    photo: "lake-kivu",
     countries: ["rw"],
     start: "Kigali",
     end: "Kigali",
@@ -145,6 +153,7 @@ export const tours: Tour[] = [
     name: "Kigali City Day",
     days: 1,
     from: 90,
+    photo: "kigali",
     countries: ["rw"],
     start: "Kigali",
     end: "Kigali",
@@ -165,6 +174,7 @@ export const tours: Tour[] = [
     name: "7-Day Rwanda Classic",
     days: 7,
     from: 3850,
+    photo: "rwanda-hills",
     countries: ["rw"],
     start: "Kigali",
     end: "Kigali",
@@ -191,6 +201,7 @@ export const tours: Tour[] = [
     name: "8-Day Rwanda & Uganda Gorillas",
     days: 8,
     from: 4800,
+    photo: "gorilla-leaves",
     countries: ["rw", "ug"],
     start: "Kigali",
     end: "Entebbe",
@@ -218,6 +229,7 @@ export const tours: Tour[] = [
     name: "3-Day Uganda Gorillas from Kigali",
     days: 3,
     from: 1600,
+    photo: "bwindi",
     countries: ["ug"],
     start: "Kigali",
     end: "Kigali",
@@ -240,6 +252,7 @@ export const tours: Tour[] = [
     name: "4-Day Masai Mara Safari",
     days: 4,
     from: 1450,
+    photo: "masai-mara",
     countries: ["ke"],
     start: "Nairobi",
     end: "Nairobi",
@@ -263,6 +276,7 @@ export const tours: Tour[] = [
     name: "5-Day Serengeti & Ngorongoro",
     days: 5,
     from: 1950,
+    photo: "serengeti",
     countries: ["tz"],
     start: "Arusha",
     end: "Arusha",
@@ -287,6 +301,7 @@ export const tours: Tour[] = [
     name: "12-Day East Africa Grand Safari",
     days: 12,
     from: 6900,
+    photo: "mara-lions",
     countries: ["rw", "ug", "ke"],
     start: "Kigali",
     end: "Nairobi",

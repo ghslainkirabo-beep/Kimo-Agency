@@ -3,7 +3,7 @@ import { Link, T } from "@/i18n/client";
 import { useSearchParams } from "next/navigation";
 import { tours } from "@/content/tours";
 import { Days, Price } from "./Money";
-import { TourArt } from "./TourArt";
+import { Photo } from "./Photo";
 
 export function TourCompare() {
   const ids = (useSearchParams().get("ids") ?? "").split(",").filter(Boolean);
@@ -25,10 +25,10 @@ export function TourCompare() {
         <thead>
           <tr>
             <th className="w-40" />
-            {list.map((t, i) => (
+            {list.map((t) => (
               <th key={t.slug} className="p-2 align-top">
                 <Link href={`/tours/${t.slug}`} className="card block overflow-hidden">
-                  <TourArt colors={t.art} seed={i} className="h-24 w-full" />
+                  <Photo name={t.photo} sizes="33vw" className="h-24 w-full" />
                   <p className="p-4 font-semibold"><T>{t.name}</T></p>
                 </Link>
               </th>

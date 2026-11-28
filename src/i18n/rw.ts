@@ -518,6 +518,7 @@ const rw: Record<string, string> = {
   "Phone": "Telefone",
   "Phone / WhatsApp": "Telefone / WhatsApp",
   "Phone call": "Guhamagara",
+  "Photo:": "Ifoto:",
   "Photos to the embassy's size": "Amafoto ku ngano ambasade isaba",
   "Pick a place. See it from here.": "Hitamo ahantu. Hirebere uri hano.",
   "Pick two or three trips to compare.": "Hitamo ingendo ebyiri cyangwa eshatu ugereranye.",

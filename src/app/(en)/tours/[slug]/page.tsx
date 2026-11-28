@@ -4,7 +4,7 @@ import { Link, T } from "@/i18n/client";
 import { notFound } from "next/navigation";
 import { Icon } from "@/components/Icon";
 import { SaveButton } from "@/components/SaveButton";
-import { TourArt } from "@/components/TourArt";
+import { Photo } from "@/components/Photo";
 import { CurrencySwitch, Days, Price } from "@/components/Money";
 import { TourRequest } from "@/components/TourRequest";
 import { Reviews } from "@/components/Reviews";
@@ -33,7 +33,7 @@ export default async function TourPage({ params }: PageProps<"/tours/[slug]">) {
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={ldJson(tourPage(t, lang))} />
       <div className="relative h-[46vh] min-h-80 overflow-hidden">
-        <TourArt colors={t.art} seed={i} className="absolute inset-0 size-full" />
+        <Photo name={t.photo} priority credit creditAt="right-3 top-24 sm:top-28" sizes="100vw" className="absolute inset-0 size-full" />
         <div className="absolute inset-0 bg-gradient-to-t from-[var(--bg)] via-transparent to-transparent" />
       </div>
       <div className="relative mx-auto -mt-32 max-w-6xl px-5">

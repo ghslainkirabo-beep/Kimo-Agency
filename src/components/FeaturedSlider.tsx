@@ -2,14 +2,14 @@
 import { Link, T, useT } from "@/i18n/client";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Icon } from "./Icon";
-import { TourArt } from "./TourArt";
+import { Photo } from "./Photo";
 
 const slides = [
-  { flag: "ca", eyebrow: "Study abroad", title: "Your degree in Canada.", text: "School choice, admission, scholarships search and the study permit — one advisor from start to arrival.", cta: "Plan my studies", href: "/plan?for=study&to=ca", more: "/study", art: ["#D9C9B2", "#6B7F5B"] as [string, string] },
-  { flag: "de", eyebrow: "Work abroad", title: "A checked job in Europe.", text: "Work visas for Germany, Poland and Malta — the employer and contract confirmed before you go.", cta: "Plan my move", href: "/plan?for=work&to=de", more: "/work", art: ["#6B7F5B", "#2E3A2F"] as [string, string] },
-  { flag: "fr", eyebrow: "Visit visa", title: "See Europe, the right way.", text: "Schengen visas with a complete file: the right documents, forms and an embassy appointment.", cta: "Find my visa", href: "/visas?to=fr#finder", more: "/visas", art: ["#D9C9B2", "#C96F4F"] as [string, string] },
-  { flag: "rw", eyebrow: "Rwanda", title: "An hour with the gorillas.", text: "Volcanoes National Park, golden monkeys and the Virunga views — three unhurried days.", cta: "See the trip", href: "/tours/gorillas-golden-monkeys-3-days", more: "/tours", art: ["#4F6142", "#1E241F"] as [string, string] },
-  { flag: "ke", eyebrow: "East Africa", title: "The Mara, in migration season.", text: "Lions, cheetahs and the herds crossing the Mara River — four days from Nairobi.", cta: "See the trip", href: "/tours/masai-mara-safari-4-days", more: "/tours", art: ["#C96F4F", "#2E3A2F"] as [string, string] },
+  { flag: "ca", photo: "toronto" as const, eyebrow: "Study abroad", title: "Your degree in Canada.", text: "School choice, admission, scholarships search and the study permit — one advisor from start to arrival.", cta: "Plan my studies", href: "/plan?for=study&to=ca", more: "/study", art: ["#D9C9B2", "#6B7F5B"] as [string, string] },
+  { flag: "de", photo: "frankfurt" as const, eyebrow: "Work abroad", title: "A checked job in Europe.", text: "Work visas for Germany, Poland and Malta — the employer and contract confirmed before you go.", cta: "Plan my move", href: "/plan?for=work&to=de", more: "/work", art: ["#6B7F5B", "#2E3A2F"] as [string, string] },
+  { flag: "fr", photo: "paris" as const, eyebrow: "Visit visa", title: "See Europe, the right way.", text: "Schengen visas with a complete file: the right documents, forms and an embassy appointment.", cta: "Find my visa", href: "/visas?to=fr#finder", more: "/visas", art: ["#D9C9B2", "#C96F4F"] as [string, string] },
+  { flag: "rw", photo: "gorillas-volcanoes" as const, eyebrow: "Rwanda", title: "An hour with the gorillas.", text: "Volcanoes National Park, golden monkeys and the Virunga views — three unhurried days.", cta: "See the trip", href: "/tours/gorillas-golden-monkeys-3-days", more: "/tours", art: ["#4F6142", "#1E241F"] as [string, string] },
+  { flag: "ke", photo: "masai-mara" as const, eyebrow: "East Africa", title: "The Mara, in migration season.", text: "Lions, cheetahs and the herds crossing the Mara River — four days from Nairobi.", cta: "See the trip", href: "/tours/masai-mara-safari-4-days", more: "/tours", art: ["#C96F4F", "#2E3A2F"] as [string, string] },
 ];
 const DURATION = 6000;
 
@@ -54,7 +54,7 @@ export function FeaturedSlider() {
         </div>
         <div key={i} className="grid md:grid-cols-[1.05fr_1fr]" aria-live="polite" role="group" aria-roledescription="slide" aria-label={`${i + 1} of ${slides.length}`}>
           <div className="relative h-56 overflow-hidden md:order-2 md:h-auto md:min-h-[380px]">
-            <TourArt colors={s.art} seed={i + 2} className="absolute inset-0 size-full" />
+            <Photo name={s.photo} credit sizes="(min-width: 768px) 50vw, 100vw" className="absolute inset-0 size-full" />
             <span className="absolute bottom-5 right-5 overflow-hidden rounded-lg shadow-[0_4px_14px_rgba(0,0,0,.25)] ring-2 ring-white/70"><span className={`fi fi-${s.flag} block !h-9 !w-12`} /></span>
           </div>
           <div className="relative flex flex-col justify-center gap-4 p-7 pt-12 sm:p-12 md:pb-24" style={{ animation: still ? undefined : "rise .6s cubic-bezier(.2,.8,.2,1) both" }}>

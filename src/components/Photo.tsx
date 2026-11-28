@@ -1,0 +1,21 @@
+import { photos, type PhotoName } from "@/content/photos";
+import { T } from "@/i18n/client";
+
+/** A licensed photo, served as small WebP (800 px) or large (1600 px) depending on the screen. */
+export function Photo({ name, className = "", sizes = "(min-width: 1024px) 50vw, 100vw", priority = false, credit = false, creditAt = "bottom-2 left-3" }: { name: PhotoName; className?: string; sizes?: string; priority?: boolean; credit?: boolean; creditAt?: string }) {
+  const p = photos[name];
+  return (
+    <>
+      {/* eslint-disable-next-line @next/next/no-img-element -- static WebP files; no image service on Workers */}
+      <img src={`/photos/${name}-800.webp`} srcSet={`/photos/${name}-800.webp 800w, /photos/${name}-1600.webp 1600w`} sizes={sizes}
+        alt={p.alt} width={1600} height={1067} loading={priority ? "eager" : "lazy"} decoding="async" fetchPriority={priority ? "high" : "auto"}
+        className={`object-cover ${className}`} />
+      {credit && (
+        <a href={`${p.page}?utm_source=kimo_travel_agency&utm_medium=referral`} target="_blank" rel="noopener noreferrer"
+          className={`absolute ${creditAt} z-10 rounded-full bg-black/35 px-2.5 py-1 text-[11px] text-white/90 backdrop-blur-sm hover:bg-black/55`}>
+          <T>{"Photo:"}</T> {p.by} · Unsplash
+        </a>
+      )}
+    </>
+  );
+}

@@ -6,7 +6,7 @@ import { tours } from "@/content/tours";
 import { useSaved } from "@/lib/saved";
 import { Icon } from "./Icon";
 import { SaveButton } from "./SaveButton";
-import { TourArt } from "./TourArt";
+import { Photo } from "./Photo";
 
 export function SavedBoard() {
   const { items } = useSaved();
@@ -44,10 +44,10 @@ export function SavedBoard() {
         <section>
           <h2 className="text-xl font-semibold"><T>{"Trips"}</T> · {savedTours.length}</h2>
           <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {savedTours.map(({ t, i }) => (
+            {savedTours.map(({ t }) => (
               <Link key={t.slug} href={`/tours/${t.slug}`} className="card relative overflow-hidden transition hover:-translate-y-1">
                 <div className="absolute right-3 top-3 z-10"><SaveButton item={{ kind: "tour", id: t.slug }} label={t.name} /></div>
-                <TourArt colors={t.art} seed={i} className="h-32 w-full" />
+                <Photo name={t.photo} sizes="(min-width: 640px) 33vw, 100vw" className="h-32 w-full" />
                 <div className="p-5"><p className="font-semibold"><T>{t.name}</T></p><p className="text-sm text-ink-3"><Days n={t.days} /> · <T>{"Est. from"}</T> <Price usd={t.from} /></p></div>
               </Link>
             ))}
