@@ -22,8 +22,11 @@ export function FeaturedSlider() {
   const [still, setStill] = useState(false);
   const [tick, setTick] = useState(0); // restarts the progress bar
   const touch = useRef<number | null>(null);
+  const [dx, setDx] = useState(0);
+  const [dir, setDir] = useState<1 | -1>(1);
 
-  const go = useCallback((n: number, felt = true) => {
+  const go = useCallback((n: number, felt = true, d: 1 | -1 = 1) => {
+    setDir(d);
     setI((n + slides.length) % slides.length);
     setTick((t) => t + 1);
     if (felt) haptic("tick");
@@ -40,10 +43,11 @@ export function FeaturedSlider() {
   return (
     <section aria-roledescription="carousel" aria-label={tx("Featured journeys")} className="mx-auto max-w-6xl px-5 pt-16"
       onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)} onFocus={() => setPaused(true)} onBlur={() => setPaused(false)}
-      onKeyDown={(e) => { if (e.key === "ArrowRight") go(i + 1); if (e.key === "ArrowLeft") go(i - 1); }}>
+      onKeyDown={(e) => { if (e.key === "ArrowRight") go(i + 1); if (e.key === "ArrowLeft") go(i - 1, true, -1); }}>
       <div className="reveal relative overflow-hidden rounded-[36px] bg-night text-white shadow-[var(--shadow)] dark:border dark:border-line"
         onTouchStart={(e) => { touch.current = e.touches[0].clientX; setPaused(true); }}
-        onTouchEnd={(e) => { const d = (touch.current ?? 0) - e.changedTouches[0].clientX; if (Math.abs(d) > 40) go(i + (d > 0 ? 1 : -1)); touch.current = null; setPaused(false); }}>
+        onTouchMove={(e) => { if (touch.current !== null) setDx(e.touches[0].clientX - touch.current); }}
+        onTouchEnd={(e) => { const d = (touch.current ?? 0) - e.changedTouches[0].clientX; if (Math.abs(d) > 40) go(i + (d > 0 ? 1 : -1), true, d > 0 ? 1 : -1); touch.current = null; setDx(0); setPaused(false); }}>
         {/* progress, like stories */}
         <div className="absolute left-7 right-7 top-[15.25rem] z-20 flex gap-1.5 sm:left-12 sm:right-12 md:right-[calc(48.8%+3rem)] md:top-8" aria-hidden>
           {slides.map((_, k) => (
@@ -53,7 +57,7 @@ export function FeaturedSlider() {
             </span>
           ))}
         </div>
-        <div key={i} className="grid md:grid-cols-[1.05fr_1fr]" aria-live="polite" role="group" aria-roledescription="slide" aria-label={`${i + 1} of ${slides.length}`}>
+        <div key={i} className={`grid md:grid-cols-[1.05fr_1fr] ${still ? "" : dir > 0 ? "slide-enter-r" : "slide-enter-l"}`} style={{ translate: `${dx * 0.55}px 0`, transition: dx ? "none" : "translate .55s cubic-bezier(.2,1.4,.4,1)" }} aria-live="polite" role="group" aria-roledescription="slide" aria-label={`${i + 1} of ${slides.length}`}>
           <div className="relative h-56 overflow-hidden md:order-2 md:h-auto md:min-h-[380px]">
             <Photo name={s.photo} credit sizes="(min-width: 768px) 50vw, 100vw" className={`absolute inset-0 size-full ${still ? "" : "kenburns"}`} />
             <span className="absolute bottom-5 right-5 overflow-hidden rounded-lg shadow-[0_4px_14px_rgba(0,0,0,.25)] ring-2 ring-white/70"><span className={`fi fi-${s.flag} block !h-9 !w-12`} /></span>

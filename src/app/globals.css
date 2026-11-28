@@ -271,6 +271,34 @@ html[data-dir="back"]::view-transition-new(root) { animation: .46s cubic-bezier(
 .tab-pill { animation: pill-in .5s cubic-bezier(.2, 1.5, .4, 1) both; }
 @keyframes pill-in { from { transform: scaleX(.3); opacity: 0; border-radius: 10px; } }
 
+/* ---------- Motion batch D (U–Z) ---------- */
+/* U: on folding phones and the folding laptop, the trip page splits at the hinge — nothing sits under the fold. */
+@media (horizontal-viewport-segments: 2) {
+  .fold-split { grid-template-columns: calc(env(viewport-segment-width 0 0) - 1.25rem) calc(env(viewport-segment-width 1 0) - 1.25rem); column-gap: calc(env(viewport-segment-left 1 0) - env(viewport-segment-right 0 0) + 2.5rem); }
+  .fold-split > aside { position: sticky; top: 7rem; align-self: start; }
+}
+@media (vertical-viewport-segments: 2) {
+  .tabbar { bottom: calc(100dvh - env(viewport-segment-bottom 0 0) + .75rem); }
+}
+/* V: a soft light follows the pointer across page headers. */
+.sky { position: relative; isolation: isolate; }
+.sky::after { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; opacity: var(--so, 0); transition: opacity .6s;
+  background: radial-gradient(520px circle at var(--sx, 50%) var(--sy, 30%), color-mix(in oklch, var(--sand) 55%, transparent), transparent 60%); }
+[data-theme="dark"] .sky::after { background: radial-gradient(520px circle at var(--sx, 50%) var(--sy, 30%), color-mix(in oklch, var(--sand) 14%, transparent), transparent 60%); }
+/* W: links draw their underline from left to right. */
+footer li a, main p a:not(.btn) { text-decoration: none; background: linear-gradient(currentColor, currentColor) 0 100% / 0 1.5px no-repeat; transition: background-size .4s cubic-bezier(.2, .8, .2, 1), color .2s; }
+main p a:not(.btn) { background-size: 100% 1px; }
+footer li a:hover, footer li a:focus-visible, main p a:not(.btn):hover { background-size: 100% 1.5px; }
+/* X: the featured slider follows the finger; the next slide comes in from the side you swiped. */
+.slide-enter-r { animation: sl-r .6s cubic-bezier(.2, .9, .25, 1) both; }
+.slide-enter-l { animation: sl-l .6s cubic-bezier(.2, .9, .25, 1) both; }
+@keyframes sl-r { from { opacity: 0; transform: translateX(6%); filter: blur(3px); } }
+@keyframes sl-l { from { opacity: 0; transform: translateX(-6%); filter: blur(3px); } }
+/* Y: photos sharpen into focus as they arrive. */
+.js img[data-photo] { transition: filter .7s cubic-bezier(.2, .8, .2, 1), opacity .5s; }
+.js img[data-photo]:not(.loaded) { filter: blur(14px) saturate(.8); opacity: .6; }
+[data-lite="1"] img[data-photo] { filter: none !important; opacity: 1 !important; }
+
 @media (prefers-reduced-motion: reduce) {
   .words .w, .words-now .w, .reveal.line { opacity: 1 !important; transform: none !important; filter: none !important; }
   ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
@@ -278,6 +306,7 @@ html[data-dir="back"]::view-transition-new(root) { animation: .46s cubic-bezier(
   *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
   .reveal { opacity: 1; transform: none; }
   .btn-primary, .btn-gold { translate: none !important; }
+  .js img[data-photo] { filter: none !important; opacity: 1 !important; }
 }
 
 /* Lightweight mode for slow networks / low-end phones */

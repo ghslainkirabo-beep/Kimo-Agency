@@ -8,6 +8,7 @@ import { LangSwitch } from "./LangSwitch";
 import { Icon } from "./Icon";
 import { useSaved } from "@/lib/saved";
 import { openSearch } from "./SearchPalette";
+import { haptic } from "@/lib/haptics";
 
 const links = [
   { href: "/study", label: "Study" },
@@ -55,7 +56,9 @@ export function Nav() {
   // M: pages slide in the direction you move along the menu (left to right = forward).
   const order = ["/", ...links.map((l) => l.href), "/plan"];
   const tabOrder = ["/", ...tabs.map((t) => t.href)];
-  const slide = (href: string, list: string[]) => () => {
+  const slide = (href: string, list: string[]) => (e: React.MouseEvent) => {
+    // Z: tap the tab you are already on → glide back to the top, like a phone app.
+    if (href !== "/" && path === href && scrollY > 40) { e.preventDefault(); haptic("tick"); scrollTo({ top: 0, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }); return; }
     const at = (p: string) => list.reduce((best, h, i) => (h === "/" ? p === "/" : p.startsWith(h)) ? i : best, -1);
     const a = at(path), b = at(href);
     if (a < 0 || b < 0 || a === b) return;
