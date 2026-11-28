@@ -8,6 +8,7 @@ import { visaInfo } from "@/content/visas";
 import { Icon } from "./Icon";
 import { Days } from "./Money";
 import { useSwipeClose } from "@/lib/swipe";
+import { TypeHint } from "./TextFx";
 
 type Hit = { group: string; title: string; sub: string; href: string; icon?: string; flag?: string; keys: string; vars?: Record<string, string>; days?: number };
 
@@ -55,6 +56,7 @@ export function SearchPanel({ startOpen = false }: { startOpen?: boolean }) {
   const [open, setOpen] = useState(startOpen);
   const [q, setQ] = useState("");
   const [sel, setSel] = useState(0);
+  const [typing, setTyping] = useState(true); // the hint shows until the visitor starts typing
   const input = useRef<HTMLInputElement>(null);
   const panel = useRef<HTMLDivElement>(null);
   const sheet = useSwipeClose<HTMLDivElement>(() => setOpen(false));
@@ -70,7 +72,7 @@ export function SearchPanel({ startOpen = false }: { startOpen?: boolean }) {
   }, [open]);
 
   useEffect(() => {
-    const show = () => { setOpen(true); setQ(""); setSel(0); };
+    const show = () => { setOpen(true); setQ(""); setSel(0); setTyping(true); };
     const key = (e: KeyboardEvent) => {
       const typing = /INPUT|TEXTAREA|SELECT/.test((e.target as HTMLElement)?.tagName ?? "");
       if ((e.key === "k" && (e.metaKey || e.ctrlKey)) || (e.key === "/" && !typing)) { e.preventDefault(); show(); }
@@ -101,13 +103,16 @@ export function SearchPanel({ startOpen = false }: { startOpen?: boolean }) {
         <span aria-hidden className="mx-auto mt-2 block h-1.5 w-10 rounded-full bg-[color-mix(in_oklch,var(--ink)_18%,transparent)] sm:hidden" />
         <div className="flex items-center gap-3 border-b border-line px-5">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" className="shrink-0 text-ink-3" aria-hidden><circle cx="11" cy="11" r="6.5" /><path d="m20 20-4.2-4.2" /></svg>
-          <input ref={input} value={q} onChange={(e) => { setQ(e.target.value); setSel(0); }} placeholder={tx("Search countries, visas, tours, pages…")} aria-label={tx("Search")}
+          <span className="relative flex-1">
+          <TypeHint active={!q && typing} />
+          <input ref={input} value={q} onChange={(e) => { setQ(e.target.value); setSel(0); setTyping(false); }} placeholder={q ? "" : tx("Search countries, visas, tours, pages…")} aria-label={tx("Search")}
             onKeyDown={(e) => {
               if (e.key === "ArrowDown") { e.preventDefault(); setSel((s) => Math.min(results.length - 1, s + 1)); }
               if (e.key === "ArrowUp") { e.preventDefault(); setSel((s) => Math.max(0, s - 1)); }
               if (e.key === "Enter" && results[sel]) go(results[sel]);
             }}
-            className="h-16 w-full bg-transparent text-[17px] outline-none placeholder:text-ink-3" />
+            className={`h-16 w-full bg-transparent text-[17px] outline-none placeholder:text-ink-3 ${typing && !q ? "placeholder:text-transparent" : ""}`} />
+          </span>
           <kbd className="hidden rounded-md border border-line px-1.5 py-0.5 text-xs text-ink-3 sm:block"><T>{"Esc"}</T></kbd>
         </div>
         <ul role="listbox" data-scroll className="max-h-[60vh] overflow-y-auto p-2">

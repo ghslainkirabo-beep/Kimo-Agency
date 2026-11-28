@@ -1,5 +1,6 @@
 "use client";
 import { haptic } from "@/lib/haptics";
+import { SplitTitle } from "./TextFx";
 import { Link, T } from "@/i18n/client";
 import { useState, type ReactNode } from "react";
 import { company } from "@/content/site";
@@ -84,7 +85,7 @@ export function Done({ refCode, title = "Request received.", children }: { refCo
           <span key={i} aria-hidden className="spark" style={{ ["--x" as string]: `${x}px`, ["--y" as string]: `${y}px`, background: i % 2 ? "var(--gold)" : "var(--teal)" }} />
         ))}
       </div>
-      <h3 className="mt-5 text-2xl font-semibold tracking-tight"><T>{title}</T></h3>
+      <h3 className="mt-5 text-2xl font-semibold tracking-tight"><SplitTitle text={title} /></h3>
       <p className="mt-2 text-ink-2"><T>{"Your reference"}</T></p>
       <p className="tnum mt-1 font-mono text-2xl font-semibold tracking-[0.12em]"><T>{refCode}</T></p>
       <div className="mt-4 text-ink-2">{children ?? <T>{"An advisor will contact you, usually within one working day."}</T>}</div>

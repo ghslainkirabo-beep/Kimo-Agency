@@ -866,6 +866,13 @@ const fr: Record<string, string> = {
   "⌘K / Ctrl+K anywhere": "⌘K / Ctrl+K partout",
   "View photo full screen": "Voir la photo en plein écran",
   "Pinch or double-tap to zoom · swipe down to close": "Pincez ou touchez deux fois pour zoomer · glissez vers le bas pour fermer",
+  "Try:": "Essayez :",
+  "Pay to reserve a job": "Payer pour réserver un emploi",
+  "Real offers never ask you to pay first": "Une vraie offre ne demande jamais de payer d'abord",
+  "Decide today or lose the place": "Décidez aujourd'hui ou perdez la place",
+  "Real offers give you time to check": "Une vraie offre vous laisse le temps de vérifier",
+  "Send your passport by WhatsApp": "Envoyez votre passeport par WhatsApp",
+  "Real agencies see your documents in person": "Une vraie agence voit vos documents en personne",
 };
 
 export default fr;

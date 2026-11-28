@@ -41,7 +41,7 @@ export function HomeView({ lang }: { lang: Locale }) {
             <div aria-hidden className="clay-fade pointer-events-none absolute inset-y-0 left-0 hidden w-[52%] rounded-l-[40px] lg:block" />
             <div className="relative z-10 mx-auto mt-7 max-w-3xl px-2 text-center lg:pointer-events-none lg:absolute lg:left-12 lg:top-12 lg:mt-0 lg:max-w-[31rem] lg:px-0 lg:text-left">
               <p className="eyebrow" style={{ animation: "pop .5s both" }}><T>{"Kigali · to anywhere"}</T></p>
-              <h1 className="mt-4 text-balance text-[2.6rem] font-semibold leading-[1.02] tracking-[-0.045em] sm:text-7xl lg:text-[4.1rem]"> <T>{"Your world,"}</T> <span className="bg-gradient-to-r from-[var(--teal-ink)] to-[var(--gold)] bg-clip-text text-transparent"><T>{"planned in Kigali."}</T></span>
+              <h1 className="mt-4 text-balance text-[2.6rem] font-semibold leading-[1.02] tracking-[-0.045em] sm:text-7xl lg:text-[4.1rem]"> <T>{"Your world,"}</T> <span className="relative inline-block"><span className="bg-gradient-to-r from-[var(--teal-ink)] to-[var(--gold)] bg-clip-text text-transparent"><T>{"planned in Kigali."}</T></span><svg aria-hidden className="squiggle" viewBox="0 0 300 16" preserveAspectRatio="none"><path d="M3 11 C 40 3, 70 15, 105 8 S 170 2, 205 9 S 265 14, 297 5" /></svg></span>
               </h1>
               <p className="mx-auto mt-5 max-w-xl text-pretty text-lg text-ink-2 lg:mx-0 lg:max-w-[24rem] lg:text-[17px]"> <T>{"Study, work, visit or travel. Pick where and why — we turn it into a clear plan, a written price and a journey you can track."}</T> </p>
               <Link href="/plan" className="btn btn-primary pointer-events-auto mt-7 h-12 px-6"><T>{"Plan my journey"}</T> <Icon name="arrow" size={18} /></Link>
@@ -60,9 +60,9 @@ export function HomeView({ lang }: { lang: Locale }) {
             ))}
           </div>
           <div className="mt-10 sm:mt-14"><BoardingPass /></div>
-          <ul className="mx-auto mt-8 flex max-w-3xl flex-wrap justify-center gap-x-6 gap-y-3 text-sm text-ink-2">
-            {promises.map((p) => (
-              <li key={p.text} className="flex items-center gap-2"><Icon name={p.icon} size={18} className="text-teal-ink" /><T>{p.text}</T></li>
+          <ul className="reveal mx-auto mt-8 flex max-w-3xl flex-wrap justify-center gap-x-6 gap-y-3 text-sm text-ink-2">
+            {promises.map((p, i) => (
+              <li key={p.text} className="flex items-center gap-2"><Icon name={p.icon} size={18} className="text-teal-ink" /><span className="mark" style={{ "--i": i } as React.CSSProperties}><T>{p.text}</T></span></li>
             ))}
           </ul>
         </div>

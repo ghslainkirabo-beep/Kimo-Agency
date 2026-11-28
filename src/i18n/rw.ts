@@ -876,6 +876,13 @@ const rw: Record<string, string> = {
   "⌘K / Ctrl+K anywhere": "⌘K / Ctrl+K aho uri hose",
   "View photo full screen": "Reba ifoto mu buryo bunini",
   "Pinch or double-tap to zoom · swipe down to close": "Kanda kabiri cyangwa ufate n'intoki ebyiri kugira ngo wegereze · manura kugira ngo ufunge",
+  "Try:": "Gerageza:",
+  "Pay to reserve a job": "Kwishyura ngo bagufatire akazi",
+  "Real offers never ask you to pay first": "Akazi nyako ntigusaba kwishyura mbere",
+  "Decide today or lose the place": "Fata icyemezo uyu munsi cyangwa utakaze umwanya",
+  "Real offers give you time to check": "Amahirwe nyayo aguha igihe cyo kugenzura",
+  "Send your passport by WhatsApp": "Ohereza pasiporo yawe kuri WhatsApp",
+  "Real agencies see your documents in person": "Ikigo nyacyo kireba impapuro zawe imbonankubone",
 };
 
 export default rw;
