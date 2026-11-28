@@ -7,6 +7,7 @@ import { tours } from "@/content/tours";
 import { visaInfo } from "@/content/visas";
 import { Icon } from "./Icon";
 import { Days } from "./Money";
+import { useSwipeClose } from "@/lib/swipe";
 
 type Hit = { group: string; title: string; sub: string; href: string; icon?: string; flag?: string; keys: string; vars?: Record<string, string>; days?: number };
 
@@ -56,6 +57,7 @@ export function SearchPanel({ startOpen = false }: { startOpen?: boolean }) {
   const [sel, setSel] = useState(0);
   const input = useRef<HTMLInputElement>(null);
   const panel = useRef<HTMLDivElement>(null);
+  const sheet = useSwipeClose<HTMLDivElement>(() => setOpen(false));
   // Grow out of the button that opened search (or drop from above for ⌘K).
   useLayoutEffect(() => {
     if (!open || !panel.current) return;
@@ -94,7 +96,9 @@ export function SearchPanel({ startOpen = false }: { startOpen?: boolean }) {
 
   return (
     <div role="dialog" aria-modal="true" aria-label={tx("Search everywhere")} className="fixed inset-0 z-[80] flex items-start justify-center bg-black/30 px-3 pt-[12vh] backdrop-blur-[3px]" onMouseDown={() => setOpen(false)}>
+      <div ref={sheet} className="w-full max-w-xl">
       <div className="glass w-full max-w-xl overflow-hidden rounded-[28px] !bg-[var(--card)]" onMouseDown={(e) => e.stopPropagation()} ref={panel} style={{ animation: "grow-from .46s cubic-bezier(.2,1.25,.35,1) both" }}>
+        <span aria-hidden className="mx-auto mt-2 block h-1.5 w-10 rounded-full bg-[color-mix(in_oklch,var(--ink)_18%,transparent)] sm:hidden" />
         <div className="flex items-center gap-3 border-b border-line px-5">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" className="shrink-0 text-ink-3" aria-hidden><circle cx="11" cy="11" r="6.5" /><path d="m20 20-4.2-4.2" /></svg>
           <input ref={input} value={q} onChange={(e) => { setQ(e.target.value); setSel(0); }} placeholder={tx("Search countries, visas, tours, pages…")} aria-label={tx("Search")}
@@ -106,7 +110,7 @@ export function SearchPanel({ startOpen = false }: { startOpen?: boolean }) {
             className="h-16 w-full bg-transparent text-[17px] outline-none placeholder:text-ink-3" />
           <kbd className="hidden rounded-md border border-line px-1.5 py-0.5 text-xs text-ink-3 sm:block"><T>{"Esc"}</T></kbd>
         </div>
-        <ul role="listbox" className="max-h-[60vh] overflow-y-auto p-2">
+        <ul role="listbox" data-scroll className="max-h-[60vh] overflow-y-auto p-2">
           {results.length === 0 && <li className="px-4 py-8 text-center text-ink-2"><T>{"No match. Try a country, “visa”, “gorilla” or “flight”."}</T></li>}
           {results.map((h, i) => {
             const head = i === 0 || results[i - 1].group !== h.group ? h.group : null;
@@ -128,6 +132,7 @@ export function SearchPanel({ startOpen = false }: { startOpen?: boolean }) {
         <div className="hidden items-center gap-4 border-t border-line px-5 py-2.5 text-xs text-ink-3 sm:flex">
           <span><kbd className="font-sans">↑↓</kbd> <T>{"move"}</T></span><span><kbd className="font-sans">↵</kbd> <T>{"open"}</T></span><span className="ml-auto"><T>{"⌘K / Ctrl+K anywhere"}</T></span>
         </div>
+      </div>
       </div>
     </div>
   );

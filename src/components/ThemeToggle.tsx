@@ -2,6 +2,7 @@
 import { useEffect, useState } from "react";
 import { flushSync } from "react-dom";
 import { haptic } from "@/lib/haptics";
+import { ripple } from "./MotionRoot";
 
 export function ThemeToggle() {
   const [dark, setDark] = useState<boolean | null>(null);
@@ -14,6 +15,8 @@ export function ThemeToggle() {
       try { localStorage.setItem("kimo-theme", next ? "dark" : "light"); } catch {}
     };
     haptic("tick");
+    const at = e.currentTarget.getBoundingClientRect();
+    setTimeout(() => ripple(at.left + at.width / 2), 120);
     const root = document.documentElement;
     const doc = document as Document & { startViewTransition?: (cb: () => void) => { finished: Promise<void> } };
     if (!doc.startViewTransition || matchMedia("(prefers-reduced-motion: reduce)").matches) return apply();

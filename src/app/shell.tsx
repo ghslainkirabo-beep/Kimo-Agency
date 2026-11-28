@@ -15,6 +15,7 @@ import { SearchPalette } from "@/components/SearchPalette";
 import { HapticsRoot } from "@/components/HapticsRoot";
 import { TiltRoot } from "@/components/TiltRoot";
 import { Island } from "@/components/Island";
+import { MotionRoot } from "@/components/MotionRoot";
 import { SITE_URL } from "@/content/site";
 
 const geistSans = Geist({ variable: "--font-geist-sans", subsets: ["latin"] });
@@ -62,6 +63,7 @@ export function Shell({ lang, children }: { lang: Locale; children: ReactNode })
         <HapticsRoot />
         <TiltRoot />
         <Island />
+        <MotionRoot />
         </LangProvider>
       </body>
     </html>

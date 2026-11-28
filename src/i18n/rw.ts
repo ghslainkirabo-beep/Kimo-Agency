@@ -873,7 +873,9 @@ const rw: Record<string, string> = {
   "© 2026 KIMO Travel Agency · Remera, Kigali, Rwanda": "© 2026 KIMO Travel Agency · Remera, Kigali, u Rwanda",
   "— home": "— ahabanza",
   "→ Lake Mburo": "→ Ikiyaga cya Mburo",
-  "⌘K / Ctrl+K anywhere": "⌘K / Ctrl+K aho uri hose"
+  "⌘K / Ctrl+K anywhere": "⌘K / Ctrl+K aho uri hose",
+  "View photo full screen": "Reba ifoto mu buryo bunini",
+  "Pinch or double-tap to zoom · swipe down to close": "Kanda kabiri cyangwa ufate n'intoki ebyiri kugira ngo wegereze · manura kugira ngo ufunge",
 };
 
 export default rw;

@@ -5,6 +5,18 @@ import { destinations, purposes, type Purpose } from "@/content/site";
 import { clock, vsKigali } from "@/lib/time";
 import { SaveButton } from "./SaveButton";
 
+/** N: flip-digit clock — each digit that changes turns over like a departure board. */
+function Flip({ text }: { text: string }) {
+  return (
+    <span className="relative inline-flex">
+      <span className="sr-only">{text}</span>
+      <span aria-hidden className="inline-flex [perspective:320px]">
+        {text.split("").map((c, i) => <span key={`${i}${c}`} className="flip-d" style={{ "--i": i } as React.CSSProperties}>{c}</span>)}
+      </span>
+    </span>
+  );
+}
+
 export function DestinationGrid({ only }: { only?: Purpose }) {
   const tx = useT();
   const [f, setF] = useState<Purpose | "all">(only ?? "all");
@@ -34,7 +46,7 @@ export function DestinationGrid({ only }: { only?: Purpose }) {
             </div>
             <p className="mt-3 font-semibold leading-tight"><T>{d.country}</T> <span className="tnum text-xs font-semibold text-ink-3"><T>{d.iata}</T></span></p>
             <p className="text-sm text-ink-3"><T>{d.city}</T></p>
-            <p className="tnum mt-3 text-2xl font-semibold tracking-tight">{now ? clock(d.tz, now) : "––:––"}</p>
+            <p className="tnum mt-3 text-2xl font-semibold tracking-tight"><Flip text={now ? clock(d.tz, now) : "––:––"} /></p>
             <p className="text-xs text-ink-3">{now ? vsKigali(d.tz, now, tx) : " "}</p>
             <div className="mt-3 flex flex-wrap gap-1">
               <span className="chip !px-2 !py-0.5 !text-[11px]"><T>{d.currency}</T></span>

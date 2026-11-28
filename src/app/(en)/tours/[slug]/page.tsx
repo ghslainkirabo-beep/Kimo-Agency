@@ -5,6 +5,7 @@ import { notFound } from "next/navigation";
 import { Icon } from "@/components/Icon";
 import { SaveButton } from "@/components/SaveButton";
 import { Photo } from "@/components/Photo";
+import { PhotoViewer } from "@/components/PhotoViewer";
 import { ViewTransition } from "react";
 import { CurrencySwitch, Days, Price } from "@/components/Money";
 import { TourRequest } from "@/components/TourRequest";
@@ -38,7 +39,8 @@ export default async function TourPage({ params }: PageProps<"/tours/[slug]">) {
           <div className="absolute inset-0 overflow-hidden"><Photo name={t.photo} priority sizes="100vw" className="parallax absolute inset-0 size-full" /></div>
         </ViewTransition>
         <Photo name={t.photo} credit creditOnly creditAt="right-3 top-24 sm:top-28" />
-        <div className="absolute inset-0 bg-gradient-to-t from-[var(--bg)] via-transparent to-transparent" />
+        <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[var(--bg)] via-transparent to-transparent" />
+        <PhotoViewer name={t.photo} />
       </div>
       <div className="relative mx-auto -mt-32 max-w-6xl px-5">
         <Link href="/tours" className="btn btn-ghost glass mb-5 h-10 min-h-0 px-4 text-sm"><Icon name="arrow" size={16} className="rotate-180" /> <T>{"All tours"}</T></Link>

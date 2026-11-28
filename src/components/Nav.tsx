@@ -35,6 +35,35 @@ export function Nav() {
   const listRef = useRef<HTMLDivElement>(null);
   const last = useRef(0);
   const { items: saved } = useSaved();
+  const navRef = useRef<HTMLElement>(null);
+  const [wave, setWave] = useState<{ n: number; x: number } | null>(null);
+
+  // R: a light ripple runs through the glass menu when the theme or language changes.
+  useEffect(() => {
+    const play = (x?: number) => {
+      const r = navRef.current?.getBoundingClientRect();
+      if (!r) return;
+      const px = x === undefined || x < r.left || x > r.right ? r.width / 2 : x - r.left;
+      setWave((w) => ({ n: (w?.n ?? 0) + 1, x: px }));
+    };
+    const on = (e: Event) => play((e as CustomEvent<{ x?: number }>).detail?.x);
+    window.addEventListener("kimo-ripple", on);
+    try { if (sessionStorage.getItem("kimo-ripple")) { sessionStorage.removeItem("kimo-ripple"); setTimeout(() => play(), 350); } } catch {}
+    return () => window.removeEventListener("kimo-ripple", on);
+  }, []);
+
+  // M: pages slide in the direction you move along the menu (left to right = forward).
+  const order = ["/", ...links.map((l) => l.href), "/plan"];
+  const tabOrder = ["/", ...tabs.map((t) => t.href)];
+  const slide = (href: string, list: string[]) => () => {
+    const at = (p: string) => list.reduce((best, h, i) => (h === "/" ? p === "/" : p.startsWith(h)) ? i : best, -1);
+    const a = at(path), b = at(href);
+    if (a < 0 || b < 0 || a === b) return;
+    const root = document.documentElement;
+    root.dataset.dir = b > a ? "fwd" : "back";
+    clearTimeout((window as unknown as { kimoDir?: number }).kimoDir);
+    (window as unknown as { kimoDir?: number }).kimoDir = window.setTimeout(() => delete root.dataset.dir, 1200);
+  };
 
   // Navbar tucks away while reading down, returns on scroll up.
   useEffect(() => {
@@ -56,17 +85,18 @@ export function Nav() {
 
   return (
     <>
-      <header className={`fixed inset-x-0 top-0 z-50 px-3 pt-3 transition-transform duration-500 ease-[cubic-bezier(.2,.8,.2,1)] sm:px-5 ${hidden ? "-translate-y-[120%]" : ""}`}>
-        <nav aria-label={tx("Main")} className="glass relative mx-auto flex h-16 max-w-6xl items-center justify-between gap-2 rounded-full pl-4 pr-2">
+      <header className={`site-header fixed inset-x-0 top-0 z-50 px-3 pt-3 transition-transform duration-500 ease-[cubic-bezier(.2,.8,.2,1)] sm:px-5 ${hidden ? "-translate-y-[120%]" : ""}`}>
+        <nav ref={navRef} aria-label={tx("Main")} className="glass relative mx-auto flex h-16 max-w-6xl items-center justify-between gap-2 rounded-full pl-4 pr-2">
+          {wave && <span aria-hidden className="pointer-events-none absolute inset-0 overflow-hidden rounded-full"><span key={wave.n} className="nav-ripple" style={{ left: wave.x }} /></span>}
           <span aria-hidden className="read-progress pointer-events-none absolute inset-x-8 bottom-[3px] h-[2px] rounded-full bg-[var(--gold)]" />
-          <Link href="/" className="shrink-0"><Logo /><span className="sr-only"> <T>{"— home"}</T></span></Link>
+          <Link href="/" onClick={slide("/", order)} className="shrink-0"><Logo /><span className="sr-only"> <T>{"— home"}</T></span></Link>
           <div ref={listRef} className="relative hidden items-center lg:flex">
             {drop && (
               <span aria-hidden className="absolute top-1/2 h-10 -translate-y-1/2 rounded-full bg-[color-mix(in_oklch,var(--ink)_8%,transparent)] shadow-[inset_0_1px_0_var(--glass-rim)] transition-all duration-500 ease-[cubic-bezier(.3,1.4,.5,1)]"
                 style={{ left: drop.x, width: drop.w }} />
             )}
             {links.map((l) => (
-              <Link key={l.href} href={l.href} data-href={l.href}
+              <Link key={l.href} href={l.href} data-href={l.href} onClick={slide(l.href, order)}
                 className={`relative rounded-full px-4 py-2.5 text-[15px] font-medium transition-colors ${path.startsWith(l.href) ? "text-ink" : "text-ink-2 hover:text-ink"}`}>
                 <T>{l.label}</T>
               </Link>
@@ -84,25 +114,25 @@ export function Nav() {
             </Link>
             <span className="mr-1 hidden 2xl:block"><LangSwitch compact /></span>
             <span className="hidden min-[380px]:block"><ThemeToggle /></span>
-            <Link href="/plan" className="btn btn-primary ml-1 hidden whitespace-nowrap sm:inline-flex"><span className="lg:hidden 2xl:inline"><T>{"Plan my journey"}</T></span><span className="hidden lg:inline 2xl:hidden"><T>{"Plan"}</T></span></Link>
+            <Link href="/plan" onClick={slide("/plan", order)} className="btn btn-primary ml-1 hidden whitespace-nowrap sm:inline-flex"><span className="lg:hidden 2xl:inline"><T>{"Plan my journey"}</T></span><span className="hidden lg:inline 2xl:hidden"><T>{"Plan"}</T></span></Link>
           </div>
         </nav>
       </header>
 
       {/* Phones: thumb-reach tab bar */}
-      <nav aria-label={tx("Sections")} className="glass fixed inset-x-3 bottom-3 z-50 flex h-16 items-center justify-around rounded-[26px] px-1 pb-[env(safe-area-inset-bottom)] lg:hidden">
+      <nav aria-label={tx("Sections")} className="tabbar glass fixed inset-x-3 bottom-3 z-50 flex h-16 items-center justify-around rounded-[26px] px-1 pb-[env(safe-area-inset-bottom)] lg:hidden">
         {tabs.map((t) => {
           const on = path.startsWith(t.href);
           if (t.main) return (
-            <Link key={t.href} href={t.href} aria-current={on ? "page" : undefined} className="flex min-w-14 flex-col items-center gap-0.5 px-1 text-[11px] font-semibold text-ink transition active:scale-90">
+            <Link key={t.href} href={t.href} onClick={slide(t.href, tabOrder)} aria-current={on ? "page" : undefined} className="flex min-w-14 flex-col items-center gap-0.5 px-1 text-[11px] font-semibold text-ink transition active:scale-90">
               <span className="grid size-10 place-items-center rounded-full bg-gold text-[var(--on-accent)] shadow-[0_6px_16px_color-mix(in_oklch,var(--gold)_45%,transparent)]"><Icon name={t.icon} size={20} /></span>
               <T>{t.label}</T>
             </Link>
           );
           return (
-            <Link key={t.href} href={t.href} aria-current={on ? "page" : undefined}
+            <Link key={t.href} href={t.href} onClick={slide(t.href, tabOrder)} aria-current={on ? "page" : undefined}
               className={`flex min-w-14 flex-col items-center gap-0.5 rounded-2xl px-2 py-1.5 text-[11px] font-medium transition active:scale-90 ${on ? "text-ink" : "text-ink-2"}`}>
-              <span className={`grid h-7 w-11 place-items-center rounded-full transition ${on ? "bg-[color-mix(in_oklch,var(--sand)_70%,transparent)]" : ""}`}>
+              <span className={`grid h-7 w-11 place-items-center rounded-full transition ${on ? "tab-pill bg-[color-mix(in_oklch,var(--sand)_70%,transparent)]" : ""}`}>
                 <Icon name={t.icon} size={21} />
               </span>
               <T>{t.label}</T>

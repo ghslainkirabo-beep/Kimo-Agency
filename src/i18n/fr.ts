@@ -863,7 +863,9 @@ const fr: Record<string, string> = {
   "— home": "— accueil",
   "→ Lake Mburo": "→ Lac Mburo",
   "→ Uganda": "→ Ouganda",
-  "⌘K / Ctrl+K anywhere": "⌘K / Ctrl+K partout"
+  "⌘K / Ctrl+K anywhere": "⌘K / Ctrl+K partout",
+  "View photo full screen": "Voir la photo en plein écran",
+  "Pinch or double-tap to zoom · swipe down to close": "Pincez ou touchez deux fois pour zoomer · glissez vers le bas pour fermer",
 };
 
 export default fr;

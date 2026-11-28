@@ -4,6 +4,7 @@ import { T, useT } from "@/i18n/client";
 import { useEffect, useState } from "react";
 import { Field, inputCls } from "./forms";
 import { Icon } from "./Icon";
+import { useSwipeClose } from "@/lib/swipe";
 
 type Review = { id: number; name: string; country: string | null; service: string; rating: number; body: string; created_at: string };
 const services = [["study", "Study abroad"], ["work", "Work abroad"], ["visa", "Visa"], ["flight", "Flights"], ["tour", "Tour / safari"], ["other", "Other"]] as const;
@@ -52,6 +53,7 @@ export function Reviews({ topic, topicName }: { topic?: string; topicName?: stri
 
 function ReviewForm({ onClose, topic, topicName }: { onClose: () => void; topic?: string; topicName?: string }) {
   const tx = useT();
+  const sheet = useSwipeClose<HTMLDivElement>(onClose);
   const [name, setName] = useState(""); const [country, setCountry] = useState(""); const [service, setService] = useState(topic ? "tour" : "");
   const [rating, setRating] = useState(0); const [body, setBody] = useState(""); const [phone, setPhone] = useState("");
   const [consent, setConsent] = useState(false); const [hp, setHp] = useState("");
@@ -65,7 +67,8 @@ function ReviewForm({ onClose, topic, topicName }: { onClose: () => void; topic?
   };
   return (
     <div role="dialog" aria-modal="true" aria-label={tx("Write a review")} className="fixed inset-0 z-[70] grid place-items-end bg-black/40 p-3 backdrop-blur-sm sm:place-items-center" onClick={onClose}>
-      <div className="card max-h-[92dvh] w-full max-w-lg overflow-y-auto p-6" onClick={(e) => e.stopPropagation()} style={{ animation: "pop .45s cubic-bezier(.3,1.3,.5,1) both" }}>
+      <div ref={sheet} data-scroll className="card max-h-[92dvh] w-full max-w-lg overflow-y-auto p-6 pt-3 sm:pt-6" onClick={(e) => e.stopPropagation()} style={{ animation: "pop .45s cubic-bezier(.3,1.3,.5,1) both" }}>
+        <span aria-hidden className="mx-auto mb-3 block h-1.5 w-10 rounded-full bg-[color-mix(in_oklch,var(--ink)_18%,transparent)] sm:hidden" />
         {state === "done" ? (
           <div className="py-6 text-center">
             <span className="mx-auto grid size-14 place-items-center rounded-full bg-teal text-white"><Icon name="check" size={26} strokeWidth={2.6} /></span>
