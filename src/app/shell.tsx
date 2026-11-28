@@ -12,6 +12,8 @@ import { Footer } from "@/components/Footer";
 import { ChatButton } from "@/components/ChatButton";
 import { Reveal } from "@/components/Reveal";
 import { SearchPalette } from "@/components/SearchPalette";
+import { HapticsRoot } from "@/components/HapticsRoot";
+import { TiltRoot } from "@/components/TiltRoot";
 import { SITE_URL } from "@/content/site";
 
 const geistSans = Geist({ variable: "--font-geist-sans", subsets: ["latin"] });
@@ -56,6 +58,8 @@ export function Shell({ lang, children }: { lang: Locale; children: ReactNode })
         <ChatButton />
         <Reveal />
         <SearchPalette />
+        <HapticsRoot />
+        <TiltRoot />
         </LangProvider>
       </body>
     </html>

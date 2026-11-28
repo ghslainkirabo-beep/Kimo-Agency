@@ -1,4 +1,5 @@
 "use client";
+import { haptic } from "@/lib/haptics";
 import { T, useLang, useLocaleRouter, useT } from "@/i18n/client";
 import { useEffect, useId, useState } from "react";
 import { destinations, purposes, type Purpose } from "@/content/site";
@@ -38,7 +39,7 @@ export function BoardingPass() {
     return () => clearInterval(t);
   }, [lang]);
 
-  const pick = (i: number) => { setTo(i); setFlight((f) => f + 1); navigator.vibrate?.(8); };
+  const pick = (i: number) => { setTo(i); setFlight((f) => f + 1); haptic("tick"); };
   const go = () => {
     const q = new URLSearchParams({ to: d.code, for: why });
     if (when) q.set("when", when);
@@ -100,7 +101,7 @@ export function BoardingPass() {
               <span aria-hidden className="glass absolute inset-y-1 rounded-full !shadow-[0_6px_16px_-8px_rgba(0,0,0,.35),inset_0_1px_0_var(--glass-rim)] transition-all duration-500 ease-[cubic-bezier(.3,1.5,.45,1)]"
                 style={{ left: `calc(${pIdx * 20}% + 4px)`, width: "calc(20% - 8px)" }} />
               {purposes.map((p) => (
-                <button key={p.id} role="radio" aria-checked={why === p.id} onClick={() => { setWhy(p.id); navigator.vibrate?.(6); }}
+                <button key={p.id} role="radio" aria-checked={why === p.id} onClick={() => { setWhy(p.id); haptic("tick"); }}
                   className={`relative z-10 h-11 rounded-full text-[13px] font-semibold transition-colors sm:text-sm ${why === p.id ? "text-ink" : "text-ink-3"}`}>
                   <T>{p.label}</T>
                 </button>

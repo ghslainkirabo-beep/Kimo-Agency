@@ -8,7 +8,16 @@ const fallbackFor = (lang: string): Currency => (lang === "rw" ? "RWF" : "USD");
 export function Price({ usd, className = "" }: { usd: number; className?: string }) {
   const lang = useLang();
   const [c] = useCurrency(fallbackFor(lang));
-  return <span className={`tnum ${className}`}>{format(usd, c, lang)}</span>;
+  const text = format(usd, c, lang);
+  // Each character rolls into place, one after another, when the currency changes (like the iPhone clock).
+  return (
+    <span className={`tnum relative inline-flex overflow-hidden ${className}`}>
+      <span className="sr-only">{text}</span>
+      {[...text].map((ch, i) => (
+        <span key={`${c}-${i}-${ch}`} aria-hidden className="roll whitespace-pre" style={{ animationDelay: `${i * 28}ms` }}>{ch}</span>
+      ))}
+    </span>
+  );
 }
 
 /** RWF · USD · EUR segmented switch; every price on the page follows it. */

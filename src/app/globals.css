@@ -164,7 +164,46 @@ details > summary { list-style: none; cursor: pointer; }
 details > summary::-webkit-details-marker { display: none; }
 details[open] .faq-plus { transform: rotate(45deg); }
 
+/* ---------- Motion wave ---------- */
+/* Shared-element morph: the trip card photo and title travel into the trip page. */
+::view-transition-group(.morph) { animation-duration: 520ms; animation-timing-function: cubic-bezier(.2, .9, .25, 1.05); }
+::view-transition-image-pair(.morph) { animation-name: via-blur; }
+::view-transition-group(.morph-text) { animation-duration: 460ms; animation-timing-function: cubic-bezier(.2, .8, .2, 1); }
+::view-transition-old(.morph-text), ::view-transition-new(.morph-text) { height: 100%; object-fit: none; object-position: left top; }
+@keyframes via-blur { 35% { filter: blur(4px) saturate(1.2); } }
+/* The rest of the page dissolves softly instead of cutting. */
+::view-transition-old(root) { animation: 180ms ease-out both vt-out; }
+::view-transition-new(root) { animation: 320ms cubic-bezier(.2, .8, .2, 1) 60ms both vt-in; }
+@keyframes vt-out { to { opacity: 0; filter: blur(2px); } }
+@keyframes vt-in { from { opacity: 0; transform: translateY(10px); filter: blur(3px); } }
+
+/* Living photos: a slow Ken Burns drift on the slider, depth on trip heroes as you scroll. */
+.kenburns { animation: kenburns 9s cubic-bezier(.3, 0, .2, 1) both; transform-origin: 60% 40%; }
+@keyframes kenburns { from { transform: scale(1.12) translate3d(1.5%, 1%, 0); } to { transform: scale(1.02) translate3d(0, 0, 0); } }
+@supports (animation-timeline: scroll()) {
+  .parallax { animation: parallax linear both; animation-timeline: scroll(root); animation-range: 0 90vh; transform-origin: center top; }
+  @keyframes parallax { from { transform: scale(1.06) translateY(0); } to { transform: scale(1.16) translateY(14%); filter: saturate(1.1); } }
+}
+
+/* Rolling digits when the currency changes. */
+.roll { display: inline-block; animation: roll .55s cubic-bezier(.2, 1.3, .3, 1) both; }
+@keyframes roll { from { transform: translateY(70%); opacity: 0; filter: blur(3px); } }
+
+/* Cards that respond: tilt toward the pointer with a moving light; sink under the finger. */
+[data-tilt] { transform: perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) translateZ(0); transition: transform .5s cubic-bezier(.2, .9, .2, 1), box-shadow .5s; will-change: transform; }
+[data-tilt]::after { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; opacity: var(--glow, 0); transition: opacity .4s;
+  background: radial-gradient(420px circle at var(--mx, 50%) var(--my, 50%), rgb(255 255 255 / .22), transparent 45%); mix-blend-mode: soft-light; }
+[data-tilt]:active { transform: perspective(900px) scale(.975); transition-duration: .12s; }
+
+/* "Plan sent": the boarding-pass stamp. */
+.stamp { animation: stamp .7s cubic-bezier(.2, 1.6, .4, 1) .15s both; }
+@keyframes stamp { from { transform: scale(2.4) rotate(-24deg); opacity: 0; filter: blur(4px); } 60% { opacity: 1; filter: blur(0); } to { transform: scale(1) rotate(-12deg); } }
+.spark { position: absolute; left: 50%; top: 50%; width: 7px; height: 7px; border-radius: 99px; animation: spark .9s cubic-bezier(.1, .8, .3, 1) .45s both; }
+@keyframes spark { from { transform: translate(-50%, -50%) scale(0); opacity: 1; } to { transform: translate(calc(-50% + var(--x)), calc(-50% + var(--y))) scale(1); opacity: 0; } }
+
 @media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
+  [data-tilt] { transform: none !important; }
   *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
   .reveal { opacity: 1; transform: none; }
 }

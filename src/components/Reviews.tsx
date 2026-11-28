@@ -1,4 +1,5 @@
 "use client";
+import { haptic } from "@/lib/haptics";
 import { T, useT } from "@/i18n/client";
 import { useEffect, useState } from "react";
 import { Field, inputCls } from "./forms";
@@ -60,7 +61,7 @@ function ReviewForm({ onClose, topic, topicName }: { onClose: () => void; topic?
     setState("sending");
     const r = await fetch("/api/reviews", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ name, country, service, rating, body, phone, consent, topic, website: hp }) }).catch(() => null);
     const j = r ? await r.json().catch(() => ({})) : {};
-    if (r?.ok) { setState("done"); navigator.vibrate?.([12, 60, 12]); } else { setErr(j.error ?? "You seem to be offline."); setState("error"); navigator.vibrate?.([20, 40, 20, 40, 20]); }
+    if (r?.ok) { setState("done"); haptic("success"); } else { setErr(j.error ?? "You seem to be offline."); setState("error"); haptic("error"); }
   };
   return (
     <div role="dialog" aria-modal="true" aria-label={tx("Write a review")} className="fixed inset-0 z-[70] grid place-items-end bg-black/40 p-3 backdrop-blur-sm sm:place-items-center" onClick={onClose}>
@@ -78,7 +79,7 @@ function ReviewForm({ onClose, topic, topicName }: { onClose: () => void; topic?
             <div>
               <span className="text-sm font-medium"><T>{"Rating"}</T></span>
               <div className="mt-1.5 flex gap-1">{[1, 2, 3, 4, 5].map((i) => (
-                <button key={i} type="button" aria-label={`${i} star${i > 1 ? "s" : ""}`} onClick={() => { setRating(i); navigator.vibrate?.(6); }} className="grid size-11 place-items-center rounded-xl text-gold transition active:scale-90">
+                <button key={i} type="button" aria-label={`${i} star${i > 1 ? "s" : ""}`} onClick={() => { setRating(i); haptic("tick"); }} className="grid size-11 place-items-center rounded-xl text-gold transition active:scale-90">
                   <svg width="28" height="28" viewBox="0 0 24 24" aria-hidden><path d="m12 3 2.8 5.8 6.2.9-4.5 4.4 1 6.2L12 17.4 6.5 20.3l1-6.2L3 9.7l6.2-.9z" fill={i <= rating ? "currentColor" : "none"} stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round" /></svg>
                 </button>))}</div>
             </div>

@@ -1,4 +1,5 @@
 "use client";
+import { haptic } from "@/lib/haptics";
 import { T, useLocaleRouter, useT } from "@/i18n/client";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { destinations } from "@/content/site";
@@ -77,7 +78,7 @@ export function SearchPanel({ startOpen = false }: { startOpen?: boolean }) {
       .map((h, r, all) => ({ h, g: all.findIndex((o) => o.group === h.group), r })).sort((a, b) => a.g - b.g || a.r - b.r).map((x) => x.h);
   }, [q, local]);
 
-  const go = (h: Hit) => { setOpen(false); navigator.vibrate?.(6); router.push(h.href); };
+  const go = (h: Hit) => { setOpen(false); haptic("tick"); router.push(h.href); };
   if (!open) return null;
 
   return (

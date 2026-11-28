@@ -1,4 +1,5 @@
 "use client";
+import { haptic } from "@/lib/haptics";
 import { Link, T } from "@/i18n/client";
 import { useState, type ReactNode } from "react";
 import { company } from "@/content/site";
@@ -45,8 +46,8 @@ export function useEnquiry() {
     setLast(e);
     setState("sending");
     const r = await sendEnquiry(e);
-    if (r.ok) { setRef(r.ref); setState("done"); navigator.vibrate?.([12, 60, 12]); }
-    else { setError(r.error); setState("error"); setShake((s) => s + 1); navigator.vibrate?.([20, 40, 20, 40, 20]); }
+    if (r.ok) { setRef(r.ref); setState("done"); haptic("success"); }
+    else { setError(r.error); setState("error"); setShake((s) => s + 1); haptic("error"); }
   }
 
   const fallback = last && company.whatsapp
@@ -70,7 +71,19 @@ export function ErrorNote({ error, fallback, shake }: { error: string; fallback:
 export function Done({ refCode, title = "Request received.", children }: { refCode: string; title?: string; children?: ReactNode }) {
   return (
     <div className="text-center" style={{ animation: "pop .6s cubic-bezier(.3,1.5,.5,1) both" }}>
-      <span className="mx-auto grid size-16 place-items-center rounded-full bg-teal text-white"><Icon name="check" size={30} strokeWidth={2.6} /></span>
+      <div className="relative mx-auto grid size-28 place-items-center">
+        {/* the boarding-pass stamp */}
+        <div className="stamp grid size-28 place-items-center rounded-full border-[3px] border-dashed border-[var(--gold)] text-[var(--gold)]">
+          <div className="grid size-[5.6rem] place-items-center rounded-full border-2 border-[var(--gold)] text-center leading-none">
+            <span className="text-[10px] font-bold tracking-[.2em]">KIMO</span>
+            <Icon name="check" size={26} strokeWidth={2.8} />
+            <span className="tnum font-mono text-[9px] font-semibold tracking-[.08em]">{refCode}</span>
+          </div>
+        </div>
+        {[[-58, -40], [56, -46], [-64, 22], [62, 30], [0, -66], [-26, 60], [30, 62], [70, -6]].map(([x, y], i) => (
+          <span key={i} aria-hidden className="spark" style={{ ["--x" as string]: `${x}px`, ["--y" as string]: `${y}px`, background: i % 2 ? "var(--gold)" : "var(--teal)" }} />
+        ))}
+      </div>
       <h3 className="mt-5 text-2xl font-semibold tracking-tight"><T>{title}</T></h3>
       <p className="mt-2 text-ink-2"><T>{"Your reference"}</T></p>
       <p className="tnum mt-1 font-mono text-2xl font-semibold tracking-[0.12em]"><T>{refCode}</T></p>

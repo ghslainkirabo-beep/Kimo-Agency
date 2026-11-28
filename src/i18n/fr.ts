@@ -739,6 +739,7 @@ const fr: Record<string, string> = {
   "Valletta": "La Valette",
   "Version 0.9 · November 2026 · final review by our Data Protection Officer in progress": "Version 0.9 · novembre 2026 · relecture finale par notre délégué à la protection des données en cours",
   "Very early chimpanzee tracking, then the canopy walkway in the afternoon.": "Suivi des chimpanzés très tôt, puis la passerelle de la canopée l'après-midi.",
+  "Vibration on tap": "Vibration au toucher",
   "Visa fees": "Frais de visa",
   "Visa finder": "Trouver son visa",
   "Visa for {country}": "Visa pour {country}",

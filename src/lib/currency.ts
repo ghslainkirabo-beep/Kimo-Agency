@@ -1,4 +1,5 @@
 "use client";
+import { haptic } from "@/lib/haptics";
 import { useEffect, useState } from "react";
 
 // Indicative mid-market rates. Update with the date when they move.
@@ -29,7 +30,7 @@ export function useCurrency(fallback: Currency = "USD") {
     try { localStorage.setItem(KEY, v); } catch {}
     set(v);
     window.dispatchEvent(new Event("kimo-currency"));
-    navigator.vibrate?.(6);
+    haptic("tick");
   };
   return [c, choose] as const;
 }

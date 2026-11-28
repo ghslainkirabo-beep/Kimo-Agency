@@ -747,6 +747,7 @@ const rw: Record<string, string> = {
   "Usually: a valid passport, photos, and proof for your purpose (admission letter, job contract or invitation), plus proof of money. We give you a personal checklist for your exact case.": "Akenshi: pasiporo ifite agaciro, amafoto, n'ikigaragaza impamvu y'urugendo (ibaruwa yo kwemererwa, amasezerano y'akazi cyangwa ubutumire), hamwe n'ikigaragaza amafaranga. Tuguha urutonde rwawe bwite.",
   "Version 0.9 · November 2026 · final review by our Data Protection Officer in progress": "Verisiyo 0.9 · Ugushyingo 2026 · isuzuma rya nyuma ry'Ushinzwe kurinda amakuru bwite rirakomeje",
   "Very early chimpanzee tracking, then the canopy walkway in the afternoon.": "Gukurikirana impundu kare cyane, hanyuma inzira yo mu kirere ku gicamunsi.",
+  "Vibration on tap": "Kunyeganyega iyo ukozeho",
   "Visa": "Viza",
   "Visa fees": "Amafaranga ya viza",
   "Visa finder": "Shaka viza",

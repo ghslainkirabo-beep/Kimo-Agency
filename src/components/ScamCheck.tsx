@@ -1,4 +1,5 @@
 "use client";
+import { haptic } from "@/lib/haptics";
 import { T } from "@/i18n/client";
 import { useState } from "react";
 import { Icon } from "./Icon";
@@ -32,7 +33,7 @@ export function ScamCheck() {
               {[true, false].map((v) => {
                 const on = a[i] === v; const bad = q.red ? v : !v;
                 return (
-                  <button key={String(v)} type="button" onClick={() => { const n = [...a]; n[i] = v; setA(n); navigator.vibrate?.(bad ? [10, 40, 10] : 6); }}
+                  <button key={String(v)} type="button" onClick={() => { const n = [...a]; n[i] = v; setA(n); haptic(bad ? "land" : "tick"); }}
                     aria-pressed={on}
                     className={`btn h-10 min-h-0 w-20 text-sm ${on ? (bad ? "bg-[#C2412D] text-white" : "bg-teal text-white") : "btn-ghost"}`}>
                     <T>{v ? "Yes" : "No"}</T>

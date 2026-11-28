@@ -1,4 +1,5 @@
 "use client";
+import { haptic } from "@/lib/haptics";
 import { T, useT } from "@/i18n/client";
 import { useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
@@ -71,7 +72,7 @@ export function PlanForm() {
             <legend className="text-2xl font-semibold tracking-tight"><T>{"What is this journey for?"}</T></legend>
             <div className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-3">
               {purposes.map((p) => (
-                <button key={p.id} type="button" onClick={() => { setWhy(p.id); setStep(1); navigator.vibrate?.(6); }}
+                <button key={p.id} type="button" onClick={() => { setWhy(p.id); setStep(1); haptic("tick"); }}
                   className={`rounded-3xl border p-5 text-left transition active:scale-[.97] ${why === p.id ? "border-[var(--teal)] bg-[color-mix(in_oklch,var(--teal)_10%,transparent)]" : "border-line hover:border-ink-3"}`}>
                   <Icon name={{ study: "study", work: "work", visit: "visa", travel: "plane", live: "home" }[p.id]} size={26} className="text-teal-ink" />
                   <p className="mt-4 text-lg font-semibold"><T>{p.label}</T></p>
@@ -87,7 +88,7 @@ export function PlanForm() {
             <legend className="text-2xl font-semibold tracking-tight"><T>{"Where to?"}</T></legend>
             <div className="mt-6 grid grid-cols-2 gap-2.5 sm:grid-cols-4">
               {destinations.map((d) => (
-                <button key={d.code} type="button" onClick={() => { setTo(d.code); setStep(2); navigator.vibrate?.(6); }}
+                <button key={d.code} type="button" onClick={() => { setTo(d.code); setStep(2); haptic("tick"); }}
                   className={`flex items-center gap-3 rounded-2xl border px-3.5 py-3 text-left text-[15px] font-medium transition active:scale-[.97] ${to === d.code ? "border-[var(--teal)] bg-[color-mix(in_oklch,var(--teal)_10%,transparent)]" : "border-line hover:border-ink-3"}`}>
                   <span className={`fi fi-${d.code} shrink-0 rounded-[3px]`} /><T>{d.country}</T>
                 </button>

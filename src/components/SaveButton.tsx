@@ -1,4 +1,5 @@
 "use client";
+import { haptic } from "@/lib/haptics";
 import { useState } from "react";
 import { useSaved, type SavedItem } from "@/lib/saved";
 
@@ -9,7 +10,7 @@ export function SaveButton({ item, label, className = "" }: { item: SavedItem; l
   const [burst, setBurst] = useState(0);
   return (
     <button type="button" aria-pressed={on} aria-label={on ? `Remove ${label} from saved` : `Save ${label}`}
-      onClick={(e) => { e.preventDefault(); e.stopPropagation(); toggle(item); if (!on) setBurst((b) => b + 1); navigator.vibrate?.(on ? 6 : [8, 40, 8]); }}
+      onClick={(e) => { e.preventDefault(); e.stopPropagation(); toggle(item); if (!on) setBurst((b) => b + 1); haptic(on ? "tick" : "success"); }}
       className={`glass grid size-10 place-items-center rounded-full transition active:scale-90 ${className}`}>
       <svg key={burst} width="20" height="20" viewBox="0 0 24 24" aria-hidden
         style={burst ? { animation: "pop .45s cubic-bezier(.3,1.8,.5,1) both" } : undefined}>

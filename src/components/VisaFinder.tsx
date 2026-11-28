@@ -1,4 +1,5 @@
 "use client";
+import { haptic } from "@/lib/haptics";
 import { Link, T, useLang, useT } from "@/i18n/client";
 import { useEffect, useMemo, useState } from "react";
 import { docsFor, nationalities, visaInfo, VISA_UPDATED, type VisaPurpose } from "@/content/visas";
@@ -45,7 +46,7 @@ export function VisaFinder() {
         <div><span className="text-sm font-medium"><T>{"To"}</T></span>
           <div role="radiogroup" className="mt-1.5 grid h-12 grid-cols-3 rounded-2xl bg-bg-2 p-1">
             {(["visit", "study", "work"] as const).map((p) => (
-              <button key={p} role="radio" aria-checked={why === p} onClick={() => { setWhy(p); navigator.vibrate?.(6); }}
+              <button key={p} role="radio" aria-checked={why === p} onClick={() => { setWhy(p); haptic("tick"); }}
                 className={`rounded-xl text-sm font-semibold transition ${why === p ? "bg-card text-ink shadow-[var(--shadow)]" : "text-ink-3"}`}>{tx({ visit: "Visit", study: "Study", work: "Work" }[p])}</button>
             ))}
           </div>

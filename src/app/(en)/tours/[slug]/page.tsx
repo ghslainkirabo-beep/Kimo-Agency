@@ -5,6 +5,7 @@ import { notFound } from "next/navigation";
 import { Icon } from "@/components/Icon";
 import { SaveButton } from "@/components/SaveButton";
 import { Photo } from "@/components/Photo";
+import { ViewTransition } from "react";
 import { CurrencySwitch, Days, Price } from "@/components/Money";
 import { TourRequest } from "@/components/TourRequest";
 import { Reviews } from "@/components/Reviews";
@@ -33,7 +34,10 @@ export default async function TourPage({ params }: PageProps<"/tours/[slug]">) {
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={ldJson(tourPage(t, lang))} />
       <div className="relative h-[46vh] min-h-80 overflow-hidden">
-        <Photo name={t.photo} priority credit creditAt="right-3 top-24 sm:top-28" sizes="100vw" className="absolute inset-0 size-full" />
+        <ViewTransition name={`trip-photo-${t.slug}`} share="morph" default="none">
+          <div className="absolute inset-0 overflow-hidden"><Photo name={t.photo} priority sizes="100vw" className="parallax absolute inset-0 size-full" /></div>
+        </ViewTransition>
+        <Photo name={t.photo} credit creditOnly creditAt="right-3 top-24 sm:top-28" />
         <div className="absolute inset-0 bg-gradient-to-t from-[var(--bg)] via-transparent to-transparent" />
       </div>
       <div className="relative mx-auto -mt-32 max-w-6xl px-5">
@@ -45,7 +49,7 @@ export default async function TourPage({ params }: PageProps<"/tours/[slug]">) {
               <span className="chip"><Days n={t.days} /></span>
               {t.style.map((s) => <span key={s} className="chip"><T>{s}</T></span>)}
             </div>
-            <h1 className="mt-4 text-balance text-4xl font-semibold tracking-[-0.035em] sm:text-6xl"><T>{t.name}</T></h1>
+            <ViewTransition name={`trip-title-${t.slug}`} share="morph-text" default="none"><h1 className="mt-4 w-fit text-balance text-4xl font-semibold tracking-[-0.035em] sm:text-6xl"><T>{t.name}</T></h1></ViewTransition>
             <p className="mt-4 max-w-2xl text-lg text-ink-2"><T>{t.summary}</T></p>
           </div>
           <SaveButton item={{ kind: "tour", id: t.slug }} label={t.name} className="shrink-0" />

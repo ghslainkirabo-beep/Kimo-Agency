@@ -4,6 +4,7 @@ import { Logo } from "./Logo";
 import { Icon } from "./Icon";
 import { Socials } from "./Socials";
 import { ThemeToggle } from "./ThemeToggle";
+import { HapticsToggle } from "./HapticsRoot";
 import { LangSwitch } from "./LangSwitch";
 import { CurrencySwitch } from "./Money";
 
@@ -35,7 +36,7 @@ export function Footer() {
               <LangSwitch />
               <CurrencySwitch />
             </div>
-            <div className="flex items-center gap-2 text-sm text-ink-2"><ThemeToggle /> <T>{"Light / dark"}</T></div>
+            <div className="flex flex-wrap items-center gap-5"><div className="flex items-center gap-2 text-sm text-ink-2"><ThemeToggle /> <T>{"Light / dark"}</T></div><HapticsToggle /></div>
           </div>
           <div className="grid grid-cols-2 gap-8 sm:grid-cols-4">
             {cols.map((c) => (

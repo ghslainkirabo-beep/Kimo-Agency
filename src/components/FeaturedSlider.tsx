@@ -1,4 +1,5 @@
 "use client";
+import { haptic } from "@/lib/haptics";
 import { Link, T, useT } from "@/i18n/client";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Icon } from "./Icon";
@@ -25,7 +26,7 @@ export function FeaturedSlider() {
   const go = useCallback((n: number, felt = true) => {
     setI((n + slides.length) % slides.length);
     setTick((t) => t + 1);
-    if (felt) navigator.vibrate?.(6);
+    if (felt) haptic("tick");
   }, []);
 
   useEffect(() => setStill(matchMedia("(prefers-reduced-motion: reduce)").matches), []);
@@ -54,7 +55,7 @@ export function FeaturedSlider() {
         </div>
         <div key={i} className="grid md:grid-cols-[1.05fr_1fr]" aria-live="polite" role="group" aria-roledescription="slide" aria-label={`${i + 1} of ${slides.length}`}>
           <div className="relative h-56 overflow-hidden md:order-2 md:h-auto md:min-h-[380px]">
-            <Photo name={s.photo} credit sizes="(min-width: 768px) 50vw, 100vw" className="absolute inset-0 size-full" />
+            <Photo name={s.photo} credit sizes="(min-width: 768px) 50vw, 100vw" className={`absolute inset-0 size-full ${still ? "" : "kenburns"}`} />
             <span className="absolute bottom-5 right-5 overflow-hidden rounded-lg shadow-[0_4px_14px_rgba(0,0,0,.25)] ring-2 ring-white/70"><span className={`fi fi-${s.flag} block !h-9 !w-12`} /></span>
           </div>
           <div className="relative flex flex-col justify-center gap-4 p-7 pt-12 sm:p-12 md:pb-24" style={{ animation: still ? undefined : "rise .6s cubic-bezier(.2,.8,.2,1) both" }}>
