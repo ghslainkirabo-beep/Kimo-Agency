@@ -23,3 +23,18 @@ export function Logo() {
     </span>
   );
 }
+
+/** The KIMO badge (rounded-square app-icon style), used in the nav and footer. */
+export function BadgeLogo({ size = 48 }: { size?: number }) {
+  return (
+    // eslint-disable-next-line @next/next/no-img-element
+    <img
+      src={size > 64 ? "/brand-badge-256.webp" : "/brand-badge-128.webp"}
+      width={size}
+      height={size}
+      alt="KIMO Traveling Agency"
+      className="block shrink-0 drop-shadow-[0_4px_10px_rgba(5,22,54,.25)]"
+      decoding="async"
+    />
+  );
+}
