@@ -920,6 +920,8 @@ const fr: Record<string, string> = {
   "IT Assistant": "Assistant informatique",
   "Receptionist": "Réceptionniste",
   "Sales Officer": "Chargé des ventes",
+  "Photo coming soon": "Photo bientôt",
+  "Contacts coming soon": "Contacts bientôt",
 };
 
 export default fr;

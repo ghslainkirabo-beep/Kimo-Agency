@@ -930,6 +930,8 @@ const rw: Record<string, string> = {
   "IT Assistant": "Umufasha mu ikoranabuhanga",
   "Receptionist": "Ushinzwe kwakira abantu",
   "Sales Officer": "Ushinzwe ubucuruzi",
+  "Photo coming soon": "Ifoto iraza vuba",
+  "Contacts coming soon": "Aho bamubona haraza vuba",
 };
 
 export default rw;

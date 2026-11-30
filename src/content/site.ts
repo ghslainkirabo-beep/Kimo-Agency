@@ -131,22 +131,27 @@ export const steps = [
   { n: "05", title: "Fly, land, settle", text: "Tickets, arrival tips and someone to call when you get there." },
 ];
 
-// Our team. Only facts the person gave us; anything not given yet stays null and shows as a quiet placeholder.
+// Our team. Only facts the person gave us; anything not given yet stays null and shows as a calm placeholder.
+// Photos: put the file in public/team/ (e.g. public/team/ceo.webp) and set photo: "/team/ceo.webp".
 export type TeamSocial = "instagram" | "facebook" | "tiktok" | "x";
-export const team: {
-  name: string; initials: string; role: string; about: string; extra?: string;
+export type TeamMember = {
+  role: string; tier: "lead" | "senior" | "staff";
+  name: string | null; initials?: string; photo: string | null; about?: string; extra?: string;
   phone?: string; whatsapp?: string; emails?: string[]; sites?: string[];
-  socials: Record<TeamSocial, string | null>;
-}[] = [
+  socials?: Record<TeamSocial, string | null>;
+};
+export const team: TeamMember[] = [
+  { role: "CEO", tier: "lead", name: null, photo: null },
   {
-    name: "ISHIMWE KIRABO Gyslain", initials: "IK", role: "IT Lead",
-    about: "Builds and runs this website and our systems.",
-    extra: "Founder of Kinya Inc.",
+    role: "IT Lead", tier: "senior", name: "ISHIMWE KIRABO Gyslain", initials: "IK", photo: null,
+    about: "Builds and runs this website and our systems.", extra: "Founder of Kinya Inc.",
     phone: "+250793547662", whatsapp: "250793547662",
     emails: ["ghslainkirabo@gmail.com", "kesmok33@gmail.com"],
     sites: ["elitejobsrwanda.com", "kimotravelagency.com", "kinyavibe.net"],
     socials: { instagram: null, facebook: null, tiktok: null, x: null },
   },
+  { role: "Manager", tier: "senior", name: null, photo: null },
+  { role: "IT Assistant", tier: "staff", name: null, photo: null },
+  { role: "Receptionist", tier: "staff", name: null, photo: null },
+  { role: "Sales Officer", tier: "staff", name: null, photo: null },
 ];
-/** Roles whose profiles are not in yet: the role is shown, the person's name and contacts stay as placeholders (never invented). */
-export const teamSeats: string[] = ["CEO", "Manager", "IT Assistant", "Receptionist", "Sales Officer"];

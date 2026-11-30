@@ -591,3 +591,22 @@ a.team-social:hover { translate: 0 -2px; }
   border: 1px solid var(--line); background: var(--card); transition: translate .3s, border-color .2s; }
 .team-site:hover { translate: 0 -2px; border-color: #2872A1; color: #2872A1; }
 .team-seat { min-height: 96px; }
+/* Team photo frames: real photo when we have it, otherwise a soft silhouette on Cloudy Sky to Ocean Blue. */
+.team-photo { position: relative; overflow: hidden; border-radius: 24px; isolation: isolate;
+  background: radial-gradient(120% 90% at 30% 15%, #E4EEF5 0%, #CBDDE9 38%, #2872A1 100%); }
+.team-photo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; filter: brightness(1.03) contrast(1.03); }
+.team-silhouette { position: absolute; left: 50%; bottom: 0; width: 62%; max-width: 300px; translate: -50% 0; fill: rgb(255 255 255 / .55); }
+.team-lead .team-silhouette { width: 70%; }
+.team-initials { position: absolute; left: 50%; top: 50%; translate: -50% -62%; font-size: clamp(2.2rem, 5vw, 3.2rem); font-weight: 700; letter-spacing: -.03em; color: #fff; text-shadow: 0 6px 24px rgb(0 0 0 / .18); }
+.team-initials ~ .team-photo-tag, .team-photo:has(.team-initials) .team-silhouette { opacity: .9; }
+.team-photo:has(.team-initials) .team-silhouette { fill: rgb(255 255 255 / .28); }
+.team-photo-tag { position: absolute; left: 12px; bottom: 12px; display: inline-flex; align-items: center; gap: .3rem; border-radius: 999px; padding: .3rem .65rem;
+  font-size: .72rem; font-weight: 600; color: #fff; background: rgb(0 0 0 / .28); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
+.team-dot { position: absolute; right: 14px; top: 14px; width: 10px; height: 10px; border-radius: 99px; background: #007AFF; box-shadow: 0 0 0 2.5px rgb(255 255 255 / .9); }
+.team-photo::after { content: ""; position: absolute; inset: 0; border-radius: inherit; box-shadow: inset 0 1px 0 rgb(255 255 255 / .45), inset 0 0 0 1px rgb(255 255 255 / .12); pointer-events: none; }
+@media (prefers-reduced-motion: no-preference) { .team-photo:not(:has(img))::before { content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none;
+  background: linear-gradient(100deg, transparent 30%, rgb(255 255 255 / .22) 50%, transparent 70%); background-size: 240% 100%; animation: skeleton-shine 2.6s ease-in-out infinite; } }
+.team-card:hover .team-photo img { scale: 1.03; transition: scale .8s cubic-bezier(.2,.8,.2,1); }
+.team-action.is-soon { color: var(--ink-3); opacity: .6; cursor: default; }
+.team-action.is-soon svg { color: var(--ink-3); }
+.team-lead { border-radius: 36px; }
