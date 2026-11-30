@@ -5,6 +5,19 @@ import { useEffect } from "react";
  *  Mouse and pen only; off for reduced motion. One listener for the whole page. */
 export function MotionRoot() {
   // Y: photos start soft and sharpen into focus the moment they arrive.
+  // Looping motion (slider zoom, playlist) pauses while it is off screen, so scrolling stays smooth on any phone.
+  useEffect(() => {
+    if (!("IntersectionObserver" in window)) return;
+    const io = new IntersectionObserver((es) => es.forEach((e) => e.target.classList.toggle("paused", !e.isIntersecting)), { rootMargin: "100px" });
+    const seen = new WeakSet<Element>();
+    const watch = () => document.querySelectorAll("[aria-roledescription=carousel], .hero-playlist").forEach((el) => { if (!seen.has(el)) { seen.add(el); io.observe(el); } });
+    watch();
+    let t = 0;
+    const mo = new MutationObserver(() => { clearTimeout(t); t = window.setTimeout(watch, 600); });
+    const main = document.getElementById("main");
+    if (main) mo.observe(main, { childList: true });
+    return () => { io.disconnect(); mo.disconnect(); clearTimeout(t); };
+  }, []);
   useEffect(() => {
     const done = (img: HTMLImageElement) => img.classList.add("loaded");
     document.querySelectorAll<HTMLImageElement>("img[data-photo]").forEach((i) => { if (i.complete) done(i); });

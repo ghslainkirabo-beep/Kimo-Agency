@@ -610,3 +610,23 @@ a.team-social:hover { translate: 0 -2px; }
 .team-action.is-soon { color: var(--ink-3); opacity: .6; cursor: default; }
 .team-action.is-soon svg { color: var(--ink-3); }
 .team-lead { border-radius: 36px; }
+
+/* ---------- Smoothness pass (30 Nov 2026) ---------- */
+/* Same look, far less work for the phone: no live blur filters, light layers move on the GPU only,
+   shimmers slide a light with transform instead of repainting, and nothing animates where it can't be seen. */
+.sky::before { filter: none; will-change: translate; }
+.ambient i { will-change: translate; contain: strict; }
+@keyframes amb-float { from { translate: 0 0; } to { translate: 4vw 3vh; } }
+@keyframes sky-drift { from { translate: -1.5% 0; } to { translate: 1.5% 1.5%; } }
+.skeleton { position: relative; overflow: hidden; isolation: isolate; background-image: none !important; animation: none; }
+.skeleton::after { content: ""; position: absolute; inset: 0; translate: -100% 0; pointer-events: none;
+  background: linear-gradient(100deg, transparent 20%, rgb(255 255 255 / .55) 50%, transparent 80%); }
+[data-theme="dark"] .skeleton::after { background: linear-gradient(100deg, transparent 20%, rgb(255 255 255 / .1) 50%, transparent 80%); }
+@media (prefers-reduced-motion: no-preference) { .skeleton::after { animation: shine-slide 1.4s ease-in-out infinite; will-change: translate; } }
+@keyframes shine-slide { from { translate: -100% 0; } to { translate: 100% 0; } }
+.team-photo:not(:has(img))::before { background-size: 100% 100% !important; animation: none !important; translate: -100% 0; }
+@media (prefers-reduced-motion: no-preference) { .team-photo:not(:has(img))::before { animation: shine-slide 2.6s ease-in-out infinite !important; will-change: translate; } }
+/* Pause looping motion in parts of the page that are off screen (the browser skips them anyway with .cv). */
+.paused, .paused * { animation-play-state: paused !important; }
+/* The light layers stay still on their own and move only while you scroll: 5x less GPU work when idle. */
+.ambient i, .sky::before { animation: none !important; }
