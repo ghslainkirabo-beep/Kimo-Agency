@@ -1,10 +1,11 @@
+/** The KIMO mark: a K whose arm is a flight (blue swoosh) landing on the Destination Dot. */
 export function LogoMark({ size = 34 }: { size?: number }) {
   return (
-    <svg width={size} height={size} viewBox="0 0 40 40" aria-hidden="true">
-      <rect width="40" height="40" rx="12" fill="#2E3A2F" />
-      <circle cx="26" cy="15" r="6.2" fill="#C96F4F" />
-      <path d="M0 30c6-6 11-9 16-9s9 3 13 6 7 3 11 1v12H0z" fill="#6B7F5B" />
-      <path d="M0 34c5-3 10-5 15-5s8 2 12 4 8 2 13 0v7H0z" fill="#D9C9B2" />
+    <svg width={size} height={size} viewBox="22 0 72 86" aria-hidden="true" className="text-[var(--primary)] [[data-theme=dark]_&]:text-[#FAF3E0]">
+      <path d="M33 27V75" stroke="currentColor" strokeWidth="11" strokeLinecap="round" />
+      <path d="M38.5 55.5L66 75" stroke="currentColor" strokeWidth="11" strokeLinecap="round" />
+      <path d="M38.5 51.5 C 55 49, 69 35, 79.5 13.5 C 77 36, 63 57, 40.5 62.2 A 5.5 5.5 0 0 1 38.5 51.5 Z" fill="var(--gold)" />
+      <circle cx="84" cy="6.8" r="5.3" fill="var(--gold)" />
     </svg>
   );
 }

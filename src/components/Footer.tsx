@@ -17,7 +17,7 @@ const cols = [
 
 export function Footer() {
   return (
-    <footer className="mt-24 border-t border-line bg-bg-2 pb-28 pt-16 lg:pb-12">
+    <footer className="imigongo-light mt-24 border-t border-line bg-bg-2 pb-28 pt-16 lg:pb-12">
       <div className="mx-auto max-w-6xl px-5">
         <div className="grid gap-12 lg:grid-cols-[1.2fr_2fr]">
           <div className="space-y-5">

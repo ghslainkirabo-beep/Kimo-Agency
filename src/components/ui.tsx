@@ -46,7 +46,7 @@ export function Feature({ icon, title, text, href, tone = "card" }: { icon: stri
       {href && <span className="mt-5 inline-flex items-center gap-1.5 text-sm font-semibold"><T>{"Open"}</T> <Icon name="arrow" size={16} className="transition group-hover:translate-x-1" /></span>}
     </>
   );
-  const cls = `reveal group block h-full p-6 transition duration-300 ${tone === "night" ? "rounded-[var(--radius)] bg-night text-white shadow-[var(--shadow)]" : "card hover:-translate-y-1"}`;
+  const cls = `reveal group block h-full p-6 transition duration-300 ${tone === "night" ? "rounded-[var(--radius)] bg-night imigongo text-white shadow-[var(--shadow)]" : "card hover:-translate-y-1"}`;
   return href ? <Link href={href} className={cls}><T>{inner}</T></Link> : <div className={cls}><T>{inner}</T></div>;
 }
 
@@ -82,7 +82,7 @@ export function Faq({ items = allFaqs }: { items?: { q: string; a: string }[] })
 export function CtaBand({ title = "Ready when you are.", text = "Tell us where you want to go. An advisor replies with a clear plan and a written price." }: { title?: string; text?: string }) {
   return (
     <section className="mx-auto max-w-6xl px-5 pt-24">
-      <div className="reveal relative overflow-hidden rounded-[36px] bg-night px-6 py-14 text-white dark:border dark:border-line sm:px-14">
+      <div className="reveal relative overflow-hidden rounded-[36px] bg-night imigongo px-6 py-14 text-white dark:border dark:border-line sm:px-14">
         <div aria-hidden className="absolute -right-24 -top-24 size-80 rounded-full bg-[var(--gold)] opacity-25 blur-3xl" />
         <div aria-hidden className="absolute -bottom-32 left-10 size-80 rounded-full bg-[var(--teal)] opacity-25 blur-3xl" />
         <div className="relative max-w-2xl">

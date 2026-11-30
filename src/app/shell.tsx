@@ -29,13 +29,13 @@ export const baseMetadata: Metadata = {
     "Study abroad, work permits, visas, flights, hotels and Rwanda safaris — planned with you in Kigali, priced in writing, tracked step by step.",
   applicationName: "KIMO Travel Agency",
   manifest: "/manifest.webmanifest",
-  icons: { icon: "/icon.svg", apple: "/icon.svg" },
+  icons: { icon: "/icon.svg", apple: "/apple-touch-icon.png" },
   openGraph: { title: "KIMO Travel Agency", description: "From Rwanda to the world — study, work, visit and travel.", type: "website", url: SITE_URL, siteName: "KIMO Travel Agency" },
 };
 
 export const viewport: Viewport = {
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#F8F6EE" },
+    { media: "(prefers-color-scheme: light)", color: "#F5F5F7" },
     { media: "(prefers-color-scheme: dark)", color: "#161A17" },
   ],
   viewportFit: "cover",

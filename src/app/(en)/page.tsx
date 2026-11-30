@@ -74,7 +74,7 @@ export function HomeView({ lang }: { lang: Locale }) {
       {/* Services bento */}
       <Section eyebrow="One place for the whole journey" title="Everything between here and there." intro="From the first question to the day you land — admissions, permits, visas, tickets, stays and the safari on your way home.">
         <div className="grid gap-4 md:grid-cols-6">
-          <Link href="/study" className="reveal group relative overflow-hidden rounded-[var(--radius)] bg-night p-7 text-white shadow-[var(--shadow)] dark:border dark:border-line md:col-span-4 md:row-span-2 sm:p-9">
+          <Link href="/study" className="reveal group relative overflow-hidden rounded-[var(--radius)] bg-night imigongo p-7 text-white shadow-[var(--shadow)] dark:border dark:border-line md:col-span-4 md:row-span-2 sm:p-9">
             <div aria-hidden className="absolute -right-16 -top-16 size-72 rounded-full bg-[var(--teal)] opacity-30 blur-3xl transition duration-700 group-hover:opacity-50" />
             <span className="relative grid size-12 place-items-center rounded-2xl bg-white/10 text-[var(--gold)]"><Icon name="study" size={24} /></span>
             <p className="relative mt-16 text-sm font-semibold uppercase tracking-[.14em] text-white/60"><T>{"Study abroad"}</T></p>
@@ -126,11 +126,11 @@ export function HomeView({ lang }: { lang: Locale }) {
         <div className="-mx-5 flex snap-x snap-mandatory gap-4 overflow-x-auto px-5 pb-2 [scrollbar-width:none]">
           {rwandaTrips.map((t, i) => (
             <Link key={t.name} href="/tours" className="card reveal group w-[78%] shrink-0 snap-start overflow-hidden sm:w-[340px]" style={{ transitionDelay: `${i * 70}ms` }}>
-              <div className="relative h-40 overflow-hidden" style={{ background: `linear-gradient(160deg, #D9C9B2 0%, #6B7F5B 70%, #2E3A2F 100%)` }}>
+              <div className="relative h-40 overflow-hidden" style={{ background: `linear-gradient(160deg, #E8DFC9 0%, #4E8A6B 70%, #2D6A4F 100%)` }}>
                 <svg viewBox="0 0 320 160" className="absolute inset-0 size-full" preserveAspectRatio="none" aria-hidden>
-                  <circle cx={240 - i * 30} cy="48" r="20" fill="#C96F4F" opacity=".95" />
-                  <path d={`M0 ${110 - i * 4} Q80 ${70 + i * 6} 160 ${100} T320 ${90 - i * 3} V160 H0Z`} fill="#6B7F5B" opacity=".85" />
-                  <path d="M0 130 Q90 105 180 125 T320 118 V160 H0Z" fill="#2E3A2F" />
+                  <circle cx={240 - i * 30} cy="48" r="20" fill="#007AFF" opacity=".95" />
+                  <path d={`M0 ${110 - i * 4} Q80 ${70 + i * 6} 160 ${100} T320 ${90 - i * 3} V160 H0Z`} fill="#4E8A6B" opacity=".85" />
+                  <path d="M0 130 Q90 105 180 125 T320 118 V160 H0Z" fill="#2D6A4F" />
                 </svg>
                 <span className="glass absolute bottom-3 left-3 rounded-full px-3 py-1 text-xs font-semibold"><T>{t.days}</T></span>
               </div>

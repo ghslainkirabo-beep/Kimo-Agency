@@ -13,7 +13,7 @@ import { haptic } from "@/lib/haptics";
 export type ClayKind = "home" | "study" | "work" | "visas" | "travel" | "tours" | "safety" | "contact" | "plan" | "privacy" | "saved";
 
 const P = {
-  forest: 0x2e3a2f, sage: 0x7d9168, leaf: 0x93a67c, sand: 0xdcccb4, terra: 0xc96f4f, peach: 0xe7a57f,
+  forest: 0x2d6a4f, sage: 0x4e8a6b, leaf: 0x7fb394, sand: 0xe8dfc9, terra: 0x007aff, peach: 0x5aa9ff,
   cream: 0xf6f1e6, white: 0xffffff, ink: 0x2a2d2b, sky: 0xe9e4d6, gold: 0xc9b48f, stone: 0xbfb6a6,
 };
 
@@ -141,7 +141,7 @@ function buildHome(): Built {
   // KIMO in clay blocks that drop in one by one.
   const word = new Group(); root.add(word);
   const blocks: { m: Object3D; y: number; d: number }[] = [];
-  const s = 0.2, gap = 0.03, letterColor = [P.terra, P.sage, P.sand, P.forest];
+  const s = 0.2, gap = 0.03, letterColor = [P.forest, P.sage, P.sand, P.terra];
   let x = 0, k = 0, li = 0;
   for (const ch of "KIMO") {
     const base = letterColor[li++];
