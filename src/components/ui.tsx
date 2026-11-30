@@ -5,7 +5,7 @@ import type { ReactNode } from "react";
 import { faqs as allFaqs } from "@/content/site";
 import { Icon } from "./Icon";
 import { Words } from "./Words";
-import { Clay3D } from "./clay/Clay3D";
+import { Clay3D, CLAY_ON } from "./clay/Clay3D";
 import type { ClayKind } from "./clay/scene";
 
 const clayFor: Record<string, ClayKind> = { study: "study", work: "work", visa: "visas", plane: "travel", leaf: "tours", shield: "safety", chat: "contact", spark: "plan", heart: "saved" };
@@ -34,7 +34,7 @@ export function PageHero({ eyebrow, title, intro, icon, clay, photo, children }:
       )}
       {photo && <Photo name={photo} credit creditOnly creditAt="top-[84px] right-3 sm:top-[100px] lg:top-auto lg:bottom-3 lg:right-6 !bg-black/25 !text-[10px]" />}
       <div className="mx-auto grid max-w-6xl items-center px-5 lg:grid-cols-[1.15fr_.85fr] lg:gap-6">
-        <Clay3D kind={clay ?? clayFor[icon] ?? "plan"} className={`bare -mx-5 h-56 sm:h-72 lg:order-2 lg:mx-0 lg:h-[420px] ${photo ? "hero-halo" : ""}`} />
+        <Clay3D kind={clay ?? clayFor[icon] ?? "plan"} className={`bare -mx-5 h-56 sm:h-72 lg:order-2 lg:mx-0 lg:h-[420px] ${photo && CLAY_ON ? "hero-halo" : ""}`} />
         <div>
         <p className="eyebrow mt-2 lg:mt-6"><T>{eyebrow}</T></p>
         <h1 className="mt-3 max-w-3xl text-balance text-4xl font-semibold tracking-[-0.035em] sm:text-6xl">{typeof title === "string" ? <Words text={title} now /> : title}</h1>
@@ -46,16 +46,26 @@ export function PageHero({ eyebrow, title, intro, icon, clay, photo, children }:
   );
 }
 
-export function Feature({ icon, title, text, href, tone = "card" }: { icon: string; title: string; text: ReactNode; href?: string; tone?: "card" | "night" }) {
+// Each service tile gets a photo of its subject (licensed, see content/photos.ts).
+const photoFor: Record<string, PhotoName> = { study: "study-grads", work: "work-engineer", visa: "visa-passport", doc: "visa-passport", map: "visa-passport", plane: "plane-wing", globe: "plane-wing", hotel: "hotel-room", home: "toronto", leaf: "akagera", car: "nyungwe", umbrella: "lake-kivu", shield: "rwanda-hills", spark: "rwanda-hills", chat: "kigali", users: "kigali" };
+
+export function Feature({ icon, title, text, href, tone = "card", photo }: { icon: string; title: string; text: ReactNode; href?: string; tone?: "card" | "night"; photo?: PhotoName }) {
+  const pic = photo ?? photoFor[icon];
   const inner = (
     <>
+      {pic && (
+        <span aria-hidden className="feature-photo -mx-6 -mt-6 mb-5 block h-40 overflow-hidden">
+          {/* eslint-disable-next-line @next/next/no-img-element -- static WebP */}
+          <img src={`/photos/${pic}-800.webp`} alt="" width={800} height={533} loading="lazy" decoding="async" className="size-full object-cover transition duration-700 group-hover:scale-[1.04]" />
+        </span>
+      )}
       <span className={`grid size-11 place-items-center rounded-2xl ${tone === "night" ? "bg-white/10 text-[var(--gold)]" : "clay-tile text-teal-ink"}`}><Icon name={icon} size={22} /></span>
       <h3 className="mt-5 text-lg font-semibold tracking-tight"><T>{title}</T></h3>
       <div className={`mt-2 text-[15px] leading-relaxed ${tone === "night" ? "text-white/70" : "text-ink-2"}`}><T>{text}</T></div>
       {href && <span className="mt-5 inline-flex items-center gap-1.5 text-sm font-semibold"><T>{"Open"}</T> <Icon name="arrow" size={16} className="transition group-hover:translate-x-1" /></span>}
     </>
   );
-  const cls = `reveal group block h-full p-6 transition duration-300 ${tone === "night" ? "rounded-[var(--radius)] bg-night imigongo text-white shadow-[var(--shadow)]" : "card hover:-translate-y-1"}`;
+  const cls = `reveal group block h-full overflow-hidden p-6 transition duration-300 ${tone === "night" ? "rounded-[var(--radius)] bg-night imigongo text-white shadow-[var(--shadow)]" : "card hover:-translate-y-1"}`;
   return href ? <Link href={href} className={cls}><T>{inner}</T></Link> : <div className={cls}><T>{inner}</T></div>;
 }
 
@@ -92,6 +102,8 @@ export function CtaBand({ title = "Ready when you are.", text = "Tell us where y
   return (
     <section className="cv mx-auto max-w-6xl px-5 pt-24">
       <div className="reveal relative overflow-hidden rounded-[36px] bg-night imigongo px-6 py-14 text-white dark:border dark:border-line sm:px-14">
+        {/* eslint-disable-next-line @next/next/no-img-element -- static WebP, decorative */}
+        <img aria-hidden src="/photos/rwanda-hills-800.webp" srcSet="/photos/rwanda-hills-800.webp 800w, /photos/rwanda-hills-1600.webp 1600w" sizes="(min-width: 1152px) 1100px, 100vw" alt="" loading="lazy" decoding="async" className="cta-photo absolute inset-0 size-full object-cover" />
         <div aria-hidden className="absolute -right-24 -top-24 size-80 rounded-full bg-[var(--gold)] opacity-25 blur-3xl" />
         <div aria-hidden className="absolute -bottom-32 left-10 size-80 rounded-full bg-[var(--teal)] opacity-25 blur-3xl" />
         <div className="relative max-w-2xl">

@@ -1,6 +1,6 @@
 // Photos: free to use under the Unsplash License (https://unsplash.com/license), credited to each photographer.
 // Real KIMO photos (office, team, clients with permission) replace these as they come in.
-export type PhotoName = "gorilla-rwanda" | "gorillas-volcanoes" | "gorilla-leaves" | "akagera" | "nyungwe" | "lake-kivu" | "kigali" | "rwanda-hills" | "bwindi" | "masai-mara" | "mara-lions" | "mara-balloon" | "serengeti" | "toronto" | "frankfurt" | "paris" | "study-grads" | "work-engineer" | "visa-passport" | "plane-wing";
+export type PhotoName = "gorilla-rwanda" | "gorillas-volcanoes" | "gorilla-leaves" | "akagera" | "nyungwe" | "lake-kivu" | "kigali" | "rwanda-hills" | "bwindi" | "masai-mara" | "mara-lions" | "mara-balloon" | "serengeti" | "toronto" | "frankfurt" | "paris" | "study-grads" | "work-engineer" | "visa-passport" | "plane-wing" | "hotel-room";
 
 export const photos: Record<PhotoName, { alt: string; by: string; page: string }> = {
   "gorilla-rwanda": { alt: "Mountain gorilla, Rwanda", by: "Magdalena Kula Manchee", page: "https://unsplash.com/photos/WWVFejmLOFg" },
@@ -22,5 +22,6 @@ export const photos: Record<PhotoName, { alt: string; by: string; page: string }
   "work-engineer": { alt: "Engineer in a hard hat and safety vest at work", by: "ThisisEngineering", page: "https://unsplash.com/photos/88UsINHRCdM" },
   "visa-passport": { alt: "Passport on a road map, ready for a trip", by: "Amy Vann", page: "https://unsplash.com/photos/4TpfD3xrYKw" },
   "plane-wing": { alt: "Airplane wing seen from the window above the sea", by: "Max van den Oetelaar", page: "https://unsplash.com/photos/DgEC-o3TC3I" },
+  "hotel-room": { alt: "Hotel room with a made bed and a bright window", by: "Wes Hicks", page: "https://unsplash.com/photos/T6WRDVQBn8M" },
   "paris": { alt: "Eiffel Tower and the Seine, Paris, France", by: "Andreas Weilguny", page: "https://unsplash.com/photos/Ops4j3mO0P8" },
 };

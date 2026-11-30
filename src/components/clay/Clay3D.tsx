@@ -1,6 +1,11 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import type { ClayKind } from "./scene";
+import type { PhotoName } from "@/content/photos";
+
+/** The clay 3D designs are switched off for now (30 Nov 2026, the IT lead's choice) and kept here, untouched.
+ *  Set to true to bring every 3D scene back exactly as it was. While off, a stage shows its photo (if given) in the same space. */
+export const CLAY_ON = false;
 
 /** Is there a real graphics chip? Software rendering (no GPU) would freeze the page, so it gets the picture instead. */
 function gpuOk() {
@@ -19,11 +24,12 @@ function gpuOk() {
 /** A clay 3D stage. It shows a pre-drawn picture of the scene at once; on devices with a graphics chip the live 3D
  *  scene loads when the stage is in view and the browser is idle, then takes over with a soft cross-fade.
  *  Slow networks, "reduce motion" and devices without a graphics chip keep the picture. */
-export function Clay3D({ kind, className = "" }: { kind: ClayKind; className?: string }) {
+export function Clay3D({ kind, className = "", photo }: { kind: ClayKind; className?: string; photo?: PhotoName }) {
   const ref = useRef<HTMLDivElement>(null);
   const [on, setOn] = useState(false);
   useEffect(() => {
     const el = ref.current;
+    if (!CLAY_ON) return;
     const force = !!(window as unknown as { __clayForce?: boolean }).__clayForce;
     if (!el || (!force && (document.documentElement.dataset.lite === "1" || matchMedia("(prefers-reduced-motion: reduce)").matches))) return;
     let dispose: (() => void) | undefined, dead = false;
@@ -38,6 +44,14 @@ export function Clay3D({ kind, className = "" }: { kind: ClayKind; className?: s
     return () => { dead = true; io.disconnect(); dispose?.(); };
   }, [kind]);
   const wide = kind === "home";
+  if (!CLAY_ON) return (
+    <div aria-hidden={!photo} className={`clay-photo ${className}`}>
+      {photo && (
+        // eslint-disable-next-line @next/next/no-img-element -- static WebP
+        <img src={`/photos/${photo}-800.webp`} srcSet={`/photos/${photo}-800.webp 800w, /photos/${photo}-1600.webp 1600w`} sizes="(min-width: 1024px) 70vw, 100vw" alt="" width={1600} height={1067} decoding="async" fetchPriority="high" />
+      )}
+    </div>
+  );
   return (
     <div ref={ref} aria-hidden className={`clay-stage ${on ? "is-on" : ""} ${className}`}>
       <picture className="clay-poster">

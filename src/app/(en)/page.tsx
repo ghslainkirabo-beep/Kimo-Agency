@@ -37,7 +37,7 @@ export function HomeView({ lang }: { lang: Locale }) {
       <section className="sky relative overflow-hidden pb-10 pt-24 sm:pt-28">
         <div className="mx-auto max-w-6xl px-3 sm:px-5">
           <div className="relative">
-            <Clay3D kind="home" className="h-[46svh] min-h-[320px] w-full sm:h-[60vh] sm:min-h-[480px] lg:max-h-[660px]" />
+            <Clay3D kind="home" photo="kigali" className="h-[46svh] min-h-[320px] w-full sm:h-[60vh] sm:min-h-[480px] lg:max-h-[660px]" />
             <div aria-hidden className="clay-fade pointer-events-none absolute inset-y-0 left-0 hidden w-[52%] rounded-l-[40px] lg:block" />
             <div className="relative z-10 mx-auto mt-7 max-w-3xl px-2 text-center lg:pointer-events-none lg:absolute lg:left-12 lg:top-12 lg:mt-0 lg:max-w-[31rem] lg:px-0 lg:text-left">
               <p className="eyebrow" style={{ animation: "pop .5s both" }}><T>{"Kigali · to anywhere"}</T></p>

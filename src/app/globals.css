@@ -470,3 +470,13 @@ footer li a:hover, footer li a:focus-visible, main p a:not(.btn):hover { backgro
 @media (prefers-reduced-motion: no-preference) { .hero-photo img { animation: hero-photo-in 1.4s ease-out both; } }
 @keyframes hero-photo-in { from { opacity: 0; scale: 1.04; } }
 @media print { .hero-photo { display: none; } }
+
+/* ---------- Photos everywhere (30 Nov 2026; 3D switched off but kept in code) ---------- */
+.clay-photo { position: relative; overflow: hidden; border-radius: 40px; }
+.clay-photo.bare { border-radius: 28px; }
+.clay-photo img { width: 100%; height: 100%; object-fit: cover; filter: brightness(1.04) contrast(1.04) saturate(1.06); }
+.sky .clay-photo.bare:not(:has(img)) { visibility: hidden; }
+@media (max-width: 1023px) { .clay-photo.bare { margin-inline: 0; } }
+.feature-photo img { filter: brightness(1.04) contrast(1.04) saturate(1.06); }
+.cta-photo { opacity: .34; mix-blend-mode: luminosity; }
+@media print { .feature-photo, .cta-photo { display: none; } }
