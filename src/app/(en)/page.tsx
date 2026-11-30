@@ -93,12 +93,12 @@ export function HomeView({ lang }: { lang: Locale }) {
       </Section>
 
       {/* Destinations */}
-      <Section id="destinations" eyebrow="Where people go" title="Pick a place. See it from here." intro="Live local time, money and language for popular destinations. Tap one to start your plan.">
+      <Section id="destinations" photo="plane-wing" eyebrow="Where people go" title="Pick a place. See it from here." intro="Live local time, money and language for popular destinations. Tap one to start your plan.">
         <DestinationGrid />
       </Section>
 
       {/* How it works */}
-      <Section eyebrow="How it works" title="Five steps. You see every one." intro="Like tracking a parcel — you always know what is done, what is next and who is on it.">
+      <Section photo="airport" eyebrow="How it works" title="Five steps. You see every one." intro="Like tracking a parcel — you always know what is done, what is next and who is on it.">
         <JourneyLine />
       </Section>
 
@@ -144,12 +144,12 @@ export function HomeView({ lang }: { lang: Locale }) {
         </div>
       </Section>
 
-      <Section eyebrow="Reviews" title="From the people we helped." intro="Every review comes from a real client and is checked by our team before it appears.">
+      <Section photo="rwanda-hills" eyebrow="Reviews" title="From the people we helped." intro="Every review comes from a real client and is checked by our team before it appears.">
         <Reviews />
       </Section>
 
       {/* FAQ */}
-      <Section eyebrow="Questions" title="Straight answers.">
+      <Section photo="books" eyebrow="Questions" title="Straight answers.">
         <Faq />
       </Section>
 

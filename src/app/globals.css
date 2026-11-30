@@ -480,3 +480,10 @@ footer li a:hover, footer li a:focus-visible, main p a:not(.btn):hover { backgro
 .feature-photo img { filter: brightness(1.04) contrast(1.04) saturate(1.06); }
 .cta-photo { opacity: .34; mix-blend-mode: luminosity; }
 @media print { .feature-photo, .cta-photo { display: none; } }
+/* Section photos: a light, sharp photo behind the section title, fading out before the content. */
+.section-photo { position: absolute; inset: 40px 0 auto 0; height: 340px; z-index: -1; overflow: hidden; border-radius: 36px; pointer-events: none;
+  -webkit-mask-image: linear-gradient(180deg, #000 0%, rgb(0 0 0 / .6) 50%, transparent 100%); mask-image: linear-gradient(180deg, #000 0%, rgb(0 0 0 / .6) 50%, transparent 100%); }
+.section-photo img { width: 100%; height: 100%; object-fit: cover; opacity: .38; filter: brightness(1.08) saturate(1.05); }
+[data-theme="dark"] .section-photo img { opacity: .28; filter: none; }
+.section-photo + div { position: relative; }
+@media print { .section-photo { display: none; } }

@@ -10,9 +10,15 @@ import type { ClayKind } from "./clay/scene";
 
 const clayFor: Record<string, ClayKind> = { study: "study", work: "work", visa: "visas", plane: "travel", leaf: "tours", shield: "safety", chat: "contact", spark: "plan", heart: "saved" };
 
-export function Section({ id, eyebrow, title, intro, children, className = "" }: { id?: string; eyebrow?: string; title: ReactNode; intro?: ReactNode; children?: ReactNode; className?: string }) {
+export function Section({ id, eyebrow, title, intro, children, className = "", photo }: { id?: string; eyebrow?: string; title: ReactNode; intro?: ReactNode; children?: ReactNode; className?: string; photo?: PhotoName }) {
   return (
-    <section id={id} className={`cv mx-auto max-w-6xl scroll-mt-28 px-5 pt-24 ${className}`}>
+    <section id={id} className={`cv relative mx-auto max-w-6xl scroll-mt-28 px-5 pt-24 ${className}`}>
+      {photo && (
+        <div aria-hidden className="section-photo">
+          {/* eslint-disable-next-line @next/next/no-img-element -- static WebP, decorative */}
+          <img src={`/photos/${photo}-800.webp`} srcSet={`/photos/${photo}-800.webp 800w, /photos/${photo}-1600.webp 1600w`} sizes="100vw" alt="" loading="lazy" decoding="async" />
+        </div>
+      )}
       <div className="reveal max-w-2xl">
         {eyebrow && <p className="eyebrow"><T>{eyebrow}</T></p>}
         <h2 className="mt-3 text-balance text-3xl font-semibold tracking-[-0.03em] sm:text-5xl">{typeof title === "string" ? <Words text={title} /> : title}</h2>
@@ -47,7 +53,7 @@ export function PageHero({ eyebrow, title, intro, icon, clay, photo, children }:
 }
 
 // Each service tile gets a photo of its subject (licensed, see content/photos.ts).
-const photoFor: Record<string, PhotoName> = { study: "study-grads", work: "work-engineer", visa: "visa-passport", doc: "visa-passport", map: "visa-passport", plane: "plane-wing", globe: "plane-wing", hotel: "hotel-room", home: "toronto", leaf: "akagera", car: "nyungwe", umbrella: "lake-kivu", shield: "rwanda-hills", spark: "rwanda-hills", chat: "kigali", users: "kigali" };
+const photoFor: Record<string, PhotoName> = { study: "study-grads", work: "work-engineer", visa: "visa-passport", doc: "books", map: "study-library", plane: "airport", globe: "plane-wing", hotel: "hotel-room", home: "toronto", leaf: "safari-elephant", car: "nyungwe", umbrella: "lake-kivu", shield: "rwanda-hills", spark: "graduate", chat: "advisor", users: "online-woman" };
 
 export function Feature({ icon, title, text, href, tone = "card", photo }: { icon: string; title: string; text: ReactNode; href?: string; tone?: "card" | "night"; photo?: PhotoName }) {
   const pic = photo ?? photoFor[icon];
