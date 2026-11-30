@@ -35,10 +35,10 @@ export default function Work() {
       <Section eyebrow="What we do" title="Everything a safe move needs.">
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           <Feature icon="doc" title="Work permit & visa" text="The right permit for the job and country, with every document checked twice." />
-          <Feature icon="shield" title="Checked job offers" text="We confirm the employer, the salary and the contract directly — before you see the offer." />
-          <Feature icon="users" title="CV for abroad" text="A CV the way employers in that country expect it, in their language." />
-          <Feature icon="chat" title="Interview coaching" text="Practice for the real interview: questions, salary talk and video calls." />
-          <Feature icon="spark" title="Contract explained" text="We go through pay, hours, housing, deductions and return ticket line by line." />
+          <Feature icon="shield" photo="advisor" title="Checked job offers" text="We confirm the employer, the salary and the contract directly — before you see the offer." />
+          <Feature icon="users" photo="books" title="CV for abroad" text="A CV the way employers in that country expect it, in their language." />
+          <Feature icon="chat" photo="online-woman" title="Interview coaching" text="Practice for the real interview: questions, salary talk and video calls." />
+          <Feature icon="spark" photo="handshake" title="Contract explained" text="We go through pay, hours, housing, deductions and return ticket line by line." />
           <Feature icon="plane" title="Departure & arrival" text="Ticket, medical, police clearance, and who to call when you land." />
         </div>
       </Section>
@@ -57,7 +57,7 @@ export default function Work() {
         <div className="grid gap-4 sm:grid-cols-3">
           <Feature icon="visa" title="Work permits for Rwanda" text="For foreign professionals: the documents and steps to work legally in Rwanda." />
           <Feature icon="work" title="Local placements" text="Rwandans looking for work at home: CV, preparation and introductions." />
-          <Feature icon="users" title="For employers" text="Companies in Rwanda: tell us who you need, we find and check candidates." href="/contact" />
+          <Feature icon="users" photo="handshake-office" title="For employers" text="Companies in Rwanda: tell us who you need, we find and check candidates." href="/contact" />
         </div>
       </Section>
 

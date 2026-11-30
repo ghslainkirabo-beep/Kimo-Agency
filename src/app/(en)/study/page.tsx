@@ -51,7 +51,7 @@ export default function Study() {
         <div className="grid gap-4 sm:grid-cols-3">
           <Feature icon="study" title="Choose a university" text="Public and private universities in Rwanda, compared on program, language and fees." />
           <Feature icon="visa" title="Student permit" text="For international students: the documents and steps for a Rwandan study permit." />
-          <Feature icon="home" title="Settle in Kigali" text="Housing near campus, SIM card, bank account and getting around." />
+          <Feature icon="home" photo="kigali" title="Settle in Kigali" text="Housing near campus, SIM card, bank account and getting around." />
         </div>
       </Section>
 

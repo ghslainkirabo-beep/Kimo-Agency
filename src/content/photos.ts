@@ -1,6 +1,6 @@
 // Photos: free to use under the Unsplash License (https://unsplash.com/license), credited to each photographer.
 // Real KIMO photos (office, team, clients with permission) replace these as they come in.
-export type PhotoName = "gorilla-rwanda" | "gorillas-volcanoes" | "gorilla-leaves" | "akagera" | "nyungwe" | "lake-kivu" | "kigali" | "rwanda-hills" | "bwindi" | "masai-mara" | "mara-lions" | "mara-balloon" | "serengeti" | "toronto" | "frankfurt" | "paris" | "study-grads" | "work-engineer" | "visa-passport" | "plane-wing" | "hotel-room" | "study-library" | "online-woman" | "safari-elephant" | "airport" | "advisor" | "graduate" | "books";
+export type PhotoName = "gorilla-rwanda" | "gorillas-volcanoes" | "gorilla-leaves" | "akagera" | "nyungwe" | "lake-kivu" | "kigali" | "rwanda-hills" | "bwindi" | "masai-mara" | "mara-lions" | "mara-balloon" | "serengeti" | "toronto" | "frankfurt" | "paris" | "study-grads" | "work-engineer" | "visa-passport" | "plane-wing" | "hotel-room" | "study-library" | "online-woman" | "safari-elephant" | "airport" | "advisor" | "graduate" | "books" | "handshake" | "handshake-office" | "auditorium" | "apartment" | "traveler";
 
 export const photos: Record<PhotoName, { alt: string; by: string; page: string }> = {
   "gorilla-rwanda": { alt: "Mountain gorilla, Rwanda", by: "Magdalena Kula Manchee", page: "https://unsplash.com/photos/WWVFejmLOFg" },
@@ -30,5 +30,10 @@ export const photos: Record<PhotoName, { alt: string; by: string; page: string }
   "advisor": { alt: "Smiling advisor at work", by: "Christina @ wocintechchat.com", page: "https://unsplash.com/photos/kXmKqYOGA4Y" },
   "graduate": { alt: "Graduate raising a cap on a tree-lined path", by: "Zanyar Ibrahim", page: "https://unsplash.com/photos/1ofTzhgsGTA" },
   "books": { alt: "Bookshelf full of books", by: "Eden Constantino", page: "https://unsplash.com/photos/kf2O4Rvlq9Q" },
+  "handshake": { alt: "Two people shaking hands over a desk, Nairobi, Kenya", by: "Cytonn Photography", page: "https://unsplash.com/photos/vWchRczcQwM" },
+  "handshake-office": { alt: "Handshake in an office, Nairobi, Kenya", by: "Cytonn Photography", page: "https://unsplash.com/photos/n95VMLxqM2I" },
+  "auditorium": { alt: "Audience seated in an auditorium", by: "Mikael Kristenson", page: "https://unsplash.com/photos/3aVlWP-7bg8" },
+  "apartment": { alt: "Bright apartment living room with a large window", by: "Danilo Rios", page: "https://unsplash.com/photos/AgK_XAqSbfk" },
+  "traveler": { alt: "Traveller with a suitcase on a train platform", by: "Chelms Varthoumlien", page: "https://unsplash.com/photos/w66RJBGihks" },
   "paris": { alt: "Eiffel Tower and the Seine, Paris, France", by: "Andreas Weilguny", page: "https://unsplash.com/photos/Ops4j3mO0P8" },
 };

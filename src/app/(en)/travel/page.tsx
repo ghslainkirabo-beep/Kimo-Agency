@@ -25,15 +25,15 @@ export default function Travel() {
       <Section id="stays" eyebrow="Stays" title="A good place to sleep, near what matters.">
         <div className="grid gap-4 sm:grid-cols-3">
           <Feature icon="hotel" title="Hotels" text="From simple to luxury, near your embassy appointment, campus or meeting." />
-          <Feature icon="home" title="Apartments & long stays" text="For students and families moving: monthly stays while you find a home." />
-          <Feature icon="users" title="Groups & events" text="Conferences, weddings, sports teams and church groups — rooms and transfers together." />
+          <Feature icon="home" photo="apartment" title="Apartments & long stays" text="For students and families moving: monthly stays while you find a home." />
+          <Feature icon="users" photo="auditorium" title="Groups & events" text="Conferences, weddings, sports teams and church groups — rooms and transfers together." />
         </div>
       </Section>
 
       <Section id="rwanda" eyebrow="Explore Rwanda" title="The land of a thousand hills.">
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {rwandaTrips.map((t) => <Feature key={t.name} icon="leaf" title={t.name} text={<><span className="font-medium text-ink"><T>{t.place}</T> · <T>{t.days}</T></span><br /><T>{t.note}</T></>} href="/tours" />)}
-          <Feature tone="night" icon="spark" title="Made for you" text="Mix them, add Kigali, or plan for a diaspora family visit. Tell us who is coming." href="/plan?for=travel" />
+          <Feature tone="night" icon="spark" photo="advisor" title="Made for you" text="Mix them, add Kigali, or plan for a diaspora family visit. Tell us who is coming." href="/plan?for=travel" />
         </div>
       </Section>
 
@@ -41,15 +41,15 @@ export default function Travel() {
         <div className="grid gap-4 sm:grid-cols-3">
           <Feature icon="plane" title="Tickets & changes" text="Fares compared, bookings, date changes and refunds handled for your staff." />
           <Feature icon="visa" title="Visas for missions" text="Business visas and invitation letters for conferences and field missions." />
-          <Feature icon="users" title="Events & groups" text="Delegations, conferences and incentive trips — flights, rooms and transfers together." href="/contact" />
+          <Feature icon="users" photo="auditorium" title="Events & groups" text="Delegations, conferences and incentive trips — flights, rooms and transfers together." href="/contact" />
         </div>
       </Section>
 
       <Section id="extras" eyebrow="And the rest" title="The small things that save a trip.">
         <div className="grid gap-4 sm:grid-cols-3">
-          <Feature icon="umbrella" title="Travel insurance" text="Medical and trip cover — often required for Schengen and student visas." />
+          <Feature icon="umbrella" photo="traveler" title="Travel insurance" text="Medical and trip cover — often required for Schengen and student visas." />
           <Feature icon="car" title="Car hire & transfers" text="Airport pickup in Kigali and abroad, drivers and 4×4 for safaris." />
-          <Feature icon="globe" title="Arrival tips" text="SIM card, money, transport and what to do in the first 48 hours." />
+          <Feature icon="globe" photo="traveler" title="Arrival tips" text="SIM card, money, transport and what to do in the first 48 hours." />
         </div>
       </Section>
       <CtaBand title="Where to next?" />
