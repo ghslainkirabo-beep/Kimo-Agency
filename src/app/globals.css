@@ -453,17 +453,20 @@ footer li a:hover, footer li a:focus-visible, main p a:not(.btn):hover { backgro
 @keyframes lens-press { from { opacity: 0; scale: .55; } }
 @media (prefers-reduced-motion: reduce) { .liquid-lens { display: none; } .tabbar[data-mini] { scale: 1; translate: 0; } }
 
-/* ---------- Page photos (added 30 Nov 2026): a soft licensed photo behind each page header ---------- */
-/* Faded into the cream sky so the text, colours and 3D stay exactly as they were. */
+/* ---------- Page photos (added 30 Nov 2026): a licensed photo behind each page header ---------- */
+/* Clearly visible as a background, faded under the text, and a soft cream halo keeps the 3D clean and untouched. */
 .hero-photo { position: absolute; inset: 0; z-index: -1; overflow: hidden; pointer-events: none;
-  -webkit-mask-image: linear-gradient(180deg, #000 0%, #000 45%, transparent 100%); mask-image: linear-gradient(180deg, #000 0%, #000 45%, transparent 100%); }
-.hero-photo img { width: 100%; height: 100%; object-fit: cover; opacity: .2; filter: saturate(.75) sepia(.12); }
+  -webkit-mask-image: linear-gradient(180deg, #000 0%, #000 32%, rgb(0 0 0 / .3) 50%, transparent 88%); mask-image: linear-gradient(180deg, #000 0%, #000 32%, rgb(0 0 0 / .3) 50%, transparent 88%); }
+.hero-photo img { width: 100%; height: 100%; object-fit: cover; opacity: .62; filter: saturate(.85); }
 @media (min-width: 1024px) {
-  .hero-photo { -webkit-mask-image: linear-gradient(180deg, #000 55%, transparent 100%), linear-gradient(90deg, transparent 0%, #000 55%); -webkit-mask-composite: source-in; mask-image: linear-gradient(180deg, #000 55%, transparent 100%), linear-gradient(90deg, transparent 0%, #000 55%); mask-composite: intersect; }
-  .hero-photo img { opacity: .38; }
+  .hero-photo { -webkit-mask-image: linear-gradient(180deg, #000 60%, transparent 100%), linear-gradient(90deg, rgb(0 0 0 / .28) 0%, rgb(0 0 0 / .4) 40%, #000 62%); -webkit-mask-composite: source-in; mask-image: linear-gradient(180deg, #000 60%, transparent 100%), linear-gradient(90deg, rgb(0 0 0 / .28) 0%, rgb(0 0 0 / .4) 40%, #000 62%); mask-composite: intersect; }
+  .hero-photo img { opacity: .8; }
 }
-[data-theme="dark"] .hero-photo img { opacity: .16; filter: saturate(.6) brightness(.8); }
-@media (min-width: 1024px) { [data-theme="dark"] .hero-photo img { opacity: .26; } }
+[data-theme="dark"] .hero-photo img { opacity: .42; filter: saturate(.7) brightness(.85); }
+@media (min-width: 1024px) { [data-theme="dark"] .hero-photo img { opacity: .55; } }
+/* The 3D sits on its own soft light, near the photo but never covered by it. */
+.sky .hero-halo { background: radial-gradient(closest-side, rgb(248 246 238 / .92) 0%, rgb(248 246 238 / .7) 55%, transparent 100%); }
+[data-theme="dark"] .sky .hero-halo { background: radial-gradient(closest-side, rgb(30 36 31 / .9) 0%, rgb(30 36 31 / .65) 55%, transparent 100%); }
 @media (prefers-reduced-motion: no-preference) { .hero-photo img { animation: hero-photo-in 1.4s ease-out both; } }
 @keyframes hero-photo-in { from { opacity: 0; scale: 1.04; } }
 @media print { .hero-photo { display: none; } }

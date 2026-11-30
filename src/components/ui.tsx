@@ -34,7 +34,7 @@ export function PageHero({ eyebrow, title, intro, icon, clay, photo, children }:
       )}
       {photo && <Photo name={photo} credit creditOnly creditAt="top-[84px] right-3 sm:top-[100px] lg:top-auto lg:bottom-3 lg:right-6 !bg-black/25 !text-[10px]" />}
       <div className="mx-auto grid max-w-6xl items-center px-5 lg:grid-cols-[1.15fr_.85fr] lg:gap-6">
-        <Clay3D kind={clay ?? clayFor[icon] ?? "plan"} className="bare -mx-5 h-56 sm:h-72 lg:order-2 lg:mx-0 lg:h-[420px]" />
+        <Clay3D kind={clay ?? clayFor[icon] ?? "plan"} className={`bare -mx-5 h-56 sm:h-72 lg:order-2 lg:mx-0 lg:h-[420px] ${photo ? "hero-halo" : ""}`} />
         <div>
         <p className="eyebrow mt-2 lg:mt-6"><T>{eyebrow}</T></p>
         <h1 className="mt-3 max-w-3xl text-balance text-4xl font-semibold tracking-[-0.035em] sm:text-6xl">{typeof title === "string" ? <Words text={title} now /> : title}</h1>
