@@ -16,9 +16,18 @@ export const company = {
   // First address is the main one. Add the professional addresses here when bought.
   emails: ["kimoagency0@gmail.com"] as string[],
   address: "Prince House, 2nd floor, Remera, Kigali" as string | null,
-  hours: "09:00 – 18:00" as string | null, // add the days when confirmed, e.g. "Mon–Sat 09:00 – 18:00"
+  hours: "Mon–Sat 09:00 – 18:00" as string | null, // from the Google Business Profile (Sunday closed)
   // Recruitment-abroad licence number from MIFOTRA. Placeholder: shown only once filled in.
   licence: null as string | null,
+};
+
+// Google Business Profile "Kimo Travel Agency" (live since 28 Nov 2026, Prince House, Remera).
+// cid = Google's own number for the place; placeId is built from it (ChIJ…).
+export const google = {
+  cid: "2772036548636523150",
+  placeId: "ChIJdbp3ss-n3BkRjjrh2Y1AeCY",
+  maps: "https://maps.google.com/?cid=2772036548636523150",
+  review: "https://search.google.com/local/writereview?placeid=ChIJdbp3ss-n3BkRjjrh2Y1AeCY",
 };
 
 // Licences, accreditations and memberships — shown only once real (e.g. RDB, RTTA, IATA).

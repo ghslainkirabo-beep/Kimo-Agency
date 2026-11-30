@@ -908,6 +908,8 @@ const rw: Record<string, string> = {
   "Visitor statistics": "Imibare y'abasura",
   "We count visits with Cloudflare Web Analytics, which does not use cookies and does not identify you.": "Tubara abasura dukoresheje Cloudflare Web Analytics, idakoresha cookies kandi itakumenya.",
   "Loading reviews…": "Ibitekerezo birimo kuza…",
+  "Review us on Google": "Duhe igitekerezo kuri Google",
+  "Mon–Sat 09:00 – 18:00": "Kuwa mbere–Kuwa gatandatu 09:00 – 18:00",
 };
 
 export default rw;

@@ -898,6 +898,8 @@ const fr: Record<string, string> = {
   "Visitor statistics": "Statistiques de visite",
   "We count visits with Cloudflare Web Analytics, which does not use cookies and does not identify you.": "Nous comptons les visites avec Cloudflare Web Analytics, qui n'utilise pas de cookies et ne vous identifie pas.",
   "Loading reviews…": "Chargement des avis…",
+  "Review us on Google": "Laissez-nous un avis sur Google",
+  "Mon–Sat 09:00 – 18:00": "Lun–Sam 09:00 – 18:00",
 };
 
 export default fr;

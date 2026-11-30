@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 import { Field, inputCls, tidyPhone } from "./forms";
 import { Icon } from "./Icon";
 import { useSwipeClose } from "@/lib/swipe";
+import { google } from "@/content/site";
 
 type Review = { id: number; name: string; country: string | null; service: string; rating: number; body: string; created_at: string };
 const services = [["study", "Study abroad"], ["work", "Work abroad"], ["visa", "Visa"], ["flight", "Flights"], ["tour", "Tour / safari"], ["other", "Other"]] as const;
@@ -41,7 +42,10 @@ export function Reviews({ topic, topicName }: { topic?: string; topicName?: stri
             <p className="text-xl font-semibold tracking-tight"><T>{topicName ? "No reviews of this trip yet." : "Our first stories are being written."}</T></p>
             <p className="mt-1 text-ink-2"><T>{topicName ? "Did this trip with us? Your words help the next traveller decide." : "We only show reviews from real clients, checked by our team. Travelled with us? Be one of the first."}</T></p>
           </div>
-          <button onClick={() => setOpen(true)} className="btn btn-primary shrink-0"><T>{"Write a review"}</T></button>
+          <div className="flex shrink-0 flex-wrap gap-2">
+            <button onClick={() => setOpen(true)} className="btn btn-primary"><T>{"Write a review"}</T></button>
+            <a href={google.review} target="_blank" rel="noopener noreferrer" className="btn btn-ghost"><T>{"Review us on Google"}</T></a>
+          </div>
         </div>
       ) : (
         <>
@@ -55,7 +59,10 @@ export function Reviews({ topic, topicName }: { topic?: string; topicName?: stri
               </figure>
             ))}
           </div>
-          <button onClick={() => setOpen(true)} className="btn btn-ghost mt-5"><T>{"Write a review"}</T></button>
+          <div className="mt-5 flex flex-wrap gap-2">
+            <button onClick={() => setOpen(true)} className="btn btn-ghost"><T>{"Write a review"}</T></button>
+            <a href={google.review} target="_blank" rel="noopener noreferrer" className="btn btn-ghost"><T>{"Review us on Google"}</T></a>
+          </div>
         </>
       )}
       {open && <ReviewForm onClose={() => setOpen(false)} topic={topic} topicName={topicName} />}

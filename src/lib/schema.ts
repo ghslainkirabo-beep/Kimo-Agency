@@ -1,6 +1,6 @@
 // Structured data (schema.org JSON-LD) — what Google, Bing and AI search read to understand KIMO.
 // Only real facts from site.ts / tours.ts; nothing invented (no ratings, no fake prices).
-import { company, faqs, SITE_URL, socials } from "@/content/site";
+import { company, faqs, google, SITE_URL, socials } from "@/content/site";
 import type { Tour } from "@/content/tours";
 import { localePath, type Locale } from "@/i18n/config";
 import { tr } from "@/i18n/books";
@@ -23,9 +23,11 @@ export function organization(lang: Locale) {
         ...(company.phone && { telephone: company.phone.replace(/\s/g, "") }),
         email: company.emails[0],
         address: { "@type": "PostalAddress", streetAddress: "Prince House, 2nd floor", addressLocality: "Kigali", addressRegion: "Remera, Gasabo", addressCountry: "RW" },
+        hasMap: google.maps,
+        openingHoursSpecification: [{ "@type": "OpeningHoursSpecification", dayOfWeek: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"], opens: "09:00", closes: "18:00" }],
         areaServed: [{ "@type": "Country", name: "Rwanda" }, "Worldwide"],
         knowsLanguage: ["en", "fr", "rw"],
-        sameAs: socials.map((s) => s.href).filter(Boolean),
+        sameAs: [...socials.map((s) => s.href).filter(Boolean), google.maps],
         ...(company.whatsapp && {
           contactPoint: { "@type": "ContactPoint", contactType: "customer service", telephone: `+${company.whatsapp}`, availableLanguage: ["English", "French", "Kinyarwanda"] },
         }),
