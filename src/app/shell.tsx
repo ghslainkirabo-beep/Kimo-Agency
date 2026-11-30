@@ -53,6 +53,7 @@ export function Shell({ lang, children }: { lang: Locale; children: ReactNode })
         <script dangerouslySetInnerHTML={{ __html: boot }} />
       </head>
       <body className="min-h-dvh">
+        <div aria-hidden className="ambient"><i /><i /><i /><i /></div>
         <script type="application/ld+json" dangerouslySetInnerHTML={ldJson(organization(lang))} />
         <LangProvider lang={lang} book={books[lang]}>
         <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[60] focus:rounded-full focus:bg-ink focus:px-4 focus:py-2 focus:text-bg"><T>Skip to content</T></a>
