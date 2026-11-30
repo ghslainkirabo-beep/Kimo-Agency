@@ -1,6 +1,6 @@
 // Photos: free to use under the Unsplash License (https://unsplash.com/license), credited to each photographer.
 // Real KIMO photos (office, team, clients with permission) replace these as they come in.
-export type PhotoName = "gorilla-rwanda" | "gorillas-volcanoes" | "gorilla-leaves" | "akagera" | "nyungwe" | "lake-kivu" | "kigali" | "rwanda-hills" | "bwindi" | "masai-mara" | "mara-lions" | "mara-balloon" | "serengeti" | "toronto" | "frankfurt" | "paris" | "study-grads" | "work-engineer" | "visa-passport" | "plane-wing" | "hotel-room" | "study-library" | "online-woman" | "safari-elephant" | "airport" | "advisor" | "graduate" | "books" | "handshake" | "handshake-office" | "auditorium" | "apartment" | "traveler" | "kigali-street" | "campus" | "classroom" | "passport-stamps" | "construction" | "office-team" | "passport-africa" | "jet-sky" | "paris-sunset";
+export type PhotoName = "gorilla-rwanda" | "gorillas-volcanoes" | "gorilla-leaves" | "akagera" | "nyungwe" | "lake-kivu" | "kigali" | "rwanda-hills" | "bwindi" | "masai-mara" | "mara-lions" | "mara-balloon" | "serengeti" | "toronto" | "frankfurt" | "paris" | "study-grads" | "work-engineer" | "visa-passport" | "plane-wing" | "hotel-room" | "study-library" | "online-woman" | "safari-elephant" | "airport" | "advisor" | "graduate" | "books" | "handshake" | "handshake-office" | "auditorium" | "apartment" | "traveler" | "kigali-street" | "campus" | "classroom" | "passport-stamps" | "construction" | "office-team" | "passport-africa" | "jet-sky" | "paris-sunset" | "paris-aerial-sunset";
 
 export const photos: Record<PhotoName, { alt: string; by: string; page: string }> = {
   "gorilla-rwanda": { alt: "Mountain gorilla, Rwanda", by: "Magdalena Kula Manchee", page: "https://unsplash.com/photos/WWVFejmLOFg" },
@@ -44,5 +44,6 @@ export const photos: Record<PhotoName, { alt: string; by: string; page: string }
   "passport-africa": { alt: "South African passport on a table", by: "Mpho Mojapelo", page: "https://unsplash.com/photos/BAIrTR0ZkUM" },
   "jet-sky": { alt: "Jet flying high across a clear blue sky", by: "Michael Fousert", page: "https://unsplash.com/photos/O4g-aTUAm7M" },
   "paris-sunset": { alt: "Paris rooftops and the Eiffel Tower at golden sunset", by: "Fabien Maurin", page: "https://unsplash.com/photos/JX9RmHiNW8E" },
+  "paris-aerial-sunset": { alt: "Illustration: Paris from above at sunset, the Eiffel Tower and the Seine with its bridges (AI-generated)", by: "AI-generated for KIMO (Canva)", page: "https://www.canva.com/M/MAHca1dEBQg" },
   "paris": { alt: "Eiffel Tower and the Seine, Paris, France", by: "Andreas Weilguny", page: "https://unsplash.com/photos/Ops4j3mO0P8" },
 };
