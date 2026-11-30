@@ -4,8 +4,8 @@
   "description": "Study, work, visit and travel — from Rwanda to the world.",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#F5F5F7",
-  "theme_color": "#2D6A4F",
+  "background_color": "#F8F6EE",
+  "theme_color": "#2E3A2F",
   "icons": [
     {
       "src": "/icon.svg",

@@ -55,7 +55,7 @@ export const tours: Tour[] = [
     includes: ["Gorilla trekking permit", ...commonIncludes.filter((x) => !x.startsWith("Accommodation"))],
     excludes: commonExcludes,
     bestTime: "All year. June–September and December–February are drier, so trails are easier.",
-    art: ["#4E8A6B", "#2D6A4F"],
+    art: ["#6B7F5B", "#2E3A2F"],
   },
   {
     slug: "gorillas-golden-monkeys-3-days",
@@ -78,7 +78,7 @@ export const tours: Tour[] = [
     includes: ["Gorilla and golden monkey permits", ...commonIncludes],
     excludes: commonExcludes,
     bestTime: "All year; drier months June–September and December–February.",
-    art: ["#E8DFC9", "#4E8A6B"],
+    art: ["#D9C9B2", "#6B7F5B"],
   },
   {
     slug: "akagera-big-five-2-days",
@@ -100,7 +100,7 @@ export const tours: Tour[] = [
     includes: ["Park entrance and boat trip", ...commonIncludes],
     excludes: commonExcludes,
     bestTime: "June–September is best for game viewing.",
-    art: ["#007AFF", "#2D6A4F"],
+    art: ["#C96F4F", "#2E3A2F"],
   },
   {
     slug: "nyungwe-chimps-canopy-3-days",
@@ -123,7 +123,7 @@ export const tours: Tour[] = [
     includes: ["Chimpanzee tracking and canopy walk permits", ...commonIncludes],
     excludes: commonExcludes,
     bestTime: "All year; drier June–September makes tracking easier.",
-    art: ["#24583F", "#13281E"],
+    art: ["#4F6142", "#1E241F"],
   },
   {
     slug: "lake-kivu-escape-3-days",
@@ -146,7 +146,7 @@ export const tours: Tour[] = [
     includes: ["Boat trip and coffee visit", ...commonIncludes],
     excludes: commonExcludes,
     bestTime: "All year.",
-    art: ["#E8DFC9", "#24583F"],
+    art: ["#D9C9B2", "#4F6142"],
   },
   {
     slug: "kigali-city-day",
@@ -167,7 +167,7 @@ export const tours: Tour[] = [
     includes: ["Private vehicle and guide", "Entrance fees named in the plan", "Lunch"],
     excludes: ["Personal shopping", "Tips"],
     bestTime: "All year.",
-    art: ["#007AFF", "#E8DFC9"],
+    art: ["#C96F4F", "#D9C9B2"],
   },
   {
     slug: "rwanda-classic-7-days",
@@ -194,7 +194,7 @@ export const tours: Tour[] = [
     includes: ["Gorilla, chimpanzee and canopy permits", ...commonIncludes],
     excludes: commonExcludes,
     bestTime: "June–September and December–February.",
-    art: ["#2D6A4F", "#007AFF"],
+    art: ["#2E3A2F", "#C96F4F"],
   },
   {
     slug: "rwanda-uganda-gorillas-8-days",
@@ -222,7 +222,7 @@ export const tours: Tour[] = [
     includes: ["Gorilla permits in both countries", "Park entries and boat trip", ...commonIncludes],
     excludes: [...commonExcludes, "Uganda visa (East African Tourist Visa possible)"],
     bestTime: "June–September and December–February.",
-    art: ["#4E8A6B", "#007AFF"],
+    art: ["#6B7F5B", "#C96F4F"],
   },
   {
     slug: "bwindi-gorillas-from-kigali-3-days",
@@ -245,7 +245,7 @@ export const tours: Tour[] = [
     includes: ["Uganda gorilla permit", ...commonIncludes],
     excludes: [...commonExcludes, "Uganda visa (or the East African Tourist Visa for Rwanda, Uganda and Kenya)"],
     bestTime: "June–September and December–February.",
-    art: ["#24583F", "#2D6A4F"],
+    art: ["#4F6142", "#2E3A2F"],
   },
   {
     slug: "masai-mara-safari-4-days",
@@ -269,7 +269,7 @@ export const tours: Tour[] = [
     includes: ["Masai Mara park fees", ...commonIncludes],
     excludes: [...commonExcludes, "Kenya eTA", "Flights Kigali ↔ Nairobi (we can book them)"],
     bestTime: "July–October for the Migration; good wildlife all year.",
-    art: ["#E8DFC9", "#007AFF"],
+    art: ["#D9C9B2", "#C96F4F"],
   },
   {
     slug: "serengeti-ngorongoro-5-days",
@@ -294,7 +294,7 @@ export const tours: Tour[] = [
     includes: ["Park and crater fees", ...commonIncludes],
     excludes: [...commonExcludes, "Tanzania visa", "Flights Kigali ↔ Kilimanjaro (we can book them)"],
     bestTime: "June–October; calving season in the southern Serengeti January–March.",
-    art: ["#007AFF", "#4E8A6B"],
+    art: ["#C96F4F", "#6B7F5B"],
   },
   {
     slug: "east-africa-grand-12-days",
@@ -322,7 +322,7 @@ export const tours: Tour[] = [
     includes: ["Gorilla and chimpanzee permits", "Park fees in all three countries", ...commonIncludes],
     excludes: [...commonExcludes, "Entebbe–Nairobi flight (we can book it)", "East African Tourist Visa"],
     bestTime: "June–October (Migration in the Mara from July).",
-    art: ["#2D6A4F", "#E8DFC9"],
+    art: ["#2E3A2F", "#D9C9B2"],
   },
 ];
 
