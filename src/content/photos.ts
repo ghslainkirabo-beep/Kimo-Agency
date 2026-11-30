@@ -1,6 +1,6 @@
 // Photos: free to use under the Unsplash License (https://unsplash.com/license), credited to each photographer.
 // Real KIMO photos (office, team, clients with permission) replace these as they come in.
-export type PhotoName = "gorilla-rwanda" | "gorillas-volcanoes" | "gorilla-leaves" | "akagera" | "nyungwe" | "lake-kivu" | "kigali" | "rwanda-hills" | "bwindi" | "masai-mara" | "mara-lions" | "mara-balloon" | "serengeti" | "toronto" | "frankfurt" | "paris" | "study-grads" | "work-engineer" | "visa-passport" | "plane-wing" | "hotel-room" | "study-library" | "online-woman" | "safari-elephant" | "airport" | "advisor" | "graduate" | "books" | "handshake" | "handshake-office" | "auditorium" | "apartment" | "traveler";
+export type PhotoName = "gorilla-rwanda" | "gorillas-volcanoes" | "gorilla-leaves" | "akagera" | "nyungwe" | "lake-kivu" | "kigali" | "rwanda-hills" | "bwindi" | "masai-mara" | "mara-lions" | "mara-balloon" | "serengeti" | "toronto" | "frankfurt" | "paris" | "study-grads" | "work-engineer" | "visa-passport" | "plane-wing" | "hotel-room" | "study-library" | "online-woman" | "safari-elephant" | "airport" | "advisor" | "graduate" | "books" | "handshake" | "handshake-office" | "auditorium" | "apartment" | "traveler" | "kigali-street" | "campus" | "classroom" | "passport-stamps" | "construction" | "office-team" | "passport-africa";
 
 export const photos: Record<PhotoName, { alt: string; by: string; page: string }> = {
   "gorilla-rwanda": { alt: "Mountain gorilla, Rwanda", by: "Magdalena Kula Manchee", page: "https://unsplash.com/photos/WWVFejmLOFg" },
@@ -35,5 +35,12 @@ export const photos: Record<PhotoName, { alt: string; by: string; page: string }
   "auditorium": { alt: "Audience seated in an auditorium", by: "Mikael Kristenson", page: "https://unsplash.com/photos/3aVlWP-7bg8" },
   "apartment": { alt: "Bright apartment living room with a large window", by: "Danilo Rios", page: "https://unsplash.com/photos/AgK_XAqSbfk" },
   "traveler": { alt: "Traveller with a suitcase on a train platform", by: "Chelms Varthoumlien", page: "https://unsplash.com/photos/w66RJBGihks" },
+  "kigali-street": { alt: "Street in Kigali seen from a bus window, Rwanda", by: "Xavier Praillet", page: "https://unsplash.com/photos/XXsCAB7s2Bw" },
+  "campus": { alt: "Students walking past a campus building under a tree", by: "Zoshua Colah", page: "https://unsplash.com/photos/kaZHJj-DhC4" },
+  "classroom": { alt: "Students in a classroom at the blackboard, Ethiopia", by: "Betsy Arce", page: "https://unsplash.com/photos/Go8pYLUhGg0" },
+  "passport-stamps": { alt: "Open passport with visa and entry stamps", by: "Kit / Henry Thong", page: "https://unsplash.com/photos/htQznS-Rx7w" },
+  "construction": { alt: "Construction workers in hard hats and safety vests at a site", by: "Lovi Stinio", page: "https://unsplash.com/photos/EUzTb0-kpsw" },
+  "office-team": { alt: "Two colleagues working on a laptop in an office", by: "Vitaly Gariev", page: "https://unsplash.com/photos/_SnMtRaNdI4" },
+  "passport-africa": { alt: "South African passport on a table", by: "Mpho Mojapelo", page: "https://unsplash.com/photos/BAIrTR0ZkUM" },
   "paris": { alt: "Eiffel Tower and the Seine, Paris, France", by: "Andreas Weilguny", page: "https://unsplash.com/photos/Ops4j3mO0P8" },
 };

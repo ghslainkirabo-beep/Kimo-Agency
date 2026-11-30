@@ -93,7 +93,7 @@ export const rwandaTrips = [
   { photo: "akagera" as const, name: "Big Five safari", place: "Akagera National Park", days: "1–2 days", note: "Savannah game drives in the east of Rwanda." },
   { photo: "nyungwe" as const, name: "Canopy walk & chimps", place: "Nyungwe National Park", days: "2–3 days", note: "Rainforest walkway high above the trees." },
   { photo: "lake-kivu" as const, name: "Lake Kivu escape", place: "Rubavu · Karongi", days: "2–4 days", note: "Beaches, boat trips and coffee islands." },
-  { photo: "kigali" as const, name: "Kigali city day", place: "Kigali", days: "1 day", note: "Memorial, markets, art and the car-free zone." },
+  { photo: "kigali-street" as const, name: "Kigali city day", place: "Kigali", days: "1 day", note: "Memorial, markets, art and the car-free zone." },
 ];
 
 export const faqs = [

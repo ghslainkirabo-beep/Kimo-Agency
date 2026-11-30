@@ -104,12 +104,12 @@ export function Faq({ items = allFaqs }: { items?: { q: string; a: string }[] })
   );
 }
 
-export function CtaBand({ title = "Ready when you are.", text = "Tell us where you want to go. An advisor replies with a clear plan and a written price." }: { title?: string; text?: string }) {
+export function CtaBand({ title = "Ready when you are.", text = "Tell us where you want to go. An advisor replies with a clear plan and a written price.", photo = "rwanda-hills" }: { title?: string; text?: string; photo?: PhotoName }) {
   return (
     <section className="cv mx-auto max-w-6xl px-5 pt-24">
       <div className="reveal relative overflow-hidden rounded-[36px] bg-night imigongo px-6 py-14 text-white dark:border dark:border-line sm:px-14">
         {/* eslint-disable-next-line @next/next/no-img-element -- static WebP, decorative */}
-        <img aria-hidden src="/photos/rwanda-hills-800.webp" srcSet="/photos/rwanda-hills-800.webp 800w, /photos/rwanda-hills-1600.webp 1600w" sizes="(min-width: 1152px) 1100px, 100vw" alt="" loading="lazy" decoding="async" className="cta-photo absolute inset-0 size-full object-cover" />
+        <img aria-hidden src={`/photos/${photo}-800.webp`} srcSet={`/photos/${photo}-800.webp 800w, /photos/${photo}-1600.webp 1600w`} sizes="(min-width: 1152px) 1100px, 100vw" alt="" loading="lazy" decoding="async" className="cta-photo absolute inset-0 size-full object-cover" />
         <div aria-hidden className="absolute -right-24 -top-24 size-80 rounded-full bg-[var(--gold)] opacity-25 blur-3xl" />
         <div aria-hidden className="absolute -bottom-32 left-10 size-80 rounded-full bg-[var(--teal)] opacity-25 blur-3xl" />
         <div className="relative max-w-2xl">

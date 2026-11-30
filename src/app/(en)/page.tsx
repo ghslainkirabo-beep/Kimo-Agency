@@ -88,8 +88,8 @@ export function HomeView({ lang }: { lang: Locale }) {
           <div className="md:col-span-2"><Feature icon="plane" title="Flights" text="Best-fare tickets, one-way, return or multi-city, for one or a whole group." href="/travel#flights" /></div>
           <div className="md:col-span-2"><Feature icon="hotel" title="Hotels & stays" text="Hotels, apartments and student housing near where you need to be." href="/travel#stays" /></div>
           <div className="md:col-span-2"><Feature icon="leaf" title="Rwanda safaris" text="Gorillas, Akagera, Nyungwe and Lake Kivu — for visitors and returning families." href="/travel#rwanda" /></div>
-          <div className="md:col-span-3"><Feature icon="map" photo="kigali" title="Study & work in Rwanda" text="Coming to Rwanda? Universities, internships and jobs here, with the right permit." href="/study#rwanda" /></div>
-          <div className="md:col-span-3"><Feature icon="home" title="Live abroad" text="Moving for good: residency path, housing, school for children and settling in." href="/plan?for=live" /></div>
+          <div className="md:col-span-3"><Feature icon="map" photo="campus" title="Study & work in Rwanda" text="Coming to Rwanda? Universities, internships and jobs here, with the right permit." href="/study#rwanda" /></div>
+          <div className="md:col-span-3"><Feature icon="home" photo="apartment" title="Live abroad" text="Moving for good: residency path, housing, school for children and settling in." href="/plan?for=live" /></div>
         </div>
       </Section>
 
@@ -99,7 +99,7 @@ export function HomeView({ lang }: { lang: Locale }) {
       </Section>
 
       {/* How it works */}
-      <Section photo="airport" eyebrow="How it works" title="Five steps. You see every one." intro="Like tracking a parcel — you always know what is done, what is next and who is on it.">
+      <Section photo="traveler" eyebrow="How it works" title="Five steps. You see every one." intro="Like tracking a parcel — you always know what is done, what is next and who is on it.">
         <JourneyLine />
       </Section>
 
@@ -141,7 +141,7 @@ export function HomeView({ lang }: { lang: Locale }) {
         </div>
       </Section>
 
-      <Section photo="rwanda-hills" eyebrow="Reviews" title="From the people we helped." intro="Every review comes from a real client and is checked by our team before it appears.">
+      <Section photo="graduate" eyebrow="Reviews" title="From the people we helped." intro="Every review comes from a real client and is checked by our team before it appears.">
         <Reviews />
       </Section>
 

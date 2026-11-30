@@ -23,8 +23,8 @@ export default function Study() {
           <Feature icon="doc" title="Applications & admission" text="Forms, personal statement review, recommendation letters and deadlines kept for you." />
           <Feature icon="spark" title="Scholarship search" text="Scholarships and bursaries you actually qualify for, and how to apply in time." />
           <Feature icon="visa" title="Student visa file" text="The embassy checklist for your country, proof of funds guidance and the appointment." />
-          <Feature icon="hotel" title="Housing & arrival" text="Student housing options, airport pickup and your first-week checklist." />
-          <Feature icon="doc" title="Exam preparation & booking" text="IELTS, TOEFL, DELF, Duolingo English Test, SAT: which one your school accepts, booking the date and practice materials." />
+          <Feature icon="hotel" photo="apartment" title="Housing & arrival" text="Student housing options, airport pickup and your first-week checklist." />
+          <Feature icon="doc" photo="classroom" title="Exam preparation & booking" text="IELTS, TOEFL, DELF, Duolingo English Test, SAT: which one your school accepts, booking the date and practice materials." />
           <Feature icon="users" title="Parents in the loop" text="Families can follow the progress and payments with the student's permission." />
         </div>
       </Section>
@@ -49,8 +49,8 @@ export default function Study() {
 
       <Section id="rwanda" eyebrow="Study in Rwanda" title="Coming to Rwanda to study?" intro="For students from abroad and Rwandans choosing a local university: program choice, admission and — for foreigners — the student permit and a place to live in Kigali.">
         <div className="grid gap-4 sm:grid-cols-3">
-          <Feature icon="study" title="Choose a university" text="Public and private universities in Rwanda, compared on program, language and fees." />
-          <Feature icon="visa" title="Student permit" text="For international students: the documents and steps for a Rwandan study permit." />
+          <Feature icon="study" photo="campus" title="Choose a university" text="Public and private universities in Rwanda, compared on program, language and fees." />
+          <Feature icon="visa" photo="passport-stamps" title="Student permit" text="For international students: the documents and steps for a Rwandan study permit." />
           <Feature icon="home" photo="kigali" title="Settle in Kigali" text="Housing near campus, SIM card, bank account and getting around." />
         </div>
       </Section>
