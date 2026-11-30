@@ -11,7 +11,7 @@ export const metadata: Metadata = {
 export default function Study() {
   return (
     <>
-      <PageHero icon="study" eyebrow="Study" title="Your degree abroad, without the guesswork."
+      <PageHero photo="study-grads" icon="study" eyebrow="Study" title="Your degree abroad, without the guesswork."
         intro="We help you choose a course you can afford, apply to schools that accept your diploma, find scholarships you qualify for, and build a student-visa file that is complete.">
         <Link href="/plan?for=study" className="btn btn-primary"><T>{"Start my study plan"}</T> <Icon name="arrow" size={18} /></Link>
         <Link href="#documents" className="btn btn-ghost"><T>{"What documents do I need?"}</T></Link>

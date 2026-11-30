@@ -1,3 +1,5 @@
+import { Photo } from "./Photo";
+import type { PhotoName } from "@/content/photos";
 import { Link, T } from "@/i18n/client";
 import type { ReactNode } from "react";
 import { faqs as allFaqs } from "@/content/site";
@@ -21,9 +23,16 @@ export function Section({ id, eyebrow, title, intro, children, className = "" }:
   );
 }
 
-export function PageHero({ eyebrow, title, intro, icon, clay, children }: { eyebrow: string; title: ReactNode; intro: ReactNode; icon: string; clay?: ClayKind; children?: ReactNode }) {
+export function PageHero({ eyebrow, title, intro, icon, clay, photo, children }: { eyebrow: string; title: ReactNode; intro: ReactNode; icon: string; clay?: ClayKind; photo?: PhotoName; children?: ReactNode }) {
   return (
     <div className="sky pb-6 pt-24 sm:pt-32">
+      {photo && (
+        <div aria-hidden className="hero-photo">
+          {/* eslint-disable-next-line @next/next/no-img-element -- static WebP, decorative background */}
+          <img src={`/photos/${photo}-800.webp`} srcSet={`/photos/${photo}-800.webp 800w, /photos/${photo}-1600.webp 1600w`} sizes="100vw" alt="" width={1600} height={1067} decoding="async" fetchPriority="low" />
+        </div>
+      )}
+      {photo && <Photo name={photo} credit creditOnly creditAt="top-[84px] right-3 sm:top-[100px] lg:top-auto lg:bottom-3 lg:right-6 !bg-black/25 !text-[10px]" />}
       <div className="mx-auto grid max-w-6xl items-center px-5 lg:grid-cols-[1.15fr_.85fr] lg:gap-6">
         <Clay3D kind={clay ?? clayFor[icon] ?? "plan"} className="bare -mx-5 h-56 sm:h-72 lg:order-2 lg:mx-0 lg:h-[420px]" />
         <div>

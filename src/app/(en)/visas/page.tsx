@@ -22,7 +22,7 @@ const flow = ["Personal checklist for your visa and country", "Forms filled and 
 export default function Visas() {
   return (
     <>
-      <PageHero icon="visa" eyebrow="Visas" title="The right visa, a complete file." intro="Most refusals come from missing papers, weak proof or the wrong visa type. We get those right with you — then the embassy decides.">
+      <PageHero photo="visa-passport" icon="visa" eyebrow="Visas" title="The right visa, a complete file." intro="Most refusals come from missing papers, weak proof or the wrong visa type. We get those right with you — then the embassy decides.">
         <Link href="#finder" className="btn btn-primary"><T>{"Find my visa"}</T> <Icon name="arrow" size={18} /></Link>
         <Link href="/plan?for=visit" className="btn btn-ghost"><T>{"Start my visa"}</T></Link>
       </PageHero>

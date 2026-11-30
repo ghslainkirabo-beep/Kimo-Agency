@@ -1,6 +1,6 @@
 // Photos: free to use under the Unsplash License (https://unsplash.com/license), credited to each photographer.
 // Real KIMO photos (office, team, clients with permission) replace these as they come in.
-export type PhotoName = "gorilla-rwanda" | "gorillas-volcanoes" | "gorilla-leaves" | "akagera" | "nyungwe" | "lake-kivu" | "kigali" | "rwanda-hills" | "bwindi" | "masai-mara" | "mara-lions" | "mara-balloon" | "serengeti" | "toronto" | "frankfurt" | "paris";
+export type PhotoName = "gorilla-rwanda" | "gorillas-volcanoes" | "gorilla-leaves" | "akagera" | "nyungwe" | "lake-kivu" | "kigali" | "rwanda-hills" | "bwindi" | "masai-mara" | "mara-lions" | "mara-balloon" | "serengeti" | "toronto" | "frankfurt" | "paris" | "study-grads" | "work-engineer" | "visa-passport" | "plane-wing";
 
 export const photos: Record<PhotoName, { alt: string; by: string; page: string }> = {
   "gorilla-rwanda": { alt: "Mountain gorilla, Rwanda", by: "Magdalena Kula Manchee", page: "https://unsplash.com/photos/WWVFejmLOFg" },
@@ -18,5 +18,9 @@ export const photos: Record<PhotoName, { alt: string; by: string; page: string }
   "serengeti": { alt: "Wildebeest crossing the Mara River, Serengeti, Tanzania", by: "Jorge Tung", page: "https://unsplash.com/photos/1pZJqQlgpsY" },
   "toronto": { alt: "Toronto skyline and CN Tower, Canada", by: "Berkay Gumustekin", page: "https://unsplash.com/photos/hRg1KL4-AUE" },
   "frankfurt": { alt: "Frankfurt skyline on the Main, Germany", by: "Haonan Wei", page: "https://unsplash.com/photos/XTUbGv_2FdA" },
+  "study-grads": { alt: "Graduates in caps and gowns, Lagos Business School, Nigeria", by: "Blessfield John", page: "https://unsplash.com/photos/sgQM3gsGD9s" },
+  "work-engineer": { alt: "Engineer in a hard hat and safety vest at work", by: "ThisisEngineering", page: "https://unsplash.com/photos/88UsINHRCdM" },
+  "visa-passport": { alt: "Passport on a road map, ready for a trip", by: "Amy Vann", page: "https://unsplash.com/photos/4TpfD3xrYKw" },
+  "plane-wing": { alt: "Airplane wing seen from the window above the sea", by: "Max van den Oetelaar", page: "https://unsplash.com/photos/DgEC-o3TC3I" },
   "paris": { alt: "Eiffel Tower and the Seine, Paris, France", by: "Andreas Weilguny", page: "https://unsplash.com/photos/Ops4j3mO0P8" },
 };

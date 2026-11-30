@@ -12,7 +12,7 @@ export const metadata: Metadata = {
 export default function Work() {
   return (
     <>
-      <PageHero icon="work" eyebrow="Work" title="A real job abroad. Checked before you go."
+      <PageHero photo="work-engineer" icon="work" eyebrow="Work" title="A real job abroad. Checked before you go."
         intro="We help with work permits and only share offers we have confirmed with the employer. You read and understand the contract before you travel — and you never pay to reserve a job.">
         <Link href="/plan?for=work" className="btn btn-primary"><T>{"Start my work plan"}</T> <Icon name="arrow" size={18} /></Link>
         <Link href="/safety" className="btn btn-ghost"><Icon name="shield" size={18} /> <T>{"Is my offer real?"}</T></Link>

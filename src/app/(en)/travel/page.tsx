@@ -12,7 +12,7 @@ export const metadata: Metadata = {
 export default function Travel() {
   return (
     <>
-      <PageHero icon="plane" eyebrow="Travel" title="Flights, stays and Rwanda — arranged." intro="Tell us the trip. We compare airlines and hotels and send you real options with the full price. Pay once you are happy.">
+      <PageHero photo="plane-wing" icon="plane" eyebrow="Travel" title="Flights, stays and Rwanda — arranged." intro="Tell us the trip. We compare airlines and hotels and send you real options with the full price. Pay once you are happy.">
         <Link href="#flights" className="btn btn-primary"><T>{"Request fares"}</T> <Icon name="arrow" size={18} /></Link>
         <Link href="#rwanda" className="btn btn-ghost"><T>{"Explore Rwanda"}</T></Link>
       </PageHero>

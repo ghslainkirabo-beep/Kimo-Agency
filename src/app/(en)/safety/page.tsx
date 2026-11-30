@@ -11,7 +11,7 @@ export const metadata: Metadata = {
 export default function Safety() {
   return (
     <>
-      <PageHero icon="shield" eyebrow="Scam shield" title="Check an offer before you pay a franc."
+      <PageHero photo="rwanda-hills" icon="shield" eyebrow="Scam shield" title="Check an offer before you pay a franc."
         intro="Answer eight questions about the offer you received. Your answers stay on your phone — nothing is sent." />
       <section className="mx-auto max-w-4xl px-5 pt-6"><div className="card min-h-[7.5rem] p-6 sm:p-8"><StrikeSwap /></div></section>
       <section className="mx-auto max-w-4xl px-5 pt-10"><ScamCheck /></section>

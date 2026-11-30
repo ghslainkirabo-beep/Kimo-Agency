@@ -9,7 +9,7 @@ export const metadata: Metadata = {
 export default function Tours() {
   return (
     <>
-      <PageHero icon="leaf" eyebrow="Tours & safaris" title="Rwanda and beyond, planned day by day."
+      <PageHero photo="akagera" icon="leaf" eyebrow="Tours & safaris" title="Rwanda and beyond, planned day by day."
         intro="Choose a trip, pick your comfort level, and get a written price per person. Save the ones you like, or compare up to three side by side." />
       <Section eyebrow="All trips" title="Find your trip.">
         <TourCatalog />

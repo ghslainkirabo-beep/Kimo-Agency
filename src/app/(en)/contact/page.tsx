@@ -24,7 +24,7 @@ export default function Contact() {
   ].filter(Boolean) as { icon: string; label: string; value: React.ReactNode }[];
   return (
     <>
-      <PageHero icon="chat" eyebrow="Contact" title="Come in, call, or write." intro="A real person answers. Bring your passport and diplomas when you visit — we'll tell you what else to bring." />
+      <PageHero photo="kigali" icon="chat" eyebrow="Contact" title="Come in, call, or write." intro="A real person answers. Bring your passport and diplomas when you visit — we'll tell you what else to bring." />
       <section className="mx-auto grid max-w-6xl gap-6 px-5 pt-10 lg:grid-cols-[1fr_1.3fr]">
         <div className="space-y-6 self-start">
         <ul className="card divide-y divide-line">
