@@ -12,10 +12,15 @@ export function LogoMark({ size = 34 }: { size?: number }) {
 
 import { Wordmark } from "./Wordmark";
 
-export function Logo() {
+export function Logo({ badge = false }: { badge?: boolean }) {
   return (
     <span className="flex items-center gap-2.5">
-      <LogoMark />
+      {badge ? (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img src="/brand-icon-96.webp" srcSet="/brand-icon-96.webp 1x, /brand-icon-192.webp 2x" width={36} height={36} alt="" className="block shrink-0 drop-shadow-[0_3px_8px_rgba(5,22,54,.22)]" decoding="async" />
+      ) : (
+        <LogoMark />
+      )}
       <span className="leading-none">
         <span className="block text-[17px] font-bold tracking-[-0.02em]">KIMO</span>
         <Wordmark className="text-[9.5px] font-semibold tracking-[0.24em] text-ink-2" />

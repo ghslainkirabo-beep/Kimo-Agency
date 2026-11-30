@@ -2,7 +2,7 @@
 import { Link, T, useLocaleRouter, useT } from "@/i18n/client";
 import { usePathname } from "next/navigation";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
-import { BadgeLogo } from "./Logo";
+import { Logo } from "./Logo";
 import { ThemeToggle } from "./ThemeToggle";
 import { LangSwitch } from "./LangSwitch";
 import { Icon } from "./Icon";
@@ -179,7 +179,7 @@ export function Nav() {
         <nav ref={navRef} aria-label={tx("Main")} className="glass spec relative mx-auto flex h-16 max-w-6xl items-center justify-between gap-2 rounded-full pl-4 pr-2">
           {wave && <span aria-hidden className="pointer-events-none absolute inset-0 overflow-hidden rounded-full"><span key={wave.n} className="nav-ripple" style={{ left: wave.x }} /></span>}
           <span aria-hidden className="read-progress pointer-events-none absolute inset-x-8 bottom-[3px] h-[2px] rounded-full bg-[var(--gold)]" />
-          <Link href="/" onClick={slide("/", order)} className="shrink-0"><BadgeLogo size={48} /><span className="sr-only"> <T>{"— home"}</T></span></Link>
+          <Link href="/" onClick={slide("/", order)} className="shrink-0"><Logo badge /><span className="sr-only"> <T>{"— home"}</T></span></Link>
           <div ref={listRef} className="relative hidden items-center lg:flex">
             {drop && (
               <span aria-hidden className="absolute top-1/2 h-10 -translate-y-1/2 rounded-full bg-[color-mix(in_oklch,var(--ink)_8%,transparent)] shadow-[inset_0_1px_0_var(--glass-rim)] transition-all duration-500 ease-[cubic-bezier(.3,1.4,.5,1)]"

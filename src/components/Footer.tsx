@@ -1,6 +1,6 @@
 import { Link, T } from "@/i18n/client";
 import { company } from "@/content/site";
-import { BadgeLogo } from "./Logo";
+import { Logo } from "./Logo";
 import { Icon } from "./Icon";
 import { Socials } from "./Socials";
 import { ThemeToggle } from "./ThemeToggle";
@@ -21,7 +21,7 @@ export function Footer() {
       <div className="mx-auto max-w-6xl px-5">
         <div className="grid gap-12 lg:grid-cols-[1.2fr_2fr]">
           <div className="space-y-5">
-            <BadgeLogo size={112} />
+            <Logo badge />
             <p className="max-w-sm text-ink-2"><T>{company.tagline}</T></p>
             <ul className="space-y-2.5 text-[15px]">
               <li className="flex items-center gap-2.5"><Icon name="pin" className="text-teal-ink" />{company.address ?? "Kigali, Rwanda"}</li>
