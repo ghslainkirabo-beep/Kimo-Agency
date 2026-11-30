@@ -904,6 +904,17 @@ const fr: Record<string, string> = {
   "Your flight, planned with you": "Votre vol, préparé avec vous",
   "Sunrise over the hills near Kigali": "Lever du soleil sur les collines près de Kigali",
   "Rwanda and your journey": "Le Rwanda et votre voyage",
+  "Our team": "Notre équipe",
+  "The people behind your plan.": "Les personnes derrière votre projet.",
+  "Real people in Kigali who answer, check and follow your file. Photos and more profiles are on the way.": "De vraies personnes à Kigali qui répondent, vérifient et suivent votre dossier. Photos et autres profils à venir.",
+  "IT Lead": "Responsable informatique",
+  "Builds and runs this website and our systems.": "Conçoit et gère ce site et nos systèmes.",
+  "Founder of Kinya Inc.": "Fondateur de Kinya Inc.",
+  "Call": "Appeler",
+  "Social links coming soon": "Réseaux sociaux bientôt",
+  "Websites built": "Sites réalisés",
+  "Team member": "Membre de l’équipe",
+  "Profile coming soon": "Profil bientôt disponible",
 };
 
 export default fr;

@@ -14,6 +14,7 @@ import { TrustStrip } from "@/components/TrustStrip";
 import { rwandaTrips } from "@/content/site";
 import { Photo } from "@/components/Photo";
 import { HeroPlaylist } from "@/components/HeroPlaylist";
+import { Team } from "@/components/Team";
 
 const heroCards = [
   { href: "/study", icon: "study", title: "Study abroad", text: "Course and school choice, applications, scholarships search, the visa file and your pre-departure checklist." },
@@ -139,6 +140,10 @@ export function HomeView({ lang }: { lang: Locale }) {
             </Link>
           ))}
         </div>
+      </Section>
+
+      <Section id="team" eyebrow="Our team" title="The people behind your plan." intro="Real people in Kigali who answer, check and follow your file. Photos and more profiles are on the way.">
+        <Team />
       </Section>
 
       <Section photo="graduate" eyebrow="Reviews" title="From the people we helped." intro="Every review comes from a real client and is checked by our team before it appears.">

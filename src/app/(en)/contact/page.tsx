@@ -3,7 +3,8 @@ import { languages } from "@/i18n/meta";
 import type { Metadata } from "next";
 import { ContactForm } from "@/components/ContactForm";
 import { Icon } from "@/components/Icon";
-import { PageHero } from "@/components/ui";
+import { PageHero, Section } from "@/components/ui";
+import { Team } from "@/components/Team";
 import { CopyButton } from "@/components/CopyButton";
 import { Socials } from "@/components/Socials";
 import { company, google } from "@/content/site";
@@ -42,6 +43,9 @@ export default function Contact() {
         </div>
         <ContactForm />
       </section>
+      <Section id="team" eyebrow="Our team" title="The people behind your plan." intro="Real people in Kigali who answer, check and follow your file. Photos and more profiles are on the way.">
+        <Team />
+      </Section>
     </>
   );
 }

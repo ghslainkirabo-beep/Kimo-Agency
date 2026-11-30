@@ -130,3 +130,23 @@ export const steps = [
   { n: "04", title: "Track every step", text: "You always know what is done and what is next." },
   { n: "05", title: "Fly, land, settle", text: "Tickets, arrival tips and someone to call when you get there." },
 ];
+
+// Our team. Only facts the person gave us; anything not given yet stays null and shows as a quiet placeholder.
+export type TeamSocial = "instagram" | "facebook" | "tiktok" | "x";
+export const team: {
+  name: string; initials: string; role: string; about: string; extra?: string;
+  phone?: string; whatsapp?: string; emails?: string[]; sites?: string[];
+  socials: Record<TeamSocial, string | null>;
+}[] = [
+  {
+    name: "ISHIMWE KIRABO Gyslain", initials: "IK", role: "IT Lead",
+    about: "Builds and runs this website and our systems.",
+    extra: "Founder of Kinya Inc.",
+    phone: "+250793547662", whatsapp: "250793547662",
+    emails: ["ghslainkirabo@gmail.com", "kesmok33@gmail.com"],
+    sites: ["elitejobsrwanda.com", "kimotravelagency.com", "kinyavibe.net"],
+    socials: { instagram: null, facebook: null, tiktok: null, x: null },
+  },
+];
+/** Seats for colleagues whose profiles are not in yet (shown as polished placeholders, never invented). */
+export const teamSeatsToFill = 3;

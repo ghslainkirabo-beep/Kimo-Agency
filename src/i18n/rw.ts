@@ -914,6 +914,17 @@ const rw: Record<string, string> = {
   "Your flight, planned with you": "Urugendo rwawe rw'indege, turutegura hamwe",
   "Sunrise over the hills near Kigali": "Izuba rirasa ku misozi hafi ya Kigali",
   "Rwanda and your journey": "U Rwanda n'urugendo rwawe",
+  "Our team": "Itsinda ryacu",
+  "The people behind your plan.": "Abantu bari inyuma y’urugendo rwawe.",
+  "Real people in Kigali who answer, check and follow your file. Photos and more profiles are on the way.": "Abantu nyabo i Kigali basubiza, bagenzura kandi bagakurikirana dosiye yawe. Amafoto n’abandi bagize itsinda baraza vuba.",
+  "IT Lead": "Ushinzwe ikoranabuhanga",
+  "Builds and runs this website and our systems.": "Yubaka kandi agacunga uru rubuga n’ikoranabuhanga ryacu.",
+  "Founder of Kinya Inc.": "Washinze Kinya Inc.",
+  "Call": "Hamagara",
+  "Social links coming soon": "Imbuga nkoranyambaga ziraza vuba",
+  "Websites built": "Imbuga yakoze",
+  "Team member": "Ugize itsinda",
+  "Profile coming soon": "Umwirondoro uraza vuba",
 };
 
 export default rw;
