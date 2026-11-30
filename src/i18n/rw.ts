@@ -932,6 +932,7 @@ const rw: Record<string, string> = {
   "Sales Officer": "Ushinzwe ubucuruzi",
   "Photo coming soon": "Ifoto iraza vuba",
   "Contacts coming soon": "Aho bamubona haraza vuba",
+  "Paris at sunset, your next stop": "Paris izuba rirenga, aho uzajya ubutaha",
 };
 
 export default rw;

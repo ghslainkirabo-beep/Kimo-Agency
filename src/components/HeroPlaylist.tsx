@@ -6,7 +6,7 @@ import type { PhotoName } from "@/content/photos";
 /** Home hero playlist: Rwanda and the journey, one photo after another with a slow cross-fade.
  *  Pauses while the pointer is over it; "reduce motion" keeps the first photo. */
 const slides: { photo: PhotoName; caption: string }[] = [
-  { photo: "kigali", caption: "Kigali, from Nyamirambo hill" },
+  { photo: "paris-sunset", caption: "Paris at sunset, your next stop" },
   { photo: "jet-sky", caption: "Your flight, planned with you" },
   { photo: "rwanda-hills", caption: "Sunrise over the hills near Kigali" },
 ];

@@ -922,6 +922,7 @@ const fr: Record<string, string> = {
   "Sales Officer": "Chargé des ventes",
   "Photo coming soon": "Photo bientôt",
   "Contacts coming soon": "Contacts bientôt",
+  "Paris at sunset, your next stop": "Paris au coucher du soleil, votre prochaine étape",
 };
 
 export default fr;
