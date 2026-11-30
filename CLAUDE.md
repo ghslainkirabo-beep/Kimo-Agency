@@ -16,4 +16,5 @@
 - Photos: `public/photos/*-800.webp` / `*-1600.webp`, all free under the Unsplash License, credited in `src/content/photos.ts` (shown on slider and trip pages). Never use photos from competitors or Google Images. Replace with real KIMO photos (with permission) as they arrive.
 - Money: tour prices are USD estimates (`from` in `tours.ts`: mid-range, 2 sharing, official 2026 permit/park fees), shown as "Est. from" in the visitor's currency (USD/RWF/EUR, rates + date in `src/lib/currency.ts`). The written quote is always the price that counts.
 - Workflow: build on a preview branch, show screenshots, merge to `main` only when the user says "apply".
+- Speed rule (30 Nov 2026, user): reply fast but accurate and complete. After "apply", merge + push and answer at once; do not wait for the deploy or rerun long checks.
 - Rule (30 Nov 2026, user): "I like the whole site." From now on, only update and add. Never remove, redesign or restyle anything that already exists unless the user asks for that specific change.
