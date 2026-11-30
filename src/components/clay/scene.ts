@@ -299,6 +299,14 @@ export function mountClay(host: HTMLElement, kind: ClayKind, onReady?: () => voi
   host.addEventListener("pointerdown", onDown, { passive: true });
   window.addEventListener("pointerup", onUp, { passive: true });
 
+  // Scroll: the scene turns as the page scrolls past it (like a turntable under your thumb), eased so it never jumps.
+  const baseY = b.root.rotation.y;
+  let turn = 0;
+  const scrollAim = () => {
+    const r = host.getBoundingClientRect(), vh = innerHeight || 1;
+    return Math.max(-1, Math.min(1, (vh / 2 - (r.top + r.height / 2)) / vh));
+  };
+
   const pos = new Vector3(), look = new Vector3();
   let clock = still ? 99 : 0, last = performance.now(), raf = 0, running = false, readySent = false;
   const draw = () => {
@@ -311,6 +319,7 @@ export function mountClay(host: HTMLElement, kind: ClayKind, onReady?: () => voi
     cam.position.set(pos.x + shift * e + sway + lean.x * 0.35, pos.y - lean.y * 0.2, pos.z);
     cam.lookAt(look.x + shift * e, look.y, look.z);
     if (b.spin && grab === null && !still) { b.spin.rotation.y += vel + 0.003; vel *= 0.94; }
+    if (!still) { turn += (scrollAim() - turn) * 0.08; b.root.rotation.y = baseY + turn * (kind === "home" ? 0.35 : 0.7); }
     b.tick(clock, 1 / 60);
     renderer.render(scene, cam);
     if (!readySent) { readySent = true; cvs.classList.add("on"); onReady?.(); }

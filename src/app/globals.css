@@ -335,6 +335,26 @@ footer li a:hover, footer li a:focus-visible, main p a:not(.btn):hover { backgro
 .clay-stage:not(.bare) .clay-poster img { object-fit: cover; }
 .clay-stage.is-on .clay-poster { opacity: 0; }
 @keyframes clay-poster-in { from { opacity: 0; scale: .96; translate: 0 12px; } }
+/* Scroll depth for the picture (phones without 3D): it drifts and settles as the page scrolls past, no script needed. */
+@keyframes clay-scroll-depth { from { translate: 0 18px; scale: 1.06; } to { translate: 0 -18px; scale: 1; } }
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    html:not([data-lite="1"]) .clay-poster img { animation: clay-scroll-depth linear both; animation-timeline: view(); }
+  }
+}
+
+/* Speed: sections far below the screen skip styling, layout and painting until the visitor scrolls near them.
+   The clip margin keeps soft card shadows from being cut at a section's edge. Looks identical; first paint is lighter. */
+.cv { content-visibility: auto; contain-intrinsic-size: auto 900px; overflow-clip-margin: 64px; }
+.cv-card { content-visibility: auto; contain-intrinsic-size: auto 480px; }
+@media print { .cv, .cv-card { content-visibility: visible; } }
+
+/* Shimmer placeholder while live content loads (a soft light passes over a sand-tinted block). */
+.skeleton { border-radius: 999px; background: color-mix(in oklch, var(--ink) 8%, transparent);
+  background-image: linear-gradient(100deg, transparent 20%, rgb(255 255 255 / .55) 50%, transparent 80%);
+  background-size: 220% 100%; background-repeat: no-repeat; animation: skeleton-shine 1.4s ease-in-out infinite; }
+[data-theme="dark"] .skeleton { background-color: rgb(255 255 255 / .08); background-image: linear-gradient(100deg, transparent 20%, rgb(255 255 255 / .1) 50%, transparent 80%); }
+@keyframes skeleton-shine { from { background-position: 160% 0; } to { background-position: -60% 0; } }
 
 /* ---------- Text that builds trust ---------- */
 /* Marker highlight sweeps under our promises as they come into view. */

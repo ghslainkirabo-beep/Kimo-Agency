@@ -19,11 +19,23 @@ function Stars({ n, size = 16 }: { n: number; size?: number }) {
 export function Reviews({ topic, topicName }: { topic?: string; topicName?: string } = {}) {
   const [list, setList] = useState<Review[]>([]);
   const [open, setOpen] = useState(false);
-  useEffect(() => { fetch(`/api/reviews${topic ? `?topic=${topic}` : ""}`).then((r) => r.json()).then((j) => { if (j.reviews?.length) setList(j.reviews); }).catch(() => {}); }, [topic]);
+  const [loading, setLoading] = useState(true);
+  useEffect(() => { fetch(`/api/reviews${topic ? `?topic=${topic}` : ""}`).then((r) => r.json()).then((j) => { if (j.reviews?.length) setList(j.reviews); }).catch(() => {}).finally(() => setLoading(false)); }, [topic]);
 
   return (
-    <div>
-      {list.length === 0 ? (
+    <div aria-busy={loading}>
+      {loading ? (
+        <div className="-mx-5 -mb-6 flex gap-4 overflow-hidden px-5 pb-8">
+          <span className="sr-only"><T>{"Loading reviews…"}</T></span>
+          {[0, 1, 2].map((i) => (
+            <div key={i} aria-hidden className="card w-[84%] shrink-0 p-6 sm:w-[360px]">
+              <span className="skeleton block h-4 w-24" />
+              <span className="skeleton mt-4 block h-3.5 w-full" /><span className="skeleton mt-2.5 block h-3.5 w-[92%]" /><span className="skeleton mt-2.5 block h-3.5 w-[70%]" />
+              <span className="skeleton mt-5 block h-3.5 w-32" />
+            </div>
+          ))}
+        </div>
+      ) : list.length === 0 ? (
         <div className="card flex min-h-56 flex-col items-start justify-center gap-4 p-7 sm:min-h-32 sm:flex-row sm:items-center sm:justify-between">
           <div>
             <p className="text-xl font-semibold tracking-tight"><T>{topicName ? "No reviews of this trip yet." : "Our first stories are being written."}</T></p>

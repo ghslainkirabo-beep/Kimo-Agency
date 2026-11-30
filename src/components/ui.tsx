@@ -10,7 +10,7 @@ const clayFor: Record<string, ClayKind> = { study: "study", work: "work", visa: 
 
 export function Section({ id, eyebrow, title, intro, children, className = "" }: { id?: string; eyebrow?: string; title: ReactNode; intro?: ReactNode; children?: ReactNode; className?: string }) {
   return (
-    <section id={id} className={`mx-auto max-w-6xl scroll-mt-28 px-5 pt-24 ${className}`}>
+    <section id={id} className={`cv mx-auto max-w-6xl scroll-mt-28 px-5 pt-24 ${className}`}>
       <div className="reveal max-w-2xl">
         {eyebrow && <p className="eyebrow"><T>{eyebrow}</T></p>}
         <h2 className="mt-3 text-balance text-3xl font-semibold tracking-[-0.03em] sm:text-5xl">{typeof title === "string" ? <Words text={title} /> : title}</h2>
@@ -81,7 +81,7 @@ export function Faq({ items = allFaqs }: { items?: { q: string; a: string }[] })
 
 export function CtaBand({ title = "Ready when you are.", text = "Tell us where you want to go. An advisor replies with a clear plan and a written price." }: { title?: string; text?: string }) {
   return (
-    <section className="mx-auto max-w-6xl px-5 pt-24">
+    <section className="cv mx-auto max-w-6xl px-5 pt-24">
       <div className="reveal relative overflow-hidden rounded-[36px] bg-night imigongo px-6 py-14 text-white dark:border dark:border-line sm:px-14">
         <div aria-hidden className="absolute -right-24 -top-24 size-80 rounded-full bg-[var(--gold)] opacity-25 blur-3xl" />
         <div aria-hidden className="absolute -bottom-32 left-10 size-80 rounded-full bg-[var(--teal)] opacity-25 blur-3xl" />

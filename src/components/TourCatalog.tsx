@@ -40,7 +40,7 @@ export function TourCatalog() {
 
       <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
         {shown.map((t) => (
-          <article key={t.slug} data-tilt className="card group relative flex flex-col overflow-hidden transition duration-300">
+          <article key={t.slug} data-tilt className="cv-card card group relative flex flex-col overflow-hidden transition duration-300">
             <Link href={`/tours/${t.slug}`} className="absolute inset-0 z-0" aria-label={t.name} />
             <div className="relative h-44 overflow-hidden">
               <ViewTransition name={`trip-photo-${t.slug}`} share="morph" default="none">

@@ -897,6 +897,7 @@ const fr: Record<string, string> = {
   "This website uses no advertising or tracking cookies, so there is no cookie banner. A few choices are kept only in your own browser, never sent to us: light or dark mode, language, currency, vibration on/off, your Dream Board, an unfinished journey plan (for 30 days), and — after you send us a form — your name, phone and email so the next form is filled for you. You can remove your details with the “Clear” link on any form, or clear this site's data in your browser settings.": "Ce site n'utilise aucun cookie publicitaire ou de suivi, il n'y a donc pas de bandeau cookies. Quelques choix sont gardés uniquement dans votre navigateur, jamais envoyés chez nous : mode clair ou sombre, langue, devise, vibration, votre tableau de rêves, un plan de voyage inachevé (30 jours) et — après l'envoi d'un formulaire — votre nom, téléphone et e-mail pour remplir le prochain formulaire. Vous pouvez les retirer avec le lien « Effacer » sur chaque formulaire, ou effacer les données du site dans votre navigateur.",
   "Visitor statistics": "Statistiques de visite",
   "We count visits with Cloudflare Web Analytics, which does not use cookies and does not identify you.": "Nous comptons les visites avec Cloudflare Web Analytics, qui n'utilise pas de cookies et ne vous identifie pas.",
+  "Loading reviews…": "Chargement des avis…",
 };
 
 export default fr;

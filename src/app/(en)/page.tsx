@@ -103,7 +103,7 @@ export function HomeView({ lang }: { lang: Locale }) {
       </Section>
 
       {/* Safety */}
-      <section className="mx-auto max-w-6xl px-5 pt-24">
+      <section className="cv mx-auto max-w-6xl px-5 pt-24">
         <div className="reveal grid items-center gap-8 overflow-hidden rounded-[36px] border border-line bg-card p-7 shadow-[var(--shadow)] md:grid-cols-[1.1fr_1fr] sm:p-12">
           <div>
             <p className="eyebrow"><T>{"Scam shield"}</T></p>
