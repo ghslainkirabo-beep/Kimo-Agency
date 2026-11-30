@@ -89,11 +89,11 @@ export const destinations: Destination[] = [
 
 // Rwanda experiences — real places. Prices are quoted per trip, never invented.
 export const rwandaTrips = [
-  { name: "Gorilla trekking", place: "Volcanoes National Park", days: "1–3 days", note: "Permits are limited and sell out — book early." },
-  { name: "Big Five safari", place: "Akagera National Park", days: "1–2 days", note: "Savannah game drives in the east of Rwanda." },
-  { name: "Canopy walk & chimps", place: "Nyungwe National Park", days: "2–3 days", note: "Rainforest walkway high above the trees." },
-  { name: "Lake Kivu escape", place: "Rubavu · Karongi", days: "2–4 days", note: "Beaches, boat trips and coffee islands." },
-  { name: "Kigali city day", place: "Kigali", days: "1 day", note: "Memorial, markets, art and the car-free zone." },
+  { photo: "gorilla-rwanda" as const, name: "Gorilla trekking", place: "Volcanoes National Park", days: "1–3 days", note: "Permits are limited and sell out — book early." },
+  { photo: "akagera" as const, name: "Big Five safari", place: "Akagera National Park", days: "1–2 days", note: "Savannah game drives in the east of Rwanda." },
+  { photo: "nyungwe" as const, name: "Canopy walk & chimps", place: "Nyungwe National Park", days: "2–3 days", note: "Rainforest walkway high above the trees." },
+  { photo: "lake-kivu" as const, name: "Lake Kivu escape", place: "Rubavu · Karongi", days: "2–4 days", note: "Beaches, boat trips and coffee islands." },
+  { photo: "kigali" as const, name: "Kigali city day", place: "Kigali", days: "1 day", note: "Memorial, markets, art and the car-free zone." },
 ];
 
 export const faqs = [
