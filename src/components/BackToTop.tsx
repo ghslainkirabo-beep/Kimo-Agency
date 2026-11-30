@@ -20,7 +20,7 @@ export function BackToTop() {
   const go = () => { haptic("tick"); scrollTo({ top: 0, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }); };
   return (
     <button type="button" onClick={go} aria-label={tx("Back to top")} tabIndex={on ? 0 : -1} aria-hidden={!on}
-      className={`glass print:hidden fixed bottom-24 left-4 z-40 grid size-12 place-items-center rounded-full text-ink transition-all duration-500 ease-[cubic-bezier(.2,1.4,.4,1)] active:scale-90 lg:bottom-6 lg:left-6 ${on ? "translate-y-0 opacity-100" : "pointer-events-none translate-y-6 opacity-0"}`}>
+      className={`glass spec print:hidden fixed bottom-24 left-4 z-40 grid size-12 place-items-center rounded-full text-ink transition-all duration-500 ease-[cubic-bezier(.2,1.4,.4,1)] active:scale-90 lg:bottom-6 lg:left-6 ${on ? "translate-y-0 opacity-100" : "pointer-events-none translate-y-6 opacity-0"}`}>
       <svg width="48" height="48" viewBox="0 0 48 48" className="absolute inset-0 -rotate-90" aria-hidden>
         <circle cx="24" cy="24" r="21" fill="none" stroke="var(--gold)" strokeWidth="2.5" strokeLinecap="round" pathLength={1} strokeDasharray="1" strokeDashoffset={1 - p} />
       </svg>

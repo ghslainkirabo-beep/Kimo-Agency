@@ -16,6 +16,7 @@ import { HapticsRoot } from "@/components/HapticsRoot";
 import { TiltRoot } from "@/components/TiltRoot";
 import { Island } from "@/components/Island";
 import { MotionRoot } from "@/components/MotionRoot";
+import { LiquidRoot } from "@/components/LiquidRoot";
 import { BackToTop } from "@/components/BackToTop";
 import { SITE_URL } from "@/content/site";
 
@@ -65,6 +66,7 @@ export function Shell({ lang, children }: { lang: Locale; children: ReactNode })
         <TiltRoot />
         <Island />
         <MotionRoot />
+        <LiquidRoot />
         <BackToTop />
         </LangProvider>
       </body>

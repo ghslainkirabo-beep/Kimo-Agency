@@ -1,5 +1,5 @@
 "use client";
-import { Link, T, useT } from "@/i18n/client";
+import { Link, T, useLocaleRouter, useT } from "@/i18n/client";
 import { usePathname } from "next/navigation";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Logo } from "./Logo";
@@ -38,6 +38,93 @@ export function Nav() {
   const { items: saved } = useSaved();
   const navRef = useRef<HTMLElement>(null);
   const [wave, setWave] = useState<{ n: number; x: number } | null>(null);
+  const router = useLocaleRouter();
+
+  // Liquid glass tab bar (like iOS 26): a clear lens glides between tabs when the page changes; press and slide
+  // a finger along the bar and the lens follows it, magnifying the tab underneath — let go to open that tab.
+  const barRef = useRef<HTMLElement>(null);
+  const [lens, setLens] = useState<{ x: number; w: number; n: number; mode: "glide" | "drag" } | null>(null);
+  const [over, setOver] = useState(-1);
+  const [mini, setMini] = useState(false);
+  const drag = useRef<{ id: number; x0: number; on: boolean; idx: number } | null>(null);
+  const swallowClick = useRef(false);
+  const prevPill = useRef<{ x: number; w: number } | null>(null);
+  const pillBox = () => {
+    const bar = barRef.current, cur = bar?.querySelector<HTMLElement>("[aria-current=page] span");
+    if (!bar || !cur) return null;
+    const a = bar.getBoundingClientRect(), b = cur.getBoundingClientRect();
+    return { x: b.left - a.left + b.width / 2, w: b.width + 14 };
+  };
+  const tabAt = (clientX: number) => {
+    const items = [...(barRef.current?.querySelectorAll<HTMLElement>("a[data-tab]") ?? [])];
+    let best = -1, d = Infinity;
+    items.forEach((el, i) => { const r = el.getBoundingClientRect(), c = Math.abs(r.left + r.width / 2 - clientX); if (c < d) { d = c; best = i; } });
+    return best;
+  };
+  const still = () => typeof matchMedia !== "undefined" && matchMedia("(prefers-reduced-motion: reduce)").matches;
+  useLayoutEffect(() => {
+    const now = pillBox(), was = prevPill.current;
+    prevPill.current = now;
+    if (!now || !was || still() || drag.current?.on) return;
+    if (Math.abs(now.x - was.x) < 4) return;
+    // While the page slides, the bar is a frozen picture; start the glide once the slide has finished.
+    let r = 0, t = 0, dead = false;
+    const go = () => {
+      if (dead) return;
+      setLens((l) => ({ x: was.x, w: was.w, n: (l?.n ?? 0) + 1, mode: "glide" }));
+      r = requestAnimationFrame(() => requestAnimationFrame(() => setLens((l) => l && { ...l, x: now.x, w: now.w })));
+      t = window.setTimeout(() => setLens(null), 650);
+    };
+    const vt = (document as Document & { activeViewTransition?: { finished: Promise<unknown> } | null }).activeViewTransition;
+    if (vt) vt.finished.then(go, go);
+    else if (document.documentElement.dataset.dir) t = window.setTimeout(go, 480);
+    else go();
+    return () => { dead = true; cancelAnimationFrame(r); clearTimeout(t); };
+  }, [path]);
+  const onBarDown = (e: React.PointerEvent) => {
+    if (still() || e.button > 0) return;
+    drag.current = { id: e.pointerId, x0: e.clientX, on: false, idx: tabAt(e.clientX) };
+  };
+  const onBarMove = (e: React.PointerEvent) => {
+    const d = drag.current, bar = barRef.current;
+    if (!d || d.id !== e.pointerId || !bar) return;
+    if (!d.on && Math.abs(e.clientX - d.x0) < 10) return;
+    if (!d.on) { d.on = true; try { bar.setPointerCapture(e.pointerId); } catch {} }
+    const a = bar.getBoundingClientRect(), w = 76;
+    const x = Math.max(w / 2, Math.min(a.width - w / 2, e.clientX - a.left));
+    setLens((l) => ({ x, w, n: l?.n ?? 0, mode: "drag" }));
+    const i = tabAt(e.clientX);
+    if (i !== d.idx) { d.idx = i; haptic("tick"); }
+    setOver(i);
+  };
+  const onBarUp = (e: React.PointerEvent) => {
+    const d = drag.current; drag.current = null;
+    if (!d || d.id !== e.pointerId) return;
+    if (!d.on) return;
+    swallowClick.current = true; setTimeout(() => { swallowClick.current = false; }, 400);
+    setOver(-1);
+    const t = tabs[d.idx];
+    const curIdx = tabs.findIndex((x) => barRef.current?.querySelector(`a[data-tab="${x.href}"][aria-current=page]`));
+    if (t && d.idx !== curIdx) {
+      const root = document.documentElement;
+      root.dataset.dir = d.idx > curIdx ? "fwd" : "back";
+      setTimeout(() => delete root.dataset.dir, 1200);
+      haptic("tap"); router.push(t.href);
+      setTimeout(() => setLens(null), 700);
+    } else {
+      const now = pillBox();
+      if (now) setLens((l) => l && { ...l, x: now.x, w: now.w, mode: "glide" });
+      setTimeout(() => setLens(null), 450);
+    }
+  };
+
+  // The tab bar condenses while reading down and springs back when you scroll up (like iOS 26).
+  useEffect(() => {
+    let y0 = window.scrollY;
+    const on = () => { const y = window.scrollY; if (y > 160 && y > y0 + 6) setMini(true); else if (y < y0 - 6 || y < 160) setMini(false); y0 = y; };
+    window.addEventListener("scroll", on, { passive: true });
+    return () => window.removeEventListener("scroll", on);
+  }, []);
 
   // R: a light ripple runs through the glass menu when the theme or language changes.
   useEffect(() => {
@@ -89,7 +176,7 @@ export function Nav() {
   return (
     <>
       <header className={`site-header fixed inset-x-0 top-0 z-50 px-3 pt-3 transition-transform duration-500 ease-[cubic-bezier(.2,.8,.2,1)] sm:px-5 ${hidden ? "-translate-y-[120%]" : ""}`}>
-        <nav ref={navRef} aria-label={tx("Main")} className="glass relative mx-auto flex h-16 max-w-6xl items-center justify-between gap-2 rounded-full pl-4 pr-2">
+        <nav ref={navRef} aria-label={tx("Main")} className="glass spec relative mx-auto flex h-16 max-w-6xl items-center justify-between gap-2 rounded-full pl-4 pr-2">
           {wave && <span aria-hidden className="pointer-events-none absolute inset-0 overflow-hidden rounded-full"><span key={wave.n} className="nav-ripple" style={{ left: wave.x }} /></span>}
           <span aria-hidden className="read-progress pointer-events-none absolute inset-x-8 bottom-[3px] h-[2px] rounded-full bg-[var(--gold)]" />
           <Link href="/" onClick={slide("/", order)} className="shrink-0"><Logo /><span className="sr-only"> <T>{"— home"}</T></span></Link>
@@ -123,17 +210,20 @@ export function Nav() {
       </header>
 
       {/* Phones: thumb-reach tab bar */}
-      <nav aria-label={tx("Sections")} className="tabbar glass fixed inset-x-3 bottom-3 z-50 flex h-16 items-center justify-around rounded-[26px] px-1 pb-[env(safe-area-inset-bottom)] lg:hidden">
-        {tabs.map((t) => {
+      <nav ref={barRef} aria-label={tx("Sections")} data-mini={mini || undefined} onPointerDown={onBarDown} onPointerMove={onBarMove} onPointerUp={onBarUp} onPointerCancel={() => { drag.current = null; setOver(-1); setLens(null); }}
+        onDragStart={(e) => e.preventDefault()} onClickCapture={(e) => { if (swallowClick.current) { e.preventDefault(); e.stopPropagation(); } }}
+        className="tabbar glass spec fixed inset-x-3 bottom-3 z-50 flex h-16 items-center justify-around rounded-[26px] px-1 pb-[env(safe-area-inset-bottom)] lg:hidden">
+        {lens && <span key={lens.n} aria-hidden className={`liquid-lens ${lens.mode === "drag" ? "is-drag" : ""}`} style={{ left: lens.x, width: lens.w }} />}
+        {tabs.map((t, ti) => {
           const on = path.startsWith(t.href);
           if (t.main) return (
-            <Link key={t.href} href={t.href} onClick={slide(t.href, tabOrder)} aria-current={on ? "page" : undefined} className="flex min-w-14 flex-col items-center gap-0.5 px-1 text-[11px] font-semibold text-ink transition active:scale-90">
+            <Link key={t.href} href={t.href} data-tab={t.href} data-over={over === ti || undefined} onClick={slide(t.href, tabOrder)} aria-current={on ? "page" : undefined} className="flex min-w-14 flex-col items-center gap-0.5 px-1 text-[11px] font-semibold text-ink transition active:scale-90">
               <span className="grid size-10 place-items-center rounded-full bg-gold text-[var(--on-accent)] shadow-[0_6px_16px_color-mix(in_oklch,var(--gold)_45%,transparent)]"><Icon name={t.icon} size={20} /></span>
               <T>{t.label}</T>
             </Link>
           );
           return (
-            <Link key={t.href} href={t.href} onClick={slide(t.href, tabOrder)} aria-current={on ? "page" : undefined}
+            <Link key={t.href} href={t.href} data-tab={t.href} data-over={over === ti || undefined} onClick={slide(t.href, tabOrder)} aria-current={on ? "page" : undefined}
               className={`flex min-w-14 flex-col items-center gap-0.5 rounded-2xl px-2 py-1.5 text-[11px] font-medium transition active:scale-90 ${on ? "text-ink" : "text-ink-2"}`}>
               <span className={`grid h-7 w-11 place-items-center rounded-full transition ${on ? "tab-pill bg-[color-mix(in_oklch,var(--sand)_70%,transparent)]" : ""}`}>
                 <Icon name={t.icon} size={21} />
