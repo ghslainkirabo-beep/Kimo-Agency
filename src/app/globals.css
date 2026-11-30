@@ -457,13 +457,13 @@ footer li a:hover, footer li a:focus-visible, main p a:not(.btn):hover { backgro
 /* Clearly visible as a background, faded under the text, and a soft cream halo keeps the 3D clean and untouched. */
 .hero-photo { position: absolute; inset: 0; z-index: -1; overflow: hidden; pointer-events: none;
   -webkit-mask-image: linear-gradient(180deg, #000 0%, #000 32%, rgb(0 0 0 / .3) 50%, transparent 88%); mask-image: linear-gradient(180deg, #000 0%, #000 32%, rgb(0 0 0 / .3) 50%, transparent 88%); }
-.hero-photo img { width: 100%; height: 100%; object-fit: cover; opacity: .62; filter: saturate(.85); }
+.hero-photo img { width: 100%; height: 100%; object-fit: cover; opacity: .85; filter: brightness(1.06) contrast(1.04) saturate(1.08); image-rendering: auto; }
 @media (min-width: 1024px) {
   .hero-photo { -webkit-mask-image: linear-gradient(180deg, #000 60%, transparent 100%), linear-gradient(90deg, rgb(0 0 0 / .28) 0%, rgb(0 0 0 / .4) 40%, #000 62%); -webkit-mask-composite: source-in; mask-image: linear-gradient(180deg, #000 60%, transparent 100%), linear-gradient(90deg, rgb(0 0 0 / .28) 0%, rgb(0 0 0 / .4) 40%, #000 62%); mask-composite: intersect; }
-  .hero-photo img { opacity: .8; }
+  .hero-photo img { opacity: 1; }
 }
-[data-theme="dark"] .hero-photo img { opacity: .42; filter: saturate(.7) brightness(.85); }
-@media (min-width: 1024px) { [data-theme="dark"] .hero-photo img { opacity: .55; } }
+[data-theme="dark"] .hero-photo img { opacity: .6; filter: contrast(1.04) saturate(1.02); }
+@media (min-width: 1024px) { [data-theme="dark"] .hero-photo img { opacity: .78; } }
 /* The 3D sits on its own soft light, near the photo but never covered by it. */
 .sky .hero-halo { background: radial-gradient(closest-side, rgb(248 246 238 / .92) 0%, rgb(248 246 238 / .7) 55%, transparent 100%); }
 [data-theme="dark"] .sky .hero-halo { background: radial-gradient(closest-side, rgb(30 36 31 / .9) 0%, rgb(30 36 31 / .65) 55%, transparent 100%); }
