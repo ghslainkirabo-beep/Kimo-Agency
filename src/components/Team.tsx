@@ -125,9 +125,9 @@ export function Team() {
         </article>
       ))}
 
-      <div className="grid items-start gap-4 md:grid-cols-2">
+      <div className="grid grid-cols-1 items-start gap-4 md:grid-cols-2">
         {senior.map((m, i) => (
-          <article key={m.role} className="team-card reveal flex flex-col p-5 sm:p-6" style={{ transitionDelay: `${i * 90}ms` }}>
+          <article key={m.role} className="team-card reveal flex min-w-0 flex-col p-5 sm:p-6" style={{ transitionDelay: `${i * 90}ms` }}>
             <Portrait m={m} className="aspect-[16/11]" />
             <div className="mt-5"><Head m={m} /></div>
             <div className="mt-5"><Actions m={m} /></div>
@@ -138,7 +138,7 @@ export function Team() {
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {staff.map((m, i) => (
-          <article key={m.role} className="team-card reveal p-4 sm:p-5" style={{ transitionDelay: `${i * 90}ms` }}>
+          <article key={m.role} className="team-card reveal min-w-0 p-4 sm:p-5" style={{ transitionDelay: `${i * 90}ms` }}>
             <Portrait m={m} className="aspect-square" />
             <div className="mt-4"><Head m={m} /></div>
             <p className="mt-3 text-xs text-ink-3"><T>Profile coming soon</T></p>
