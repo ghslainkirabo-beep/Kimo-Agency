@@ -501,3 +501,22 @@ footer li a:hover, footer li a:focus-visible, main p a:not(.btn):hover { backgro
 .hp-dots button.on { width: 22px; background: #fff; }
 @media (prefers-reduced-motion: reduce) { .hp-slide.is-on { animation: none; } }
 @media (min-width: 1024px) { .hero-playlist .hp-bar { inset: 22px 22px auto auto; justify-content: flex-end; } }
+
+/* ---------- Cloudy Sky + Ocean Blue blurred layers (30 Nov 2026) ---------- */
+/* Two soft, heavily blurred lights behind the page headers and the CTA band: Cloudy Sky #CBDDE9 and Ocean Blue #2872A1.
+   They sit under photos, cards and text, so everything on top stays sharp. The site palette itself is unchanged. */
+.sky::before { content: ""; position: absolute; inset: -10% -5% 0; z-index: -1; pointer-events: none;
+  background:
+    radial-gradient(38% 46% at 12% 18%, rgb(203 221 233 / .95), transparent 70%),
+    radial-gradient(34% 42% at 92% 38%, rgb(40 114 161 / .38), transparent 70%),
+    radial-gradient(30% 36% at 55% 96%, rgb(203 221 233 / .7), transparent 70%);
+  filter: blur(48px) saturate(1.1); }
+[data-theme="dark"] .sky::before { background:
+    radial-gradient(38% 46% at 12% 18%, rgb(40 114 161 / .32), transparent 70%),
+    radial-gradient(34% 42% at 92% 38%, rgb(40 114 161 / .28), transparent 70%),
+    radial-gradient(30% 36% at 55% 96%, rgb(203 221 233 / .08), transparent 70%); }
+@media (prefers-reduced-motion: no-preference) { .sky::before { animation: sky-drift 18s ease-in-out infinite alternate; } }
+@keyframes sky-drift { from { translate: -1.5% 0; scale: 1; } to { translate: 1.5% 1.5%; scale: 1.04; } }
+.cta-ocean { position: absolute; right: -6rem; bottom: -7rem; width: 26rem; height: 26rem; border-radius: 999px; background: #2872A1; opacity: .45; filter: blur(64px); pointer-events: none; }
+[data-lite="1"] .sky::before { animation: none; filter: blur(32px); }
+@media print { .sky::before, .cta-ocean { display: none; } }
