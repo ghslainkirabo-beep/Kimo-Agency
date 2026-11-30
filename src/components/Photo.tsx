@@ -1,6 +1,9 @@
 import { photos, type PhotoName } from "@/content/photos";
 import { T } from "@/i18n/client";
 
+// Photo credits are kept in content/photos.ts but not shown on the site (30 Nov 2026, the IT lead's choice; the Unsplash License does not require them).
+const SHOW_CREDITS = false;
+
 /** A licensed photo, served as small WebP (800 px) or large (1600 px) depending on the screen. */
 export function Photo({ name, className = "", sizes = "(min-width: 1024px) 50vw, 100vw", priority = false, credit = false, creditOnly = false, creditAt = "bottom-2 left-3" }: { name: PhotoName; className?: string; sizes?: string; priority?: boolean; credit?: boolean; creditOnly?: boolean; creditAt?: string }) {
   const p = photos[name];
@@ -12,7 +15,7 @@ export function Photo({ name, className = "", sizes = "(min-width: 1024px) 50vw,
         data-photo alt={p.alt} width={1600} height={1067} loading={priority ? "eager" : "lazy"} decoding="async" fetchPriority={priority ? "high" : "auto"}
         className={`object-cover ${className}`} />
       )}
-      {credit && (
+      {SHOW_CREDITS && credit && (
         <a href={`${p.page}?utm_source=kimo_travel_agency&utm_medium=referral`} target="_blank" rel="noopener noreferrer"
           className={`absolute ${creditAt} z-10 rounded-full bg-black/35 px-2.5 py-1 text-[11px] text-white/90 backdrop-blur-sm hover:bg-black/55`}>
           <T>{"Photo:"}</T> {p.by} · Unsplash

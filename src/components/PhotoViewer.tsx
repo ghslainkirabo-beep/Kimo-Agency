@@ -153,9 +153,7 @@ function Viewer({ name, from, onClose, label }: { name: PhotoName; from: DOMRect
           style={{ transform: t, transition: anim ? "transform .5s cubic-bezier(.2,1,.25,1)" : "none", borderRadius: shown ? 0 : 24 }} />
       </div>
       <div className="pointer-events-none absolute inset-x-0 top-0 flex items-center justify-between p-4 transition-opacity duration-300 sm:p-6" style={{ opacity: shown && !drag ? 1 : 0 }}>
-        <a href={`${p.page}?utm_source=kimo_travel_agency&utm_medium=referral`} target="_blank" rel="noopener noreferrer" className="pointer-events-auto rounded-full bg-white/15 px-3 py-1.5 text-xs text-white backdrop-blur-md">
-          <T>{"Photo:"}</T> {p.by} · Unsplash
-        </a>
+        <span aria-hidden />
         <button onClick={close} aria-label={tx("Close")} className="pointer-events-auto grid size-11 place-items-center rounded-full bg-white/15 text-white backdrop-blur-md transition active:scale-90">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden><path d="M6 6l12 12M18 6 6 18" /></svg>
         </button>
