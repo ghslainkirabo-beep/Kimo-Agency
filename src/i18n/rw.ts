@@ -910,6 +910,10 @@ const rw: Record<string, string> = {
   "Loading reviews…": "Ibitekerezo birimo kuza…",
   "Review us on Google": "Duhe igitekerezo kuri Google",
   "Mon–Sat 09:00 – 18:00": "Kuwa mbere–Kuwa gatandatu 09:00 – 18:00",
+  "Kigali, from Nyamirambo hill": "Kigali, uhereye ku musozi wa Nyamirambo",
+  "Your flight, planned with you": "Urugendo rwawe rw'indege, turutegura hamwe",
+  "Sunrise over the hills near Kigali": "Izuba rirasa ku misozi hafi ya Kigali",
+  "Rwanda and your journey": "U Rwanda n'urugendo rwawe",
 };
 
 export default rw;

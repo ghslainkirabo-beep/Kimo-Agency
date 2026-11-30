@@ -487,3 +487,17 @@ footer li a:hover, footer li a:focus-visible, main p a:not(.btn):hover { backgro
 [data-theme="dark"] .section-photo img { opacity: .28; filter: none; }
 .section-photo + div { position: relative; }
 @media print { .section-photo { display: none; } }
+
+/* Home hero playlist: slow cross-fade with a gentle zoom, caption and dots on glass. */
+.hero-playlist { position: relative; overflow: hidden; border-radius: 40px; background: var(--bg-2); isolation: isolate; }
+.hp-slide { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity 1.2s ease; filter: brightness(1.04) contrast(1.04) saturate(1.06); }
+.hp-slide.is-on { opacity: 1; animation: hp-zoom 6.5s ease-out both; }
+@keyframes hp-zoom { from { scale: 1.07; } to { scale: 1; } }
+.hp-bar { position: absolute; inset: auto 16px 16px 16px; z-index: 2; display: flex; align-items: center; justify-content: space-between; gap: 12px; pointer-events: none; }
+.hp-caption { border-radius: 999px; padding: .35rem .8rem; font-size: .8rem; font-weight: 600; color: #fff; background: rgb(0 0 0 / .32); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); animation: pop .5s cubic-bezier(.3,1.3,.5,1) both; }
+.hp-dots { display: flex; gap: 6px; pointer-events: auto; padding: 8px 10px; border-radius: 999px; background: rgb(0 0 0 / .25); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
+.hp-dots button { width: 8px; height: 8px; border-radius: 99px; background: rgb(255 255 255 / .55); transition: width .35s cubic-bezier(.3,1.4,.5,1), background .2s; position: relative; }
+.hp-dots button::after { content: ""; position: absolute; inset: -12px -6px; }
+.hp-dots button.on { width: 22px; background: #fff; }
+@media (prefers-reduced-motion: reduce) { .hp-slide.is-on { animation: none; } }
+@media (min-width: 1024px) { .hero-playlist .hp-bar { inset: 22px 22px auto auto; justify-content: flex-end; } }

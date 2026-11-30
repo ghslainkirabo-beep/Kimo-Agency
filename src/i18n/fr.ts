@@ -900,6 +900,10 @@ const fr: Record<string, string> = {
   "Loading reviews…": "Chargement des avis…",
   "Review us on Google": "Laissez-nous un avis sur Google",
   "Mon–Sat 09:00 – 18:00": "Lun–Sam 09:00 – 18:00",
+  "Kigali, from Nyamirambo hill": "Kigali, depuis la colline de Nyamirambo",
+  "Your flight, planned with you": "Votre vol, préparé avec vous",
+  "Sunrise over the hills near Kigali": "Lever du soleil sur les collines près de Kigali",
+  "Rwanda and your journey": "Le Rwanda et votre voyage",
 };
 
 export default fr;
