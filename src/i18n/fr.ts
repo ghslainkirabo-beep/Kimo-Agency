@@ -915,6 +915,11 @@ const fr: Record<string, string> = {
   "Websites built": "Sites réalisés",
   "Team member": "Membre de l’équipe",
   "Profile coming soon": "Profil bientôt disponible",
+  "CEO": "Directeur général",
+  "Manager": "Responsable",
+  "IT Assistant": "Assistant informatique",
+  "Receptionist": "Réceptionniste",
+  "Sales Officer": "Chargé des ventes",
 };
 
 export default fr;

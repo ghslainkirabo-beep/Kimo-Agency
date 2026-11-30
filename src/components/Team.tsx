@@ -1,4 +1,4 @@
-import { team, teamSeatsToFill, type TeamSocial } from "@/content/site";
+import { team, teamSeats, type TeamSocial } from "@/content/site";
 import { T } from "@/i18n/client";
 import { Icon } from "./Icon";
 import { Mark } from "./Socials";
@@ -12,7 +12,7 @@ export function Team() {
   return (
     <div className="grid gap-4 lg:grid-cols-[1.35fr_1fr]">
       {team.map((m) => (
-        <article key={m.name} className="team-card reveal relative overflow-hidden p-6 sm:p-8 lg:row-span-3">
+        <article key={m.name} className="team-card reveal relative overflow-hidden p-6 sm:p-8 lg:row-span-5">
           <div className="flex items-start gap-5">
             <div className="team-mono" aria-hidden>
               <span>{m.initials}</span>
@@ -78,11 +78,11 @@ export function Team() {
         </article>
       ))}
 
-      {Array.from({ length: teamSeatsToFill }).map((_, i) => (
-        <article key={i} className="team-card team-seat reveal flex items-center gap-4 p-5" aria-label="Team profile coming soon" style={{ transitionDelay: `${(i + 1) * 90}ms` }}>
+      {teamSeats.map((role, i) => (
+        <article key={role} className="team-card team-seat reveal flex items-center gap-4 p-5" style={{ transitionDelay: `${(i + 1) * 90}ms` }}>
           <div className="team-mono is-empty" aria-hidden><Icon name="users" size={26} /></div>
           <div className="min-w-0 flex-1">
-            <p className="text-xs font-semibold uppercase tracking-[.16em] text-ink-3"><T>Team member</T></p>
+            <p className="text-xs font-semibold uppercase tracking-[.16em] text-teal-ink"><T>{role}</T></p>
             <span aria-hidden className="skeleton mt-2 block h-4 w-40 max-w-full" />
             <span aria-hidden className="skeleton mt-2 block h-3 w-28 max-w-full" />
             <p className="mt-2 text-xs text-ink-3"><T>Profile coming soon</T></p>

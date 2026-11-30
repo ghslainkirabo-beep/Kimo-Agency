@@ -148,5 +148,5 @@ export const team: {
     socials: { instagram: null, facebook: null, tiktok: null, x: null },
   },
 ];
-/** Seats for colleagues whose profiles are not in yet (shown as polished placeholders, never invented). */
-export const teamSeatsToFill = 3;
+/** Roles whose profiles are not in yet: the role is shown, the person's name and contacts stay as placeholders (never invented). */
+export const teamSeats: string[] = ["CEO", "Manager", "IT Assistant", "Receptionist", "Sales Officer"];

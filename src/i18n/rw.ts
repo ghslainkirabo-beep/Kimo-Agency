@@ -925,6 +925,11 @@ const rw: Record<string, string> = {
   "Websites built": "Imbuga yakoze",
   "Team member": "Ugize itsinda",
   "Profile coming soon": "Umwirondoro uraza vuba",
+  "CEO": "Umuyobozi mukuru",
+  "Manager": "Umuyobozi",
+  "IT Assistant": "Umufasha mu ikoranabuhanga",
+  "Receptionist": "Ushinzwe kwakira abantu",
+  "Sales Officer": "Ushinzwe ubucuruzi",
 };
 
 export default rw;
