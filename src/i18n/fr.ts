@@ -1,6 +1,7 @@
 // French phrasebook: English sentence → French. Generated from the site text; native speakers must review before launch.
 // Missing lines fall back to English automatically.
 const fr: Record<string, string> = {
+  "On this page": "Sur cette page",
   "Written price first": "Prix écrit d'abord",
   "See trips": "Voir les circuits",
   "Abroad": "À l'étranger",

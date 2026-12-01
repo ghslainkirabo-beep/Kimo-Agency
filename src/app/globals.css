@@ -685,3 +685,15 @@ a.team-social:hover { translate: 0 -2px; }
 .fc-foot.is-night .fc-note svg { color: #CBDDE9; }
 .fc-tags-night .fc-tag { color: #CBDDE9; background: rgb(255 255 255 / .1); }
 .fcard.bg-night .fc-icon { background: color-mix(in oklch, var(--primary) 92%, white); }
+
+/* ── Easy navigation: breadcrumbs and "On this page" chips ── */
+.crumbs { display: flex; flex-wrap: wrap; align-items: center; gap: .45rem; font-size: .82rem; font-weight: 500; color: var(--ink-3); }
+.crumbs a { display: inline-flex; align-items: center; gap: .3rem; min-height: 32px; border-radius: 999px; padding: 0 .7rem 0 .55rem; color: var(--ink-2); background: color-mix(in oklch, var(--card) 70%, transparent); border: 1px solid var(--line); transition: background .2s, translate .3s cubic-bezier(.3,1.4,.5,1); }
+.crumbs a:hover { translate: 0 -1px; background: var(--card); }
+.crumbs [aria-current] { color: var(--ink); font-weight: 600; }
+.page-jump { display: flex; align-items: center; gap: 8px; overflow-x: auto; scrollbar-width: none; padding: 4px 2px 10px; margin: 0 -2px; -webkit-mask-image: linear-gradient(90deg, #000 92%, transparent); mask-image: linear-gradient(90deg, #000 92%, transparent); }
+.page-jump::-webkit-scrollbar { display: none; }
+.page-jump-label { flex: none; font-size: .72rem; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--ink-3); padding-right: 4px; }
+.page-jump a { flex: none; display: inline-flex; align-items: center; min-height: 40px; border-radius: 999px; padding: 0 1rem; font-size: .88rem; font-weight: 600; color: var(--ink-2); border: 1px solid var(--line); background: color-mix(in oklch, var(--card) 80%, transparent); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); transition: background .25s, color .25s, translate .3s cubic-bezier(.3,1.4,.5,1), box-shadow .25s; }
+.page-jump a:hover { translate: 0 -1px; color: var(--ink); }
+.page-jump a.on { color: #fff; background: var(--primary); border-color: transparent; box-shadow: 0 6px 16px -8px color-mix(in oklch, var(--primary) 80%, transparent); }

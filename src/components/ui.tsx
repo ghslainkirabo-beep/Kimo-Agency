@@ -5,6 +5,7 @@ import type { ReactNode } from "react";
 import { faqs as allFaqs } from "@/content/site";
 import { Icon } from "./Icon";
 import { Words } from "./Words";
+import { PageJump } from "./PageJump";
 import { Clay3D, CLAY_ON } from "./clay/Clay3D";
 import type { ClayKind } from "./clay/scene";
 
@@ -42,12 +43,14 @@ export function PageHero({ eyebrow, title, intro, icon, clay, photo, children }:
       <div className="mx-auto grid max-w-6xl items-center px-5 lg:grid-cols-[1.15fr_.85fr] lg:gap-6">
         <Clay3D kind={clay ?? clayFor[icon] ?? "plan"} className={`bare -mx-5 h-56 sm:h-72 lg:order-2 lg:mx-0 lg:h-[420px] ${photo && CLAY_ON ? "hero-halo" : ""}`} />
         <div>
-        <p className="eyebrow mt-2 lg:mt-6"><T>{eyebrow}</T></p>
+        <nav aria-label="Breadcrumb" className="crumbs mt-2 lg:mt-6"><Link href="/"><Icon name="home" size={14} /> <T>{"Home"}</T></Link><span aria-hidden>›</span><span aria-current="page"><T>{eyebrow}</T></span></nav>
+        <p className="eyebrow mt-4"><T>{eyebrow}</T></p>
         <h1 className="mt-3 max-w-3xl text-balance text-4xl font-semibold tracking-[-0.035em] sm:text-6xl">{typeof title === "string" ? <Words text={title} now /> : title}</h1>
         <p className="mt-5 max-w-2xl text-pretty text-lg text-ink-2 sm:text-xl"><T>{intro}</T></p>
         {children && <div className="mt-8 flex flex-wrap gap-3">{children}</div>}
         </div>
       </div>
+      <div className="mx-auto mt-6 max-w-6xl px-5"><PageJump /></div>
     </div>
   );
 }

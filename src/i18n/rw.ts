@@ -1,6 +1,7 @@
 // Kinyarwanda phrasebook: English sentence → Kinyarwanda. Generated from the site text; native speakers must review before launch.
 // Missing lines fall back to English automatically.
 const rw: Record<string, string> = {
+  "On this page": "Kuri iyi paji",
   "Written price first": "Igiciro cyanditse mbere",
   "See trips": "Reba ingendo",
   "Abroad": "Mu mahanga",
