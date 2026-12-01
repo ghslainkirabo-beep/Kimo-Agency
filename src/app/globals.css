@@ -1116,3 +1116,21 @@ section:has(> .section-photo) > div:not(.section-photo) h2, section:has(> .secti
 @keyframes jv-swap-b { 0% { opacity: 1; } 35%, 60% { opacity: 0; } 100% { opacity: 1; } }
 .jv-word { animation-name: jv-word; }
 @keyframes jv-word { from { opacity: 0; transform: translateY(22px); } }
+/* Join v2 — still and liquid (1 Dec 2026, user): the card does not tilt, the rim light does not spin,
+   the photo does not drift. Only the switch moves, on Apple's ease (fast start, long soft landing). */
+.jv-card { transform: none !important; transition: none; }
+.jv-card .join-rim { animation: none; background: linear-gradient(140deg, rgb(226 201 160 / .55), transparent 35%, transparent 70%, rgb(226 201 160 / .25)); }
+.jv-card .join-spot { display: none; }
+.jv-photo-img { animation: jv-morph .9s cubic-bezier(.32,.72,0,1) both; }
+@keyframes jv-morph { from { opacity: 0; transform: scale(1.06); } }
+.jv-bg img { animation: jv-bg 1.1s cubic-bezier(.32,.72,0,1) both; }
+@keyframes jv-bg { from { opacity: 0; } }
+@media (min-width: 900px) {
+  .jv-form, .jv-photo { transition: transform .85s cubic-bezier(.32,.72,0,1); }
+  .jv-card[data-moved][data-up] .jv-form { animation: jv-swap-a .85s cubic-bezier(.32,.72,0,1) both; }
+  .jv-card[data-moved]:not([data-up]) .jv-form { animation: jv-swap-b .85s cubic-bezier(.32,.72,0,1) both; }
+}
+@keyframes jv-swap-a { 0% { opacity: 1; } 25%, 45% { opacity: 0; } 100% { opacity: 1; } }
+@keyframes jv-swap-b { 0% { opacity: 1; } 25%, 45% { opacity: 0; } 100% { opacity: 1; } }
+.jv-word, .jv-photo-p, .jv-ghost, .jv-badge { animation-timing-function: cubic-bezier(.32,.72,0,1); }
+.join-v2 .join-canvas { opacity: .45; }

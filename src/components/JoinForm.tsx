@@ -135,7 +135,7 @@ export function JoinForm() {
             <span className="join-line join-grad" style={{ ["--d" as string]: "120ms" }}><T>{"starts here"}</T><span className="text-[var(--gold)]">.</span></span></h1>
         </div>
 
-        <div className="join-wrap w-full max-w-[1040px]" onPointerMove={tilt} onPointerLeave={untilt}>
+        <div className="join-wrap w-full max-w-[1040px]">
           <div ref={card} className="join-card jv-card" data-up={side || undefined} data-moved={moved || undefined}>
             <span aria-hidden className="join-rim" />
             <span aria-hidden className="join-spot" />
