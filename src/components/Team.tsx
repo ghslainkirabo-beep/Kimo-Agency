@@ -116,9 +116,11 @@ export function Team() {
       {people.map((m) => {
         const ready = !!(m.name || m.phone || m.whatsapp || m.emails?.length);
         return (
-          <article key={m.role} className="team-card flex h-full min-w-0 flex-col p-4 sm:p-5">
-            <Portrait m={m} className="aspect-[5/4]" />
-            <div className="mt-4"><Head m={m} /></div>
+          <article key={m.role} className="team-card team-compact flex h-full min-w-0 flex-col p-4 sm:p-5">
+            <div className="flex items-start gap-4">
+              <Portrait m={m} className="team-avatar" />
+              <div className="min-w-0 flex-1 pt-0.5"><Head m={m} /></div>
+            </div>
             <div className="mt-auto pt-4"><Actions m={m} /></div>
             {ready ? (
               <details className="team-more group/more mt-3">

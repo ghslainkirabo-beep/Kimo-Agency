@@ -786,3 +786,15 @@ section:has(> .section-photo) > div:not(.section-photo) h2, section:has(> .secti
   .team-more[open]::details-content { block-size: auto; }
 }
 @media (prefers-reduced-motion: reduce) { .team-more::details-content { transition: none; } }
+
+/* ── Team cards, compact like an iPhone contact (1 Dec 2026): small portrait beside the name ── */
+.team-compact .team-avatar { flex: none; width: 76px; height: 76px; border-radius: 22px; }
+.team-compact .team-avatar .team-photo-tag { display: none; }
+.team-compact .team-avatar .team-silhouette { width: 78%; }
+.team-compact .team-avatar .team-initials { font-size: 1.35rem; translate: -50% -58%; }
+.team-compact .team-avatar .team-dot { right: 6px; top: 6px; width: 9px; height: 9px; }
+.team-compact h3 { font-size: 1.15rem !important; }
+.team-compact .team-chip { margin-top: .5rem; font-size: .74rem; padding: .22rem .6rem; }
+.team-compact p.mt-2 { margin-top: .35rem; font-size: .88rem; line-height: 1.35; }
+.team-compact .team-action { min-height: 56px; border-radius: 16px; font-size: .78rem; gap: .2rem; }
+.team-compact .team-more { margin-top: .6rem; }
