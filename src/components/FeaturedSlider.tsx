@@ -10,7 +10,7 @@ const slides = [
   { flag: "de", photo: "frankfurt" as const, eyebrow: "Work abroad", title: "A checked job in Europe.", text: "Work visas for Germany, Poland and Malta — the employer and contract confirmed before you go.", cta: "Plan my move", href: "/plan?for=work&to=de", more: "/work", art: ["#639CC5", "#03203D"] as [string, string] },
   { flag: "fr", photo: "paris" as const, eyebrow: "Visit visa", title: "See Europe, the right way.", text: "Schengen visas with a complete file: the right documents, forms and an embassy appointment.", cta: "Find my visa", href: "/visas?to=fr#finder", more: "/visas", art: ["#D9C9B2", "#C96F4F"] as [string, string] },
   { flag: "rw", photo: "gorillas-volcanoes" as const, eyebrow: "Rwanda", title: "An hour with the gorillas.", text: "Volcanoes National Park, golden monkeys and the Virunga views — three unhurried days.", cta: "See the trip", href: "/tours/gorillas-golden-monkeys-3-days", more: "/tours", art: ["#2F6A96", "#1E241F"] as [string, string] },
-  { flag: "ke", photo: "masai-mara" as const, eyebrow: "East Africa", title: "The Mara, in migration season.", text: "Lions, cheetahs and the herds crossing the Mara River — four days from Nairobi.", cta: "See the trip", href: "/tours/masai-mara-safari-4-days", more: "/tours", art: ["#C96F4F", "#03203D"] as [string, string] },
+  { flag: "ke", photo: "masai-mara" as const, eyebrow: "East Africa", title: "The Mara, in migration season.", text: "Lions, cheetahs and the herds crossing the Mara River — four days from Nairobi.", cta: "See the trip", href: "/tours/masai-mara-safari-4-days", more: "/tours", art: ["#C96F4F", "#2E3A2F"] as [string, string] },
 ];
 const DURATION = 6000;
 
