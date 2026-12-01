@@ -9,16 +9,26 @@ import { Icon } from "./Icon";
 import { useSaved } from "@/lib/saved";
 import { openSearch } from "./SearchPalette";
 import { haptic } from "@/lib/haptics";
+import { useAccount } from "@/lib/supabase";
 
 // Computers: every link visible, ordered by category (abroad → Rwanda → help), a hairline between
 // categories. Nothing hidden in menus (1 Dec 2026).
-type NavItem = { href: string; label: string };
+// Opportunities is the one group: jobs plus a portal for each kind of person.
+type Sub = { href: string; label: string; note: string; icon: string };
+type NavItem = { href: string; label: string; group?: Sub[] };
 const cats: { label: string; items: NavItem[] }[] = [
   { label: "Go abroad", items: [
     { href: "/destinations", label: "Destinations" },
     { href: "/study", label: "Study" },
-    { href: "/work", label: "Work" },
     { href: "/visas", label: "Visas" },
+  ] },
+  { label: "Opportunities", items: [
+    { href: "/opportunities", label: "Opportunities", group: [
+      { href: "/work", label: "Jobs abroad", note: "Checked offers and work permits", icon: "work" },
+      { href: "/portal/jobseeker", label: "Jobseekers portal", note: "Your profile and every step", icon: "users" },
+      { href: "/portal/employer", label: "Employers portal", note: "Hire through KIMO — opening soon", icon: "doc" },
+      { href: "/portal/partner", label: "Partners portal", note: "Schools and agencies — opening soon", icon: "globe" },
+    ] },
   ] },
   { label: "Rwanda & travel", items: [
     { href: "/tours", label: "Tours" },
@@ -26,7 +36,8 @@ const cats: { label: string; items: NavItem[] }[] = [
   ] },
   { label: "Help", items: [{ href: "/safety", label: "Safety" }] },
 ];
-const links = cats.flatMap((c) => c.items);
+const links = cats.flatMap((c) => c.items.flatMap((i) => [i, ...(i.group ?? [])]));
+const owner = (path: string) => cats.flatMap((c) => c.items).find((i) => [i, ...(i.group ?? [])].some((x) => path === x.href || path.startsWith(x.href + "/")));
 
 // Phones & tablets: the logo is Home, so the centre slot goes to the main action.
 const tabs = [
@@ -41,6 +52,8 @@ export function Nav() {
   const tx = useT();
   const path = usePathname();
   const [hidden, setHidden] = useState(false);
+  const [openGroup, setOpenGroup] = useState("");
+  const me = useAccount();
   const [drop, setDrop] = useState<{ x: number; w: number } | null>(null);
   const listRef = useRef<HTMLDivElement>(null);
   const last = useRef(0);
@@ -178,7 +191,7 @@ export function Nav() {
 
   // Glass droplet glides under the active link.
   useLayoutEffect(() => {
-    const hit = links.find((i) => path === i.href || path.startsWith(i.href + "/"));
+    const hit = owner(path);
     const el = listRef.current?.querySelector<HTMLElement>(`[data-href="${hit?.href}"]`);
     const list = listRef.current;
     if (!el || !list) { setDrop(null); return; }
@@ -202,12 +215,32 @@ export function Nav() {
               <div key={c.label} role="group" aria-label={tx(c.label)} className="flex items-center">
                 {ci > 0 && <span aria-hidden className="mx-1 h-5 w-px bg-[color-mix(in_oklch,var(--ink)_14%,transparent)] xl:mx-1.5" />}
                 {c.items.map((i) => {
-                  const on = path === i.href || path.startsWith(i.href + "/");
-                  return (
-                    <Link key={i.href} href={i.href} data-href={i.href} onClick={slide(i.href, order)} aria-current={on ? "page" : undefined}
-                      className={`relative whitespace-nowrap rounded-full px-2.5 py-2.5 text-[14px] font-medium transition-colors xl:px-2.5 xl:text-[15px] 2xl:px-4 ${on ? "text-ink" : "text-ink-2 hover:text-ink"}`}>
+                  const on = owner(path)?.href === i.href;
+                  const cls = `relative inline-flex items-center gap-1 whitespace-nowrap rounded-full px-2.5 py-2.5 text-[14px] font-medium transition-colors xl:px-2.5 xl:text-[15px] 2xl:px-4 ${on ? "text-ink" : "text-ink-2 hover:text-ink"}`;
+                  if (!i.group) return (
+                    <Link key={i.href} href={i.href} data-href={i.href} onClick={slide(i.href, order)} aria-current={on ? "page" : undefined} className={cls}>
                       <T>{i.label}</T>
                     </Link>
+                  );
+                  return (
+                    <div key={i.href} className="nav-group relative" data-open={openGroup === i.href || undefined}
+                      onPointerEnter={(e) => e.pointerType === "mouse" && setOpenGroup(i.href)} onPointerLeave={() => setOpenGroup("")}
+                      onFocus={() => setOpenGroup(i.href)} onBlur={(e) => { if (!e.currentTarget.contains(e.relatedTarget as Node)) setOpenGroup(""); }}
+                      onKeyDown={(e) => { if (e.key === "Escape") setOpenGroup(""); }}>
+                      <Link href={i.href} data-href={i.href} onClick={slide(i.href, order)} aria-haspopup="true" aria-expanded={openGroup === i.href} aria-current={on ? "page" : undefined} className={cls}>
+                        <T>{i.label}</T>
+                        <svg width="10" height="10" viewBox="0 0 10 10" aria-hidden className="nav-caret opacity-60"><path d="M2 3.5 5 6.5 8 3.5" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" /></svg>
+                      </Link>
+                      <div className="nav-fly glass spec" role="menu" aria-label={tx(i.label)}>
+                        {i.group.map((s) => (
+                          <Link key={s.href} href={s.href} role="menuitem" onClick={(e) => { setOpenGroup(""); slide(s.href, order)(e); }}
+                            aria-current={path === s.href ? "page" : undefined} className="nav-fly-item">
+                            <span className="clay-tile grid size-9 shrink-0 place-items-center rounded-xl text-teal-ink"><Icon name={s.icon} size={18} /></span>
+                            <span className="min-w-0"><span className="block text-[15px] font-semibold text-ink"><T>{s.label}</T></span><span className="block text-[13px] text-ink-3"><T>{s.note}</T></span></span>
+                          </Link>
+                        ))}
+                      </div>
+                    </div>
                   );
                 })}
               </div>
@@ -225,6 +258,14 @@ export function Nav() {
             </Link>
             <span className="mr-1 hidden 2xl:block"><LangSwitch compact /></span>
             <span className="hidden min-[380px]:block"><ThemeToggle /></span>
+            {me ? (
+              <Link href="/portal/jobseeker" aria-label={tx("My account")} className="join-nav join-nav-me">
+                <span className="grid size-8 place-items-center rounded-full bg-[var(--sand,#D9C9B2)] text-[12px] font-bold text-[#2E3A2F]">{String(me.user_metadata?.full_name || me.email || "?").split(/\s+/).map((s: string) => s[0]).join("").slice(0, 2).toUpperCase()}</span>
+                <span className="hidden 2xl:inline"><T>{"My account"}</T></span>
+              </Link>
+            ) : (
+              <Link href="/join" className="join-nav"><Icon name="users" size={18} /><span className="hidden xl:inline"><T>{"Join"}</T></span><span className="sr-only xl:hidden"><T>{"Join"}</T></span></Link>
+            )}
             <Link href="/plan" onClick={slide("/plan", order)} className="btn btn-primary ml-1 hidden whitespace-nowrap sm:inline-flex"><span className="lg:hidden 2xl:inline"><T>{"Plan my journey"}</T></span><span className="hidden lg:inline 2xl:hidden"><T>{"Plan"}</T></span></Link>
           </div>
         </nav>

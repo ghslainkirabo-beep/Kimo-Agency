@@ -1,0 +1,24 @@
+import { languages } from "@/i18n/meta";
+import type { Metadata } from "next";
+import { PageHero, Section } from "@/components/ui";
+import { Link, T } from "@/i18n/client";
+
+export const metadata: Metadata = {
+  alternates: { canonical: "/portal/employer", languages: languages("/portal/employer") },
+  title: "Employers portal — opening soon",
+  description: "A place for employers to post checked jobs and follow candidates. We are building it now; tell us what you need and we will call you when it opens.",
+};
+
+export default function Portal() {
+  return (
+    <>
+      <PageHero photo="handshake-office" icon="work" eyebrow="Employers portal" title="Hire through KIMO." intro="A place for employers to post checked jobs and follow candidates. We are building it now; tell us what you need and we will call you when it opens." />
+      <Section id="soon" eyebrow="Opening soon" title="Be the first to know.">
+        <div className="flex flex-wrap gap-3">
+          <Link href="/contact" className="btn btn-primary"><T>{"Tell us what you need"}</T></Link>
+          <Link href="/opportunities" className="btn btn-ghost"><T>{"All opportunities"}</T></Link>
+        </div>
+      </Section>
+    </>
+  );
+}

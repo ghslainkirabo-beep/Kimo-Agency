@@ -1,7 +1,7 @@
 "use client";
 import NextLink from "next/link";
 import { useRouter } from "next/navigation";
-import { createContext, useCallback, useContext, type ComponentProps, type ReactNode } from "react";
+import { createContext, useCallback, useContext, type ComponentProps, type ReactNode, useMemo } from "react";
 import { localePath, translate, type Book, type Locale } from "./config";
 
 const Ctx = createContext<{ lang: Locale; book: Book }>({ lang: "en", book: {} });
@@ -31,5 +31,6 @@ export function Link({ href, ...rest }: ComponentProps<typeof NextLink>) {
 export function useLocaleRouter() {
   const { lang } = useContext(Ctx);
   const r = useRouter();
-  return { push: (href: string) => r.push(localePath(lang, href)) };
+  // Stable between renders, so it is safe in effect dependencies.
+  return useMemo(() => ({ push: (href: string) => r.push(localePath(lang, href)) }), [r, lang]);
 }

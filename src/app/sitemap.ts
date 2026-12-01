@@ -7,7 +7,7 @@ import { locales, localePath } from "@/i18n/config";
 
 // Every page in all three languages, each listing its two siblings (hreflang).
 export default function sitemap(): MetadataRoute.Sitemap {
-  const paths = ["/", "/study", "/work", "/visas", "/travel", "/tours", ...tours.map((t) => `/tours/${t.slug}`), "/destinations", "/destinations/compare", "/compass", ...destinations.map((d) => `/destinations/${destSlug(d.country)}`), "/safety", "/plan", "/contact", "/privacy"];
+  const paths = ["/", "/study", "/work", "/visas", "/travel", "/tours", ...tours.map((t) => `/tours/${t.slug}`), "/destinations", "/destinations/compare", "/compass", "/opportunities", "/join", "/portal/employer", "/portal/partner", ...destinations.map((d) => `/destinations/${destSlug(d.country)}`), "/safety", "/plan", "/contact", "/privacy"];
   return paths.flatMap((p) =>
     locales.map((l) => ({
       url: `${SITE_URL}${l === "en" && p === "/" ? "" : localePath(l, p)}`,

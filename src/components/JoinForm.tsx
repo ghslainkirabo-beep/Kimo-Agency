@@ -1,0 +1,241 @@
+"use client";
+import { useEffect, useRef, useState, type FormEvent, type PointerEvent as RPointerEvent } from "react";
+import { Link, T, useLang, useLocaleRouter, useT } from "@/i18n/client";
+import { supa, PORTALS, lastAccount, forget, type Portal } from "@/lib/supabase";
+import { haptic } from "@/lib/haptics";
+import { Icon } from "./Icon";
+import { JoinScene } from "./JoinScene";
+
+type Mode = "in" | "up" | "forgot" | "sent";
+
+function GoogleMark() {
+  return (
+    <svg width="20" height="20" viewBox="0 0 48 48" aria-hidden>
+      <path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z" />
+      <path fill="#FF3D00" d="m6.3 14.7 6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z" />
+      <path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z" />
+      <path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z" />
+    </svg>
+  );
+}
+
+const score = (p: string) => (p.length < 8 ? (p.length ? 1 : 0) : /[A-Z]/.test(p) && /\d/.test(p) && p.length >= 10 ? 3 : 2);
+
+export function JoinForm() {
+  const tx = useT();
+  const lang = useLang();
+  const router = useLocaleRouter();
+  const base = lang === "en" ? "" : `/${lang}`;
+  const [portal, setPortal] = useState<Portal>("jobseeker");
+  const [mode, setMode] = useState<Mode>("in");
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState("");
+  const [note, setNote] = useState("");
+  const [pw, setPw] = useState("");
+  const [show, setShow] = useState(false);
+  const [caps, setCaps] = useState(false);
+  const [burst, setBurst] = useState(0);
+  const [google, setGoogle] = useState<boolean | null>(null);
+  const [sentTo, setSentTo] = useState("");
+  const card = useRef<HTMLDivElement>(null);
+  const [last, setLast] = useState<{ email: string; name: string } | null>(null);
+
+  // Already signed in → straight to the portal.
+  useEffect(() => {
+    supa().auth.getSession().then(({ data }) => { if (data.session) router.push("/portal/jobseeker"); });
+    const l = lastAccount();
+    if (l?.email) { setLast(l); setMode("in"); }
+    // Is Google switched on in Supabase? (public settings, no key needed beyond the publishable one)
+    fetch("https://acyevlqalzzlvmrbwywv.supabase.co/auth/v1/settings", { headers: { apikey: "sb_publishable_lq_B10Z9E14Bs6ewC49q1Q_xryjw7IO" } })
+      .then((r) => r.json()).then((s) => setGoogle(!!s?.external?.google)).catch(() => setGoogle(false));
+  }, [router]);
+
+  const tilt = (e: RPointerEvent) => {
+    const el = card.current;
+    if (!el || e.pointerType !== "mouse") return;
+    const r = el.getBoundingClientRect(), x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height;
+    el.style.setProperty("--rx", `${(0.5 - y) * 6}deg`); el.style.setProperty("--ry", `${(x - 0.5) * 8}deg`);
+    el.style.setProperty("--mx", `${x * 100}%`); el.style.setProperty("--my", `${y * 100}%`);
+  };
+  const untilt = () => { const el = card.current; el?.style.setProperty("--rx", "0deg"); el?.style.setProperty("--ry", "0deg"); };
+
+  const fail = (m: string) => { setErr(m); haptic("error"); card.current?.classList.remove("join-shake"); void card.current?.offsetWidth; card.current?.classList.add("join-shake"); };
+
+  const withGoogle = async () => {
+    setErr("");
+    if (!google) { setNote(tx("Google sign-in opens very soon. For now, use your email.")); haptic("tap"); return; }
+    haptic("tap");
+    const { error } = await supa().auth.signInWithOAuth({ provider: "google", options: { redirectTo: `${location.origin}${base}/portal/jobseeker` } });
+    if (error) fail(tx("Google sign-in did not start. Please try again."));
+  };
+
+  const submit = async (e: FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    if (busy) return;
+    setErr(""); setNote("");
+    const f = new FormData(e.currentTarget);
+    const email = String(f.get("email") || "").trim();
+    const auth = supa().auth;
+    setBusy(true);
+    try {
+      if (mode === "forgot") {
+        const { error } = await auth.resetPasswordForEmail(email, { redirectTo: `${location.origin}${base}/portal/jobseeker?reset=1` });
+        if (error) return fail(tx("We could not send the email. Check the address and try again."));
+        setSentTo(email); setMode("sent"); haptic("success"); return;
+      }
+      if (mode === "in") {
+        const { error } = await auth.signInWithPassword({ email, password: pw });
+        if (error) return fail(/confirm/i.test(error.message) ? tx("Please open the link we emailed you first, then sign in.") : tx("Email or password is not right."));
+        haptic("success"); setBurst((b) => b + 1);
+        setTimeout(() => router.push("/portal/jobseeker"), 650);
+        return;
+      }
+      // create account
+      if (f.get("consent") !== "on") return fail(tx("Please accept the privacy notice to create your account."));
+      if (pw.length < 8) return fail(tx("Choose a password of 8 characters or more."));
+      const { data, error } = await auth.signUp({
+        email, password: pw,
+        options: {
+          emailRedirectTo: `${location.origin}${base}/portal/jobseeker`,
+          data: { full_name: String(f.get("name") || "").trim().slice(0, 120), phone: String(f.get("phone") || "").trim().slice(0, 40), portal, consent_at: new Date().toISOString(), lang },
+        },
+      });
+      if (error) return fail(/registered|exists/i.test(error.message) ? tx("This email already has an account. Sign in instead.") : tx("We could not create your account. Please try again."));
+      haptic("success"); setBurst((b) => b + 1);
+      if (data.session) { setTimeout(() => router.push("/portal/jobseeker"), 650); return; }
+      setSentTo(email); setMode("sent");
+    } catch {
+      fail(tx("No connection. Check your internet and try again."));
+    } finally { setBusy(false); }
+  };
+
+  const meter = score(pw);
+  const up = mode === "up";
+
+  return (
+    <div className="join-stage">
+      <div aria-hidden className="join-aurora"><i /><i /><i /></div>
+      <JoinScene burst={burst} />
+      <div aria-hidden className="join-grain" />
+
+      <div className="relative z-10 mx-auto grid min-h-[100svh] max-w-6xl items-center gap-10 px-5 pb-16 pt-28 lg:grid-cols-[1.05fr_1fr] lg:pt-24">
+        <div className="join-copy text-[var(--sand-2,#F8F6EE)]">
+          <p className="join-kicker"><span className="join-dot" /><T>{"KIMO · one door to the world"}</T></p>
+          <h1 className="join-title">
+            <span className="join-line" style={{ ["--d" as string]: "0ms" }}><T>{"Your world"}</T></span>
+            <span className="join-line join-grad" style={{ ["--d" as string]: "120ms" }}><T>{"starts here"}</T><span className="text-[var(--gold)]">.</span></span>
+          </h1>
+          <p className="join-lead"><T>{"One account for your study, work and travel plans abroad: your profile, your saved plans and every step, in one place."}</T></p>
+          <ul className="join-perks">
+            {["Fill your details once, use them everywhere", "Follow every step of your journey", "Your data stays yours: see it, change it, delete it"].map((p, i) => (
+              <li key={p} style={{ ["--d" as string]: `${300 + i * 90}ms` }}><span className="join-tick"><Icon name="check" size={14} /></span><T>{p}</T></li>
+            ))}
+          </ul>
+        </div>
+
+        <div className="join-wrap" onPointerMove={tilt} onPointerLeave={untilt}>
+          <div ref={card} className="join-card">
+            <span aria-hidden className="join-rim" />
+            <span aria-hidden className="join-spot" />
+
+            <div role="radiogroup" aria-label={tx("Choose your portal")} className="join-portals">
+              {PORTALS.map((p) => (
+                <button key={p.id} type="button" role="radio" aria-checked={portal === p.id} disabled={!p.open} data-haptic
+                  onClick={() => { setPortal(p.id); haptic("tick"); }} className="join-portal">
+                  <Icon name={p.icon} size={18} />
+                  <span className="font-semibold"><T>{p.label}</T></span>
+                  {!p.open && <small><T>{"Soon"}</T></small>}
+                </button>
+              ))}
+            </div>
+
+            {mode === "sent" ? (
+              <div className="join-sent" role="status">
+                <div className="join-env"><Icon name="mail" size={34} /></div>
+                <h2 className="text-2xl font-semibold text-ink"><T>{"Check your email"}</T></h2>
+                <p className="text-ink-2"><T vars={{ to: sentTo }}>{"We sent a link to {to}. Open it on this device to continue. Look in Spam if it is not there."}</T></p>
+                <button type="button" className="join-link" onClick={() => { setMode("in"); setErr(""); }}><T>{"Back to sign in"}</T></button>
+              </div>
+            ) : (
+              <>
+                {mode !== "forgot" ? (
+                  <div role="tablist" className="join-tabs" data-up={up || undefined}>
+                    <span aria-hidden className="join-tab-pill" />
+                    <button type="button" role="tab" aria-selected={!up} data-haptic onClick={() => { setMode("in"); setErr(""); }}><T>{"Sign in"}</T></button>
+                    <button type="button" role="tab" aria-selected={up} data-haptic onClick={() => { setMode("up"); setErr(""); }}><T>{"Create account"}</T></button>
+                  </div>
+                ) : (
+                  <h2 className="mb-1 text-2xl font-semibold text-ink"><T>{"Set a new password"}</T></h2>
+                )}
+
+                <h2 key={mode} className="join-h">
+                  {mode === "in" && last?.name ? <T vars={{ n: last.name.split(" ")[0] }}>{"Welcome back, {n}."}</T> : mode === "in" ? <T>{"Welcome back."}</T> : mode === "up" ? <T>{"Open your door."}</T> : <T>{"We'll email you a link."}</T>}
+                </h2>
+
+                {mode !== "forgot" && (
+                  <>
+                    <button type="button" onClick={withGoogle} className="join-google" data-haptic>
+                      <GoogleMark /><span><T>{"Continue with Google"}</T></span>
+                    </button>
+                    <div className="join-or"><span><T>{"or with email"}</T></span></div>
+                  </>
+                )}
+
+                <form onSubmit={submit} noValidate className="grid gap-3">
+                  <input type="text" name="website" tabIndex={-1} autoComplete="off" className="hidden" aria-hidden />
+                  {up && (
+                    <label className="join-f"><input name="name" autoComplete="name" placeholder=" " required maxLength={120} /><span><T>{"First and last name"}</T></span></label>
+                  )}
+                  <label className="join-f"><input key={last?.email ?? ""} name="email" type="email" inputMode="email" autoComplete="email" placeholder=" " required defaultValue={mode === "in" ? last?.email : undefined} /><span><T>{"Email"}</T></span></label>
+                  {up && (
+                    <label className="join-f join-phone"><b>+250</b><input name="phone" type="tel" inputMode="tel" autoComplete="tel-national" placeholder=" " maxLength={20} /><span><T>{"Phone (WhatsApp)"}</T></span></label>
+                  )}
+                  {mode !== "forgot" && (
+                    <div>
+                      <label className="join-f join-pw">
+                        <input name="password" type={show ? "text" : "password"} value={pw} onChange={(e) => setPw(e.target.value)} placeholder=" " required
+                          autoComplete={up ? "new-password" : "current-password"} minLength={up ? 8 : undefined}
+                          onKeyUp={(e) => setCaps(e.getModifierState?.("CapsLock") ?? false)} />
+                        <span>{up ? <T>{"Choose a password (8 or more)"}</T> : <T>{"Password"}</T>}</span>
+                        <button type="button" className="join-eye" aria-pressed={show} aria-label={show ? tx("Hide password") : tx("Show password")} onClick={() => setShow((s) => !s)}>
+                          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" aria-hidden>
+                            <path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z" /><circle cx="12" cy="12" r="3" />{show && <path d="M4 4l16 16" />}
+                          </svg>
+                        </button>
+                      </label>
+                      {caps && <small className="mt-1 block text-[13px] text-[var(--gold)]"><T>{"Caps Lock is on"}</T></small>}
+                      {up && (
+                        <div className="join-meter" data-s={meter} aria-live="polite"><i /><i /><i />
+                          <small>{meter === 0 ? <T>{"8 characters or more"}</T> : meter === 1 ? <T>{"Too short"}</T> : meter === 2 ? <T>{"Good"}</T> : <T>{"Strong"}</T>}</small>
+                        </div>
+                      )}
+                    </div>
+                  )}
+                  {up && (
+                    <label className="join-consent">
+                      <input type="checkbox" name="consent" />
+                      <span><T>{"I agree that KIMO keeps my details to help with my plans, as in the"}</T> <Link href="/privacy" className="underline"><T>{"privacy notice"}</T></Link>.</span>
+                    </label>
+                  )}
+                  {err && <p role="alert" className="join-err">{err}</p>}
+                  {note && <p role="status" className="join-note">{note}</p>}
+                  <button className="join-go" disabled={busy} data-haptic>
+                    <span>{busy ? <T>{"One moment…"}</T> : mode === "in" ? <T>{"Sign in"}</T> : mode === "up" ? <T>{"Create my account"}</T> : <T>{"Send the link"}</T>}</span>
+                    <Icon name="arrow" size={18} />
+                  </button>
+                </form>
+
+                <div className="mt-4 flex flex-wrap items-center justify-between gap-2 text-[14px]">
+                  {mode === "in" && <button type="button" className="join-link" onClick={() => { setMode("forgot"); setErr(""); }}><T>{"Forgot password?"}</T></button>}
+                  {mode === "in" && last && <button type="button" className="join-link" onClick={() => { forget(); setLast(null); }}><T>{"Not you?"}</T></button>}
+                  {mode === "forgot" && <button type="button" className="join-link" onClick={() => { setMode("in"); setErr(""); }}><T>{"Back to sign in"}</T></button>}
+                  <span className="text-ink-3"><T>{"No documents are uploaded here."}</T></span>
+                </div>
+              </>
+            )}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}

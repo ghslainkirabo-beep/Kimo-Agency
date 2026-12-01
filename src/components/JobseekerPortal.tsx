@@ -1,0 +1,376 @@
+"use client";
+import { useEffect, useMemo, useState, type FormEvent } from "react";
+import { Link, T, useLocaleRouter, useT } from "@/i18n/client";
+import { supa, useAccount, forget } from "@/lib/supabase";
+import { useSaved } from "@/lib/saved";
+import { haptic } from "@/lib/haptics";
+import { destinations, destPhoto, destSlug, company } from "@/content/site";
+import { Icon } from "./Icon";
+import { openSearch } from "./SearchPalette";
+
+type Profile = {
+  full_name: string; phone: string; field: string; goals: string[]; countries: string[]; languages: string[];
+  education: string; experience: string; available: string; about: string; consent_at: string | null;
+};
+const EMPTY: Profile = { full_name: "", phone: "", field: "", goals: [], countries: [], languages: [], education: "", experience: "", available: "", about: "", consent_at: null };
+const VIEWS = [
+  { id: "overview", label: "Overview", icon: "home" },
+  { id: "profile", label: "My profile", icon: "users" },
+  { id: "journey", label: "My journey", icon: "plane" },
+  { id: "saved", label: "Saved", icon: "heart" },
+  { id: "messages", label: "Messages", icon: "chat" },
+  { id: "privacy", label: "Privacy", icon: "shield" },
+] as const;
+type View = (typeof VIEWS)[number]["id"];
+// Who this portal is for: anyone looking for a job in Rwanda, or to study, live or work abroad or in Rwanda.
+const GOALS = [
+  { id: "job-rw", label: "A job in Rwanda", where: "Rwanda" }, { id: "work-rw", label: "Work in Rwanda", where: "Rwanda" },
+  { id: "study-rw", label: "Study in Rwanda", where: "Rwanda" }, { id: "live-rw", label: "Live in Rwanda", where: "Rwanda" },
+  { id: "work-abroad", label: "Work abroad", where: "Abroad" }, { id: "study-abroad", label: "Study abroad", where: "Abroad" },
+  { id: "live-abroad", label: "Live abroad", where: "Abroad" },
+];
+const LANGS = ["English", "French", "Kinyarwanda", "Swahili", "German", "Arabic"];
+const EDU = ["Secondary school", "Diploma (A1)", "Bachelor's degree", "Master's degree", "Doctorate"];
+const EXP = ["No experience yet", "Less than 1 year", "1–3 years", "3–5 years", "More than 5 years"];
+// Where each chosen country sits on the night sky (decorative, spread so labels never touch).
+const SPOTS = [[18, 26], [62, 18], [76, 46], [30, 58], [54, 66]];
+
+const parts = (p: Profile) => [
+  { k: "Name", ok: !!p.full_name }, { k: "My goals", ok: p.goals.length > 0 }, { k: "Phone", ok: !!p.phone }, { k: "Work or studies", ok: !!p.field },
+  { k: "Countries", ok: p.countries.length > 0 }, { k: "Languages", ok: p.languages.length > 0 },
+  { k: "Education", ok: !!p.education }, { k: "Experience", ok: !!p.experience }, { k: "Available from", ok: !!p.available },
+];
+
+function Gauge({ pct, label }: { pct: number; label: string }) {
+  const r = 46, c = Math.PI * r; // half circle
+  return (
+    <svg viewBox="0 0 120 70" className="w-full max-w-[150px]" role="img" aria-label={`${pct}% ${label}`}>
+      <path d="M14 62a46 46 0 0 1 92 0" fill="none" stroke="rgb(255 255 255 / .12)" strokeWidth="10" strokeLinecap="round" />
+      <path d="M14 62a46 46 0 0 1 92 0" fill="none" stroke="url(#pg)" strokeWidth="10" strokeLinecap="round"
+        strokeDasharray={c} strokeDashoffset={c * (1 - pct / 100)} className="pt-gauge" />
+      <defs><linearGradient id="pg" x1="0" x2="1"><stop offset="0" stopColor="#6B7F5B" /><stop offset="1" stopColor="#D9C9B2" /></linearGradient></defs>
+      <text x="60" y="56" textAnchor="middle" className="tnum" fill="#F8F6EE" fontSize="22" fontWeight="600">{pct}%</text>
+    </svg>
+  );
+}
+
+function Ring({ done, total }: { done: number; total: number }) {
+  const r = 38, c = 2 * Math.PI * r;
+  return (
+    <svg viewBox="0 0 100 100" className="size-28 shrink-0" aria-hidden>
+      <circle cx="50" cy="50" r={r} fill="none" stroke="rgb(255 255 255 / .1)" strokeWidth="9" />
+      <circle cx="50" cy="50" r={r} fill="none" stroke="#C96F4F" strokeWidth="9" strokeLinecap="round" transform="rotate(-90 50 50)"
+        strokeDasharray={c} strokeDashoffset={c * (1 - done / total)} className="pt-gauge" />
+      <text x="50" y="50" textAnchor="middle" fill="#F8F6EE" fontSize="22" fontWeight="600" className="tnum">{done}</text>
+      <text x="50" y="66" textAnchor="middle" fill="#AAAAAA" fontSize="9">/ {total}</text>
+    </svg>
+  );
+}
+
+export function JobseekerPortal() {
+  const tx = useT();
+  const router = useLocaleRouter();
+  const user = useAccount();
+  const { items: saved } = useSaved();
+  const [view, setView] = useState<View>("overview");
+  const [p, setP] = useState<Profile>(EMPTY);
+  const [loaded, setLoaded] = useState(false);
+  const [msg, setMsg] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [pin, setPin] = useState<string | null>(null);
+  const [recover, setRecover] = useState(false);
+
+  useEffect(() => {
+    if (user === null) router.push("/join");
+  }, [user, router]);
+
+  useEffect(() => {
+    const { data } = supa().auth.onAuthStateChange((e) => { if (e === "PASSWORD_RECOVERY") setRecover(true); });
+    if (new URLSearchParams(location.search).get("reset")) setRecover(true);
+    const h = location.hash.slice(1) as View;
+    if (VIEWS.some((v) => v.id === h)) setView(h);
+    return () => data.subscription.unsubscribe();
+  }, []);
+
+  useEffect(() => {
+    if (!user) return;
+    const meta = user.user_metadata ?? {};
+    supa().from("jobseeker_profiles").select("*").eq("user_id", user.id).maybeSingle().then(({ data }) => {
+      setP(data ? { ...EMPTY, ...Object.fromEntries(Object.entries(data).map(([k, v]) => [k, v ?? (Array.isArray((EMPTY as Record<string, unknown>)[k]) ? [] : "")])) } as Profile
+        : { ...EMPTY, full_name: String(meta.full_name ?? meta.name ?? ""), phone: String(meta.phone ?? ""), consent_at: (meta.consent_at as string) ?? null });
+      setLoaded(true);
+    });
+  }, [user]);
+
+  const go = (v: View) => { setView(v); haptic("tick"); history.replaceState(null, "", `#${v}`); };
+  const list = parts(p);
+  const pct = Math.round((list.filter((x) => x.ok).length / list.length) * 100);
+  const chosen = useMemo(() => p.countries.map((c) => destinations.find((d) => d.code === c)).filter(Boolean) as typeof destinations, [p.countries]);
+  const steps = [
+    { k: "Create your account", ok: true },
+    { k: "Complete your profile", ok: pct >= 75 },
+    { k: "Say what you want: Rwanda or abroad", ok: p.goals.length > 0 },
+    { k: "Choose up to 5 countries", ok: chosen.length > 0 || (p.goals.length > 0 && p.goals.every((g) => g.endsWith("-rw"))) },
+    { k: "Send your plan for a written price", ok: false, href: "/plan" },
+  ];
+  const stepsDone = steps.filter((s) => s.ok).length;
+  const next = steps.find((s) => !s.ok);
+  const bg = (chosen[0] && destPhoto[chosen[0].code]) || "jet-sky";
+  const first = (p.full_name || user?.email || "").split(/[\s@]/)[0];
+  const initials = (p.full_name || user?.email || "?").split(/\s+/).map((s) => s[0]).join("").slice(0, 2).toUpperCase();
+  const active = pin ? chosen.find((d) => d.code === pin) : null;
+
+  const save = async (e: FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    if (!user) return;
+    const f = new FormData(e.currentTarget);
+    const consent = p.consent_at ?? (f.get("consent") === "on" ? new Date().toISOString() : null);
+    if (!consent) { setMsg(tx("Please accept the privacy notice to save your profile.")); haptic("error"); return; }
+    const row = {
+      user_id: user.id, consent_at: consent, updated_at: new Date().toISOString(),
+      full_name: String(f.get("full_name") || "").trim().slice(0, 120), phone: String(f.get("phone") || "").trim().slice(0, 40),
+      field: String(f.get("field") || "").trim().slice(0, 80), education: String(f.get("education") || ""), experience: String(f.get("experience") || ""),
+      available: String(f.get("available") || ""), about: String(f.get("about") || "").trim().slice(0, 1200),
+      goals: p.goals.slice(0, 6), countries: p.countries.slice(0, 5), languages: p.languages.slice(0, 8),
+    };
+    setBusy(true);
+    const { error } = await supa().from("jobseeker_profiles").upsert(row);
+    setBusy(false);
+    if (error) { setMsg(tx("Could not save. Check your connection and try again.")); haptic("error"); return; }
+    setP({ ...p, ...row }); setMsg(tx("Saved")); haptic("success");
+    setTimeout(() => setMsg(""), 2200);
+  };
+
+  const toggle = (key: "countries" | "languages" | "goals", v: string, max: number) => {
+    const has = p[key].includes(v);
+    if (!has && p[key].length >= max) { haptic("error"); return; }
+    haptic("tick");
+    setP({ ...p, [key]: has ? p[key].filter((x) => x !== v) : [...p[key], v] });
+  };
+
+  const signOut = async () => { haptic("tap"); await supa().auth.signOut(); router.push("/join"); };
+  const download = () => {
+    const blob = new Blob([JSON.stringify({ account: { email: user?.email, created_at: user?.created_at }, profile: p }, null, 2)], { type: "application/json" });
+    const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "kimo-my-data.json"; a.click(); URL.revokeObjectURL(a.href);
+  };
+  const del = async (e: FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    if (new FormData(e.currentTarget).get("confirm") !== "DELETE") { setMsg(tx("Type DELETE to confirm.")); haptic("error"); return; }
+    const { error } = await supa().rpc("delete_my_account");
+    if (error) { setMsg(tx("Could not delete. Please try again.")); return; }
+    forget(); await supa().auth.signOut(); router.push("/");
+  };
+  const newPw = async (e: FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    const pw = String(new FormData(e.currentTarget).get("pw") || "");
+    if (pw.length < 8) { setMsg(tx("Choose a password of 8 characters or more.")); haptic("error"); return; }
+    const { error } = await supa().auth.updateUser({ password: pw });
+    if (error) { setMsg(tx("Could not change the password. Please try again.")); return; }
+    setRecover(false); setMsg(tx("Your new password is saved.")); haptic("success");
+    history.replaceState(null, "", location.pathname);
+  };
+
+  if (!user || !loaded) {
+    return <div className="pt-stage grid min-h-[100svh] place-items-center"><div className="pt-loader" aria-label={tx("Loading your account")} /></div>;
+  }
+
+  return (
+    <div className="pt-stage">
+      <div aria-hidden className="pt-bg">
+        {/* eslint-disable-next-line @next/next/no-img-element -- decorative background */}
+        <img key={bg} src={`/photos/${bg}-1600.webp`} alt="" />
+      </div>
+
+      <div className="relative z-10 mx-auto max-w-[1400px] px-3 pb-24 pt-24 sm:px-5 lg:pt-28">
+        {/* top bar */}
+        <div className="mb-4 flex items-center gap-3">
+          <button onClick={openSearch} className="pt-glass pt-search">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden><circle cx="11" cy="11" r="6.5" /><path d="m20 20-4.2-4.2" /></svg>
+            <span><T>{"Search countries, steps, tours…"}</T></span>
+          </button>
+          <div className="pt-glass ml-auto flex items-center gap-2.5 rounded-full py-1.5 pl-1.5 pr-4">
+            <span className="grid size-9 place-items-center rounded-full bg-[#D9C9B2] text-[13px] font-bold text-[#2E3A2F]">{initials}</span>
+            <span className="hidden leading-tight sm:block"><span className="block text-[14px] font-semibold text-white">{p.full_name || user.email}</span><span className="block text-[12px] text-white/60"><T>{"Jobseeker"}</T></span></span>
+          </div>
+        </div>
+
+        <div className="grid gap-4 lg:grid-cols-[200px_1fr_400px]">
+          {/* side menu */}
+          <nav aria-label={tx("Portal")} className="pt-glass pt-side">
+            {VIEWS.map((v) => (
+              <button key={v.id} onClick={() => go(v.id)} aria-current={view === v.id ? "page" : undefined} className="pt-side-btn" data-haptic>
+                <Icon name={v.icon} size={18} /><span><T>{v.label}</T></span>
+              </button>
+            ))}
+            <button onClick={signOut} className="pt-side-btn mt-auto opacity-70" data-haptic><Icon name="arrow" size={18} /><span><T>{"Sign out"}</T></span></button>
+          </nav>
+
+          {recover && (
+            <form onSubmit={newPw} className="pt-glass pt-card lg:col-span-2">
+              <h2 className="pt-h"><T>{"Choose your new password"}</T></h2>
+              <div className="flex flex-wrap gap-2"><input name="pw" type="password" autoComplete="new-password" minLength={8} className="pt-in flex-1" placeholder={tx("8 characters or more")} /><button className="pt-btn"><T>{"Save password"}</T></button></div>
+            </form>
+          )}
+
+          {view === "overview" && (
+            <>
+              {/* the sky: Kigali and the countries you chose */}
+              <section className="pt-map" aria-label={tx("Your countries")}>
+                <div className="pt-chips">
+                  <span className="pt-chip pt-chip-home"><span className="pt-pulse" /><T>{"Kigali"}</T> · <T>{"You are here"}</T></span>
+                </div>
+                {chosen.length === 0 && (
+                  <div className="pt-empty-map">
+                    <p className="text-lg font-semibold text-white"><T>{"Where do you want to go?"}</T></p>
+                    <p className="text-white/70"><T>{"Choose up to 5 countries in your profile. They appear here."}</T></p>
+                    <button className="pt-btn" onClick={() => go("profile")}><T>{"Choose countries"}</T></button>
+                  </div>
+                )}
+                {chosen.map((d, i) => (
+                  <button key={d.code} className="pt-pin" style={{ left: `${SPOTS[i][0]}%`, top: `${SPOTS[i][1]}%`, ["--d" as string]: `${i * 90}ms` }}
+                    aria-pressed={pin === d.code} onClick={() => { setPin(pin === d.code ? null : d.code); haptic("tick"); }}>
+                    <span className="pt-pin-label"><span className={`fi fi-${d.code} rounded-[3px]`} /> <T>{d.country}</T> <em>· <T>{"Your choice"}</T></em></span>
+                    <span className="pt-pin-dot" />
+                  </button>
+                ))}
+                {active && (
+                  <div className="pt-glass pt-detail" role="dialog" aria-label={tx(active.country)}>
+                    {destPhoto[active.code] && (/* eslint-disable-next-line @next/next/no-img-element */ <img src={`/photos/${destPhoto[active.code]}-800.webp`} alt="" className="pt-detail-img" />)}
+                    <p className="text-[15px] font-semibold text-white"><T>{active.country}</T> · <T>{active.city}</T></p>
+                    <p className="text-[13px] text-white/65">{active.currency} · <T>{active.language}</T> · {new Intl.DateTimeFormat(undefined, { hour: "2-digit", minute: "2-digit", timeZone: active.tz }).format(new Date())}</p>
+                    <Link href={`/destinations/${destSlug(active.country)}`} className="pt-btn mt-2 w-full justify-center"><T>{"Open country page"}</T><Icon name="arrow" size={16} /></Link>
+                  </div>
+                )}
+              </section>
+
+              {/* journey overview */}
+              <aside className="grid content-start gap-4">
+                <div className="pt-glass pt-card">
+                  <div className="flex items-center justify-between"><h2 className="pt-h"><T vars={{ n: first }}>{"Hello, {n}"}</T></h2><button className="pt-ic" aria-label={tx("Edit profile")} onClick={() => go("profile")}><Icon name="arrow" size={16} /></button></div>
+                  {p.goals.length > 0 && (
+                    <div className="mb-3 flex flex-wrap gap-1.5">{p.goals.map((g) => <span key={g} className="pt-badge"><T>{GOALS.find((x) => x.id === g)?.label ?? g}</T></span>)}</div>
+                  )}
+                  <div className="grid grid-cols-2 gap-3">
+                    <div className="pt-tile"><span className="pt-tl"><T>{"Profile"}</T></span><Gauge pct={pct} label={tx("complete")} /></div>
+                    <div className="pt-tile">
+                      <span className="pt-tl"><T>{"Countries"}</T></span>
+                      <span className="pt-big tnum">{chosen.length}<small className="text-white/50"> / 5</small></span>
+                      <span className="pt-stems" aria-hidden>{[0, 1, 2, 3, 4].map((i) => <i key={i} data-on={i < chosen.length || undefined} />)}</span>
+                    </div>
+                    <div className="pt-tile"><span className="pt-tl"><T>{"Saved"}</T></span><span className="pt-big tnum">{saved.length}</span><Link href="/saved" className="pt-badge"><T>{"Dream Board"}</T></Link></div>
+                    <div className="pt-tile"><span className="pt-tl"><T>{"Journey"}</T></span><span className="pt-big tnum">{stepsDone}<small className="text-white/50"> / {steps.length}</small></span><span className="pt-badge"><T>{"steps done"}</T></span></div>
+                  </div>
+                </div>
+
+                <div className="pt-glass pt-card">
+                  <p className="pt-tl"><T>{"Your next step"}</T></p>
+                  <p className="mb-3 text-[17px] font-semibold text-white">{next ? <T>{next.k}</T> : <T>{"All done — we'll be in touch"}</T>}</p>
+                  <div className="pt-segs" aria-hidden>{steps.map((s) => <i key={s.k} data-on={s.ok || undefined} />)}</div>
+                  {next && (next.href ? <Link href={next.href} className="pt-btn mt-3"><T>{"Start"}</T><Icon name="arrow" size={16} /></Link>
+                    : <button className="pt-btn mt-3" onClick={() => go("profile")}><T>{"Start"}</T><Icon name="arrow" size={16} /></button>)}
+                </div>
+
+                <div className="pt-glass pt-card">
+                  <div className="flex items-center justify-between"><h2 className="pt-h"><T>{"Messages"}</T></h2><button className="text-[13px] text-white/60" onClick={() => go("messages")}><T>{"View all"}</T></button></div>
+                  <p className="text-[14px] text-white/65"><T>{"No messages yet. Our advisors write here after you send your plan."}</T></p>
+                </div>
+              </aside>
+            </>
+          )}
+
+          {view === "profile" && (
+            <form onSubmit={save} className="pt-glass pt-card lg:col-span-2">
+              <h2 className="pt-h"><T>{"My profile"}</T></h2>
+              <p className="mb-4 text-[14px] text-white/65"><T>{"Filled once, used for every plan you send. No documents are uploaded here."}</T></p>
+              <div className="grid gap-3 sm:grid-cols-2">
+                <label className="pt-f"><span><T>{"Full name"}</T></span><input name="full_name" defaultValue={p.full_name} maxLength={120} className="pt-in" autoComplete="name" /></label>
+                <label className="pt-f"><span><T>{"Phone (WhatsApp)"}</T></span><input name="phone" defaultValue={p.phone} maxLength={40} className="pt-in" type="tel" autoComplete="tel" /></label>
+                <label className="pt-f"><span><T>{"Work or studies you want"}</T></span><input name="field" defaultValue={p.field} maxLength={80} className="pt-in" placeholder={tx("e.g. Nursing, IT, Hotel work")} /></label>
+                <label className="pt-f"><span><T>{"Available from"}</T></span><input name="available" defaultValue={p.available} type="month" className="pt-in" /></label>
+                <label className="pt-f"><span><T>{"Education"}</T></span><select name="education" defaultValue={p.education} className="pt-in"><option value="">—</option>{EDU.map((x) => <option key={x} value={x}>{tx(x)}</option>)}</select></label>
+                <label className="pt-f"><span><T>{"Experience"}</T></span><select name="experience" defaultValue={p.experience} className="pt-in"><option value="">—</option>{EXP.map((x) => <option key={x} value={x}>{tx(x)}</option>)}</select></label>
+              </div>
+              <fieldset className="mt-4"><legend className="pt-tl mb-2"><T>{"What I want (choose all that fit)"}</T></legend>
+                {(["Rwanda", "Abroad"] as const).map((w) => (
+                  <div key={w} className="mb-2 flex flex-wrap items-center gap-2">
+                    <span className="w-20 text-[13px] font-semibold text-white/55"><T>{w === "Rwanda" ? "In Rwanda" : "Abroad"}</T></span>
+                    {GOALS.filter((g) => g.where === w).map((g) => (
+                      <button type="button" key={g.id} aria-pressed={p.goals.includes(g.id)} onClick={() => toggle("goals", g.id, 6)} className="pt-pick"><T>{g.label}</T></button>
+                    ))}
+                  </div>
+                ))}
+              </fieldset>
+              <fieldset className="mt-4"><legend className="pt-tl mb-2"><T vars={{ n: p.countries.length }}>{"Countries (up to 5) · {n} chosen"}</T></legend>
+                <div className="flex flex-wrap gap-2">{destinations.map((d) => (
+                  <button type="button" key={d.code} aria-pressed={p.countries.includes(d.code)} onClick={() => toggle("countries", d.code, 5)} className="pt-pick"><span className={`fi fi-${d.code} rounded-[2px]`} /> <T>{d.country}</T></button>
+                ))}</div>
+              </fieldset>
+              <fieldset className="mt-4"><legend className="pt-tl mb-2"><T>{"Languages I speak"}</T></legend>
+                <div className="flex flex-wrap gap-2">{LANGS.map((l) => (
+                  <button type="button" key={l} aria-pressed={p.languages.includes(l)} onClick={() => toggle("languages", l, 8)} className="pt-pick"><T>{l}</T></button>
+                ))}</div>
+              </fieldset>
+              <label className="pt-f mt-4"><span><T>{"About me (optional)"}</T></span><textarea name="about" defaultValue={p.about} maxLength={1200} rows={3} className="pt-in" /></label>
+              {!p.consent_at && (
+                <label className="mt-4 flex items-start gap-2 text-[14px] text-white/80"><input type="checkbox" name="consent" className="mt-1" />
+                  <span><T>{"I agree that KIMO keeps my details to help with my plans, as in the"}</T> <Link href="/privacy" className="underline"><T>{"privacy notice"}</T></Link>.</span></label>
+              )}
+              <div className="mt-5 flex items-center gap-3"><button className="pt-btn" disabled={busy}>{busy ? <T>{"Saving…"}</T> : <T>{"Save"}</T>}</button>{msg && <span role="status" className="text-[14px] text-[#D9C9B2]">{msg}</span>}</div>
+            </form>
+          )}
+
+          {view === "journey" && (
+            <section className="pt-glass pt-card lg:col-span-2">
+              <h2 className="pt-h"><T>{"My journey"}</T></h2>
+              <div className="mb-5 flex items-center gap-5"><Ring done={stepsDone} total={steps.length} /><p className="text-white/70"><T>{"Each step opens the next. When you send your plan, an advisor answers with a written price."}</T></p></div>
+              <ol className="grid gap-2">
+                {steps.map((s, i) => (
+                  <li key={s.k} className="pt-step" data-on={s.ok || undefined}>
+                    <span className="pt-step-n">{s.ok ? <Icon name="check" size={15} /> : i + 1}</span>
+                    <span className="flex-1 text-white"><T>{s.k}</T></span>
+                    {!s.ok && (s.href ? <Link href={s.href} className="pt-badge"><T>{"Open"}</T></Link> : <button className="pt-badge" onClick={() => go("profile")}><T>{"Open"}</T></button>)}
+                  </li>
+                ))}
+              </ol>
+            </section>
+          )}
+
+          {view === "saved" && (
+            <section className="pt-glass pt-card lg:col-span-2">
+              <h2 className="pt-h"><T>{"Saved"}</T></h2>
+              <p className="text-white/70"><T vars={{ n: saved.length }}>{"{n} saved on this device."}</T></p>
+              <Link href="/saved" className="pt-btn mt-3"><T>{"Open my Dream Board"}</T><Icon name="arrow" size={16} /></Link>
+            </section>
+          )}
+
+          {view === "messages" && (
+            <section className="pt-glass pt-card lg:col-span-2">
+              <h2 className="pt-h"><T>{"Messages"}</T></h2>
+              <p className="text-white/70"><T>{"No messages yet. Our advisors write here after you send your plan."}</T></p>
+              <div className="mt-3 flex flex-wrap gap-2">
+                <Link href="/plan" className="pt-btn"><T>{"Send my plan"}</T></Link>
+                {company.whatsapp && <a href={`https://wa.me/${company.whatsapp}`} target="_blank" rel="noopener" className="pt-btn pt-btn-ghost"><T>{"WhatsApp us"}</T></a>}
+              </div>
+            </section>
+          )}
+
+          {view === "privacy" && (
+            <section className="pt-glass pt-card lg:col-span-2">
+              <h2 className="pt-h"><T>{"Privacy"}</T></h2>
+              <p className="mb-4 text-white/70"><T>{"Your data is yours. See it, take it, or delete it — Rwanda's data law (058/2021)."}</T></p>
+              <div className="flex flex-wrap gap-2"><button className="pt-btn" onClick={download}><T>{"Download my data"}</T></button><button className="pt-btn pt-btn-ghost" onClick={signOut}><T>{"Sign out"}</T></button></div>
+              <details className="mt-6"><summary className="cursor-pointer text-[#E9A58D]"><T>{"Delete my account"}</T></summary>
+                <form onSubmit={del} className="mt-3 grid gap-2">
+                  <p className="text-[14px] text-white/70"><T>{"This removes your account and profile for good. Type DELETE to confirm."}</T></p>
+                  <div className="flex flex-wrap gap-2"><input name="confirm" className="pt-in flex-1" autoComplete="off" /><button className="pt-btn pt-danger"><T>{"Delete for good"}</T></button></div>
+                  {msg && <span role="status" className="text-[14px] text-[#E9A58D]">{msg}</span>}
+                </form>
+              </details>
+            </section>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}
+
