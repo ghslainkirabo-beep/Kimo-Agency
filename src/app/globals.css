@@ -1160,3 +1160,17 @@ section:has(> .section-photo) > div:not(.section-photo) h2, section:has(> .secti
 nav[data-haze] { background-image: linear-gradient(180deg, rgb(99 156 197 / .07), rgb(3 32 61 / .05)); }
 nav[data-haze] a[aria-current="page"] { color: #2F6A96; }
 [data-theme="dark"] nav[data-haze] a[aria-current="page"] { color: #8DBBDD; }
+/* Blue haze, softer (1 Dec 2026, user: "not much, just blurred, a little, softly liquid") */
+.haze::before { inset: -4% -8% -6%; filter: blur(70px) saturate(1.1);
+  background:
+    radial-gradient(38% 30% at 14% 34%, rgb(3 32 61 / .07), transparent 75%),
+    radial-gradient(30% 42% at 86% 60%, rgb(99 156 197 / .10), transparent 75%),
+    radial-gradient(26% 22% at 48% 98%, rgb(20 42 92 / .06), transparent 75%); border-radius: 46% 54% 58% 42% / 52% 44% 56% 48%; }
+[data-theme="dark"] .haze::before { opacity: .7; }
+.haze-card::before { filter: blur(40px);
+  background: radial-gradient(40% 35% at 0% 0%, rgb(3 32 61 / .07), transparent 75%), radial-gradient(40% 35% at 100% 100%, rgb(99 156 197 / .10), transparent 75%); }
+.region-card::before { background: radial-gradient(70% 50% at 0% 100%, rgb(3 32 61 / .09), transparent 75%), radial-gradient(60% 45% at 100% 0%, rgb(99 156 197 / .08), transparent 75%); }
+.region-card { box-shadow: var(--shadow), 0 30px 70px -40px rgb(3 32 61 / .28); }
+.fcard.bg-night { background-image: radial-gradient(85% 65% at 0% 100%, rgb(3 32 61 / .32), transparent 75%), radial-gradient(65% 55% at 100% 0%, rgb(99 156 197 / .09), transparent 75%);
+  box-shadow: var(--shadow), 0 30px 70px -40px rgb(3 32 61 / .3); }
+nav[data-haze] { background-image: linear-gradient(180deg, rgb(99 156 197 / .04), rgb(3 32 61 / .03)); }
