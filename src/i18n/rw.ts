@@ -1,6 +1,13 @@
 // Kinyarwanda phrasebook: English sentence → Kinyarwanda. Generated from the site text; native speakers must review before launch.
 // Missing lines fall back to English automatically.
 const rw: Record<string, string> = {
+  "New here?": "Uri mushya?",
+  "One of us?": "Usanzwe uri umwe muri twe?",
+  "Sign in to see your profile, your countries and every step of your journey.": "Injira urebe umwirondoro wawe, ibihugu byawe na buri ntambwe y'urugendo rwawe.",
+  "Create your free account: one profile for study, work and travel plans — in Rwanda or abroad.": "Fungura konti yawe y'ubuntu: umwirondoro umwe ku migambi yo kwiga, gukora no gutembera — mu Rwanda cyangwa mu mahanga.",
+  "Paris at sunset": "Paris izuba rirenga",
+  "Volcanoes National Park, Rwanda": "Pariki y'Igihugu y'Ibirunga, u Rwanda",
+  "Lake Kivu, Rwanda": "Ikiyaga cya Kivu, u Rwanda",
   "What I want (choose all that fit)": "Icyo nshaka (hitamo byose bikureba)",
   "In Rwanda": "Mu Rwanda",
   "A job in Rwanda": "Akazi mu Rwanda",

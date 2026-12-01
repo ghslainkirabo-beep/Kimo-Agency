@@ -5,6 +5,9 @@ import { supa, PORTALS, lastAccount, forget, type Portal } from "@/lib/supabase"
 import { haptic } from "@/lib/haptics";
 import { Icon } from "./Icon";
 import { JoinScene } from "./JoinScene";
+import { Playfair_Display } from "next/font/google";
+
+const serif = Playfair_Display({ subsets: ["latin"], weight: ["600", "700"], variable: "--font-serif" });
 
 type Mode = "in" | "up" | "forgot" | "sent";
 
@@ -38,6 +41,8 @@ export function JoinForm() {
   const [google, setGoogle] = useState<boolean | null>(null);
   const [sentTo, setSentTo] = useState("");
   const card = useRef<HTMLDivElement>(null);
+  const [touched, setTouched] = useState(false);
+  useEffect(() => { if (mode !== "in") setTouched(true); }, [mode]);
   const [last, setLast] = useState<{ email: string; name: string } | null>(null);
 
   // Already signed in → straight to the portal.
@@ -111,33 +116,54 @@ export function JoinForm() {
 
   const meter = score(pw);
   const up = mode === "up";
+  // Each side of the card has its own destination photo; the panel glides across when you switch.
+  const side = up;
+  const moved = mode !== "in" || touched;
+  const pic = mode === "up" ? "gorillas-volcanoes" : mode === "in" ? "paris-aerial-sunset" : "lake-kivu";
+  const place = mode === "up" ? "Volcanoes National Park, Rwanda" : mode === "in" ? "Paris at sunset" : "Lake Kivu, Rwanda";
 
   return (
-    <div className="join-stage">
-      <div aria-hidden className="join-aurora"><i /><i /><i /></div>
+    <div className={`join-stage join-v2 ${serif.variable}`}>
+      <div aria-hidden className="jv-bg"><img key={pic} src={`/photos/${pic}-800.webp`} alt="" /></div>
       <JoinScene burst={burst} />
       <div aria-hidden className="join-grain" />
 
-      <div className="relative z-10 mx-auto grid min-h-[100svh] max-w-6xl items-center gap-10 px-5 pb-16 pt-28 lg:grid-cols-[1.05fr_1fr] lg:pt-24">
-        <div className="join-copy text-[var(--sand-2,#F8F6EE)]">
+      <div className="relative z-10 mx-auto flex min-h-[100svh] max-w-6xl flex-col items-center justify-center gap-7 px-4 pb-16 pt-24 sm:px-5 lg:pt-28">
+        <div className="text-center text-[#F8F6EE]">
           <p className="join-kicker"><span className="join-dot" /><T>{"KIMO · one door to the world"}</T></p>
-          <h1 className="join-title">
-            <span className="join-line" style={{ ["--d" as string]: "0ms" }}><T>{"Your world"}</T></span>
-            <span className="join-line join-grad" style={{ ["--d" as string]: "120ms" }}><T>{"starts here"}</T><span className="text-[var(--gold)]">.</span></span>
-          </h1>
-          <p className="join-lead"><T>{"One account for your study, work and travel plans abroad: your profile, your saved plans and every step, in one place."}</T></p>
-          <ul className="join-perks">
-            {["Fill your details once, use them everywhere", "Follow every step of your journey", "Your data stays yours: see it, change it, delete it"].map((p, i) => (
-              <li key={p} style={{ ["--d" as string]: `${300 + i * 90}ms` }}><span className="join-tick"><Icon name="check" size={14} /></span><T>{p}</T></li>
-            ))}
-          </ul>
+          <h1 className="jv-title"><span className="join-line" style={{ ["--d" as string]: "0ms" }}><T>{"Your world"}</T></span>{" "}
+            <span className="join-line join-grad" style={{ ["--d" as string]: "120ms" }}><T>{"starts here"}</T><span className="text-[var(--gold)]">.</span></span></h1>
         </div>
 
-        <div className="join-wrap" onPointerMove={tilt} onPointerLeave={untilt}>
-          <div ref={card} className="join-card">
+        <div className="join-wrap w-full max-w-[1040px]" onPointerMove={tilt} onPointerLeave={untilt}>
+          <div ref={card} className="join-card jv-card" data-up={side || undefined} data-moved={moved || undefined}>
             <span aria-hidden className="join-rim" />
             <span aria-hidden className="join-spot" />
 
+            {/* the photo panel: glides to the other side when you switch, and the destination morphs */}
+            <aside className="jv-photo" aria-live="polite">
+              <img key={pic} src={`/photos/${pic}-1600.webp`} alt="" className="jv-photo-img" />
+              <span aria-hidden className="jv-photo-shade" />
+              <div className="jv-photo-body">
+                <span className="jv-badge"><Icon name={side ? "users" : "plane"} size={22} /></span>
+                <h2 key={`t-${side}`} className="jv-photo-h">{(side ? tx("One of us?") : tx("New here?")).split(" ").map((w, i) => (
+                  <span key={i} className="jv-word" style={{ ["--i" as string]: i }}>{w}&nbsp;</span>))}</h2>
+                <p key={`p-${side}`} className="jv-photo-p">{side
+                  ? <T>{"Sign in to see your profile, your countries and every step of your journey."}</T>
+                  : <T>{"Create your free account: one profile for study, work and travel plans — in Rwanda or abroad."}</T>}</p>
+                <button type="button" className="jv-ghost" data-haptic onClick={() => { setMode(side ? "in" : "up"); setErr(""); haptic("tick"); }}>
+                  {side ? <T>{"Sign in"}</T> : <T>{"Create account"}</T>}
+                </button>
+                <ul className="jv-perks">
+                  {["Fill your details once, use them everywhere", "Follow every step of your journey", "Your data stays yours: see it, change it, delete it"].map((p) => (
+                    <li key={p}><span className="join-tick"><Icon name="check" size={13} /></span><T>{p}</T></li>
+                  ))}
+                </ul>
+              </div>
+              <span className="jv-place"><T>{place}</T></span>
+            </aside>
+
+            <div className="jv-form">
             <div role="radiogroup" aria-label={tx("Choose your portal")} className="join-portals">
               {PORTALS.map((p) => (
                 <button key={p.id} type="button" role="radio" aria-checked={portal === p.id} disabled={!p.open} data-haptic
@@ -233,6 +259,7 @@ export function JoinForm() {
                 </div>
               </>
             )}
+            </div>
           </div>
         </div>
       </div>

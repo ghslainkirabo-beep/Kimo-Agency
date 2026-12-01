@@ -1,6 +1,13 @@
 // French phrasebook: English sentence → French. Generated from the site text; native speakers must review before launch.
 // Missing lines fall back to English automatically.
 const fr: Record<string, string> = {
+  "New here?": "Nouveau ici ?",
+  "One of us?": "Déjà membre ?",
+  "Sign in to see your profile, your countries and every step of your journey.": "Connectez-vous pour voir votre profil, vos pays et chaque étape de votre parcours.",
+  "Create your free account: one profile for study, work and travel plans — in Rwanda or abroad.": "Créez votre compte gratuit : un seul profil pour vos projets d'études, de travail et de voyage — au Rwanda ou à l'étranger.",
+  "Paris at sunset": "Paris au coucher du soleil",
+  "Volcanoes National Park, Rwanda": "Parc national des Volcans, Rwanda",
+  "Lake Kivu, Rwanda": "Lac Kivu, Rwanda",
   "What I want (choose all that fit)": "Ce que je veux (choisissez tout ce qui convient)",
   "In Rwanda": "Au Rwanda",
   "A job in Rwanda": "Un emploi au Rwanda",

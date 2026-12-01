@@ -1035,3 +1035,72 @@ section:has(> .section-photo) > div:not(.section-photo) h2, section:has(> .secti
 }
 @media (min-width: 640px) and (max-width: 1023.98px) { [data-mslides] > * { flex-basis: 47%; } }
 @media (min-width: 1024px) { .m-dots { display: none; } }
+
+/* ───────── Join v2 (1 Dec 2026): a destination photo behind everything, a split glass card whose photo
+   panel glides to the other side when you switch Sign in ⇄ Create account, the photo morphing on the way ───────── */
+.join-v2 { background: #111612; }
+.jv-bg { position: absolute; inset: 0; z-index: 0; overflow: hidden; }
+.jv-bg img { width: 100%; height: 100%; object-fit: cover; transform: scale(1.12); filter: blur(22px) saturate(1.15) brightness(.55); animation: jv-bg 1.2s cubic-bezier(.2,.8,.2,1) both; }
+@keyframes jv-bg { from { opacity: 0; transform: scale(1.25); } }
+.jv-bg::after { content: ""; position: absolute; inset: 0; background: radial-gradient(90% 70% at 50% 45%, rgb(17 22 18 / .15), rgb(17 22 18 / .75)); }
+.join-v2 .join-canvas { opacity: .7; }
+.jv-title { margin-top: 1rem; font-family: var(--font-serif), Georgia, serif; font-weight: 700; font-size: clamp(2.3rem, 5.4vw, 4.2rem); line-height: 1.02; letter-spacing: -.02em; text-shadow: 0 2px 30px rgb(0 0 0 / .4); }
+.jv-title .join-line { display: inline-block; }
+
+/* the card: dark forest glass, its own colour tokens so every field and button follows */
+.jv-card { --card: #1E2620; --ink: #F8F6EE; --ink-2: rgb(248 246 238 / .74); --ink-3: rgb(248 246 238 / .52); --line: rgb(255 255 255 / .13);
+  --primary: #E2C9A0; --on-primary: #2A2116;
+  display: grid; padding: 0 !important; overflow: hidden; border-radius: 30px;
+  background: rgb(26 33 28 / .72) !important; -webkit-backdrop-filter: blur(26px) saturate(1.5); backdrop-filter: blur(26px) saturate(1.5); }
+.jv-card .join-f input { background: rgb(255 255 255 / .06); }
+.jv-card .join-f input:focus { background: rgb(255 255 255 / .1); }
+.jv-card .join-google { background: rgb(255 255 255 / .94); color: #1D1D1F; }
+.jv-card .join-portal { background: rgb(255 255 255 / .06); }
+.jv-card .join-tabs { background: rgb(255 255 255 / .07); }
+.jv-card .join-tab-pill { background: rgb(255 255 255 / .14); }
+.jv-card .join-link { color: #E2C9A0; }
+.jv-card .join-err { color: #F4C1AE; background: rgb(201 111 79 / .22); }
+.jv-card .join-h { font-family: var(--font-serif), Georgia, serif; font-size: 2rem; letter-spacing: -.01em; }
+.jv-form { position: relative; z-index: 1; padding: 1.6rem; }
+.jv-photo { position: relative; min-height: 15rem; overflow: hidden; isolation: isolate; color: #F8F6EE; }
+.jv-photo-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; animation: jv-morph 1s cubic-bezier(.2,.8,.2,1) both, jv-kb 18s ease-in-out .9s infinite alternate; }
+@keyframes jv-morph { from { opacity: 0; transform: scale(1.18); filter: blur(14px); } }
+@keyframes jv-kb { to { transform: scale(1.08) translate(-1.5%, -1%); } }
+.jv-photo-shade { position: absolute; inset: 0; background: linear-gradient(180deg, rgb(17 22 18 / .15) 0%, rgb(17 22 18 / .35) 45%, rgb(17 22 18 / .82) 100%); }
+.jv-photo-body { position: relative; z-index: 1; display: grid; justify-items: center; align-content: end; gap: .7rem; height: 100%; padding: 1.6rem 1.6rem 2.6rem; text-align: center; }
+.jv-badge { display: grid; place-items: center; width: 3.1rem; height: 3.1rem; border-radius: 50%; color: #E2C9A0; background: rgb(17 22 18 / .45);
+  box-shadow: inset 0 0 0 1px rgb(226 201 160 / .55); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); animation: join-pop .7s .15s cubic-bezier(.3,1.6,.5,1) both; }
+.jv-photo-h { font-family: var(--font-serif), Georgia, serif; font-weight: 700; font-size: clamp(1.9rem, 3.6vw, 2.6rem); line-height: 1.05; text-shadow: 0 2px 18px rgb(0 0 0 / .45); }
+.jv-word { display: inline-block; animation: join-rise .8s cubic-bezier(.2,.8,.2,1) both; animation-delay: calc(.2s + var(--i) * .09s); }
+.jv-photo-p { max-width: 22rem; font-size: 15px; line-height: 1.55; color: rgb(248 246 238 / .88); text-shadow: 0 1px 10px rgb(0 0 0 / .5); animation: join-rise .8s .35s cubic-bezier(.2,.8,.2,1) both; }
+.jv-ghost { height: 2.8rem; padding: 0 1.6rem; border-radius: 999px; font-weight: 600; color: #F8F6EE; box-shadow: inset 0 0 0 1.5px rgb(248 246 238 / .85);
+  background: rgb(17 22 18 / .2); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); transition: background .25s, color .25s, transform .15s; animation: join-rise .8s .45s cubic-bezier(.2,.8,.2,1) both; }
+.jv-ghost:hover { background: #F8F6EE; color: #2E3A2F; }
+.jv-ghost:active { transform: scale(.95); }
+.jv-perks { display: none; }
+.jv-place { position: absolute; left: 1rem; top: 1rem; z-index: 1; padding: .3rem .7rem; border-radius: 999px; font-size: 12px; font-weight: 600; letter-spacing: .02em;
+  background: rgb(17 22 18 / .45); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); box-shadow: inset 0 0 0 1px rgb(255 255 255 / .14); }
+
+@media (min-width: 900px) {
+  .jv-card { grid-template-columns: 1fr 1fr; }
+  .jv-form { padding: 2.2rem 2.4rem; }
+  .jv-photo { min-height: 100%; }
+  .jv-perks { display: grid; gap: .45rem; margin-top: .6rem; text-align: left; font-size: 13.5px; color: rgb(248 246 238 / .86); }
+  .jv-perks li { display: flex; align-items: center; gap: .5rem; }
+  /* Sign in: form left, photo right. Create account: they trade places with a spring. */
+  .jv-form, .jv-photo { grid-row: 1; transition: transform .9s cubic-bezier(.65,0,.25,1.12); }
+  .jv-form { grid-column: 1; } .jv-photo { grid-column: 2; }
+  .jv-card[data-up] .jv-form { transform: translateX(100%); }
+  .jv-card[data-up] .jv-photo { transform: translateX(-100%); }
+}
+@media (prefers-reduced-motion: reduce) { .jv-form, .jv-photo, .jv-photo-img { transition: none !important; animation: none !important; } }
+.jv-card .join-portal[aria-checked="true"] { background: var(--primary); color: var(--on-primary); }
+.join-phone > span { left: 3.7rem; }
+@media (min-width: 900px) {
+  .jv-photo { z-index: 2; box-shadow: 0 0 60px -10px rgb(0 0 0 / .6); }
+  .jv-card[data-moved][data-up] .jv-form { animation: jv-swap-a .9s cubic-bezier(.65,0,.25,1) both; }
+  .jv-card[data-moved]:not([data-up]) .jv-form { animation: jv-swap-b .9s cubic-bezier(.65,0,.25,1) both; }
+}
+@keyframes jv-swap-a { 0% { opacity: 1; } 40%, 55% { opacity: 0; filter: blur(8px); } 100% { opacity: 1; filter: none; } }
+@keyframes jv-swap-b { 0% { opacity: 1; } 40%, 55% { opacity: 0; filter: blur(8px); } 100% { opacity: 1; filter: none; } }
+.join-phone > span { top: .5rem !important; font-size: 12px !important; color: var(--ink-2) !important; }
