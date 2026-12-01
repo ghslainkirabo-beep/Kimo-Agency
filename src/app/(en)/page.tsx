@@ -75,22 +75,22 @@ export function HomeView({ lang }: { lang: Locale }) {
 
       {/* Services bento */}
       <Section eyebrow="One place for the whole journey" title="Everything between here and there." intro="From the first question to the day you land — admissions, permits, visas, tickets, stays and the safari on your way home.">
-        <div className="grid gap-4 md:grid-cols-6">
-          <Link href="/study" className="reveal group relative overflow-hidden rounded-[var(--radius)] bg-night imigongo p-7 text-white shadow-[var(--shadow)] dark:border dark:border-line md:col-span-4 md:row-span-2 sm:p-9">
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          <Link href="/study" className="reveal group relative flex h-full flex-col overflow-hidden rounded-[var(--radius)] bg-night imigongo p-6 text-white shadow-[var(--shadow)] dark:border dark:border-line">
             <div aria-hidden className="absolute -right-16 -top-16 size-72 rounded-full bg-[var(--teal)] opacity-30 blur-3xl transition duration-700 group-hover:opacity-50" />
             <span className="relative grid size-12 place-items-center rounded-2xl bg-white/10 text-[var(--gold)]"><Icon name="study" size={24} /></span>
-            <p className="relative mt-16 text-sm font-semibold uppercase tracking-[.14em] text-white/60"><T>{"Study abroad"}</T></p>
-            <h3 className="relative mt-2 max-w-md text-3xl font-semibold tracking-[-0.03em] sm:text-4xl"><T>{"The right university, admission and student visa."}</T></h3>
-            <p className="relative mt-3 max-w-md text-white/70"><T>{"Course and school choice, applications, scholarships search, the visa file and your pre-departure checklist."}</T></p>
-            <span className="relative mt-8 inline-flex items-center gap-2 font-semibold"><T>{"Explore study"}</T> <Icon name="arrow" size={18} className="transition group-hover:translate-x-1" /></span>
+            <p className="relative mt-auto pt-10 text-xs font-semibold uppercase tracking-[.14em] text-white/60"><T>{"Study abroad"}</T></p>
+            <h3 className="relative mt-2 text-xl font-semibold tracking-[-0.02em]"><T>{"The right university, admission and student visa."}</T></h3>
+            <p className="relative mt-2 text-[15px] leading-relaxed text-white/70"><T>{"Course and school choice, applications, scholarships search, the visa file and your pre-departure checklist."}</T></p>
+            <span className="relative mt-5 inline-flex items-center gap-2 text-sm font-semibold"><T>{"Explore study"}</T> <Icon name="arrow" size={18} className="transition group-hover:translate-x-1" /></span>
           </Link>
-          <div className="md:col-span-2"><Feature icon="work" title="Work abroad" text="Work permits and checked job offers — never pay to reserve a job." href="/work" /></div>
-          <div className="md:col-span-2"><Feature icon="visa" title="Visit visas" text="Tourism, business and family visits — documents, forms and appointments." href="/visas" /></div>
-          <div className="md:col-span-2"><Feature icon="plane" title="Flights" text="Best-fare tickets, one-way, return or multi-city, for one or a whole group." href="/travel#flights" /></div>
-          <div className="md:col-span-2"><Feature icon="hotel" title="Hotels & stays" text="Hotels, apartments and student housing near where you need to be." href="/travel#stays" /></div>
-          <div className="md:col-span-2"><Feature icon="leaf" title="Rwanda safaris" text="Gorillas, Akagera, Nyungwe and Lake Kivu — for visitors and returning families." href="/travel#rwanda" /></div>
-          <div className="md:col-span-3"><Feature icon="map" photo="campus" title="Study & work in Rwanda" text="Coming to Rwanda? Universities, internships and jobs here, with the right permit." href="/study#rwanda" /></div>
-          <div className="md:col-span-3"><Feature icon="home" photo="apartment" title="Live abroad" text="Moving for good: residency path, housing, school for children and settling in." href="/plan?for=live" /></div>
+          <div><Feature icon="work" title="Work abroad" text="Work permits and checked job offers — never pay to reserve a job." href="/work" /></div>
+          <div><Feature icon="visa" title="Visit visas" text="Tourism, business and family visits — documents, forms and appointments." href="/visas" /></div>
+          <div><Feature icon="plane" title="Flights" text="Best-fare tickets, one-way, return or multi-city, for one or a whole group." href="/travel#flights" /></div>
+          <div><Feature icon="hotel" title="Hotels & stays" text="Hotels, apartments and student housing near where you need to be." href="/travel#stays" /></div>
+          <div><Feature icon="leaf" title="Rwanda safaris" text="Gorillas, Akagera, Nyungwe and Lake Kivu — for visitors and returning families." href="/travel#rwanda" /></div>
+          <div><Feature icon="map" photo="campus" title="Study & work in Rwanda" text="Coming to Rwanda? Universities, internships and jobs here, with the right permit." href="/study#rwanda" /></div>
+          <div><Feature icon="home" photo="apartment" title="Live abroad" text="Moving for good: residency path, housing, school for children and settling in." href="/plan?for=live" /></div>
         </div>
       </Section>
 
@@ -101,12 +101,12 @@ export function HomeView({ lang }: { lang: Locale }) {
 
       {/* Regions */}
       <Section id="regions" eyebrow="Explore by region" title="Five regions. One plan from Kigali." intro="See where people go, region by region. Tap one to start your plan with the first city already chosen.">
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-6">
+        <div className="-mx-5 flex snap-x snap-mandatory scroll-px-5 gap-4 overflow-x-auto px-5 pb-2 [scrollbar-width:none] lg:mx-0 lg:grid lg:grid-cols-5 lg:overflow-visible lg:px-0 lg:pb-0">
           {regions.map((r, i) => (
-            <Link key={r.name} href={r.href} className={`region-card reveal ${i < 3 ? "lg:col-span-2" : "lg:col-span-3"} ${i === 4 ? "sm:col-span-2 lg:col-span-3" : ""}`} style={{ transitionDelay: `${i * 70}ms` }}>
+            <Link key={r.name} href={r.href} className="region-card reveal aspect-[4/5] w-[78%] shrink-0 snap-start sm:w-[44%] lg:w-auto" style={{ transitionDelay: `${i * 70}ms` }}>
               <PhotoSlides names={r.photos} offset={i * 800} sizes="(min-width: 1024px) 50vw, (min-width: 640px) 50vw, 100vw" />
               <span className="region-text">
-                <span className="block text-2xl font-semibold tracking-tight"><T>{r.name}</T></span>
+                <span className="block text-xl font-semibold tracking-tight"><T>{r.name}</T></span>
                 <span className="mt-1 block text-sm text-white/85"><T>{r.cities}</T></span>
               </span>
             </Link>

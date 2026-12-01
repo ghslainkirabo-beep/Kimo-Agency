@@ -642,7 +642,7 @@ a.team-social:hover { translate: 0 -2px; }
 @media (prefers-reduced-motion: reduce) { .ps-slide { transition: opacity .3s ease; transform: none; } }
 
 /* Region cards */
-.region-card { position: relative; display: block; overflow: hidden; border-radius: 28px; min-height: 260px; color: #fff; box-shadow: var(--shadow); isolation: isolate; transform: translateZ(0); transition: transform .5s cubic-bezier(.3,1.3,.5,1); }
+.region-card { position: relative; display: block; overflow: hidden; border-radius: 28px; min-height: 0; color: #fff; box-shadow: var(--shadow); isolation: isolate; transform: translateZ(0); transition: transform .5s cubic-bezier(.3,1.3,.5,1); }
 .region-card:hover { transform: translateY(-3px); }
 .region-card:active { transform: scale(.985); }
 .region-card .ps { position: absolute; inset: 0; }
