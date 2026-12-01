@@ -55,7 +55,7 @@ export default function Visas() {
         </div>
       </Section>
 
-      <Section eyebrow="Questions" title="Good to know."><Faq /></Section>
+      <Section className="haze" eyebrow="Questions" title="Good to know."><Faq /></Section>
       <CtaBand title="Let's start your file." />
     </>
   );

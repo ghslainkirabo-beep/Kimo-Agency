@@ -272,7 +272,7 @@ export function Nav() {
       </header>
 
       {/* Phones: thumb-reach tab bar */}
-      <nav ref={barRef} aria-label={tx("Sections")} data-mini={mini || undefined} onPointerDown={onBarDown} onPointerMove={onBarMove} onPointerUp={onBarUp} onPointerCancel={() => { drag.current = null; setOver(-1); setLens(null); }}
+      <nav ref={barRef} data-haze aria-label={tx("Sections")} data-mini={mini || undefined} onPointerDown={onBarDown} onPointerMove={onBarMove} onPointerUp={onBarUp} onPointerCancel={() => { drag.current = null; setOver(-1); setLens(null); }}
         onDragStart={(e) => e.preventDefault()} onClickCapture={(e) => { if (swallowClick.current) { e.preventDefault(); e.stopPropagation(); } }}
         className="tabbar glass spec fixed inset-x-3 bottom-3 z-50 flex h-16 items-center justify-around rounded-[26px] px-1 pb-[env(safe-area-inset-bottom)] lg:hidden">
         {lens && <span key={lens.n} aria-hidden className={`liquid-lens ${lens.mode === "drag" ? "is-drag" : ""}`} style={{ left: lens.x, width: lens.w }} />}

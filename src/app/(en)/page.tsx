@@ -76,7 +76,7 @@ export function HomeView({ lang }: { lang: Locale }) {
       <FeaturedSlider />
 
       {/* Two doors */}
-      <Section id="doors" eyebrow="Two ways through KIMO" title="Leaving Rwanda, or coming home?" intro="Choose your door. Everything after it is about your journey only.">
+      <Section className="haze" id="doors" eyebrow="Two ways through KIMO" title="Leaving Rwanda, or coming home?" intro="Choose your door. Everything after it is about your journey only.">
         <div className="grid gap-4 md:grid-cols-2">
           {[
             { href: "/destinations", photo: "passport-stamps" as const, kicker: "Going abroad", title: "Study, work, visit or move — anywhere.", note: "16 countries, region by region, each with its own page." },
@@ -116,7 +116,7 @@ export function HomeView({ lang }: { lang: Locale }) {
       </Section>
 
       {/* Regions */}
-      <Section id="regions" eyebrow="Explore by region" title="Five regions. One plan from Kigali." intro="See where people go, region by region. Tap one to start your plan with the first city already chosen.">
+      <Section className="haze" id="regions" eyebrow="Explore by region" title="Five regions. One plan from Kigali." intro="See where people go, region by region. Tap one to start your plan with the first city already chosen.">
         <div className="-mx-5 flex snap-x snap-mandatory scroll-px-5 gap-4 overflow-x-auto px-5 pb-2 [scrollbar-width:none] lg:mx-0 lg:grid lg:grid-cols-5 lg:overflow-visible lg:px-0 lg:pb-0">
           {regions.map((r, i) => (
             <Link key={r.name} href={r.href} className="region-card reveal aspect-[4/5] w-[78%] shrink-0 snap-start sm:w-[44%] lg:w-auto" style={{ transitionDelay: `${i * 70}ms` }}>
@@ -185,7 +185,7 @@ export function HomeView({ lang }: { lang: Locale }) {
       </Section>
 
       {/* FAQ */}
-      <Section photo="books" eyebrow="Questions" title="Straight answers.">
+      <Section className="haze" photo="books" eyebrow="Questions" title="Straight answers.">
         <Faq />
       </Section>
 

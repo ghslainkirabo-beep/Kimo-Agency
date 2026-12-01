@@ -60,7 +60,7 @@ export default async function TourPage({ params }: PageProps<"/tours/[slug]">) {
 
         <div className="fold-split mt-12 grid gap-8 lg:grid-cols-[1.5fr_1fr]">
           <div className="space-y-12">
-            <section>
+            <section className="haze">
               <h2 className="text-2xl font-semibold tracking-tight"><T>{"Highlights"}</T></h2>
               <div className="mt-5"><Checklist items={t.highlights} /></div>
             </section>

@@ -1134,3 +1134,29 @@ section:has(> .section-photo) > div:not(.section-photo) h2, section:has(> .secti
 @keyframes jv-swap-b { 0% { opacity: 1; } 25%, 45% { opacity: 0; } 100% { opacity: 1; } }
 .jv-word, .jv-photo-p, .jv-ghost, .jv-badge { animation-timing-function: cubic-bezier(.32,.72,0,1); }
 .join-v2 .join-canvas { opacity: .45; }
+
+/* Blue haze (1 Dec 2026, user): where Egyptian Blue / Stone Blue were missing, a soft, heavily blurred blend
+   of Egyptian Blue, Stone Blue and navy at about 12% — felt more than seen. */
+.haze { position: relative; isolation: isolate; }
+.haze::before { content: ""; position: absolute; inset: 2% -6% -4%; z-index: -1; pointer-events: none; filter: blur(48px);
+  background:
+    radial-gradient(42% 48% at 12% 30%, rgb(3 32 61 / .12), transparent 72%),
+    radial-gradient(38% 46% at 88% 62%, rgb(99 156 197 / .16), transparent 72%),
+    radial-gradient(30% 36% at 52% 96%, rgb(20 42 92 / .10), transparent 72%); }
+[data-theme="dark"] .haze::before { opacity: .9; background:
+    radial-gradient(42% 48% at 12% 30%, rgb(99 156 197 / .10), transparent 72%),
+    radial-gradient(38% 46% at 88% 62%, rgb(3 32 61 / .28), transparent 72%),
+    radial-gradient(30% 36% at 52% 96%, rgb(20 42 92 / .2), transparent 72%); }
+.haze-card { position: relative; isolation: isolate; overflow: hidden; }
+.haze-card::before { content: ""; position: absolute; inset: -30%; z-index: -1; pointer-events: none; filter: blur(30px);
+  background: radial-gradient(45% 45% at 0% 0%, rgb(3 32 61 / .12), transparent 70%), radial-gradient(45% 45% at 100% 100%, rgb(99 156 197 / .16), transparent 70%); }
+/* photo cards (doors, regions) and the dark cards: a blue veil inside, and a blue glow around */
+.region-card::before { content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none;
+  background: radial-gradient(80% 60% at 0% 100%, rgb(3 32 61 / .16), transparent 70%), radial-gradient(70% 55% at 100% 0%, rgb(99 156 197 / .14), transparent 70%); }
+.region-card { box-shadow: var(--shadow), 0 26px 60px -34px rgb(3 32 61 / .45); }
+.fcard.bg-night { background-image: radial-gradient(90% 70% at 0% 100%, rgb(3 32 61 / .55), transparent 70%), radial-gradient(70% 60% at 100% 0%, rgb(99 156 197 / .16), transparent 70%);
+  box-shadow: var(--shadow), 0 26px 60px -34px rgb(3 32 61 / .5); }
+/* phone bar: the selected tab picks up Stone Blue, the bar a faint blue glass */
+nav[data-haze] { background-image: linear-gradient(180deg, rgb(99 156 197 / .07), rgb(3 32 61 / .05)); }
+nav[data-haze] a[aria-current="page"] { color: #2F6A96; }
+[data-theme="dark"] nav[data-haze] a[aria-current="page"] { color: #8DBBDD; }

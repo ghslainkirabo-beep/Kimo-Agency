@@ -121,7 +121,7 @@ export function PlanForm() {
             <div className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-3">
               {purposes.map((p) => (
                 <button key={p.id} type="button" onClick={() => { setWhy(p.id); setStep(1); haptic("tick"); }}
-                  className={`rounded-3xl border p-5 text-left transition active:scale-[.97] ${why === p.id ? "border-[var(--teal)] bg-[color-mix(in_oklch,var(--teal)_10%,transparent)]" : "border-line hover:border-ink-3"}`}>
+                  className={`haze-card rounded-3xl border p-5 text-left transition active:scale-[.97] ${why === p.id ? "border-[var(--teal)] bg-[color-mix(in_oklch,var(--teal)_10%,transparent)]" : "border-line hover:border-ink-3"}`}>
                   <Icon name={{ study: "study", work: "work", visit: "visa", travel: "plane", live: "home" }[p.id]} size={26} className="text-teal-ink" />
                   <p className="mt-4 text-lg font-semibold"><T>{p.label}</T></p>
                   <p className="text-sm text-ink-3"><T>{p.verb}</T></p>

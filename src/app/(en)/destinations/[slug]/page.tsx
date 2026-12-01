@@ -117,7 +117,7 @@ export default async function Destination({ params }: PageProps<"/destinations/[
         </div>
       </Section>
 
-      <Section eyebrow="More places" title="Other destinations.">
+      <Section className="haze" eyebrow="More places" title="Other destinations.">
         <div className="flex flex-wrap gap-2">
           {destinations.filter((x) => x.code !== d.code).map((x) => (
             <Link key={x.code} href={`/destinations/${destSlug(x.country)}`} className="chip inline-flex items-center gap-2 !px-3 !py-2 !text-sm"><span className={`fi fi-${x.code} rounded-[2px]`} /><T>{x.country}</T></Link>

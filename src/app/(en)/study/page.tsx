@@ -55,7 +55,7 @@ export default function Study() {
         </div>
       </Section>
 
-      <Section eyebrow="Questions" title="Before you ask."><Faq /></Section>
+      <Section className="haze" eyebrow="Questions" title="Before you ask."><Faq /></Section>
       <CtaBand title="Let's find your school." />
     </>
   );

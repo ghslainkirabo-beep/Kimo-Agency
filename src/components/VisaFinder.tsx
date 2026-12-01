@@ -81,7 +81,7 @@ export function VisaFinder() {
           </div>
         </div>
         {!own && (
-          <div className="rounded-3xl border border-line p-5">
+          <div className="haze-card rounded-3xl border border-line p-5">
             <p className="font-semibold"><T>{"Documents usually asked for"}</T></p>
             <div className="mt-4"><Checklist items={docsFor[why]} /></div>
           </div>
