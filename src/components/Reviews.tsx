@@ -1,5 +1,6 @@
 "use client";
 import { haptic } from "@/lib/haptics";
+import { RowArrows } from "./RowArrows";
 import { T, useT } from "@/i18n/client";
 import { useEffect, useState } from "react";
 import { Field, inputCls, tidyPhone } from "./forms";
@@ -59,6 +60,7 @@ export function Reviews({ topic, topicName }: { topic?: string; topicName?: stri
               </figure>
             ))}
           </div>
+          <RowArrows />
           <div className="mt-5 flex flex-wrap gap-2">
             <button onClick={() => setOpen(true)} className="btn btn-ghost"><T>{"Write a review"}</T></button>
             <a href={google.review} target="_blank" rel="noopener noreferrer" className="btn btn-ghost"><T>{"Review us on Google"}</T></a>
