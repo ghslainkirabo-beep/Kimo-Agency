@@ -124,7 +124,7 @@ export function JoinForm() {
 
   return (
     <div className={`join-stage join-v2 ${serif.variable}`}>
-      <div aria-hidden className="jv-bg"><img key={pic} src={`/photos/${pic}-800.webp`} alt="" /></div>
+      <div aria-hidden className="jv-bg"><img key={pic} src={`/photos/${pic}-1600.webp`} alt="" decoding="async" /></div>
       <JoinScene burst={burst} />
       <div aria-hidden className="join-grain" />
 
@@ -142,7 +142,7 @@ export function JoinForm() {
 
             {/* the photo panel: glides to the other side when you switch, and the destination morphs */}
             <aside className="jv-photo" aria-live="polite">
-              <img key={pic} src={`/photos/${pic}-1600.webp`} alt="" className="jv-photo-img" />
+              <img key={pic} src={`/photos/${pic}-1600.webp`} alt="" className="jv-photo-img" decoding="async" fetchPriority="high" />
               <span aria-hidden className="jv-photo-shade" />
               <div className="jv-photo-body">
                 <span className="jv-badge"><Icon name={side ? "users" : "plane"} size={22} /></span>

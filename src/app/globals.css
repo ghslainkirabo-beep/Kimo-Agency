@@ -1104,3 +1104,15 @@ section:has(> .section-photo) > div:not(.section-photo) h2, section:has(> .secti
 @keyframes jv-swap-a { 0% { opacity: 1; } 40%, 55% { opacity: 0; filter: blur(8px); } 100% { opacity: 1; filter: none; } }
 @keyframes jv-swap-b { 0% { opacity: 1; } 40%, 55% { opacity: 0; filter: blur(8px); } 100% { opacity: 1; filter: none; } }
 .join-phone > span { top: .5rem !important; font-size: 12px !important; color: var(--ink-2) !important; }
+/* Join v2 — sharper and smoother (1 Dec 2026): the backdrop photo stays crisp (light lens blur only), the glide runs
+   on the GPU, and the form fades without a blur filter so 60 fps holds on phones. */
+.jv-bg img { transform: scale(1.04); filter: blur(5px) saturate(1.12) brightness(.62); image-rendering: auto; }
+@keyframes jv-bg { from { opacity: 0; transform: scale(1.12); } }
+.jv-photo-img { image-rendering: -webkit-optimize-contrast; animation: jv-morph .8s cubic-bezier(.2,.8,.2,1) both, jv-kb 22s ease-in-out .8s infinite alternate; }
+@keyframes jv-morph { from { opacity: 0; transform: scale(1.1); } }
+.jv-form, .jv-photo { will-change: transform; backface-visibility: hidden; }
+@media (min-width: 900px) { .jv-form, .jv-photo { transition: transform .8s cubic-bezier(.7,0,.2,1); } }
+@keyframes jv-swap-a { 0% { opacity: 1; } 35%, 60% { opacity: 0; } 100% { opacity: 1; } }
+@keyframes jv-swap-b { 0% { opacity: 1; } 35%, 60% { opacity: 0; } 100% { opacity: 1; } }
+.jv-word { animation-name: jv-word; }
+@keyframes jv-word { from { opacity: 0; transform: translateY(22px); } }
