@@ -35,6 +35,10 @@ export function setHaptics(on: boolean) {
   window.dispatchEvent(new Event("kimo-haptics"));
 }
 
+let lastOverlayTap = 0;
+/** Called when a tap lands on an iPhone switch overlay, so we don't tick twice. */
+export function markOverlayTap() { lastOverlayTap = Date.now(); }
+
 const isIOS = () => typeof navigator !== "undefined" && /iP(hone|ad|od)/.test(navigator.userAgent) && !("vibrate" in navigator);
 
 /** Feel it. Call inside a click/tap handler so the browser allows it. */
@@ -43,6 +47,8 @@ export function haptic(kind: Haptic = "tap") {
   if (matchMedia("(prefers-reduced-motion: reduce)").matches && kind !== "error") return;
   if ("vibrate" in navigator) { navigator.vibrate(patterns[kind]); return; }
   if (isIOS()) {
+    // The finger already landed on a native switch overlay (see HapticsRoot): iOS played the tick itself.
+    if (Date.now() - lastOverlayTap < 600) return;
     const l = iosSwitch();
     for (let i = 0; i < iosPulses[kind]; i++) setTimeout(() => l?.click(), i * 90);
   }

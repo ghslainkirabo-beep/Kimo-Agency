@@ -1,18 +1,49 @@
 "use client";
 import { useEffect, useState } from "react";
 import { T } from "@/i18n/client";
-import { haptic, hapticsOn, setHaptics } from "@/lib/haptics";
+import { attachHaptics, isIOS, type HapticPattern } from "@haptics/core";
+import { haptic, hapticsOn, markOverlayTap, setHaptics } from "@/lib/haptics";
+
+// iPhone haptics that still work on iOS 26.5+ (MIT, @haptics/core by howdoiusekeyboard):
+// an invisible native switch sits inside each button, so the finger itself toggles it and
+// the Taptic Engine fires. Android keeps navigator.vibrate through haptic() below.
+const iosPatterns: Record<string, HapticPattern> = {
+  tick: [{ duration: 6, intensity: 0.5 }],
+  tap: [{ duration: 10, intensity: 0.7 }],
+  land: [{ duration: 16, intensity: 1 }],
+  success: [{ duration: 12, intensity: 1 }, { duration: 12, intensity: 1, delay: 60 }],
+  error: [{ duration: 20, intensity: 1 }, { duration: 20, intensity: 1, delay: 40 }, { duration: 20, intensity: 1, delay: 40 }],
+};
+const IOS_HOSTS = "button.btn, button[role=tab], button[role=radio], button[data-haptic], .team-arrow, .team-dots button";
 
 /** One listener for the whole site: every button and link-button gives a light tap when pressed. */
 export function HapticsRoot() {
   useEffect(() => {
     const down = (e: PointerEvent) => {
       if (e.pointerType === "mouse") return; // touch and pen only
+      if ((e.target as HTMLElement)?.hasAttribute?.("data-haptic-overlay")) { markOverlayTap(); return; }
       const el = (e.target as HTMLElement)?.closest?.(".btn, [data-haptic], [role=tab], [role=radio]");
       if (el && !(el as HTMLButtonElement).disabled) haptic(el.getAttribute("data-haptic") as never || "tap");
     };
     document.addEventListener("pointerdown", down, { passive: true });
-    return () => document.removeEventListener("pointerdown", down);
+    // iPhone only: native switch overlays, attached while the visitor keeps vibration on.
+    let detach: () => void = () => {};
+    const sync = () => {
+      detach();
+      detach = () => {};
+      if (!isIOS() || !hapticsOn()) return;
+      detach = attachHaptics({ selector: IOS_HOSTS, respectReducedMotion: true, getPattern: (n) => iosPatterns[n] ?? iosPatterns.tap });
+    };
+    const onOverlayClick = (e: Event) => { if ((e.target as HTMLElement)?.hasAttribute?.("data-haptic-overlay")) markOverlayTap(); };
+    document.addEventListener("click", onOverlayClick, true);
+    sync();
+    window.addEventListener("kimo-haptics", sync);
+    return () => {
+      document.removeEventListener("pointerdown", down);
+      document.removeEventListener("click", onOverlayClick, true);
+      window.removeEventListener("kimo-haptics", sync);
+      detach();
+    };
   }, []);
   return null;
 }
