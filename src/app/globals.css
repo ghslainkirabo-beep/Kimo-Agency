@@ -742,3 +742,18 @@ section:has(> .section-photo) > div:not(.section-photo) h2, section:has(> .secti
 .fc-bg::after { z-index: 1; background: linear-gradient(180deg, color-mix(in oklch, var(--card) 22%, transparent) 0%, color-mix(in oklch, var(--card) 60%, transparent) 35%, color-mix(in oklch, var(--card) 60%, transparent) 65%, color-mix(in oklch, var(--card) 30%, transparent) 100%); }
 .fcard.bg-night .fc-bg img, [data-theme="dark"] .fc-bg img { filter: blur(2px) saturate(1.15) brightness(.72); }
 .fc-bg::after { background: linear-gradient(180deg, color-mix(in oklch, var(--card) 22%, transparent) 0%, color-mix(in oklch, var(--card) 60%, transparent) 35%, color-mix(in oklch, var(--card) 60%, transparent) 65%, color-mix(in oklch, var(--card) 48%, transparent) 100%); }
+
+/* One photo per card (1 Dec 2026, user): the card's single photo fills the whole card — clear at the top,
+   softened in layers under the words, and lightly clearer again at the very bottom. */
+.fc-one img, .fc-one .ps-slide img { filter: saturate(1.12) contrast(1.04) brightness(1.03); opacity: 1; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center 28%; }
+.fc-one > img { position: absolute; }
+.fc-one .ps { position: absolute; inset: 0; }
+.fc-one .ps-dots { top: 12px; right: 12px; bottom: auto; left: auto; }
+.fc-one::before { z-index: 1; -webkit-backdrop-filter: blur(16px) saturate(1.15); backdrop-filter: blur(16px) saturate(1.15);
+  -webkit-mask-image: linear-gradient(180deg, transparent 0%, transparent 26%, #000 44%, #000 74%, rgb(0 0 0 / .55) 100%); mask-image: linear-gradient(180deg, transparent 0%, transparent 26%, #000 44%, #000 74%, rgb(0 0 0 / .55) 100%); }
+.fc-one::after { z-index: 2; box-shadow: none; background: linear-gradient(180deg, rgb(0 0 0 / .1) 0%, transparent 14%, transparent 24%, color-mix(in oklch, var(--card) 52%, transparent) 40%, color-mix(in oklch, var(--card) 66%, transparent) 70%, color-mix(in oklch, var(--card) 58%, transparent) 100%); }
+.fcard.bg-night .fc-one::after { background: linear-gradient(180deg, rgb(0 0 0 / .1) 0%, transparent 24%, rgb(24 32 26 / .62) 40%, rgb(24 32 26 / .78) 100%); }
+[data-theme="dark"] .fc-one::after { background: linear-gradient(180deg, rgb(0 0 0 / .1) 0%, transparent 24%, color-mix(in oklch, var(--card) 66%, transparent) 40%, color-mix(in oklch, var(--card) 80%, transparent) 100%); }
+.fcard.bg-night .fc-one img, [data-theme="dark"] .fc-one img { filter: saturate(1.05) brightness(.9); }
+.fc-one .ps-slide { transform: none; }
+.group:hover > .fc-one img { opacity: 1; }

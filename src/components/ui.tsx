@@ -64,18 +64,12 @@ export function Feature({ icon, title, text, href, tone = "card", photo, badge, 
   const inner = (
     <>
       {pic && (
-        <span aria-hidden className="fc-bg">
-          {/* eslint-disable-next-line @next/next/no-img-element -- same small WebP as the banner, blurred as the card's background */}
-          <img src={`/photos/${pic}-800.webp`} alt="" width={800} height={533} loading="lazy" decoding="async" />
+        <span aria-hidden className="fc-bg fc-one">
+          {/* eslint-disable-next-line @next/next/no-img-element -- one photo for the whole card: clear at the top, softened under the words */}
+          <img src={`/photos/${pic}-800.webp`} srcSet={`/photos/${pic}-800.webp 800w, /photos/${pic}-1600.webp 1600w`} sizes="(min-width: 1024px) 25vw, (min-width: 640px) 50vw, 100vw" alt="" width={800} height={533} loading="lazy" decoding="async" className="transition duration-700 group-hover:scale-[1.04]" />
         </span>
       )}
-      {pic && (
-        <span className="feature-photo relative block h-44 shrink-0 overflow-hidden">
-          {/* eslint-disable-next-line @next/next/no-img-element -- static WebP */}
-          <img src={`/photos/${pic}-800.webp`} alt="" aria-hidden width={800} height={533} loading="lazy" decoding="async" className="size-full object-cover transition duration-700 group-hover:scale-[1.04]" />
-          {badge && <span className="fc-badge"><T>{badge}</T></span>}
-        </span>
-      )}
+      {pic && <span className="relative block h-44 shrink-0">{badge && <span className="fc-badge"><T>{badge}</T></span>}</span>}
       <span className="flex flex-1 flex-col px-6 pb-6 pt-0">
         <span className={`fc-icon grid size-11 place-items-center rounded-2xl ${pic ? "-mt-[22px]" : "mt-6"} ${night ? "bg-white/10 text-[var(--gold)]" : "clay-tile text-teal-ink"}`}><Icon name={icon} size={22} /></span>
         <h3 className="mt-4 text-lg font-semibold tracking-tight"><T>{title}</T></h3>
