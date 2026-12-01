@@ -1,6 +1,19 @@
 // Kinyarwanda phrasebook: English sentence → Kinyarwanda. Generated from the site text; native speakers must review before launch.
 // Missing lines fall back to English automatically.
 const rw: Record<string, string> = {
+  "Explore by region": "Shakisha ukurikije akarere",
+  "Five regions. One plan from Kigali.": "Uturere dutanu. Gahunda imwe uhereye i Kigali.",
+  "See where people go, region by region. Tap one to start your plan with the first city already chosen.": "Reba aho abantu bajya, akarere ku kandi. Kanda kamwe utangire gahunda yawe umujyi wa mbere wamaze gutoranywa.",
+  "Europe": "Uburayi",
+  "North America": "Amerika y'Amajyaruguru",
+  "Middle East & Türkiye": "Uburasirazuba bwo Hagati na Turukiya",
+  "Asia & Pacific": "Aziya na Pasifika",
+  "Africa & islands": "Afurika n'ibirwa",
+  "Paris · London · Frankfurt · Brussels · Warsaw · Malta · Cyprus": "Paris · Londres · Frankfurt · Buruseli · Varsoviya · Malta · Shipure",
+  "New York · Toronto": "New York · Toronto",
+  "Dubai · Doha · Istanbul": "Dubai · Doha · Istanbul",
+  "Shanghai · Kuala Lumpur · Sydney": "Shanghai · Kuala Lumpur · Sydney",
+  "Mauritius · Kenya · Tanzania": "Morise · Kenya · Tanzaniya",
   "(optional — only so we can confirm you are a client; never shown)": "(si ngombwa — ni ukwemeza gusa ko uri umukiriya; ntigaragazwa)",
   "(optional)": "(si ngombwa)",
   ". I can ask to see or delete them at any time.": ". Nshobora gusaba kubibona cyangwa kubisiba igihe icyo ari cyo cyose.",

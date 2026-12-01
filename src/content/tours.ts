@@ -12,6 +12,8 @@ export type Tour = {
   from: number;
   /** Licensed photo (see src/content/photos.ts). */
   photo: PhotoName;
+  /** More photos of the same places, shown as a slideshow on the trip card. */
+  gallery?: PhotoName[];
   countries: string[]; // ISO codes for flags
   start: string;
   end: string;
@@ -42,6 +44,7 @@ export const tours: Tour[] = [
     days: 1,
     from: 1700,
     photo: "gorilla-rwanda",
+    gallery: ["gorilla-rwanda", "gorillas-volcanoes", "gorilla-leaves"],
     countries: ["rw"],
     start: "Kigali",
     end: "Kigali",
@@ -63,6 +66,7 @@ export const tours: Tour[] = [
     days: 3,
     from: 2450,
     photo: "gorillas-volcanoes",
+    gallery: ["gorillas-volcanoes", "gorilla-leaves", "gorilla-rwanda"],
     countries: ["rw"],
     start: "Kigali",
     end: "Kigali",
@@ -86,6 +90,7 @@ export const tours: Tour[] = [
     days: 2,
     from: 650,
     photo: "akagera",
+    gallery: ["akagera", "safari-elephant"],
     countries: ["rw"],
     start: "Kigali",
     end: "Kigali",
@@ -154,6 +159,7 @@ export const tours: Tour[] = [
     days: 1,
     from: 90,
     photo: "kigali",
+    gallery: ["kigali", "kigali-street", "rwanda-hills"],
     countries: ["rw"],
     start: "Kigali",
     end: "Kigali",
@@ -175,6 +181,7 @@ export const tours: Tour[] = [
     days: 7,
     from: 3850,
     photo: "rwanda-hills",
+    gallery: ["rwanda-hills", "gorillas-volcanoes", "lake-kivu", "nyungwe", "akagera"],
     countries: ["rw"],
     start: "Kigali",
     end: "Kigali",
@@ -202,6 +209,7 @@ export const tours: Tour[] = [
     days: 8,
     from: 4800,
     photo: "gorilla-leaves",
+    gallery: ["gorilla-leaves", "bwindi", "gorilla-rwanda"],
     countries: ["rw", "ug"],
     start: "Kigali",
     end: "Entebbe",
@@ -253,6 +261,7 @@ export const tours: Tour[] = [
     days: 4,
     from: 1450,
     photo: "masai-mara",
+    gallery: ["masai-mara", "mara-lions", "mara-balloon"],
     countries: ["ke"],
     start: "Nairobi",
     end: "Nairobi",
@@ -277,6 +286,7 @@ export const tours: Tour[] = [
     days: 5,
     from: 1950,
     photo: "serengeti",
+    gallery: ["serengeti", "safari-elephant"],
     countries: ["tz"],
     start: "Arusha",
     end: "Arusha",
@@ -302,6 +312,7 @@ export const tours: Tour[] = [
     days: 12,
     from: 6900,
     photo: "mara-lions",
+    gallery: ["mara-lions", "gorilla-rwanda", "serengeti", "bwindi", "masai-mara"],
     countries: ["rw", "ug", "ke"],
     start: "Kigali",
     end: "Nairobi",

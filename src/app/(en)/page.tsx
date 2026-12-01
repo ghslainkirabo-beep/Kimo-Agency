@@ -11,8 +11,8 @@ import { CtaBand, Faq, Feature, Section } from "@/components/ui";
 import { FeaturedSlider } from "@/components/FeaturedSlider";
 import { Reviews } from "@/components/Reviews";
 import { TrustStrip } from "@/components/TrustStrip";
-import { rwandaTrips } from "@/content/site";
-import { Photo } from "@/components/Photo";
+import { regions, rwandaTrips } from "@/content/site";
+import { PhotoSlides } from "@/components/PhotoSlides";
 import { HeroPlaylist } from "@/components/HeroPlaylist";
 import { Team } from "@/components/Team";
 
@@ -99,6 +99,21 @@ export function HomeView({ lang }: { lang: Locale }) {
         <DestinationGrid />
       </Section>
 
+      {/* Regions */}
+      <Section id="regions" eyebrow="Explore by region" title="Five regions. One plan from Kigali." intro="See where people go, region by region. Tap one to start your plan with the first city already chosen.">
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-6">
+          {regions.map((r, i) => (
+            <Link key={r.name} href={r.href} className={`region-card reveal ${i < 3 ? "lg:col-span-2" : "lg:col-span-3"} ${i === 4 ? "sm:col-span-2 lg:col-span-3" : ""}`} style={{ transitionDelay: `${i * 70}ms` }}>
+              <PhotoSlides names={r.photos} offset={i * 800} sizes="(min-width: 1024px) 50vw, (min-width: 640px) 50vw, 100vw" />
+              <span className="region-text">
+                <span className="block text-2xl font-semibold tracking-tight"><T>{r.name}</T></span>
+                <span className="mt-1 block text-sm text-white/85"><T>{r.cities}</T></span>
+              </span>
+            </Link>
+          ))}
+        </div>
+      </Section>
+
       {/* How it works */}
       <Section photo="traveler" eyebrow="How it works" title="Five steps. You see every one." intro="Like tracking a parcel — you always know what is done, what is next and who is on it.">
         <JourneyLine />
@@ -129,7 +144,7 @@ export function HomeView({ lang }: { lang: Locale }) {
           {rwandaTrips.map((t, i) => (
             <Link key={t.name} href="/tours" className="card reveal group w-[78%] shrink-0 snap-start overflow-hidden sm:w-[340px]" style={{ transitionDelay: `${i * 70}ms` }}>
               <div className="relative h-40 overflow-hidden bg-bg-2">
-                <Photo name={t.photo} sizes="340px" className="absolute inset-0 size-full transition duration-700 group-hover:scale-[1.04]" />
+                <PhotoSlides names={t.photos} offset={i * 700} sizes="340px" className="absolute inset-0" />
                 <span className="glass absolute bottom-3 left-3 rounded-full px-3 py-1 text-xs font-semibold"><T>{t.days}</T></span>
               </div>
               <div className="p-5">

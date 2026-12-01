@@ -630,3 +630,22 @@ a.team-social:hover { translate: 0 -2px; }
 .paused, .paused * { animation-play-state: paused !important; }
 /* The light layers stay still on their own and move only while you scroll: 5x less GPU work when idle. */
 .ambient i, .sky::before { animation: none !important; }
+
+/* ── Photo slideshows in cards (PhotoSlides) ── */
+.ps { position: relative; overflow: hidden; isolation: isolate; background: var(--bg-2); }
+.ps-slide { position: absolute; inset: 0; opacity: 0; transform: scale(1.06); transition: opacity 1s ease, transform 5s cubic-bezier(.2,.7,.2,1); will-change: opacity; }
+.ps-slide.is-on { opacity: 1; transform: scale(1); }
+.ps-slide img { filter: brightness(1.03) contrast(1.04) saturate(1.06); }
+.ps-dots { position: absolute; right: 12px; bottom: 12px; z-index: 2; display: flex; gap: 5px; padding: 6px 8px; border-radius: 999px; background: rgb(0 0 0 / .26); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); pointer-events: none; }
+.ps-dots span { width: 6px; height: 6px; border-radius: 99px; background: rgb(255 255 255 / .55); transition: width .4s cubic-bezier(.3,1.4,.5,1), background .2s; }
+.ps-dots span.on { width: 18px; background: #fff; }
+@media (prefers-reduced-motion: reduce) { .ps-slide { transition: opacity .3s ease; transform: none; } }
+
+/* Region cards */
+.region-card { position: relative; display: block; overflow: hidden; border-radius: 28px; min-height: 260px; color: #fff; box-shadow: var(--shadow); isolation: isolate; transform: translateZ(0); transition: transform .5s cubic-bezier(.3,1.3,.5,1); }
+.region-card:hover { transform: translateY(-3px); }
+.region-card:active { transform: scale(.985); }
+.region-card .ps { position: absolute; inset: 0; }
+.region-card::after { content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none; background: linear-gradient(180deg, rgb(0 0 0 / 0) 35%, rgb(0 0 0 / .62) 100%); }
+.region-card .region-text { position: absolute; inset: auto 20px 18px 20px; z-index: 2; text-shadow: 0 1px 12px rgb(0 0 0 / .35); }
+.region-card .ps-dots { top: 14px; bottom: auto; }

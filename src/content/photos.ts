@@ -1,6 +1,6 @@
 // Photos: free to use under the Unsplash License (https://unsplash.com/license), credited to each photographer.
 // Real KIMO photos (office, team, clients with permission) replace these as they come in.
-export type PhotoName = "gorilla-rwanda" | "gorillas-volcanoes" | "gorilla-leaves" | "akagera" | "nyungwe" | "lake-kivu" | "kigali" | "rwanda-hills" | "bwindi" | "masai-mara" | "mara-lions" | "mara-balloon" | "serengeti" | "toronto" | "frankfurt" | "paris" | "study-grads" | "work-engineer" | "visa-passport" | "plane-wing" | "hotel-room" | "study-library" | "online-woman" | "safari-elephant" | "airport" | "advisor" | "graduate" | "books" | "handshake" | "handshake-office" | "auditorium" | "apartment" | "traveler" | "kigali-street" | "campus" | "classroom" | "passport-stamps" | "construction" | "office-team" | "passport-africa" | "jet-sky" | "paris-sunset" | "paris-aerial-sunset";
+export type PhotoName = "gorilla-rwanda" | "gorillas-volcanoes" | "gorilla-leaves" | "akagera" | "nyungwe" | "lake-kivu" | "kigali" | "rwanda-hills" | "bwindi" | "masai-mara" | "mara-lions" | "mara-balloon" | "serengeti" | "toronto" | "frankfurt" | "paris" | "study-grads" | "work-engineer" | "visa-passport" | "plane-wing" | "hotel-room" | "study-library" | "online-woman" | "safari-elephant" | "airport" | "advisor" | "graduate" | "books" | "handshake" | "handshake-office" | "auditorium" | "apartment" | "traveler" | "kigali-street" | "campus" | "classroom" | "passport-stamps" | "construction" | "office-team" | "passport-africa" | "jet-sky" | "paris-sunset" | "paris-aerial-sunset" | "london" | "new-york" | "dubai" | "sydney" | "istanbul" | "mauritius" | "shanghai" | "manhattan";
 
 export const photos: Record<PhotoName, { alt: string; by: string; page: string }> = {
   "gorilla-rwanda": { alt: "Mountain gorilla, Rwanda", by: "Magdalena Kula Manchee", page: "https://unsplash.com/photos/WWVFejmLOFg" },
@@ -46,4 +46,12 @@ export const photos: Record<PhotoName, { alt: string; by: string; page: string }
   "paris-sunset": { alt: "Paris rooftops and the Eiffel Tower at golden sunset", by: "Fabien Maurin", page: "https://unsplash.com/photos/JX9RmHiNW8E" },
   "paris-aerial-sunset": { alt: "Illustration: Paris from above at sunset, the Eiffel Tower and the Seine with its bridges (AI-generated)", by: "AI-generated for KIMO (Canva)", page: "https://www.canva.com/M/MAHca1dEBQg" },
   "paris": { alt: "Eiffel Tower and the Seine, Paris, France", by: "Andreas Weilguny", page: "https://unsplash.com/photos/Ops4j3mO0P8" },
+  "london": { alt: "Central London at dusk from above, United Kingdom", by: "Sander Crombach", page: "https://unsplash.com/photos/NFz4Sf9Sohg" },
+  "new-york": { alt: "Manhattan skyline with the Empire State Building, New York", by: "Fabio Fistarol", page: "https://unsplash.com/photos/ZLjNi2x0ots" },
+  "dubai": { alt: "Dubai skyline and Burj Khalifa at sunset, United Arab Emirates", by: "Nathan John", page: "https://unsplash.com/photos/EX-DhiCkjyA" },
+  "sydney": { alt: "Sydney Opera House on the harbour, Australia", by: "Ronald Bradford", page: "https://unsplash.com/photos/3HuDT9sC29U" },
+  "istanbul": { alt: "Houses on the Bosphorus shore, Istanbul, Türkiye", by: "Despina Galani", page: "https://unsplash.com/photos/B9oekHfI6Y4" },
+  "mauritius": { alt: "Le Morne Brabant mountain and lagoon, Mauritius", by: "Stephan Kelle", page: "https://unsplash.com/photos/Ra20Yy9wt-s" },
+  "shanghai": { alt: "Oriental Pearl Tower and Pudong skyline across the river, Shanghai, China", by: "Hanny Naibaho", page: "https://unsplash.com/photos/mnyJEvSLtvk" },
+  "manhattan": { alt: "Manhattan from above, New York", by: "Daniel Lee", page: "https://unsplash.com/photos/VyYtycShvV8" },
 };

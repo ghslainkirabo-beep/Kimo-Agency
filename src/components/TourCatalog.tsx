@@ -6,7 +6,7 @@ import { tours, tourStyles } from "@/content/tours";
 import { Icon } from "./Icon";
 import { Days, Price } from "./Money";
 import { SaveButton } from "./SaveButton";
-import { Photo } from "./Photo";
+import { PhotoSlides } from "./PhotoSlides";
 
 const lengths = [
   { id: "all", label: "Any length", test: () => true },
@@ -39,12 +39,12 @@ export function TourCatalog() {
       </div>
 
       <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-        {shown.map((t) => (
+        {shown.map((t, ti) => (
           <article key={t.slug} data-tilt className="cv-card card group relative flex flex-col overflow-hidden transition duration-300">
             <Link href={`/tours/${t.slug}`} className="absolute inset-0 z-0" aria-label={t.name} />
             <div className="relative h-44 overflow-hidden">
               <ViewTransition name={`trip-photo-${t.slug}`} share="morph" default="none">
-                <div className="size-full overflow-hidden"><Photo name={t.photo} sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw" className="size-full transition duration-700 group-hover:scale-105" /></div>
+                <PhotoSlides names={t.gallery ?? [t.photo]} offset={(ti % 3) * 900} sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw" className="size-full" />
               </ViewTransition>
               <span className="glass absolute bottom-3 left-3 rounded-full px-3 py-1 text-xs font-semibold"><Days n={t.days} /></span>
               <div className="absolute right-3 top-3 z-10"><SaveButton item={{ kind: "tour", id: t.slug }} label={t.name} /></div>

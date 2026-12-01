@@ -1,3 +1,4 @@
+import type { PhotoName } from "./photos";
 // ─────────────────────────────────────────────────────────────
 // KIMO SAFARIS — every company fact lives here.
 // Anything set to null is simply not shown, so we never publish a fake
@@ -87,13 +88,22 @@ export const destinations: Destination[] = [
   { code: "au", iata: "SYD", city: "Sydney", country: "Australia", tz: "Australia/Sydney", currency: "AUD", language: "English", for: ["study", "visit"] },
 ];
 
+// Destinations grouped by region, each with real photos of its cities (src/content/photos.ts).
+export const regions: { name: string; cities: string; photos: PhotoName[]; href: string }[] = [
+  { name: "Europe", cities: "Paris · London · Frankfurt · Brussels · Warsaw · Malta · Cyprus", photos: ["london", "paris-sunset"], href: "/plan?to=fr" },
+  { name: "North America", cities: "New York · Toronto", photos: ["new-york", "manhattan"], href: "/plan?to=us" },
+  { name: "Middle East & Türkiye", cities: "Dubai · Doha · Istanbul", photos: ["dubai", "istanbul"], href: "/plan?to=ae" },
+  { name: "Asia & Pacific", cities: "Shanghai · Kuala Lumpur · Sydney", photos: ["shanghai", "sydney"], href: "/plan?to=cn" },
+  { name: "Africa & islands", cities: "Mauritius · Kenya · Tanzania", photos: ["mauritius", "serengeti"], href: "/plan?to=mu" },
+];
+
 // Rwanda experiences — real places. Prices are quoted per trip, never invented.
 export const rwandaTrips = [
-  { photo: "gorilla-rwanda" as const, name: "Gorilla trekking", place: "Volcanoes National Park", days: "1–3 days", note: "Permits are limited and sell out — book early." },
-  { photo: "akagera" as const, name: "Big Five safari", place: "Akagera National Park", days: "1–2 days", note: "Savannah game drives in the east of Rwanda." },
-  { photo: "nyungwe" as const, name: "Canopy walk & chimps", place: "Nyungwe National Park", days: "2–3 days", note: "Rainforest walkway high above the trees." },
-  { photo: "lake-kivu" as const, name: "Lake Kivu escape", place: "Rubavu · Karongi", days: "2–4 days", note: "Beaches, boat trips and coffee islands." },
-  { photo: "kigali-street" as const, name: "Kigali city day", place: "Kigali", days: "1 day", note: "Memorial, markets, art and the car-free zone." },
+  { photo: "gorilla-rwanda" as const, photos: ["gorilla-rwanda", "gorilla-leaves"] as PhotoName[], name: "Gorilla trekking", place: "Volcanoes National Park", days: "1–3 days", note: "Permits are limited and sell out — book early." },
+  { photo: "akagera" as const, photos: ["akagera", "safari-elephant"] as PhotoName[], name: "Big Five safari", place: "Akagera National Park", days: "1–2 days", note: "Savannah game drives in the east of Rwanda." },
+  { photo: "nyungwe" as const, photos: ["nyungwe"] as PhotoName[], name: "Canopy walk & chimps", place: "Nyungwe National Park", days: "2–3 days", note: "Rainforest walkway high above the trees." },
+  { photo: "lake-kivu" as const, photos: ["lake-kivu"] as PhotoName[], name: "Lake Kivu escape", place: "Rubavu · Karongi", days: "2–4 days", note: "Beaches, boat trips and coffee islands." },
+  { photo: "kigali-street" as const, photos: ["kigali-street", "kigali"] as PhotoName[], name: "Kigali city day", place: "Kigali", days: "1 day", note: "Memorial, markets, art and the car-free zone." },
 ];
 
 export const faqs = [
