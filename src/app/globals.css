@@ -798,3 +798,16 @@ section:has(> .section-photo) > div:not(.section-photo) h2, section:has(> .secti
 .team-compact p.mt-2 { margin-top: .35rem; font-size: .88rem; line-height: 1.35; }
 .team-compact .team-action { min-height: 56px; border-radius: 16px; font-size: .78rem; gap: .2rem; }
 .team-compact .team-more { margin-top: .6rem; }
+
+/* ── Arrows on sideways rows: glass buttons sitting on the row's left/right edges (1 Dec 2026) ── */
+.row-arrows { position: absolute; z-index: 20; display: flex; justify-content: space-between; padding: 0 10px; translate: 0 -50%; pointer-events: none; }
+.row-arrow { pointer-events: auto; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 999px; color: var(--ink);
+  background: color-mix(in oklch, var(--card) 72%, transparent); -webkit-backdrop-filter: blur(14px) saturate(1.6); backdrop-filter: blur(14px) saturate(1.6);
+  border: 1px solid rgb(255 255 255 / .55); box-shadow: 0 8px 22px -10px rgb(29 29 31 / .45), inset 0 1px 0 rgb(255 255 255 / .6);
+  transition: opacity .35s ease, scale .35s cubic-bezier(.3,1.4,.5,1), translate .3s cubic-bezier(.3,1.4,.5,1); }
+.row-arrow:hover { translate: 0 -1px; }
+.row-arrow:active { scale: .9; }
+.row-arrow.is-off { opacity: 0; scale: .8; pointer-events: none; }
+[data-theme="dark"] .row-arrow { border-color: rgb(255 255 255 / .14); }
+/* Row arrows are for computers (mouse/trackpad) only; phones and tablets swipe (1 Dec 2026, user). */
+@media (hover: none), (pointer: coarse) { .row-arrows { display: none !important; } }

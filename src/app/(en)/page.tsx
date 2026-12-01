@@ -62,7 +62,7 @@ export function HomeView({ lang }: { lang: Locale }) {
               </Link>
             ))}
           </div>
-          <RowArrows className="relative z-10 sm:hidden" />
+          <RowArrows className="sm:hidden" />
           <div className="mt-10 sm:mt-14"><BoardingPass /></div>
           <ul className="reveal mx-auto mt-8 flex max-w-3xl flex-wrap justify-center gap-x-6 gap-y-3 text-sm text-ink-2">
             {promises.map((p, i) => (
