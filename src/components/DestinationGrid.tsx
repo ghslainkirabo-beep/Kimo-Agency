@@ -1,7 +1,7 @@
 "use client";
 import { Link, T, useT } from "@/i18n/client";
 import { useEffect, useState } from "react";
-import { destinations, purposes, type Purpose } from "@/content/site";
+import { destinations, destSlug, purposes, type Purpose } from "@/content/site";
 import { clock, vsKigali } from "@/lib/time";
 import { SaveButton } from "./SaveButton";
 
@@ -39,7 +39,7 @@ export function DestinationGrid({ only }: { only?: Purpose }) {
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
         {shown.map((d) => (
           <div key={d.code} data-tilt className="card group relative overflow-hidden p-4 transition duration-300 sm:p-5">
-            <Link href={`/plan?to=${d.code}${only ? `&for=${only}` : ""}`} className="absolute inset-0 z-0" aria-label={tx("Plan a trip to {country}", { country: tx(d.country) })} />
+            <Link href={`/destinations/${destSlug(d.country)}`} className="absolute inset-0 z-0" aria-label={tx(d.country)} />
             <div className="flex items-start justify-between">
               <span className={`fi fi-${d.code} !h-7 !w-10 rounded-md shadow-sm`} />
               <SaveButton item={{ kind: "place", id: d.code }} label={tx(d.country)} className="relative z-10 -mr-1 -mt-1 !size-9" />

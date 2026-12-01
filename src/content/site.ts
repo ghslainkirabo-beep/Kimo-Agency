@@ -88,6 +88,11 @@ export const destinations: Destination[] = [
   { code: "au", iata: "SYD", city: "Sydney", country: "Australia", tz: "Australia/Sydney", currency: "AUD", language: "English", for: ["study", "visit"] },
 ];
 
+// Country pages (/destinations/<slug>): one page per destination with everything about going there.
+export const destSlug = (country: string) => country.toLowerCase().normalize("NFKD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+export const destPhoto: Partial<Record<string, PhotoName>> = { ca: "toronto", us: "new-york", gb: "london", fr: "paris", de: "frankfurt", ae: "dubai", tr: "istanbul", cn: "shanghai", au: "sydney", mu: "mauritius" };
+export const destRegion: Record<string, string> = { ca: "North America", us: "North America", gb: "Europe", fr: "Europe", de: "Europe", be: "Europe", pl: "Europe", mt: "Europe", cy: "Europe", tr: "Middle East & Türkiye", ae: "Middle East & Türkiye", qa: "Middle East & Türkiye", my: "Asia & Pacific", cn: "Asia & Pacific", au: "Asia & Pacific", mu: "Africa & islands" };
+
 // Destinations grouped by region, each with real photos of its cities (src/content/photos.ts).
 export const regions: { name: string; cities: string; photos: PhotoName[]; href: string }[] = [
   { name: "Europe", cities: "Paris · London · Frankfurt · Brussels · Warsaw · Malta · Cyprus", photos: ["london", "paris-sunset"], href: "/plan?to=fr" },

@@ -75,6 +75,26 @@ export function HomeView({ lang }: { lang: Locale }) {
       <TrustStrip />
       <FeaturedSlider />
 
+      {/* Two doors */}
+      <Section id="doors" eyebrow="Two ways through KIMO" title="Leaving Rwanda, or coming home?" intro="Choose your door. Everything after it is about your journey only.">
+        <div className="grid gap-4 md:grid-cols-2">
+          {[
+            { href: "/destinations", photo: "passport-stamps" as const, kicker: "Going abroad", title: "Study, work, visit or move — anywhere.", note: "16 countries, region by region, each with its own page." },
+            { href: "/travel#rwanda", photo: "kigali" as const, kicker: "Coming to Rwanda", title: "Safaris, family visits, study and work here.", note: "Gorillas, Akagera, Nyungwe, Lake Kivu and Kigali." },
+          ].map((d, i) => (
+            <Link key={d.href} href={d.href} className="region-card door-card reveal" style={{ transitionDelay: `${i * 90}ms` }}>
+              <PhotoSlides names={[d.photo]} sizes="(min-width: 768px) 50vw, 100vw" />
+              <span className="region-text">
+                <span className="block text-xs font-semibold uppercase tracking-[.16em] text-white/80"><T>{d.kicker}</T></span>
+                <span className="mt-1 block text-2xl font-semibold tracking-tight sm:text-3xl"><T>{d.title}</T></span>
+                <span className="mt-1 block text-sm text-white/85"><T>{d.note}</T></span>
+                <span className="mt-4 inline-flex items-center gap-2 rounded-full bg-white/90 px-4 py-2 text-sm font-semibold text-[#1D1D1F]"><T>{"Open"}</T> <Icon name="arrow" size={16} /></span>
+              </span>
+            </Link>
+          ))}
+        </div>
+      </Section>
+
       {/* Services bento */}
       <Section eyebrow="One place for the whole journey" title="Everything between here and there." intro="From the first question to the day you land — admissions, permits, visas, tickets, stays and the safari on your way home.">
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
