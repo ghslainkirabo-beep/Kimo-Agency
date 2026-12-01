@@ -18,3 +18,4 @@
 - Workflow: build on a preview branch, show screenshots, merge to `main` only when the user says "apply".
 - Speed rule (30 Nov 2026, user): reply fast but accurate and complete. After "apply", merge + push and answer at once; do not wait for the deploy or rerun long checks.
 - Rule (30 Nov 2026, user): "I like the whole site." From now on, only update and add. Never remove, redesign or restyle anything that already exists unless the user asks for that specific change.
+- Photo rule (1 Dec 2026, user): photos must be visible as backgrounds, sharp, "cute and stunning" everywhere they appear — but body text always stays readable (glow/fade under text, never a dark photo straight behind words).

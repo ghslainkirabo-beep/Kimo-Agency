@@ -697,3 +697,20 @@ a.team-social:hover { translate: 0 -2px; }
 .page-jump a { flex: none; display: inline-flex; align-items: center; min-height: 40px; border-radius: 999px; padding: 0 1rem; font-size: .88rem; font-weight: 600; color: var(--ink-2); border: 1px solid var(--line); background: color-mix(in oklch, var(--card) 80%, transparent); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); transition: background .25s, color .25s, translate .3s cubic-bezier(.3,1.4,.5,1), box-shadow .25s; }
 .page-jump a:hover { translate: 0 -1px; color: var(--ink); }
 .page-jump a.on { color: #fff; background: var(--primary); border-color: transparent; box-shadow: 0 6px 16px -8px color-mix(in oklch, var(--primary) 80%, transparent); }
+
+/* ── Background photos, stronger and sharper (1 Dec 2026, user): visible behind content, never behind body text ── */
+.section-photo img { opacity: .58; filter: brightness(1.05) contrast(1.06) saturate(1.1); }
+@media (min-width: 1024px) {
+  .section-photo { -webkit-mask-image: linear-gradient(180deg, #000 0%, rgb(0 0 0 / .7) 55%, transparent 100%), linear-gradient(90deg, rgb(0 0 0 / .35) 0%, rgb(0 0 0 / .55) 38%, #000 70%); -webkit-mask-composite: source-in;
+    mask-image: linear-gradient(180deg, #000 0%, rgb(0 0 0 / .7) 55%, transparent 100%), linear-gradient(90deg, rgb(0 0 0 / .35) 0%, rgb(0 0 0 / .55) 38%, #000 70%); mask-composite: intersect; }
+  .section-photo img { opacity: .9; }
+}
+[data-theme="dark"] .section-photo img { opacity: .42; filter: contrast(1.04) saturate(1.04); }
+@media (min-width: 1024px) { [data-theme="dark"] .section-photo img { opacity: .6; } }
+.hero-photo img { filter: brightness(1.04) contrast(1.07) saturate(1.12); }
+@media (min-width: 1024px) { .hero-photo img { opacity: 1; } }
+.cta-photo { opacity: .5; }
+/* Section titles stay crisp over a photo: a soft light glow under the text only. */
+section:has(> .section-photo) > div:not(.section-photo) h2, section:has(> .section-photo) .eyebrow { text-shadow: 0 1px 18px color-mix(in oklch, var(--bg) 85%, transparent), 0 0 2px color-mix(in oklch, var(--bg) 60%, transparent); }
+/* Hero text stays readable over any photo: a soft glow in the page colour under the words. */
+.sky:has(.hero-photo) h1, .sky:has(.hero-photo) h1 + p { text-shadow: 0 1px 22px color-mix(in oklch, var(--bg) 92%, transparent), 0 0 3px color-mix(in oklch, var(--bg) 70%, transparent); }
