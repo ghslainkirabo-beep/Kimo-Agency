@@ -665,3 +665,23 @@ a.team-social:hover { translate: 0 -2px; }
 .team-arrow { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 999px; border: 1px solid var(--line); background: var(--card); color: var(--ink); box-shadow: 0 6px 18px -10px rgb(29 29 31 / .35); transition: translate .3s cubic-bezier(.3,1.4,.5,1), background .2s; }
 .team-arrow:hover { translate: 0 -2px; }
 .team-arrow:active { scale: .92; }
+
+/* ── One card anatomy everywhere (Feature): photo + badge, icon, title, text, footer with tags and action ── */
+.fcard .feature-photo { margin: 0; }
+.fcard .feature-photo::after { content: ""; position: absolute; inset: auto 0 0 0; height: 40%; background: linear-gradient(180deg, transparent, rgb(0 0 0 / .18)); pointer-events: none; }
+.fc-badge { position: absolute; right: 12px; top: 12px; z-index: 1; border-radius: 999px; padding: .28rem .7rem; font-size: .7rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--ink); background: rgb(255 255 255 / .82); -webkit-backdrop-filter: blur(12px) saturate(1.4); backdrop-filter: blur(12px) saturate(1.4); box-shadow: 0 4px 14px -6px rgb(0 0 0 / .3); }
+.fc-icon { position: relative; z-index: 1; box-shadow: 0 8px 20px -10px rgb(29 29 31 / .35), 0 0 0 4px var(--card); }
+.fcard.bg-night .fc-icon { box-shadow: 0 0 0 4px rgb(255 255 255 / .06); }
+.fc-foot { margin-top: auto; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 18px 14px 24px; border-top: 1px solid var(--line); background: color-mix(in oklch, var(--bg-2) 70%, transparent); }
+.fc-foot.is-night { border-color: rgb(255 255 255 / .1); background: rgb(255 255 255 / .04); }
+.fc-tag { border-radius: 999px; padding: .22rem .6rem; font-size: .72rem; font-weight: 600; color: var(--teal-ink, #2872A1); background: color-mix(in oklch, #2872A1 10%, transparent); white-space: nowrap; }
+.fc-foot.is-night .fc-tag { color: #CBDDE9; background: rgb(255 255 255 / .1); }
+.fc-go { flex: none; display: inline-flex; align-items: center; gap: .35rem; min-height: 36px; border-radius: 999px; padding: 0 .95rem; font-size: .82rem; font-weight: 600; color: #fff; background: var(--primary); box-shadow: 0 6px 16px -8px color-mix(in oklch, var(--primary) 80%, transparent); transition: translate .3s cubic-bezier(.3,1.4,.5,1); }
+.group:hover .fc-go { translate: 0 -1px; }
+.fc-foot.is-night .fc-go { color: var(--ink); background: #F8F6EE; }
+.fc-note { display: inline-flex; align-items: center; gap: .35rem; min-width: 0; font-size: .78rem; font-weight: 600; color: var(--ink-3); }
+.fc-note svg { color: #2872A1; flex: none; }
+.fc-foot.is-night .fc-note { color: rgb(255 255 255 / .65); }
+.fc-foot.is-night .fc-note svg { color: #CBDDE9; }
+.fc-tags-night .fc-tag { color: #CBDDE9; background: rgb(255 255 255 / .1); }
+.fcard.bg-night .fc-icon { background: color-mix(in oklch, var(--primary) 92%, white); }

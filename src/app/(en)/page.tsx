@@ -76,21 +76,14 @@ export function HomeView({ lang }: { lang: Locale }) {
       {/* Services bento */}
       <Section eyebrow="One place for the whole journey" title="Everything between here and there." intro="From the first question to the day you land — admissions, permits, visas, tickets, stays and the safari on your way home.">
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          <Link href="/study" className="reveal group relative flex h-full flex-col overflow-hidden rounded-[var(--radius)] bg-night imigongo p-6 text-white shadow-[var(--shadow)] dark:border dark:border-line">
-            <div aria-hidden className="absolute -right-16 -top-16 size-72 rounded-full bg-[var(--teal)] opacity-30 blur-3xl transition duration-700 group-hover:opacity-50" />
-            <span className="relative grid size-12 place-items-center rounded-2xl bg-white/10 text-[var(--gold)]"><Icon name="study" size={24} /></span>
-            <p className="relative mt-auto pt-10 text-xs font-semibold uppercase tracking-[.14em] text-white/60"><T>{"Study abroad"}</T></p>
-            <h3 className="relative mt-2 text-xl font-semibold tracking-[-0.02em]"><T>{"The right university, admission and student visa."}</T></h3>
-            <p className="relative mt-2 text-[15px] leading-relaxed text-white/70"><T>{"Course and school choice, applications, scholarships search, the visa file and your pre-departure checklist."}</T></p>
-            <span className="relative mt-5 inline-flex items-center gap-2 text-sm font-semibold"><T>{"Explore study"}</T> <Icon name="arrow" size={18} className="transition group-hover:translate-x-1" /></span>
-          </Link>
-          <div><Feature icon="work" title="Work abroad" text="Work permits and checked job offers — never pay to reserve a job." href="/work" /></div>
-          <div><Feature icon="visa" title="Visit visas" text="Tourism, business and family visits — documents, forms and appointments." href="/visas" /></div>
-          <div><Feature icon="plane" title="Flights" text="Best-fare tickets, one-way, return or multi-city, for one or a whole group." href="/travel#flights" /></div>
-          <div><Feature icon="hotel" title="Hotels & stays" text="Hotels, apartments and student housing near where you need to be." href="/travel#stays" /></div>
-          <div><Feature icon="leaf" title="Rwanda safaris" text="Gorillas, Akagera, Nyungwe and Lake Kivu — for visitors and returning families." href="/travel#rwanda" /></div>
-          <div><Feature icon="map" photo="campus" title="Study & work in Rwanda" text="Coming to Rwanda? Universities, internships and jobs here, with the right permit." href="/study#rwanda" /></div>
-          <div><Feature icon="home" photo="apartment" title="Live abroad" text="Moving for good: residency path, housing, school for children and settling in." href="/plan?for=live" /></div>
+          <div><Feature icon="study" tone="night" badge="Abroad" tags={["Admissions", "Scholarships", "Student visa"]} title="Study abroad" text="The right university, admission and student visa — applications, scholarships search and your pre-departure checklist." href="/study" /></div>
+          <div><Feature icon="work" badge="Abroad" tags={["Work permits", "Checked offers"]} title="Work abroad" text="Work permits and checked job offers — never pay to reserve a job." href="/work" /></div>
+          <div><Feature icon="visa" badge="Visas" tags={["Tourism", "Business", "Family"]} title="Visit visas" text="Tourism, business and family visits — documents, forms and appointments." href="/visas" /></div>
+          <div><Feature icon="plane" badge="Travel" tags={["One-way", "Return", "Groups"]} title="Flights" text="Best-fare tickets, one-way, return or multi-city, for one or a whole group." href="/travel#flights" /></div>
+          <div><Feature icon="hotel" badge="Travel" tags={["Hotels", "Apartments"]} title="Hotels & stays" text="Hotels, apartments and student housing near where you need to be." href="/travel#stays" /></div>
+          <div><Feature icon="leaf" badge="Rwanda" tags={["Gorillas", "Akagera", "Kivu"]} title="Rwanda safaris" text="Gorillas, Akagera, Nyungwe and Lake Kivu — for visitors and returning families." href="/travel#rwanda" /></div>
+          <div><Feature icon="map" photo="campus" badge="Rwanda" tags={["Universities", "Internships"]} title="Study & work in Rwanda" text="Coming to Rwanda? Universities, internships and jobs here, with the right permit." href="/study#rwanda" /></div>
+          <div><Feature icon="home" photo="apartment" badge="Abroad" tags={["Residency", "Housing", "Schools"]} title="Live abroad" text="Moving for good: residency path, housing, school for children and settling in." href="/plan?for=live" /></div>
         </div>
       </Section>
 
@@ -142,16 +135,17 @@ export function HomeView({ lang }: { lang: Locale }) {
       <Section eyebrow="Explore Rwanda" title="Coming home, or visiting? See Rwanda properly." intro="Permits, transport and lodges arranged for visitors, diaspora families and groups. Prices quoted per trip.">
         <div className="-mx-5 flex snap-x snap-mandatory gap-4 overflow-x-auto px-5 pb-2 [scrollbar-width:none]">
           {rwandaTrips.map((t, i) => (
-            <Link key={t.name} href="/tours" className="card reveal group w-[78%] shrink-0 snap-start overflow-hidden sm:w-[340px]" style={{ transitionDelay: `${i * 70}ms` }}>
+            <Link key={t.name} href="/tours" className="card reveal group flex w-[78%] shrink-0 snap-start flex-col overflow-hidden sm:w-[340px]" style={{ transitionDelay: `${i * 70}ms` }}>
               <div className="relative h-40 overflow-hidden bg-bg-2">
                 <PhotoSlides names={t.photos} offset={i * 700} sizes="340px" className="absolute inset-0" />
                 <span className="glass absolute bottom-3 left-3 rounded-full px-3 py-1 text-xs font-semibold"><T>{t.days}</T></span>
               </div>
-              <div className="p-5">
+              <div className="flex-1 p-5">
                 <h3 className="text-lg font-semibold tracking-tight"><T>{t.name}</T></h3>
-                <p className="text-sm text-ink-3"><T>{t.place}</T></p>
+                <p className="mt-0.5 flex items-center gap-1 text-sm text-ink-3"><Icon name="pin" size={14} /><T>{t.place}</T></p>
                 <p className="mt-2 text-[15px] text-ink-2"><T>{t.note}</T></p>
               </div>
+              <span className="fc-foot"><span className="fc-note"><Icon name="shield" size={14} /> <T>{"Written price first"}</T></span><span className="fc-go"><T>{"See trips"}</T> <Icon name="arrow" size={15} /></span></span>
             </Link>
           ))}
         </div>

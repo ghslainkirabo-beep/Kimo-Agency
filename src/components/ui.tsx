@@ -55,24 +55,34 @@ export function PageHero({ eyebrow, title, intro, icon, clay, photo, children }:
 // Each service tile gets a photo of its subject (licensed, see content/photos.ts).
 const photoFor: Record<string, PhotoName> = { study: "study-grads", work: "work-engineer", visa: "visa-passport", doc: "books", map: "study-library", plane: "airport", globe: "plane-wing", hotel: "hotel-room", home: "toronto", leaf: "safari-elephant", car: "nyungwe", umbrella: "lake-kivu", shield: "rwanda-hills", spark: "graduate", chat: "advisor", users: "online-woman" };
 
-export function Feature({ icon, title, text, href, tone = "card", photo }: { icon: string; title: string; text: ReactNode; href?: string; tone?: "card" | "night"; photo?: PhotoName }) {
+export function Feature({ icon, title, text, href, tone = "card", photo, badge, tags }: { icon: string; title: string; text: ReactNode; href?: string; tone?: "card" | "night"; photo?: PhotoName; badge?: string; tags?: string[] }) {
   const pic = photo ?? photoFor[icon];
+  const night = tone === "night";
   const inner = (
     <>
       {pic && (
-        <span aria-hidden className="feature-photo -mx-6 -mt-6 mb-5 block h-40 overflow-hidden">
+        <span className="feature-photo relative block h-44 shrink-0 overflow-hidden">
           {/* eslint-disable-next-line @next/next/no-img-element -- static WebP */}
-          <img src={`/photos/${pic}-800.webp`} alt="" width={800} height={533} loading="lazy" decoding="async" className="size-full object-cover transition duration-700 group-hover:scale-[1.04]" />
+          <img src={`/photos/${pic}-800.webp`} alt="" aria-hidden width={800} height={533} loading="lazy" decoding="async" className="size-full object-cover transition duration-700 group-hover:scale-[1.04]" />
+          {badge && <span className="fc-badge"><T>{badge}</T></span>}
         </span>
       )}
-      <span className={`grid size-11 place-items-center rounded-2xl ${tone === "night" ? "bg-white/10 text-[var(--gold)]" : "clay-tile text-teal-ink"}`}><Icon name={icon} size={22} /></span>
-      <h3 className="mt-5 text-lg font-semibold tracking-tight"><T>{title}</T></h3>
-      <div className={`mt-2 text-[15px] leading-relaxed ${tone === "night" ? "text-white/70" : "text-ink-2"}`}><T>{text}</T></div>
-      {href && <span className="mt-5 inline-flex items-center gap-1.5 text-sm font-semibold"><T>{"Open"}</T> <Icon name="arrow" size={16} className="transition group-hover:translate-x-1" /></span>}
+      <span className="flex flex-1 flex-col px-6 pb-6 pt-0">
+        <span className={`fc-icon grid size-11 place-items-center rounded-2xl ${pic ? "-mt-[22px]" : "mt-6"} ${night ? "bg-white/10 text-[var(--gold)]" : "clay-tile text-teal-ink"}`}><Icon name={icon} size={22} /></span>
+        <h3 className="mt-4 text-lg font-semibold tracking-tight"><T>{title}</T></h3>
+        <span className={`mt-2 block text-[15px] leading-relaxed ${night ? "text-white/70" : "text-ink-2"}`}><T>{text}</T></span>
+        {!!tags?.length && <span className={`mt-4 flex flex-wrap gap-1.5 ${night ? "fc-tags-night" : ""}`}>{tags.map((t) => <span key={t} className="fc-tag"><T>{t}</T></span>)}</span>}
+      </span>
+      {href && (
+        <span className={`fc-foot ${night ? "is-night" : ""}`}>
+          <span className="fc-note"><Icon name="shield" size={14} /> <T>{"Written price first"}</T></span>
+          <span className="fc-go"><T>{"Open"}</T> <Icon name="arrow" size={15} className="transition group-hover:translate-x-0.5" /></span>
+        </span>
+      )}
     </>
   );
-  const cls = `reveal group block h-full overflow-hidden p-6 transition duration-300 ${tone === "night" ? "rounded-[var(--radius)] bg-night imigongo text-white shadow-[var(--shadow)]" : "card hover:-translate-y-1"}`;
-  return href ? <Link href={href} className={cls}><T>{inner}</T></Link> : <div className={cls}><T>{inner}</T></div>;
+  const cls = `fcard reveal group flex h-full flex-col overflow-hidden transition duration-300 ${night ? "rounded-[var(--radius)] bg-night imigongo text-white shadow-[var(--shadow)]" : "card hover:-translate-y-1"}`;
+  return href ? <Link href={href} className={cls}>{inner}</Link> : <div className={cls}>{inner}</div>;
 }
 
 export function Checklist({ items }: { items: string[] }) {
