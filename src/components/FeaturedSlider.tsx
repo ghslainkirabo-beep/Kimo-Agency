@@ -44,7 +44,8 @@ export function FeaturedSlider() {
     <section aria-roledescription="carousel" aria-label={tx("Featured journeys")} className="mx-auto max-w-6xl px-5 pt-16"
       onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)} onFocus={() => setPaused(true)} onBlur={() => setPaused(false)}
       onKeyDown={(e) => { if (e.key === "ArrowRight") go(i + 1); if (e.key === "ArrowLeft") go(i - 1, true, -1); }}>
-      <div className="reveal relative overflow-hidden rounded-[36px] bg-night text-white shadow-[var(--shadow)] dark:border dark:border-line"
+      <div className="reveal relative overflow-hidden rounded-[36px] bg-night text-white shadow-[var(--shadow)] transition-[background-color] duration-700 dark:border dark:border-line"
+        style={{ backgroundColor: ["rw", "ke"].includes(s.flag) ? "var(--night)" : "#03203D" }} /* abroad in Egyptian Blue, Rwanda & East Africa in earth */
         onTouchStart={(e) => { touch.current = e.touches[0].clientX; setPaused(true); }}
         onTouchMove={(e) => { if (touch.current !== null) setDx(e.touches[0].clientX - touch.current); }}
         onTouchEnd={(e) => { const d = (touch.current ?? 0) - e.changedTouches[0].clientX; if (Math.abs(d) > 40) go(i + (d > 0 ? 1 : -1), true, d > 0 ? 1 : -1); touch.current = null; setDx(0); setPaused(false); }}>
