@@ -64,6 +64,12 @@ export function Feature({ icon, title, text, href, tone = "card", photo, badge, 
   const inner = (
     <>
       {pic && (
+        <span aria-hidden className="fc-bg">
+          {/* eslint-disable-next-line @next/next/no-img-element -- same small WebP as the banner, blurred as the card's background */}
+          <img src={`/photos/${pic}-800.webp`} alt="" width={800} height={533} loading="lazy" decoding="async" />
+        </span>
+      )}
+      {pic && (
         <span className="feature-photo relative block h-44 shrink-0 overflow-hidden">
           {/* eslint-disable-next-line @next/next/no-img-element -- static WebP */}
           <img src={`/photos/${pic}-800.webp`} alt="" aria-hidden width={800} height={533} loading="lazy" decoding="async" className="size-full object-cover transition duration-700 group-hover:scale-[1.04]" />

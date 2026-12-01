@@ -42,6 +42,8 @@ export function TourCatalog() {
         {shown.map((t, ti) => (
           <article key={t.slug} data-tilt className="cv-card card group relative flex flex-col overflow-hidden transition duration-300">
             <Link href={`/tours/${t.slug}`} className="absolute inset-0 z-0" aria-label={t.name} />
+            {/* eslint-disable-next-line @next/next/no-img-element -- blurred card background */}
+            <span aria-hidden className="fc-bg"><img src={`/photos/${t.photo}-800.webp`} alt="" width={800} height={533} loading="lazy" decoding="async" /></span>
             <div className="relative h-44 overflow-hidden">
               <ViewTransition name={`trip-photo-${t.slug}`} share="morph" default="none">
                 <PhotoSlides names={t.gallery ?? [t.photo]} offset={(ti % 3) * 900} sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw" className="size-full" />

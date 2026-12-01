@@ -136,6 +136,8 @@ export function HomeView({ lang }: { lang: Locale }) {
         <div className="-mx-5 flex snap-x snap-mandatory gap-4 overflow-x-auto px-5 pb-2 [scrollbar-width:none]">
           {rwandaTrips.map((t, i) => (
             <Link key={t.name} href="/tours" className="card reveal group flex w-[78%] shrink-0 snap-start flex-col overflow-hidden sm:w-[340px]" style={{ transitionDelay: `${i * 70}ms` }}>
+              {/* eslint-disable-next-line @next/next/no-img-element -- blurred card background */}
+              <span aria-hidden className="fc-bg"><img src={`/photos/${t.photo}-800.webp`} alt="" width={800} height={533} loading="lazy" decoding="async" /></span>
               <div className="relative h-40 overflow-hidden bg-bg-2">
                 <PhotoSlides names={t.photos} offset={i * 700} sizes="340px" className="absolute inset-0" />
                 <span className="glass absolute bottom-3 left-3 rounded-full px-3 py-1 text-xs font-semibold"><T>{t.days}</T></span>

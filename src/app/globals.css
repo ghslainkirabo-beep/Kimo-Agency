@@ -714,3 +714,18 @@ a.team-social:hover { translate: 0 -2px; }
 section:has(> .section-photo) > div:not(.section-photo) h2, section:has(> .section-photo) .eyebrow { text-shadow: 0 1px 18px color-mix(in oklch, var(--bg) 85%, transparent), 0 0 2px color-mix(in oklch, var(--bg) 60%, transparent); }
 /* Hero text stays readable over any photo: a soft glow in the page colour under the words. */
 .sky:has(.hero-photo) h1, .sky:has(.hero-photo) h1 + p { text-shadow: 0 1px 22px color-mix(in oklch, var(--bg) 92%, transparent), 0 0 3px color-mix(in oklch, var(--bg) 70%, transparent); }
+
+/* ── Cards with a photo: the same photo, softly blurred, fills the whole card behind the text (1 Dec 2026) ── */
+.card:has(> .fc-bg), .fcard:has(> .fc-bg) { position: relative; isolation: isolate; }
+.fc-bg { position: absolute; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; border-radius: inherit; }
+.fc-bg img { position: absolute; inset: -12%; width: 124%; height: 124%; max-width: none; object-fit: cover; filter: blur(26px) saturate(1.5) brightness(1.05); opacity: .5; transform: translateZ(0); }
+.fc-bg::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, color-mix(in oklch, var(--card) 35%, transparent) 0%, color-mix(in oklch, var(--card) 62%, transparent) 45%, color-mix(in oklch, var(--card) 78%, transparent) 100%); }
+.fcard.bg-night .fc-bg img { opacity: .45; filter: blur(26px) saturate(1.2) brightness(.7); }
+.fcard.bg-night .fc-bg::after { background: linear-gradient(180deg, rgb(20 28 22 / .35), rgb(20 28 22 / .7)); }
+[data-theme="dark"] .fc-bg img { opacity: .55; filter: blur(26px) saturate(1.3) brightness(.75); }
+.card:has(> .fc-bg) .fc-foot, .fcard:has(> .fc-bg) .fc-foot { background: color-mix(in oklch, var(--card) 45%, transparent); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
+.group:hover > .fc-bg img { opacity: .62; transition: opacity .6s ease; }
+@media print { .fc-bg { display: none; } }
+.fc-bg img { opacity: .78; filter: blur(24px) saturate(1.7) brightness(1.08); }
+.fc-bg::after { background: linear-gradient(180deg, color-mix(in oklch, var(--card) 18%, transparent) 0%, color-mix(in oklch, var(--card) 48%, transparent) 42%, color-mix(in oklch, var(--card) 66%, transparent) 100%); }
+.group:hover > .fc-bg img { opacity: .9; }
