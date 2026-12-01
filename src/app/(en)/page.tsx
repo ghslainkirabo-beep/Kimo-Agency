@@ -93,6 +93,7 @@ export function HomeView({ lang }: { lang: Locale }) {
             </Link>
           ))}
         </div>
+        <p className="mt-5 text-center text-ink-2"><T>{"Not sure where to start?"}</T> <Link href="/compass" className="font-semibold text-[var(--link)] hover:underline"><T>{"Try the Journey Compass"}</T> →</Link></p>
       </Section>
 
       {/* Services bento */}
