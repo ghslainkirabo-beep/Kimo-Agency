@@ -768,3 +768,5 @@ section:has(> .section-photo) > div:not(.section-photo) h2, section:has(> .secti
 /* Lighter blur all the way down (1 Dec 2026, user). */
 .fc-one::before { -webkit-backdrop-filter: blur(7px) saturate(1.1); backdrop-filter: blur(7px) saturate(1.1); }
 .fc-one::after { background: linear-gradient(180deg, rgb(0 0 0 / .1) 0%, transparent 14%, transparent 34%, color-mix(in oklch, var(--card) 30%, transparent) 46%, color-mix(in oklch, var(--card) 58%, transparent) 62%, color-mix(in oklch, var(--card) 60%, transparent) 82%, color-mix(in oklch, var(--card) 50%, transparent) 100%); }
+/* Words stay sharp over busy photos: a slightly stronger glow under card text only. */
+.fcard:has(> .fc-one) h3 ~ span, .card:has(> .fc-one) h3 ~ *, .card:has(> .fc-one) p { text-shadow: 0 0 1px color-mix(in oklch, var(--card) 90%, transparent), 0 1px 8px color-mix(in oklch, var(--card) 95%, transparent), 0 0 18px color-mix(in oklch, var(--card) 80%, transparent); }
