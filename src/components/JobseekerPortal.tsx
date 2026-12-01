@@ -48,7 +48,7 @@ function Gauge({ pct, label }: { pct: number; label: string }) {
       <path d="M14 62a46 46 0 0 1 92 0" fill="none" stroke="rgb(255 255 255 / .12)" strokeWidth="10" strokeLinecap="round" />
       <path d="M14 62a46 46 0 0 1 92 0" fill="none" stroke="url(#pg)" strokeWidth="10" strokeLinecap="round"
         strokeDasharray={c} strokeDashoffset={c * (1 - pct / 100)} className="pt-gauge" />
-      <defs><linearGradient id="pg" x1="0" x2="1"><stop offset="0" stopColor="#6B7F5B" /><stop offset="1" stopColor="#D9C9B2" /></linearGradient></defs>
+      <defs><linearGradient id="pg" x1="0" x2="1"><stop offset="0" stopColor="#639CC5" /><stop offset="1" stopColor="#D9C9B2" /></linearGradient></defs>
       <text x="60" y="56" textAnchor="middle" className="tnum" fill="#F8F6EE" fontSize="22" fontWeight="600">{pct}%</text>
     </svg>
   );
@@ -189,7 +189,7 @@ export function JobseekerPortal() {
             <span><T>{"Search countries, steps, tours…"}</T></span>
           </button>
           <div className="pt-glass ml-auto flex items-center gap-2.5 rounded-full py-1.5 pl-1.5 pr-4">
-            <span className="grid size-9 place-items-center rounded-full bg-[#D9C9B2] text-[13px] font-bold text-[#2E3A2F]">{initials}</span>
+            <span className="grid size-9 place-items-center rounded-full bg-[#D9C9B2] text-[13px] font-bold text-[#03203D]">{initials}</span>
             <span className="hidden leading-tight sm:block"><span className="block text-[14px] font-semibold text-white">{p.full_name || user.email}</span><span className="block text-[12px] text-white/60"><T>{"Jobseeker"}</T></span></span>
           </div>
         </div>

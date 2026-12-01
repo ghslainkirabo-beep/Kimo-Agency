@@ -260,7 +260,7 @@ export function Nav() {
             <span className="hidden min-[380px]:block"><ThemeToggle /></span>
             {me ? (
               <Link href="/portal/jobseeker" aria-label={tx("My account")} className="join-nav join-nav-me">
-                <span className="grid size-8 place-items-center rounded-full bg-[var(--sand,#D9C9B2)] text-[12px] font-bold text-[#2E3A2F]">{String(me.user_metadata?.full_name || me.email || "?").split(/\s+/).map((s: string) => s[0]).join("").slice(0, 2).toUpperCase()}</span>
+                <span className="grid size-8 place-items-center rounded-full bg-[var(--sand,#D9C9B2)] text-[12px] font-bold text-[#03203D]">{String(me.user_metadata?.full_name || me.email || "?").split(/\s+/).map((s: string) => s[0]).join("").slice(0, 2).toUpperCase()}</span>
                 <span className="hidden 2xl:inline"><T>{"My account"}</T></span>
               </Link>
             ) : (
