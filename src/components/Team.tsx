@@ -3,6 +3,7 @@ import { T } from "@/i18n/client";
 import { Icon } from "./Icon";
 import { Mark } from "./Socials";
 import { CopyButton } from "./CopyButton";
+import { TeamCarousel } from "./TeamCarousel";
 
 const socialLabel: Record<TeamSocial, string> = { instagram: "Instagram", facebook: "Facebook", tiktok: "TikTok", x: "X" };
 const pretty = (p: string) => p.replace(/^\+250(\d{3})(\d{3})(\d{3})$/, "+250 $1 $2 $3");
@@ -106,45 +107,23 @@ function Head({ m, big }: { m: TeamMember; big?: boolean }) {
   );
 }
 
-/** Team: CEO first and largest, then IT Lead and Manager, then everyone else at the same size. */
+/** Team: every member on an equal card, in a slideshow (CEO first, then IT Lead, Manager and the rest). */
 export function Team() {
-  const lead = team.filter((m) => m.tier === "lead");
-  const senior = team.filter((m) => m.tier === "senior");
-  const staff = team.filter((m) => m.tier === "staff");
+  const order = { lead: 0, senior: 1, staff: 2 } as const;
+  const people = [...team].sort((a, b) => order[a.tier] - order[b.tier]);
   return (
-    <div className="space-y-4">
-      {lead.map((m) => (
-        <article key={m.role} className="team-card team-lead reveal grid gap-6 p-5 sm:p-7 md:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] md:gap-9">
-          <Portrait m={m} className="aspect-[4/5] md:aspect-auto md:min-h-[440px]" />
-          <div className="flex min-w-0 flex-col justify-center">
-            <Head m={m} big />
-            <div className="mt-6"><Actions m={m} /></div>
-            <Details m={m} />
-            {!m.name && <p className="mt-4 text-xs text-ink-3"><T>Profile coming soon</T></p>}
-          </div>
-        </article>
-      ))}
-
-      <div className="grid grid-cols-1 items-start gap-4 md:grid-cols-2">
-        {senior.map((m, i) => (
-          <article key={m.role} className="team-card reveal flex min-w-0 flex-col p-5 sm:p-6" style={{ transitionDelay: `${i * 90}ms` }}>
-            <Portrait m={m} className="aspect-[16/11]" />
+    <TeamCarousel>
+      {people.map((m) => {
+        const ready = !!(m.name || m.phone || m.whatsapp || m.emails?.length);
+        return (
+          <article key={m.role} className="team-card flex h-full min-w-0 flex-col p-4 sm:p-5">
+            <Portrait m={m} className="aspect-[4/5]" />
             <div className="mt-5"><Head m={m} /></div>
-            <div className="mt-5"><Actions m={m} /></div>
-            <Details m={m} />
+            <div className="mt-auto pt-5"><Actions m={m} /></div>
+            {ready ? <Details m={m} /> : <p className="mt-4 text-xs text-ink-3"><T>Profile coming soon</T></p>}
           </article>
-        ))}
-      </div>
-
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        {staff.map((m, i) => (
-          <article key={m.role} className="team-card reveal min-w-0 p-4 sm:p-5" style={{ transitionDelay: `${i * 90}ms` }}>
-            <Portrait m={m} className="aspect-square" />
-            <div className="mt-4"><Head m={m} /></div>
-            <p className="mt-3 text-xs text-ink-3"><T>Profile coming soon</T></p>
-          </article>
-        ))}
-      </div>
-    </div>
+        );
+      })}
+    </TeamCarousel>
   );
 }

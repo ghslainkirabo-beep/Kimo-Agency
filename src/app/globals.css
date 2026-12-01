@@ -649,3 +649,19 @@ a.team-social:hover { translate: 0 -2px; }
 .region-card::after { content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none; background: linear-gradient(180deg, rgb(0 0 0 / 0) 35%, rgb(0 0 0 / .62) 100%); }
 .region-card .region-text { position: absolute; inset: auto 20px 18px 20px; z-index: 2; text-shadow: 0 1px 12px rgb(0 0 0 / .35); }
 .region-card .ps-dots { top: 14px; bottom: auto; }
+
+/* ── Team slideshow: equal cards on a snapping track ── */
+.team-carousel { position: relative; }
+.team-track { display: flex; gap: 16px; overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding-inline: 0; overscroll-behavior-x: contain; scrollbar-width: none; padding: 6px 2px 14px; margin: -6px -2px -14px; }
+.team-track::-webkit-scrollbar { display: none; }
+.team-slide { flex: 0 0 84%; min-width: 0; scroll-snap-align: start; display: flex; }
+.team-slide > * { flex: 1; }
+@media (min-width: 640px) { .team-slide { flex-basis: calc((100% - 16px) / 2); } }
+@media (min-width: 1024px) { .team-slide { flex-basis: calc((100% - 32px) / 3); } }
+.team-dots { display: flex; align-items: center; gap: 6px; }
+.team-dots button { position: relative; width: 8px; height: 8px; border-radius: 99px; background: color-mix(in oklch, var(--ink) 22%, transparent); transition: width .4s cubic-bezier(.3,1.4,.5,1), background .2s; }
+.team-dots button::after { content: ""; position: absolute; inset: -14px -4px; }
+.team-dots button.on { width: 24px; background: #2872A1; }
+.team-arrow { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 999px; border: 1px solid var(--line); background: var(--card); color: var(--ink); box-shadow: 0 6px 18px -10px rgb(29 29 31 / .35); transition: translate .3s cubic-bezier(.3,1.4,.5,1), background .2s; }
+.team-arrow:hover { translate: 0 -2px; }
+.team-arrow:active { scale: .92; }

@@ -1,6 +1,7 @@
 // Kinyarwanda phrasebook: English sentence → Kinyarwanda. Generated from the site text; native speakers must review before launch.
 // Missing lines fall back to English automatically.
 const rw: Record<string, string> = {
+  "Choose a team member": "Hitamo umwe mu bagize itsinda",
   "Explore by region": "Shakisha ukurikije akarere",
   "Five regions. One plan from Kigali.": "Uturere dutanu. Gahunda imwe uhereye i Kigali.",
   "See where people go, region by region. Tap one to start your plan with the first city already chosen.": "Reba aho abantu bajya, akarere ku kandi. Kanda kamwe utangire gahunda yawe umujyi wa mbere wamaze gutoranywa.",

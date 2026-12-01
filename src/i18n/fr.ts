@@ -1,6 +1,7 @@
 // French phrasebook: English sentence → French. Generated from the site text; native speakers must review before launch.
 // Missing lines fall back to English automatically.
 const fr: Record<string, string> = {
+  "Choose a team member": "Choisir un membre de l'équipe",
   "Explore by region": "Explorer par région",
   "Five regions. One plan from Kigali.": "Cinq régions. Un seul plan depuis Kigali.",
   "See where people go, region by region. Tap one to start your plan with the first city already chosen.": "Découvrez où partent les gens, région par région. Touchez-en une pour commencer votre plan avec la première ville déjà choisie.",
