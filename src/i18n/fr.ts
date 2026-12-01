@@ -1,6 +1,20 @@
 // French phrasebook: English sentence → French. Generated from the site text; native speakers must review before launch.
 // Missing lines fall back to English automatically.
 const fr: Record<string, string> = {
+  "Rwanda & travel": "Rwanda et voyages",
+  "Help": "Aide",
+  "16 countries, each with its own page": "16 pays, chacun avec sa page",
+  "Schools, admission, student visa": "Écoles, admission, visa étudiant",
+  "Checked offers and work permits": "Offres vérifiées et permis de travail",
+  "Visa finder and documents": "Trouveur de visa et documents",
+  "Three taps to your way": "Trois touches pour trouver votre voie",
+  "Two or three, side by side": "Deux ou trois, côte à côte",
+  "Gorillas, Akagera, Nyungwe, Kivu": "Gorilles, Akagera, Nyungwe, Kivu",
+  "Flights, stays and Explore Rwanda": "Vols, séjours et découverte du Rwanda",
+  "Real offer or scam? Check here": "Vraie offre ou arnaque ? Vérifiez ici",
+  "Our team, office and WhatsApp": "Notre équipe, bureau et WhatsApp",
+  "Tell us your plan — written price": "Votre projet — prix écrit",
+  "Contact": "Contact",
   "Journey Compass": "Boussole de voyage",
   "Three taps to your way.": "Trois touches pour trouver votre voie.",
   "Tell us what you want to do, where and when. You get the countries where we help, the usual steps and a plan already filled in.": "Dites-nous ce que vous voulez faire, où et quand. Vous obtenez les pays où nous vous aidons, les étapes habituelles et un plan déjà rempli.",

@@ -10,14 +10,29 @@ import { useSaved } from "@/lib/saved";
 import { openSearch } from "./SearchPalette";
 import { haptic } from "@/lib/haptics";
 
-const links = [
-  { href: "/study", label: "Study" },
-  { href: "/work", label: "Work" },
-  { href: "/visas", label: "Visas" },
-  { href: "/travel", label: "Travel" },
-  { href: "/tours", label: "Tours" },
-  { href: "/safety", label: "Safety" },
+// Computers: three groups instead of a long row (1 Dec 2026). Every page is still one click away:
+// click a group to open its main page, or point at it to see everything inside.
+type NavItem = { href: string; label: string; note: string; icon: string };
+const groups: { href: string; label: string; items: NavItem[] }[] = [
+  { href: "/destinations", label: "Go abroad", items: [
+    { href: "/destinations", label: "Destinations", note: "16 countries, each with its own page", icon: "globe" },
+    { href: "/study", label: "Study", note: "Schools, admission, student visa", icon: "study" },
+    { href: "/work", label: "Work", note: "Checked offers and work permits", icon: "work" },
+    { href: "/visas", label: "Visas", note: "Visa finder and documents", icon: "visa" },
+    { href: "/compass", label: "Journey Compass", note: "Three taps to your way", icon: "spark" },
+    { href: "/destinations/compare", label: "Compare countries", note: "Two or three, side by side", icon: "map" },
+  ] },
+  { href: "/tours", label: "Rwanda & travel", items: [
+    { href: "/tours", label: "Tours", note: "Gorillas, Akagera, Nyungwe, Kivu", icon: "leaf" },
+    { href: "/travel", label: "Travel", note: "Flights, stays and Explore Rwanda", icon: "plane" },
+  ] },
+  { href: "/safety", label: "Help", items: [
+    { href: "/safety", label: "Safety", note: "Real offer or scam? Check here", icon: "shield" },
+    { href: "/contact", label: "Contact", note: "Our team, office and WhatsApp", icon: "chat" },
+    { href: "/plan", label: "Plan", note: "Tell us your plan — written price", icon: "spark" },
+  ] },
 ];
+const links = groups.flatMap((g) => g.items);
 
 // Phones & tablets: the logo is Home, so the centre slot goes to the main action.
 const tabs = [
@@ -33,6 +48,7 @@ export function Nav() {
   const path = usePathname();
   const [hidden, setHidden] = useState(false);
   const [drop, setDrop] = useState<{ x: number; w: number } | null>(null);
+  const [openGroup, setOpenGroup] = useState("");
   const listRef = useRef<HTMLDivElement>(null);
   const last = useRef(0);
   const { items: saved } = useSaved();
@@ -141,7 +157,7 @@ export function Nav() {
   }, []);
 
   // M: pages slide in the direction you move along the menu (left to right = forward).
-  const order = ["/", ...links.map((l) => l.href), "/plan"];
+  const order = ["/", ...links.map((l) => l.href).filter((h, i, a) => a.indexOf(h) === i && h !== "/plan"), "/plan"];
   const tabOrder = ["/", ...tabs.map((t) => t.href)];
   const slide = (href: string, list: string[]) => (e: React.MouseEvent) => {
     // Z: tap the tab you are already on → glide back to the top, like a phone app.
@@ -169,8 +185,10 @@ export function Nav() {
 
   // Glass droplet glides under the active link.
   useLayoutEffect(() => {
-    const el = listRef.current?.querySelector<HTMLElement>(`[data-href="${links.find((l) => path.startsWith(l.href))?.href}"]`);
-    setDrop(el ? { x: el.offsetLeft, w: el.offsetWidth } : null);
+    const g = groups.find((x) => x.items.some((i) => path.startsWith(i.href)));
+    const el = listRef.current?.querySelector<HTMLElement>(`[data-href="${g?.href}"]`);
+    const box = el?.parentElement;
+    setDrop(el && box ? { x: box.offsetLeft, w: el.offsetWidth } : null);
   }, [path]);
 
   return (
@@ -185,12 +203,30 @@ export function Nav() {
               <span aria-hidden className="absolute top-1/2 h-10 -translate-y-1/2 rounded-full bg-[color-mix(in_oklch,var(--ink)_8%,transparent)] shadow-[inset_0_1px_0_var(--glass-rim)] transition-all duration-500 ease-[cubic-bezier(.3,1.4,.5,1)]"
                 style={{ left: drop.x, width: drop.w }} />
             )}
-            {links.map((l) => (
-              <Link key={l.href} href={l.href} data-href={l.href} onClick={slide(l.href, order)}
-                className={`relative rounded-full px-4 py-2.5 text-[15px] font-medium transition-colors ${path.startsWith(l.href) ? "text-ink" : "text-ink-2 hover:text-ink"}`}>
-                <T>{l.label}</T>
-              </Link>
-            ))}
+            {groups.map((g) => {
+              const on = g.items.some((i) => path.startsWith(i.href));
+              return (
+                <div key={g.href} className="nav-group relative" data-open={openGroup === g.href || undefined}
+                  onPointerEnter={(e) => e.pointerType === "mouse" && setOpenGroup(g.href)} onPointerLeave={() => setOpenGroup("")}
+                  onFocus={() => setOpenGroup(g.href)} onBlur={(e) => { if (!e.currentTarget.contains(e.relatedTarget as Node)) setOpenGroup(""); }}
+                  onKeyDown={(e) => { if (e.key === "Escape") setOpenGroup(""); }}>
+                  <Link href={g.href} data-href={g.href} onClick={slide(g.href, order)} aria-haspopup="true" aria-expanded={openGroup === g.href}
+                    className={`relative inline-flex items-center gap-1 rounded-full px-4 py-2.5 text-[15px] font-medium transition-colors ${on ? "text-ink" : "text-ink-2 hover:text-ink"}`}>
+                    <T>{g.label}</T>
+                    <svg width="10" height="10" viewBox="0 0 10 10" aria-hidden className="nav-caret opacity-60"><path d="M2 3.5 5 6.5 8 3.5" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" /></svg>
+                  </Link>
+                  <div className="nav-fly glass spec" role="menu" aria-label={tx(g.label)}>
+                    {g.items.map((i) => (
+                      <Link key={i.href} href={i.href} role="menuitem" onClick={(e) => { setOpenGroup(""); slide(i.href, order)(e); }}
+                        aria-current={path === i.href ? "page" : undefined} className="nav-fly-item">
+                        <span className="clay-tile grid size-9 shrink-0 place-items-center rounded-xl text-teal-ink"><Icon name={i.icon} size={18} /></span>
+                        <span className="min-w-0"><span className="block text-[15px] font-semibold text-ink"><T>{i.label}</T></span><span className="block text-[13px] text-ink-3"><T>{i.note}</T></span></span>
+                      </Link>
+                    ))}
+                  </div>
+                </div>
+              );
+            })}
           </div>
           <div className="flex shrink-0 items-center sm:gap-1">
             <button onClick={openSearch} aria-label={tx("Search everywhere")}

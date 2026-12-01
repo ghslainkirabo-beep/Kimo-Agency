@@ -1,6 +1,19 @@
 // Kinyarwanda phrasebook: English sentence → Kinyarwanda. Generated from the site text; native speakers must review before launch.
 // Missing lines fall back to English automatically.
 const rw: Record<string, string> = {
+  "Rwanda & travel": "U Rwanda n'ingendo",
+  "Help": "Ubufasha",
+  "16 countries, each with its own page": "Ibihugu 16, buri kimwe gifite paji yacyo",
+  "Schools, admission, student visa": "Amashuri, kwemererwa, viza y'umunyeshuri",
+  "Checked offers and work permits": "Akazi kagenzuwe n'impushya z'akazi",
+  "Visa finder and documents": "Gushaka viza n'inyandiko",
+  "Three taps to your way": "Gukanda gatatu ukabona inzira",
+  "Two or three, side by side": "Bibiri cyangwa bitatu, iruhande",
+  "Gorillas, Akagera, Nyungwe, Kivu": "Ingagi, Akagera, Nyungwe, Kivu",
+  "Flights, stays and Explore Rwanda": "Indege, amacumbi no kumenya u Rwanda",
+  "Real offer or scam? Check here": "Akazi nyako cyangwa ubutekamutwe? Genzura hano",
+  "Our team, office and WhatsApp": "Itsinda ryacu, ibiro na WhatsApp",
+  "Tell us your plan — written price": "Tubwire gahunda yawe — igiciro cyanditse",
   "Journey Compass": "Icyerekezo cy'urugendo",
   "Three taps to your way.": "Gukanda gatatu ukabona inzira yawe.",
   "Tell us what you want to do, where and when. You get the countries where we help, the usual steps and a plan already filled in.": "Tubwire icyo ushaka gukora, aho n'igihe. Ubona ibihugu dufashamo, intambwe zisanzwe na gahunda yamaze kuzuzwa.",
