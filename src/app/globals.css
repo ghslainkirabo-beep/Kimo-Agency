@@ -770,3 +770,19 @@ section:has(> .section-photo) > div:not(.section-photo) h2, section:has(> .secti
 .fc-one::after { background: linear-gradient(180deg, rgb(0 0 0 / .1) 0%, transparent 14%, transparent 34%, color-mix(in oklch, var(--card) 30%, transparent) 46%, color-mix(in oklch, var(--card) 58%, transparent) 62%, color-mix(in oklch, var(--card) 60%, transparent) 82%, color-mix(in oklch, var(--card) 50%, transparent) 100%); }
 /* Words stay sharp over busy photos: a slightly stronger glow under card text only. */
 .fcard:has(> .fc-one) h3 ~ span, .card:has(> .fc-one) h3 ~ *, .card:has(> .fc-one) p { text-shadow: 0 0 1px color-mix(in oklch, var(--card) 90%, transparent), 0 1px 8px color-mix(in oklch, var(--card) 95%, transparent), 0 0 18px color-mix(in oklch, var(--card) 80%, transparent); }
+
+/* ── Team cards, Apple-compact (1 Dec 2026): the long contact list folds into one smooth disclosure ── */
+.team-more { border-radius: 18px; border: 1px solid var(--line); background: color-mix(in oklch, var(--card) 60%, transparent); }
+.team-more > summary { list-style: none; display: flex; align-items: center; justify-content: space-between; min-height: 44px; padding: 0 14px; font-size: .88rem; font-weight: 600; color: var(--ink-2); cursor: pointer; border-radius: inherit; -webkit-tap-highlight-color: transparent; }
+.team-more > summary::-webkit-details-marker { display: none; }
+.team-more > summary:hover { color: var(--ink); }
+.team-more-chev { rotate: 90deg; transition: rotate .45s cubic-bezier(.3,1.4,.5,1); }
+.team-more[open] .team-more-chev { rotate: -90deg; }
+.team-more-body { padding: 0 12px 12px; }
+.team-more-body > ul:first-child, .team-more-body > div:first-child { margin-top: 0; }
+@supports (interpolate-size: allow-keywords) {
+  .team-more { interpolate-size: allow-keywords; }
+  .team-more::details-content { block-size: 0; overflow: clip; transition: block-size .5s cubic-bezier(.2,.9,.25,1), content-visibility .5s allow-discrete; }
+  .team-more[open]::details-content { block-size: auto; }
+}
+@media (prefers-reduced-motion: reduce) { .team-more::details-content { transition: none; } }

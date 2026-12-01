@@ -117,10 +117,15 @@ export function Team() {
         const ready = !!(m.name || m.phone || m.whatsapp || m.emails?.length);
         return (
           <article key={m.role} className="team-card flex h-full min-w-0 flex-col p-4 sm:p-5">
-            <Portrait m={m} className="aspect-[4/5]" />
-            <div className="mt-5"><Head m={m} /></div>
-            <div className="mt-auto pt-5"><Actions m={m} /></div>
-            {ready ? <Details m={m} /> : <p className="mt-4 text-xs text-ink-3"><T>Profile coming soon</T></p>}
+            <Portrait m={m} className="aspect-[5/4]" />
+            <div className="mt-4"><Head m={m} /></div>
+            <div className="mt-auto pt-4"><Actions m={m} /></div>
+            {ready ? (
+              <details className="team-more group/more mt-3">
+                <summary data-haptic="tick"><span><T>All contacts & links</T></span><Icon name="arrow" size={15} className="team-more-chev" /></summary>
+                <div className="team-more-body"><Details m={m} /></div>
+              </details>
+            ) : <p className="mt-3 text-xs text-ink-3"><T>Profile coming soon</T></p>}
           </article>
         );
       })}

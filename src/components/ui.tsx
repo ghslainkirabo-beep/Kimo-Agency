@@ -1,7 +1,7 @@
 import { Photo } from "./Photo";
 import type { PhotoName } from "@/content/photos";
 import { Link, T } from "@/i18n/client";
-import type { ReactNode } from "react";
+import { ViewTransition, type ReactNode } from "react";
 import { faqs as allFaqs } from "@/content/site";
 import { Icon } from "./Icon";
 import { Words } from "./Words";
@@ -34,10 +34,12 @@ export function PageHero({ eyebrow, title, intro, icon, clay, photo, children }:
   return (
     <div className="sky pb-6 pt-24 sm:pt-32">
       {photo && (
+        <ViewTransition name={`photo-${photo}`} share="morph" default="none">
         <div aria-hidden className="hero-photo">
           {/* eslint-disable-next-line @next/next/no-img-element -- static WebP, decorative background */}
           <img src={`/photos/${photo}-800.webp`} srcSet={`/photos/${photo}-800.webp 800w, /photos/${photo}-1600.webp 1600w`} sizes="100vw" alt="" width={1600} height={1067} decoding="async" fetchPriority="low" />
         </div>
+        </ViewTransition>
       )}
       {photo && <Photo name={photo} credit creditOnly creditAt="top-[84px] right-3 sm:top-[100px] lg:top-auto lg:bottom-3 lg:right-6 !bg-black/25 !text-[10px]" />}
       <div className="mx-auto grid max-w-6xl items-center px-5 lg:grid-cols-[1.15fr_.85fr] lg:gap-6">
@@ -58,7 +60,7 @@ export function PageHero({ eyebrow, title, intro, icon, clay, photo, children }:
 // Each service tile gets a photo of its subject (licensed, see content/photos.ts).
 const photoFor: Record<string, PhotoName> = { study: "study-grads", work: "work-engineer", visa: "visa-passport", doc: "books", map: "study-library", plane: "airport", globe: "plane-wing", hotel: "hotel-room", home: "toronto", leaf: "safari-elephant", car: "nyungwe", umbrella: "lake-kivu", shield: "rwanda-hills", spark: "graduate", chat: "advisor", users: "online-woman" };
 
-export function Feature({ icon, title, text, href, tone = "card", photo, badge, tags }: { icon: string; title: string; text: ReactNode; href?: string; tone?: "card" | "night"; photo?: PhotoName; badge?: string; tags?: string[] }) {
+export function Feature({ icon, title, text, href, tone = "card", photo, badge, tags, morph = false }: { icon: string; title: string; text: ReactNode; href?: string; tone?: "card" | "night"; photo?: PhotoName; badge?: string; tags?: string[]; morph?: boolean }) {
   const pic = photo ?? photoFor[icon];
   const night = tone === "night";
   const inner = (
@@ -66,7 +68,7 @@ export function Feature({ icon, title, text, href, tone = "card", photo, badge, 
       {pic && (
         <span aria-hidden className="fc-bg fc-one">
           {/* eslint-disable-next-line @next/next/no-img-element -- one photo for the whole card: clear at the top, softened under the words */}
-          <img src={`/photos/${pic}-800.webp`} srcSet={`/photos/${pic}-800.webp 800w, /photos/${pic}-1600.webp 1600w`} sizes="(min-width: 1024px) 25vw, (min-width: 640px) 50vw, 100vw" alt="" width={800} height={533} loading="lazy" decoding="async" className="transition duration-700 group-hover:scale-[1.04]" />
+          {morph ? <ViewTransition name={`photo-${pic}`} share="morph" default="none"><img src={`/photos/${pic}-800.webp`} srcSet={`/photos/${pic}-800.webp 800w, /photos/${pic}-1600.webp 1600w`} sizes="(min-width: 1024px) 25vw, (min-width: 640px) 50vw, 100vw" alt="" width={800} height={533} loading="lazy" decoding="async" className="transition duration-700 group-hover:scale-[1.04]" /></ViewTransition> : <img src={`/photos/${pic}-800.webp`} srcSet={`/photos/${pic}-800.webp 800w, /photos/${pic}-1600.webp 1600w`} sizes="(min-width: 1024px) 25vw, (min-width: 640px) 50vw, 100vw" alt="" width={800} height={533} loading="lazy" decoding="async" className="transition duration-700 group-hover:scale-[1.04]" />}
         </span>
       )}
       {pic && <span className="relative block h-44 shrink-0">{badge && <span className="fc-badge"><T>{badge}</T></span>}</span>}
