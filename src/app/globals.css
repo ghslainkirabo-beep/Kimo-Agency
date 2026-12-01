@@ -765,3 +765,6 @@ section:has(> .section-photo) > div:not(.section-photo) h2, section:has(> .secti
 .fc-one ~ * h3, .fcard:has(> .fc-one) h3 { text-shadow: 0 1px 14px color-mix(in oklch, var(--card) 80%, transparent); }
 .fcard:has(> .fc-one) h3 ~ span, .card:has(> .fc-one) h3, .card:has(> .fc-one) p, .card:has(> .fc-one) h3 ~ * { text-shadow: 0 1px 10px color-mix(in oklch, var(--card) 85%, transparent), 0 0 2px color-mix(in oklch, var(--card) 70%, transparent); }
 .fcard.bg-night:has(> .fc-one) h3, .fcard.bg-night:has(> .fc-one) h3 ~ span { text-shadow: 0 1px 10px rgb(0 0 0 / .45); }
+/* Lighter blur all the way down (1 Dec 2026, user). */
+.fc-one::before { -webkit-backdrop-filter: blur(7px) saturate(1.1); backdrop-filter: blur(7px) saturate(1.1); }
+.fc-one::after { background: linear-gradient(180deg, rgb(0 0 0 / .1) 0%, transparent 14%, transparent 34%, color-mix(in oklch, var(--card) 30%, transparent) 46%, color-mix(in oklch, var(--card) 58%, transparent) 62%, color-mix(in oklch, var(--card) 60%, transparent) 82%, color-mix(in oklch, var(--card) 50%, transparent) 100%); }
