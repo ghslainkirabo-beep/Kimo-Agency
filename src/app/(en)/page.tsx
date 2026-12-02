@@ -41,9 +41,9 @@ export function HomeView({ lang }: { lang: Locale }) {
       <section className="sky relative overflow-hidden pb-6 pt-20 sm:pb-10 sm:pt-28">
         <div className="mx-auto max-w-6xl px-3 sm:px-5">
           <div className="relative">
-            <HeroPlaylist className="h-[30svh] min-h-[230px] w-full sm:h-[60vh] sm:min-h-[480px] lg:max-h-[660px]" />
+            <HeroPlaylist className="h-[66svh] min-h-[500px] w-full sm:h-[60vh] sm:min-h-[480px] lg:max-h-[660px]" />
             <div aria-hidden className="clay-fade pointer-events-none absolute inset-y-0 left-0 hidden w-[52%] rounded-l-[40px] lg:block" />
-            <div className="relative z-10 mx-auto mt-7 max-w-3xl px-2 text-center lg:pointer-events-none lg:absolute lg:left-12 lg:top-12 lg:mt-0 lg:max-w-[31rem] lg:px-0 lg:text-left">
+            <div className="hero-over absolute inset-x-0 bottom-0 z-10 mx-auto max-w-3xl px-5 pb-7 text-center sm:relative sm:mt-7 sm:px-2 sm:pb-0 lg:pointer-events-none lg:absolute lg:inset-x-auto lg:bottom-auto lg:left-12 lg:top-12 lg:mt-0 lg:max-w-[31rem] lg:px-0 lg:text-left">
               <p className="eyebrow" style={{ animation: "pop .5s both" }}><T>{"Kigali · to anywhere"}</T></p>
               <h1 className="mt-4 text-balance text-[2.6rem] font-semibold leading-[1.02] tracking-[-0.045em] sm:text-7xl lg:text-[4.1rem]"> <T>{"Your world,"}</T> <span className="relative inline-block"><span className="bg-gradient-to-r from-[var(--teal-ink)] to-[var(--gold)] bg-clip-text text-transparent"><T>{"planned in Kigali."}</T></span><svg aria-hidden className="squiggle" viewBox="0 0 300 16" preserveAspectRatio="none"><path d="M3 11 C 40 3, 70 15, 105 8 S 170 2, 205 9 S 265 14, 297 5" /></svg></span>
               </h1>
