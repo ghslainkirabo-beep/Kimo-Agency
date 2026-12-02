@@ -1287,34 +1287,34 @@ html, body { overflow-x: clip; }
 body { isolation: isolate; }
 body::before { content: ""; position: fixed; inset: -12vmax; z-index: -1; pointer-events: none;
   background:
-    radial-gradient(34vmax 28vmax at 6% 14%,  rgb(20 42 92 / .13), transparent 70%),
-    radial-gradient(38vmax 30vmax at 96% 40%, rgb(99 156 197 / .20), transparent 70%),
-    radial-gradient(30vmax 26vmax at 18% 82%, rgb(3 32 61 / .11), transparent 70%),
-    radial-gradient(26vmax 20vmax at 78% 96%, rgb(99 156 197 / .14), transparent 70%),
-    radial-gradient(22vmax 16vmax at 58% 8%,  rgb(141 187 221 / .14), transparent 70%);
+    radial-gradient(in oklch 34vmax 28vmax at 6% 14%,  rgb(20 42 92 / .13), transparent 70%),
+    radial-gradient(in oklch 38vmax 30vmax at 96% 40%, rgb(99 156 197 / .20), transparent 70%),
+    radial-gradient(in oklch 30vmax 26vmax at 18% 82%, rgb(3 32 61 / .11), transparent 70%),
+    radial-gradient(in oklch 26vmax 20vmax at 78% 96%, rgb(99 156 197 / .14), transparent 70%),
+    radial-gradient(in oklch 22vmax 16vmax at 58% 8%,  rgb(141 187 221 / .14), transparent 70%);
   filter: blur(28px) saturate(1.1); transform: translateZ(0); }
 [data-theme="dark"] body::before { opacity: .55; }
 @media print { body::before { display: none; } }
 /* let the sky show through the hero's cream wash */
 .sky { background:
-    radial-gradient(120% 80% at 85% 0%, color-mix(in oklch, var(--sand) 55%, transparent) 0%, transparent 58%),
-    radial-gradient(90% 70% at 0% 100%, color-mix(in oklch, var(--teal) 22%, transparent) 0%, transparent 60%),
+    radial-gradient(in oklch 120% 80% at 85% 0%, color-mix(in oklch, var(--sand) 55%, transparent) 0%, transparent 58%),
+    radial-gradient(in oklch 90% 70% at 0% 100%, color-mix(in oklch, var(--teal) 22%, transparent) 0%, transparent 60%),
     color-mix(in oklch, var(--bg) 55%, transparent); }
 /* swipe rows: room below the cards so their soft shadows fade out instead of ending in a hard line */
 .shelf-panel .shelf-row, .shelf-row-host .grid.grid-cols-2, .shelf-panel #regions > div, .shelf-panel > .flex.snap-x { padding-bottom: 3rem !important; margin-bottom: -2rem !important; }
 /* section haze fades to nothing before the section's edge, so no straight lines anywhere — only lens light */
-.haze::before { inset: 0 !important; -webkit-mask-image: radial-gradient(closest-side, #000 45%, transparent 100%); mask-image: radial-gradient(closest-side, #000 45%, transparent 100%); }
+.haze::before { inset: 0 !important; -webkit-mask-image: radial-gradient(in oklch closest-side, #000 45%, transparent 100%); mask-image: radial-gradient(in oklch closest-side, #000 45%, transparent 100%); }
 /* Blue lens sky +12% (2 Dec 2026, user): wider pools and a little more colour, same lens softness */
 body::before { background:
-    radial-gradient(38vmax 31vmax at 6% 14%,  rgb(20 42 92 / .17), transparent 70%),
-    radial-gradient(43vmax 34vmax at 96% 40%, rgb(99 156 197 / .25), transparent 70%),
-    radial-gradient(34vmax 29vmax at 18% 82%, rgb(3 32 61 / .15), transparent 70%),
-    radial-gradient(29vmax 22vmax at 78% 96%, rgb(99 156 197 / .19), transparent 70%),
-    radial-gradient(25vmax 18vmax at 58% 8%,  rgb(141 187 221 / .19), transparent 70%),
-    radial-gradient(22vmax 18vmax at 44% 56%, rgb(99 156 197 / .08), transparent 70%); }
+    radial-gradient(in oklch 38vmax 31vmax at 6% 14%,  rgb(20 42 92 / .17), transparent 70%),
+    radial-gradient(in oklch 43vmax 34vmax at 96% 40%, rgb(99 156 197 / .25), transparent 70%),
+    radial-gradient(in oklch 34vmax 29vmax at 18% 82%, rgb(3 32 61 / .15), transparent 70%),
+    radial-gradient(in oklch 29vmax 22vmax at 78% 96%, rgb(99 156 197 / .19), transparent 70%),
+    radial-gradient(in oklch 25vmax 18vmax at 58% 8%,  rgb(141 187 221 / .19), transparent 70%),
+    radial-gradient(in oklch 22vmax 18vmax at 44% 56%, rgb(99 156 197 / .08), transparent 70%); }
 /* Blue lens sky at 49% blue / 51% cream (2 Dec 2026, user) — measured on the bare background, computer and phone */
-body::before { background: radial-gradient(53.0vmax 43.2vmax at 6% 14%, rgb(20 42 92 / 0.17), transparent 70%),radial-gradient(60.0vmax 47.4vmax at 96% 40%, rgb(99 156 197 / 0.25), transparent 70%),radial-gradient(47.4vmax 40.5vmax at 18% 82%, rgb(3 32 61 / 0.15), transparent 70%),radial-gradient(40.5vmax 30.7vmax at 78% 96%, rgb(99 156 197 / 0.19), transparent 70%),radial-gradient(34.9vmax 25.1vmax at 58% 8%, rgb(141 187 221 / 0.19), transparent 70%),radial-gradient(30.7vmax 25.1vmax at 44% 56%, rgb(99 156 197 / 0.08), transparent 70%); }
-@media (max-width: 767px) { body::before { background: radial-gradient(45.6vmax 37.2vmax at 6% 14%, rgb(20 42 92 / 0.17), transparent 70%),radial-gradient(51.6vmax 40.8vmax at 96% 40%, rgb(99 156 197 / 0.25), transparent 70%),radial-gradient(40.8vmax 34.8vmax at 18% 82%, rgb(3 32 61 / 0.15), transparent 70%),radial-gradient(34.8vmax 26.4vmax at 78% 96%, rgb(99 156 197 / 0.19), transparent 70%),radial-gradient(30.0vmax 21.6vmax at 58% 8%, rgb(141 187 221 / 0.19), transparent 70%),radial-gradient(26.4vmax 21.6vmax at 44% 56%, rgb(99 156 197 / 0.08), transparent 70%); } }
+body::before { background: radial-gradient(in oklch 53.0vmax 43.2vmax at 6% 14%, rgb(20 42 92 / 0.17), transparent 70%),radial-gradient(in oklch 60.0vmax 47.4vmax at 96% 40%, rgb(99 156 197 / 0.25), transparent 70%),radial-gradient(in oklch 47.4vmax 40.5vmax at 18% 82%, rgb(3 32 61 / 0.15), transparent 70%),radial-gradient(in oklch 40.5vmax 30.7vmax at 78% 96%, rgb(99 156 197 / 0.19), transparent 70%),radial-gradient(in oklch 34.9vmax 25.1vmax at 58% 8%, rgb(141 187 221 / 0.19), transparent 70%),radial-gradient(in oklch 30.7vmax 25.1vmax at 44% 56%, rgb(99 156 197 / 0.08), transparent 70%); }
+@media (max-width: 767px) { body::before { background: radial-gradient(in oklch 45.6vmax 37.2vmax at 6% 14%, rgb(20 42 92 / 0.17), transparent 70%),radial-gradient(in oklch 51.6vmax 40.8vmax at 96% 40%, rgb(99 156 197 / 0.25), transparent 70%),radial-gradient(in oklch 40.8vmax 34.8vmax at 18% 82%, rgb(3 32 61 / 0.15), transparent 70%),radial-gradient(in oklch 34.8vmax 26.4vmax at 78% 96%, rgb(99 156 197 / 0.19), transparent 70%),radial-gradient(in oklch 30.0vmax 21.6vmax at 58% 8%, rgb(141 187 221 / 0.19), transparent 70%),radial-gradient(in oklch 26.4vmax 21.6vmax at 44% 56%, rgb(99 156 197 / 0.08), transparent 70%); } }
 
 /* ───────── Appearance menu (2 Dec 2026): Blue sky · Classic cream · Dark ───────── */
 .look-menu { position: fixed; z-index: 120; width: 15.5rem; padding: .45rem; border-radius: 22px; transform: translateX(-50%);
@@ -1328,14 +1328,14 @@ body::before { background: radial-gradient(53.0vmax 43.2vmax at 6% 14%, rgb(20 4
 .look-item:active { transform: scale(.97); }
 .look-item[aria-checked="true"] { background: color-mix(in oklch, #639CC5 14%, transparent); }
 .look-swatch { width: 2.3rem; height: 2.3rem; flex-shrink: 0; border-radius: 12px; box-shadow: inset 0 0 0 1px rgb(0 0 0 / .08); }
-.look-sky { background: radial-gradient(70% 70% at 15% 20%, rgb(20 42 92 / .45), transparent 70%), radial-gradient(70% 70% at 90% 70%, rgb(99 156 197 / .6), transparent 70%), #F8F6EE; }
-.look-classic { background: radial-gradient(90% 80% at 85% 0%, #E8DCC8, transparent 60%), #F8F6EE; }
-.look-dark { background: radial-gradient(80% 80% at 80% 20%, #3A4A3B, transparent 70%), #161A17; }
+.look-sky { background: radial-gradient(in oklch 70% 70% at 15% 20%, rgb(20 42 92 / .45), transparent 70%), radial-gradient(in oklch 70% 70% at 90% 70%, rgb(99 156 197 / .6), transparent 70%), #F8F6EE; }
+.look-classic { background: radial-gradient(in oklch 90% 80% at 85% 0%, #E8DCC8, transparent 60%), #F8F6EE; }
+.look-dark { background: radial-gradient(in oklch 80% 80% at 80% 20%, #3A4A3B, transparent 70%), #161A17; }
 /* Classic cream: the background as it was before the blue lens sky */
 html[data-look="classic"] body::before { display: none; }
 html[data-look="classic"] .sky { background:
-    radial-gradient(120% 80% at 85% 0%, color-mix(in oklch, var(--sand) 70%, transparent) 0%, transparent 58%),
-    radial-gradient(90% 70% at 0% 100%, color-mix(in oklch, var(--teal) 24%, transparent) 0%, transparent 60%),
+    radial-gradient(in oklch 120% 80% at 85% 0%, color-mix(in oklch, var(--sand) 70%, transparent) 0%, transparent 58%),
+    radial-gradient(in oklch 90% 70% at 0% 100%, color-mix(in oklch, var(--teal) 24%, transparent) 0%, transparent 60%),
     var(--bg); }
 .look-menu { background: color-mix(in oklch, var(--card) 92%, transparent) !important; -webkit-backdrop-filter: blur(30px) saturate(1.6); backdrop-filter: blur(30px) saturate(1.6);
   box-shadow: 0 24px 60px -22px rgb(3 32 61 / .45), 0 0 0 1px var(--line) !important; }
@@ -1348,12 +1348,12 @@ html[data-look="classic"] nav[data-haze] { background-image: none; }
 /* the cream's warm sand glow comes back at the top and bottom; the blue lens sky stays around it, a touch softer */
 body::before { opacity: .86; }
 html:not([data-theme="dark"]) body { background:
-    radial-gradient(70vmax 40vmax at 82% -6%, color-mix(in oklch, var(--sand) 46%, transparent), transparent 70%),
-    radial-gradient(60vmax 34vmax at 10% 108%, color-mix(in oklch, var(--sand) 34%, transparent), transparent 70%),
+    radial-gradient(in oklch 70vmax 40vmax at 82% -6%, color-mix(in oklch, var(--sand) 46%, transparent), transparent 70%),
+    radial-gradient(in oklch 60vmax 34vmax at 10% 108%, color-mix(in oklch, var(--sand) 34%, transparent), transparent 70%),
     var(--bg); background-attachment: fixed; }
 .sky { background:
-    radial-gradient(120% 80% at 85% 0%, color-mix(in oklch, var(--sand) 62%, transparent) 0%, transparent 58%),
-    radial-gradient(90% 70% at 0% 100%, color-mix(in oklch, var(--teal) 22%, transparent) 0%, transparent 60%),
+    radial-gradient(in oklch 120% 80% at 85% 0%, color-mix(in oklch, var(--sand) 62%, transparent) 0%, transparent 58%),
+    radial-gradient(in oklch 90% 70% at 0% 100%, color-mix(in oklch, var(--teal) 22%, transparent) 0%, transparent 60%),
     color-mix(in oklch, var(--bg) 45%, transparent); }
 
 /* the switch: sun ⇄ moon morph */
@@ -1373,9 +1373,18 @@ html:not([data-theme="dark"]) body { background:
 /* the new look spreads as a soft-edged circle (a lens, not a hard cut) */
 @property --vr { syntax: "<length>"; inherits: false; initial-value: 0px; }
 html[data-vt="theme"]::view-transition-new(root) { animation: theme-lens .9s cubic-bezier(.65,0,.25,1) both;
-  -webkit-mask-image: radial-gradient(circle at var(--vx, 50%) var(--vy, 0), #000 calc(var(--vr) - 90px), transparent var(--vr));
-  mask-image: radial-gradient(circle at var(--vx, 50%) var(--vy, 0), #000 calc(var(--vr) - 90px), transparent var(--vr)); clip-path: none; }
+  -webkit-mask-image: radial-gradient(in oklch circle at var(--vx, 50%) var(--vy, 0), #000 calc(var(--vr) - 90px), transparent var(--vr));
+  mask-image: radial-gradient(in oklch circle at var(--vx, 50%) var(--vy, 0), #000 calc(var(--vr) - 90px), transparent var(--vr)); clip-path: none; }
 @keyframes theme-lens { from { --vr: 0px; } to { --vr: 220vmax; } }
 .theme-sw:not([data-dark]) .ts-core { fill: currentColor; stroke: none; r: 7.2; }
 .theme-sw:not([data-dark]) .ts-cut { cx: 16.6; cy: 7.4; r: 6.2; }
 .theme-sw:not([data-dark]) .ts-cut { cx: 15.2; cy: 8.4; r: 6.6; }
+
+/* ───────── Smooth cream (2 Dec 2026): no banding. Soft fades are mixed in OKLCH (even steps the eye can't see)
+   and a fine, still grain dithers the last 8-bit steps away — the same trick phone makers use on wallpapers. ───────── */
+
+body::after { content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none;
+  background: url("/grain.png") repeat; background-size: 128px 128px; opacity: .045; mix-blend-mode: soft-light; transform: translateZ(0); }
+[data-theme="dark"] body::after { opacity: .06; mix-blend-mode: overlay; }
+@media (prefers-reduced-transparency: reduce) { body::after { display: none; } }
+body::before { opacity: .79; } /* keeps the tinted share at ~49% with the sand glow back (measured) */
