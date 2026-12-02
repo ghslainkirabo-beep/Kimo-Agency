@@ -1339,3 +1339,7 @@ html[data-look="classic"] .sky { background:
     var(--bg); }
 .look-menu { background: color-mix(in oklch, var(--card) 92%, transparent) !important; -webkit-backdrop-filter: blur(30px) saturate(1.6); backdrop-filter: blur(30px) saturate(1.6);
   box-shadow: 0 24px 60px -22px rgb(3 32 61 / .45), 0 0 0 1px var(--line) !important; }
+/* Classic cream is truly plain: no blue sky, no section haze, no blue card veils */
+html[data-look="classic"] .haze::before, html[data-look="classic"] .haze-card::before, html[data-look="classic"] .region-card::before { display: none; }
+html[data-look="classic"] .card, html[data-look="classic"] .glass-card, html[data-look="classic"] footer.imigongo-light { background-image: none; }
+html[data-look="classic"] nav[data-haze] { background-image: none; }
