@@ -1241,3 +1241,30 @@ footer.imigongo-light { background-image: radial-gradient(40% 60% at 90% 10%, rg
   .shelf-tabs { grid-template-columns: repeat(var(--n), 8.9rem); width: 100%; min-width: 0; }
   .shelf-pill { width: 8.9rem; }
 }
+
+/* ───────── Phone feel (2 Dec 2026): flagship-phone touches, phones & tablets only ───────── */
+@media (max-width: 1023px) and (prefers-reduced-motion: no-preference) {
+  /* 1 · Cover-flow: in every swipe row the centred card is full size and bright; the ones leaving shrink and soften */
+  @supports (animation-timeline: view()) {
+    .shelf-row > *, .shelf-row-host .grid.grid-cols-2 > *, [data-mslides] > *, #regions .region-card, .shelf-panel .card, .shelf-row-m > * {
+      animation: pf-flow linear both; animation-timeline: view(inline); animation-range: cover 0% cover 100%; transform-origin: center; }
+    @keyframes pf-flow {
+      0%   { transform: scale(.9) translateY(10px); opacity: .55; filter: blur(2px) saturate(.85); }
+      30%, 70% { transform: none; opacity: 1; filter: none; }
+      100% { transform: scale(.9) translateY(10px); opacity: .55; filter: blur(2px) saturate(.85); }
+    }
+    /* 2 · Depth: the hero photo drifts slower than the page and gently zooms as you scroll away */
+    .sky .hero-playlist {
+      animation: pf-depth linear both; animation-timeline: scroll(root); animation-range: 0 90vh; }
+    @keyframes pf-depth { to { transform: translateY(14vh) scale(1.06); filter: saturate(1.15); } }
+    .hero-over { animation: pf-lift linear both; animation-timeline: scroll(root); animation-range: 0 60vh; }
+    @keyframes pf-lift { to { transform: translateY(-4vh); opacity: .35; filter: blur(6px); } }
+  }
+  /* 3 · Springy press: cards and buttons sink under the finger and spring back */
+  .card, .fcard, .region-card, .glass-card, .door-card, .shelf-tab, .btn, .team-compact {
+    transition: transform .45s cubic-bezier(.34,1.56,.64,1), box-shadow .3s; -webkit-tap-highlight-color: transparent; }
+  .card:active, .fcard:active, .region-card:active, .glass-card:active, .door-card:active, .team-compact:active { transform: scale(.965); transition-duration: .12s; }
+  .shelf-tab:active, .btn:active { transform: scale(.94); transition-duration: .1s; }
+  /* 4 · Rows peek: a hint of the next card shows, rows bounce softly at the ends */
+  .shelf-row, .shelf-row-host .grid.grid-cols-2, [data-mslides], #regions > div { overscroll-behavior-x: auto; }
+}

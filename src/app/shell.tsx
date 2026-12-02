@@ -18,6 +18,7 @@ import { Island } from "@/components/Island";
 import { MotionRoot } from "@/components/MotionRoot";
 import { LiquidRoot } from "@/components/LiquidRoot";
 import { SlidesRoot } from "@/components/SlidesRoot";
+import { PhoneFeel } from "@/components/PhoneFeel";
 import { BackToTop } from "@/components/BackToTop";
 import { SITE_URL } from "@/content/site";
 
@@ -70,6 +71,7 @@ export function Shell({ lang, children }: { lang: Locale; children: ReactNode })
         <MotionRoot />
         <LiquidRoot />
         <SlidesRoot />
+        <PhoneFeel />
         <BackToTop />
         </LangProvider>
       </body>
