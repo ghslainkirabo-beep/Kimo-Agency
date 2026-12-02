@@ -1,6 +1,20 @@
 // Kinyarwanda phrasebook: English sentence → Kinyarwanda. Generated from the site text; native speakers must review before launch.
 // Missing lines fall back to English automatically.
 const rw: Record<string, string> = {
+  "All pages": "Paji zose",
+  "Pick your way.": "Hitamo inzira yawe.",
+  "Where to": "Ujya he",
+  "Your door": "Umuryango wawe",
+  "Places": "Ahantu",
+  "Regions": "Uturere",
+  "Leaving Rwanda, or coming home? Choose your door — everything after it is about your journey only.": "Uva mu Rwanda, cyangwa utaha? Hitamo umuryango wawe — ibikurikira byose ni iby'urugendo rwawe gusa.",
+  "Five regions, one plan from Kigali. Tap one to start with the first city already chosen.": "Uturere dutanu, umugambi umwe uvuye i Kigali. Kanda kamwe utangire umujyi wa mbere wamaze gutoranywa.",
+  "Coming home, or visiting? Permits, transport and lodges arranged for visitors, diaspora families and groups.": "Utaha cyangwa usura? Impushya, ingendo n'amacumbi bitegurirwa abashyitsi, imiryango y'abanyarwanda baba hanze n'amatsinda.",
+  "Services": "Serivisi",
+  "Plan in a minute": "Tegura mu munota umwe",
+  "Five steps, like tracking a parcel — you always know what is done, what is next and who is on it.": "Intambwe eshanu, nko gukurikirana ipaki — uhora uzi ibyakozwe, ibikurikira n'ubishinzwe.",
+  "Why KIMO": "Kuki KIMO",
+  "Real people. Real checks.": "Abantu nyabo. Igenzura nyaryo.",
   "New here?": "Uri mushya?",
   "One of us?": "Usanzwe uri umwe muri twe?",
   "Sign in to see your profile, your countries and every step of your journey.": "Injira urebe umwirondoro wawe, ibihugu byawe na buri ntambwe y'urugendo rwawe.",

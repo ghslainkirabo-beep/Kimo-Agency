@@ -1174,3 +1174,58 @@ nav[data-haze] a[aria-current="page"] { color: #2F6A96; }
 .fcard.bg-night { background-image: radial-gradient(85% 65% at 0% 100%, rgb(3 32 61 / .32), transparent 75%), radial-gradient(65% 55% at 100% 0%, rgb(99 156 197 / .09), transparent 75%);
   box-shadow: var(--shadow), 0 30px 70px -40px rgb(3 32 61 / .3); }
 nav[data-haze] { background-image: linear-gradient(180deg, rgb(99 156 197 / .04), rgb(3 32 61 / .03)); }
+
+/* ───────── Shelf (2 Dec 2026): several home sections share one place, chosen with a glass segmented control.
+   Panels glide in from the side you moved toward, with a soft blur; their cards sit in one swipeable row. ───────── */
+.shelf-tabs { position: relative; display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); width: fit-content; max-width: 100%;
+  min-width: min(100%, calc(var(--n) * 8.2rem)); margin-bottom: 1.4rem; padding: 4px; border-radius: 999px; overflow-x: auto; scrollbar-width: none;
+  background: color-mix(in oklch, var(--ink) 6%, transparent); box-shadow: inset 0 0 0 1px var(--line); }
+.shelf-tabs::-webkit-scrollbar { display: none; }
+@media (max-width: 639px) { .shelf-tabs { width: calc(100% + 0px); grid-template-columns: repeat(var(--n), minmax(7.4rem, 1fr)); } }
+.shelf-pill { position: absolute; top: 4px; bottom: 4px; left: 4px; width: calc((100% - 8px) / var(--n)); border-radius: 999px; background: var(--card);
+  box-shadow: 0 6px 18px -8px rgb(3 32 61 / .35), inset 0 0 0 1px rgb(99 156 197 / .25); transform: translateX(calc(var(--i) * 100%));
+  transition: transform .55s cubic-bezier(.32,.72,0,1); }
+.shelf-tab { position: relative; z-index: 1; display: inline-flex; align-items: center; justify-content: center; gap: .45rem; height: 2.6rem; padding: 0 .9rem;
+  border-radius: 999px; white-space: nowrap; font-size: 14.5px; font-weight: 600; color: var(--ink-2); transition: color .3s; }
+.shelf-tab[aria-selected="true"] { color: var(--ink); }
+.shelf-tab[aria-selected="true"] svg { color: #2F6A96; }
+[data-theme="dark"] .shelf-tab[aria-selected="true"] svg { color: #8DBBDD; }
+.shelf-panel { animation: shelf-in-r .6s cubic-bezier(.32,.72,0,1) both; }
+.shelf-panel[data-dir="l"] { animation-name: shelf-in-l; }
+@keyframes shelf-in-r { from { opacity: 0; transform: translateX(48px); filter: blur(10px); } }
+@keyframes shelf-in-l { from { opacity: 0; transform: translateX(-48px); filter: blur(10px); } }
+.shelf-intro { max-width: 42rem; margin-bottom: 1.1rem; font-size: 1.05rem; color: var(--ink-2); text-wrap: pretty; }
+/* every card grid inside a shelf becomes one row you swipe left or right (all screen sizes) */
+.shelf-panel .shelf-row, .shelf-row-host .grid.grid-cols-2 { display: flex !important; gap: 1rem; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none;
+  margin-inline: -1.25rem; padding: .25rem 1.25rem 1rem; scroll-padding-inline: 1.25rem; overscroll-behavior-x: contain; }
+.shelf-panel .shelf-row::-webkit-scrollbar, .shelf-row-host .grid.grid-cols-2::-webkit-scrollbar { display: none; }
+.shelf-panel .shelf-row > *, .shelf-row-host .grid.grid-cols-2 > * { flex: 0 0 min(19rem, 82%); scroll-snap-align: start; }
+@media (min-width: 1024px) { .shelf-panel .shelf-row > *, .shelf-row-host .grid.grid-cols-2 > * { flex-basis: calc((100% - 3rem) / 4); }
+  .shelf-panel .door-card { flex-basis: calc((100% - 1rem) / 2) !important; } }
+.shelf-panel .door-card { aspect-ratio: 4 / 3; }
+.shelf-panel [data-mslides] + .m-dots { display: none; }
+@media (prefers-reduced-motion: reduce) { .shelf-panel { animation: none; } .shelf-pill { transition: none; } }
+/* Calm home (2 Dec 2026): less air between the shelves so the page is shorter, not cramped */
+section.home-tight { padding-top: 3.75rem; }
+section.home-tight > .mt-10 { margin-top: 1.6rem; }
+@media (min-width: 640px) { section.home-tight { padding-top: 5rem; } section.home-tight > .mt-10 { margin-top: 2rem; } }
+/* Lens haze everywhere (2 Dec 2026, user): every section carries the soft blurred blend of Egyptian Blue,
+   Stone Blue and navy; cards and page heads pick up a faint lens tint. Felt more than seen. */
+.card, .glass-card { background-image: radial-gradient(70% 55% at 100% 0%, rgb(99 156 197 / .07), transparent 70%), radial-gradient(60% 50% at 0% 100%, rgb(3 32 61 / .04), transparent 70%); }
+footer.imigongo-light { background-image: radial-gradient(40% 60% at 90% 10%, rgb(99 156 197 / .08), transparent 72%), radial-gradient(35% 50% at 5% 90%, rgb(3 32 61 / .05), transparent 72%); }
+/* Calm home on computers: the shelf tabs sit beside the title, door photos are wider than tall */
+@media (min-width: 1024px) {
+  section.home-tight { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 2rem; align-items: end; }
+  section.home-tight > .reveal { grid-column: 1; grid-row: 1; }
+  section.home-tight > .mt-10, section.home-tight .shelf { display: contents; }
+  section.home-tight .shelf-tabs { grid-column: 2; grid-row: 1; margin-bottom: .35rem; }
+  section.home-tight .shelf-panel { grid-column: 1 / -1; margin-top: 1.6rem; }
+  section.home-tight .shelf-panel[hidden] { display: none; }
+  .shelf-panel .door-card { aspect-ratio: 16 / 8; }
+}
+@media (max-width: 767px) {
+  .shelf-row-m { display: flex; gap: .75rem; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; margin-inline: -1.75rem; padding: .2rem 1.75rem .6rem; }
+  .shelf-row-m > * { flex: 0 0 78%; scroll-snap-align: start; margin: 0 !important; }
+  .shelf-row-m::-webkit-scrollbar { display: none; }
+}
+@media (max-width: 639px) { .shelf-intro { font-size: .97rem; margin-bottom: .8rem; } section.home-tight { padding-top: 3.25rem; } }

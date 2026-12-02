@@ -1,6 +1,21 @@
 // French phrasebook: English sentence → French. Generated from the site text; native speakers must review before launch.
 // Missing lines fall back to English automatically.
 const fr: Record<string, string> = {
+  "All pages": "Toutes les pages",
+  "Pick your way.": "Choisissez votre chemin.",
+  "Where to": "Où aller",
+  "Your door": "Votre porte",
+  "Places": "Lieux",
+  "Regions": "Régions",
+  "Leaving Rwanda, or coming home? Choose your door — everything after it is about your journey only.": "Quitter le Rwanda, ou rentrer ? Choisissez votre porte — tout ce qui suit concerne votre voyage.",
+  "Five regions, one plan from Kigali. Tap one to start with the first city already chosen.": "Cinq régions, un plan depuis Kigali. Touchez-en une pour commencer avec la première ville choisie.",
+  "Coming home, or visiting? Permits, transport and lodges arranged for visitors, diaspora families and groups.": "Vous rentrez ou vous visitez ? Permis, transport et lodges organisés pour visiteurs, familles de la diaspora et groupes.",
+  "Services": "Services",
+  "Plan in a minute": "Planifier en une minute",
+  "Five steps, like tracking a parcel — you always know what is done, what is next and who is on it.": "Cinq étapes, comme un colis suivi — vous savez toujours ce qui est fait, ce qui suit et qui s'en occupe.",
+  "Why KIMO": "Pourquoi KIMO",
+  "Real people. Real checks.": "De vraies personnes. De vraies vérifications.",
+  "Questions": "Questions",
   "New here?": "Nouveau ici ?",
   "One of us?": "Déjà membre ?",
   "Sign in to see your profile, your countries and every step of your journey.": "Connectez-vous pour voir votre profil, vos pays et chaque étape de votre parcours.",
