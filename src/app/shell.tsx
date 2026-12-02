@@ -45,7 +45,7 @@ export const viewport: Viewport = {
 };
 
 // Runs before paint: theme (saved or system) and lite mode on slow networks.
-const boot = `try{if(localStorage.getItem('kimo-look')==='classic')document.documentElement.dataset.look='classic'}catch(e){}document.documentElement.classList.add('js');document.addEventListener('load',function(e){var t=e.target;if(t&&t.tagName==='IMG'&&t.hasAttribute('data-photo'))t.classList.add('loaded')},true);try{var t=localStorage.getItem('kimo-theme');if(!t)t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';document.documentElement.dataset.theme=t;var c=navigator.connection;if(c&&(c.saveData||/(^|-)2g|3g/.test(c.effectiveType||'')))document.documentElement.dataset.lite='1'}catch(e){}`;
+const boot = `document.documentElement.classList.add('js');document.addEventListener('load',function(e){var t=e.target;if(t&&t.tagName==='IMG'&&t.hasAttribute('data-photo'))t.classList.add('loaded')},true);try{var t=localStorage.getItem('kimo-theme');if(!t)t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';document.documentElement.dataset.theme=t;var c=navigator.connection;if(c&&(c.saveData||/(^|-)2g|3g/.test(c.effectiveType||'')))document.documentElement.dataset.lite='1'}catch(e){}`;
 
 /** The page frame shared by every language. */
 export function Shell({ lang, children }: { lang: Locale; children: ReactNode }) {

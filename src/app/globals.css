@@ -1343,3 +1343,39 @@ html[data-look="classic"] .sky { background:
 html[data-look="classic"] .haze::before, html[data-look="classic"] .haze-card::before, html[data-look="classic"] .region-card::before { display: none; }
 html[data-look="classic"] .card, html[data-look="classic"] .glass-card, html[data-look="classic"] footer.imigongo-light { background-image: none; }
 html[data-look="classic"] nav[data-haze] { background-image: none; }
+
+/* ───────── Light = Blue sky + Classic cream (2 Dec 2026, user). Dark = night. ───────── */
+/* the cream's warm sand glow comes back at the top and bottom; the blue lens sky stays around it, a touch softer */
+body::before { opacity: .86; }
+html:not([data-theme="dark"]) body { background:
+    radial-gradient(70vmax 40vmax at 82% -6%, color-mix(in oklch, var(--sand) 46%, transparent), transparent 70%),
+    radial-gradient(60vmax 34vmax at 10% 108%, color-mix(in oklch, var(--sand) 34%, transparent), transparent 70%),
+    var(--bg); background-attachment: fixed; }
+.sky { background:
+    radial-gradient(120% 80% at 85% 0%, color-mix(in oklch, var(--sand) 62%, transparent) 0%, transparent 58%),
+    radial-gradient(90% 70% at 0% 100%, color-mix(in oklch, var(--teal) 22%, transparent) 0%, transparent 60%),
+    color-mix(in oklch, var(--bg) 45%, transparent); }
+
+/* the switch: sun ⇄ moon morph */
+.theme-sw svg { overflow: visible; }
+.theme-sw .ts-core { transform-origin: 12px 12px; transition: r .55s cubic-bezier(.34,1.56,.64,1), transform .55s cubic-bezier(.34,1.56,.64,1); }
+.theme-sw .ts-cut { transition: cx .6s cubic-bezier(.32,.72,0,1), cy .6s cubic-bezier(.32,.72,0,1); }
+.theme-sw .ts-rays { transform-origin: 12px 12px; transition: transform .6s cubic-bezier(.32,.72,0,1), opacity .35s ease; }
+/* light shows the moon (tap to go dark); dark shows the sun (tap to go light) */
+.theme-sw:not([data-dark]) .ts-core { r: 8; transform: rotate(-30deg); }
+.theme-sw:not([data-dark]) .ts-cut { cx: 17; cy: 7; }
+.theme-sw:not([data-dark]) .ts-rays { transform: rotate(-90deg) scale(.4); opacity: 0; }
+.theme-sw[data-dark] .ts-core { r: 4.4; }
+.theme-sw[data-dark] .ts-cut { cx: 26; cy: -2; }
+.theme-sw[data-dark] .ts-rays { transform: none; opacity: 1; }
+.theme-sw:not([data-dark]) .ts-core { fill: none; stroke: currentColor; stroke-width: 1.8; }
+
+/* the new look spreads as a soft-edged circle (a lens, not a hard cut) */
+@property --vr { syntax: "<length>"; inherits: false; initial-value: 0px; }
+html[data-vt="theme"]::view-transition-new(root) { animation: theme-lens .9s cubic-bezier(.65,0,.25,1) both;
+  -webkit-mask-image: radial-gradient(circle at var(--vx, 50%) var(--vy, 0), #000 calc(var(--vr) - 90px), transparent var(--vr));
+  mask-image: radial-gradient(circle at var(--vx, 50%) var(--vy, 0), #000 calc(var(--vr) - 90px), transparent var(--vr)); clip-path: none; }
+@keyframes theme-lens { from { --vr: 0px; } to { --vr: 220vmax; } }
+.theme-sw:not([data-dark]) .ts-core { fill: currentColor; stroke: none; r: 7.2; }
+.theme-sw:not([data-dark]) .ts-cut { cx: 16.6; cy: 7.4; r: 6.2; }
+.theme-sw:not([data-dark]) .ts-cut { cx: 15.2; cy: 8.4; r: 6.6; }
