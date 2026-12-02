@@ -1236,3 +1236,8 @@ footer.imigongo-light { background-image: radial-gradient(40% 60% at 90% 10%, rg
     background: linear-gradient(to top, var(--bg) 0%, color-mix(in oklch, var(--bg) 92%, transparent) 42%, color-mix(in oklch, var(--bg) 55%, transparent) 70%, transparent 100%); }
   .hero-over h1, .hero-over p { text-shadow: 0 1px 18px color-mix(in oklch, var(--bg) 85%, transparent); }
 }
+/* phones: fixed-width tabs so the glass highlight lands exactly on the chosen tab while the bar scrolls */
+@media (max-width: 639px) {
+  .shelf-tabs { grid-template-columns: repeat(var(--n), 8.9rem); width: 100%; min-width: 0; }
+  .shelf-pill { width: 8.9rem; }
+}
