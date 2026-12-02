@@ -1388,3 +1388,4 @@ body::after { content: ""; position: fixed; inset: 0; z-index: -1; pointer-event
 [data-theme="dark"] body::after { opacity: .06; mix-blend-mode: overlay; }
 @media (prefers-reduced-transparency: reduce) { body::after { display: none; } }
 body::before { opacity: .79; } /* keeps the tinted share at ~49% with the sand glow back (measured) */
+body::after { opacity: .022; } [data-theme="dark"] body::after { opacity: .035; }
