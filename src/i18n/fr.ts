@@ -1,6 +1,13 @@
 // French phrasebook: English sentence → French. Generated from the site text; native speakers must review before launch.
 // Missing lines fall back to English automatically.
 const fr: Record<string, string> = {
+  "Appearance": "Apparence",
+  "Blue sky": "Ciel bleu",
+  "The new look": "Le nouveau style",
+  "Classic cream": "Crème classique",
+  "The look before": "Le style d'avant",
+  "Dark": "Sombre",
+  "Easy on the eyes at night": "Doux pour les yeux la nuit",
   "All pages": "Toutes les pages",
   "Pick your way.": "Choisissez votre chemin.",
   "Where to": "Où aller",

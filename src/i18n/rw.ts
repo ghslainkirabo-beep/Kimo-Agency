@@ -1,6 +1,13 @@
 // Kinyarwanda phrasebook: English sentence → Kinyarwanda. Generated from the site text; native speakers must review before launch.
 // Missing lines fall back to English automatically.
 const rw: Record<string, string> = {
+  "Appearance": "Imigaragarire",
+  "Blue sky": "Ikirere cy'ubururu",
+  "The new look": "Isura nshya",
+  "Classic cream": "Kirimu isanzwe",
+  "The look before": "Isura ya mbere",
+  "Dark": "Umwijima",
+  "Easy on the eyes at night": "Byoroheye amaso nijoro",
   "All pages": "Paji zose",
   "Pick your way.": "Hitamo inzira yawe.",
   "Where to": "Ujya he",
