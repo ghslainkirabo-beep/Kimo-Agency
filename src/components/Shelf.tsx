@@ -12,7 +12,7 @@ export type ShelfPanel = { id: string; label: string; icon: string; intro?: stri
 export function Shelf({ panels, label }: { panels: ShelfPanel[]; label: string }) {
   const tx = useT();
   const [on, setOn] = useState(0);
-  const [dir, setDir] = useState<"l" | "r">("r");
+  const [dir, setDir] = useState<"l" | "r" | "">("");
   const tabs = useRef<HTMLDivElement>(null);
   const go = (i: number) => {
     if (i === on) return;
@@ -33,7 +33,7 @@ export function Shelf({ panels, label }: { panels: ShelfPanel[]; label: string }
       </div>
       {panels.map((p, i) => (
         <div key={p.id} role="tabpanel" id={`panel-${p.id}`} aria-labelledby={`tab-${p.id}`} hidden={on !== i}
-          className="shelf-panel" data-dir={dir}>
+          className="shelf-panel" data-dir={dir || undefined}>
           {p.intro && <p className="shelf-intro"><T>{p.intro}</T></p>}
           {p.content}
         </div>

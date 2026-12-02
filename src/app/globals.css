@@ -1268,3 +1268,15 @@ footer.imigongo-light { background-image: radial-gradient(40% 60% at 90% 10%, rg
   /* 4 · Rows peek: a hint of the next card shows, rows bounce softly at the ends */
   .shelf-row, .shelf-row-host .grid.grid-cols-2, [data-mslides], #regions > div { overscroll-behavior-x: auto; }
 }
+@media (max-width: 767px) {
+  .shelf-panel .grid.items-center { grid-template-columns: minmax(0, 1fr); }
+  .shelf-row-m { min-width: 0; }
+}
+/* the first panel is simply there on load; only a switch slides a panel in. The shelf never spills sideways. */
+.shelf-panel { animation: none; }
+.shelf-panel[data-dir="r"] { animation: shelf-in-r .6s cubic-bezier(.32,.72,0,1) both; }
+.shelf-panel[data-dir="l"] { animation: shelf-in-l .6s cubic-bezier(.32,.72,0,1) both; }
+.shelf { overflow-x: clip; overflow-clip-margin: 1.25rem; }
+/* nothing may push the page sideways: soft glows and hazes stop at the screen edge */
+html, body { overflow-x: clip; }
+@media (max-width: 1023px) { .haze::before { inset-inline: 0; } }
