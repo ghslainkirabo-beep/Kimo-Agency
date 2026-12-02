@@ -1280,3 +1280,27 @@ footer.imigongo-light { background-image: radial-gradient(40% 60% at 90% 10%, rg
 /* nothing may push the page sideways: soft glows and hazes stop at the screen edge */
 html, body { overflow-x: clip; }
 @media (max-width: 1023px) { .haze::before { inset-inline: 0; } }
+
+/* ───────── Blue lens sky (2 Dec 2026, user): about 39% of the cream page carries a lens-soft blend of navy,
+   Egyptian Blue and Stone Blue. One fixed layer behind everything — painted once, never repainted while
+   scrolling, so it costs nothing in smoothness. Cards and text sit on top, untouched. ───────── */
+body { isolation: isolate; }
+body::before { content: ""; position: fixed; inset: -12vmax; z-index: -1; pointer-events: none;
+  background:
+    radial-gradient(34vmax 28vmax at 6% 14%,  rgb(20 42 92 / .13), transparent 70%),
+    radial-gradient(38vmax 30vmax at 96% 40%, rgb(99 156 197 / .20), transparent 70%),
+    radial-gradient(30vmax 26vmax at 18% 82%, rgb(3 32 61 / .11), transparent 70%),
+    radial-gradient(26vmax 20vmax at 78% 96%, rgb(99 156 197 / .14), transparent 70%),
+    radial-gradient(22vmax 16vmax at 58% 8%,  rgb(141 187 221 / .14), transparent 70%);
+  filter: blur(28px) saturate(1.1); transform: translateZ(0); }
+[data-theme="dark"] body::before { opacity: .55; }
+@media print { body::before { display: none; } }
+/* let the sky show through the hero's cream wash */
+.sky { background:
+    radial-gradient(120% 80% at 85% 0%, color-mix(in oklch, var(--sand) 55%, transparent) 0%, transparent 58%),
+    radial-gradient(90% 70% at 0% 100%, color-mix(in oklch, var(--teal) 22%, transparent) 0%, transparent 60%),
+    color-mix(in oklch, var(--bg) 55%, transparent); }
+/* swipe rows: room below the cards so their soft shadows fade out instead of ending in a hard line */
+.shelf-panel .shelf-row, .shelf-row-host .grid.grid-cols-2, .shelf-panel #regions > div, .shelf-panel > .flex.snap-x { padding-bottom: 3rem !important; margin-bottom: -2rem !important; }
+/* section haze fades to nothing before the section's edge, so no straight lines anywhere — only lens light */
+.haze::before { inset: 0 !important; -webkit-mask-image: radial-gradient(closest-side, #000 45%, transparent 100%); mask-image: radial-gradient(closest-side, #000 45%, transparent 100%); }
