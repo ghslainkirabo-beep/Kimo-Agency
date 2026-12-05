@@ -94,7 +94,7 @@ export function Overview({ d, days, open }: { d: StaffData; days: number; open: 
       </section>
 
       {/* flow */}
-      <section className="sd-card" style={{ ["--i" as string]: 1 }}>
+      <section className="sd-card sd-flow" style={{ ["--i" as string]: 1 }}>
         <header className="sd-card-h"><h2><T>{"Enquiry flow"}</T></h2><button onClick={() => open("enquiries")} className="sd-link"><T>{"View details"}</T></button></header>
         <p className="sd-big"><Num n={nNew + nWork} /><small><T>{"open enquiries"}</T></small></p>
         <div className="sd-bars">
@@ -105,7 +105,7 @@ export function Overview({ d, days, open }: { d: StaffData; days: number; open: 
       </section>
 
       {/* jobs gauge */}
-      <section className="sd-card" style={{ ["--i" as string]: 2 }}>
+      <section className="sd-card sd-jobs" style={{ ["--i" as string]: 2 }}>
         <header className="sd-card-h"><h2><T>{"Jobs"}</T></h2><button onClick={() => open("jobs")} className="sd-link"><T>{"Manage"}</T></button></header>
         <Gauge parts={[ok / gTotal, soon.length / gTotal, closedR.length / gTotal]} center={open3.length} />
         <p className="sd-legend"><span data-c="a" /><T vars={{ n: ok }}>{"Open {n}"}</T><span data-c="b" /><T vars={{ n: soon.length }}>{"Closing soon {n}"}</T><span data-c="c" /><T vars={{ n: closedR.length }}>{"Closed {n}"}</T></p>
@@ -113,7 +113,7 @@ export function Overview({ d, days, open }: { d: StaffData; days: number; open: 
       </section>
 
       {/* received */}
-      <section className="sd-card" style={{ ["--i" as string]: 3 }}>
+      <section className="sd-card sd-recv" style={{ ["--i" as string]: 3 }}>
         <header className="sd-card-h"><h2><T>{"Enquiries received"}</T></h2></header>
         <div className="sd-line" onPointerLeave={() => setHover(null)} onPointerMove={(e) => { const r = e.currentTarget.getBoundingClientRect(); setHover(Math.round((e.clientX - r.left) / r.width * (series.length - 1))); }}>
           <svg viewBox="0 0 100 40" preserveAspectRatio="none" aria-hidden><path d={path} className="sd-path" /></svg>
@@ -129,22 +129,20 @@ export function Overview({ d, days, open }: { d: StaffData; days: number; open: 
         const openCases = d.cases.filter((k) => k.status === "open");
         const maxN = Math.max(1, ...SERVICES.map((s) => openCases.filter((k) => k.service === s.id).length));
         return (
-          <section className="sd-card sd-wide" style={{ ["--i" as string]: 5 }}>
-            <div className="sd-wide-grid">
-              <div>
+          <>
+            <section className="sd-card sd-fu" style={{ ["--i" as string]: 3 }}>
                 <header className="sd-card-h"><h2><T>{"Your follow-ups today"}</T> <span className="sd-chip tnum">{due.length}</span></h2><button onClick={() => open("tasks")} className="sd-link"><T>{"All"}</T><Icon name="arrow" size={13} /></button></header>
                 {due.length === 0 ? <p className="sd-empty"><T>{"Nothing due. Plan follow-ups from a client card."}</T></p> : (
-                  <ul className="sd-rows">{due.slice(0, 5).map((x) => <li key={x.id}><button onClick={() => x.client_id ? open("clients", x.client_id) : open("tasks")}><span className="sd-dot" data-s={+new Date(x.due_at) < now ? "new" : "contacted"} /><span className="min-w-0 flex-1"><b>{x.title}</b><small>{d.clients.find((c) => c.id === x.client_id)?.name ?? ""}</small></span><span className="sd-when tnum" data-soon={+new Date(x.due_at) < now || undefined}>{new Date(x.due_at).toLocaleTimeString(undefined, { hour: "2-digit", minute: "2-digit" })}</span></button></li>)}</ul>
+                  <ul className="sd-rows">{due.slice(0, 6).map((x) => <li key={x.id}><button onClick={() => x.client_id ? open("clients", x.client_id) : open("tasks")}><span className="sd-dot" data-s={+new Date(x.due_at) < now ? "new" : "contacted"} /><span className="min-w-0 flex-1"><b>{x.title}</b><small>{d.clients.find((c) => c.id === x.client_id)?.name ?? ""}</small></span><span className="sd-when tnum" data-soon={+new Date(x.due_at) < now || undefined}>{new Date(x.due_at).toLocaleTimeString(undefined, { hour: "2-digit", minute: "2-digit" })}</span></button></li>)}</ul>
                 )}
-              </div>
-              <div>
+            </section>
+            <section className="sd-card sd-cs" style={{ ["--i" as string]: 6 }}>
                 <header className="sd-card-h"><h2><T>{"Open cases by service"}</T> <span className="sd-chip tnum">{openCases.length}</span></h2><button onClick={() => open("cases")} className="sd-link"><T>{"Board"}</T><Icon name="arrow" size={13} /></button></header>
                 <ul className="sd-hbars">{SERVICES.map((s, i) => { const n = openCases.filter((k) => k.service === s.id).length; return (
                   <li key={s.id}><span><T>{s.label}</T></span><i style={{ ["--w" as string]: `${n / maxN * 100}%`, ["--i" as string]: i }} /><b className="tnum">{n}</b></li>
                 ); })}</ul>
-              </div>
-            </div>
-          </section>
+            </section>
+          </>
         );
       })()}
 
