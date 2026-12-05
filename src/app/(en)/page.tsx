@@ -10,6 +10,7 @@ import { Faq, Feature, Section } from "@/components/ui";
 import { Reviews } from "@/components/Reviews";
 import { Team } from "@/components/Team";
 import { Shelf } from "@/components/Shelf";
+import { FeaturedSlider } from "@/components/FeaturedSlider";
 import { HeroSearch } from "@/components/home/HeroSearch";
 import { CompareDestinations } from "@/components/home/CompareDestinations";
 import { company } from "@/content/site";
@@ -54,6 +55,9 @@ export function HomeView({ lang }: { lang: Locale }) {
           </div>
         </div>
       </section>
+
+      {/* back by request (5 Dec 2026): the auto-sliding featured card under the hero photo */}
+      <div className="lv pt-10 sm:pt-14"><FeaturedSlider /></div>
 
       <section className="lv scroll-mt-20 py-16 sm:py-20" aria-labelledby="opportunity-results">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
