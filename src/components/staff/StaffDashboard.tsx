@@ -5,12 +5,12 @@ import { Icon } from "@/components/Icon";
 import { LogoMark } from "@/components/Logo";
 import { haptic } from "@/lib/haptics";
 import { supa, useAccount } from "@/lib/supabase";
-import { openSearch } from "@/components/SearchPalette";
 import { DAY, toCsv, useStaffData } from "./data";
 import { Overview } from "./Overview";
 import { ActivityLog, Clients as Jobseekers, Enquiries, Jobs, Reviews, Team } from "./Views";
 import { Clients } from "./Clients";
 import { DataCenter, Pipeline, Tasks } from "./Pipeline";
+import { CommandBar, Radar, Tools } from "./Radar";
 
 // KIMO staff dashboard (5 Dec 2026, after the CarePath reference video the user sent):
 // sidebar workspace, greeting with today's summary, bento of live cards. Real data only, read with each
@@ -18,6 +18,7 @@ import { DataCenter, Pipeline, Tasks } from "./Pipeline";
 
 const NAV = [
   { id: "overview", label: "Overview", icon: "home" },
+  { id: "radar", label: "Radar", icon: "globe" },
   { id: "clients", label: "Clients", icon: "users" },
   { id: "cases", label: "Cases", icon: "map" },
   { id: "tasks", label: "Follow-ups", icon: "check" },
@@ -27,6 +28,7 @@ const NAV = [
   { id: "reviews", label: "Reviews", icon: "heart" },
 ] as const;
 const MANAGE = [
+  { id: "tools", label: "Tools", icon: "doc" },
   { id: "data", label: "Data", icon: "lock" },
   { id: "activity", label: "Activity", icon: "clock" },
   { id: "team", label: "Team", icon: "shield" },
@@ -39,6 +41,7 @@ export function StaffDashboard() {
   const [view, setView] = useState("overview");
   const [focus, setFocus] = useState<number | undefined>();
   const [days, setDays] = useState(7);
+  const cmd = useState(false);
   useEffect(() => { const h = location.hash.slice(1); if (h) setView(h); }, []);
   const go = (v: string, id?: number) => { setView(v); setFocus(id); haptic("tick"); history.replaceState(null, "", `#${v}`); window.scrollTo({ top: 0 }); };
 
@@ -53,7 +56,8 @@ export function StaffDashboard() {
   const waiting = d.enquiries.filter((e) => e.status === "new").length;
   const t0 = Date.now(); // eslint-disable-line react-hooks/purity -- the dashboard reads the clock on each render
   const closing = d.jobs.filter((j) => j.published && +new Date(j.deadline) > t0 && +new Date(j.deadline) - t0 < 7 * DAY).length;
-  const badge: Record<string, number> = { tasks: d.tasks.filter((x) => !x.done_at && +new Date(x.due_at) < t0 && x.assigned_to === d.me?.full_name).length, data: d.requests.filter((r) => r.status === "open").length, enquiries: waiting, jobs: d.jobs.filter((j) => !j.published).length, reviews: d.reviews.filter((r) => r.status === "pending").length };
+  const radarN = d.docs.filter((x) => x.expires_on && x.status !== "not-needed" && +new Date(x.expires_on) - t0 < 30 * DAY).length + d.cases.filter((k) => k.status === "open" && k.due_on && +new Date(k.due_on) < t0).length;
+  const badge: Record<string, number> = { radar: radarN, tasks: d.tasks.filter((x) => !x.done_at && +new Date(x.due_at) < t0 && x.assigned_to === d.me?.full_name).length, data: d.requests.filter((r) => r.status === "open").length, enquiries: waiting, jobs: d.jobs.filter((j) => !j.published).length, reviews: d.reviews.filter((r) => r.status === "pending").length };
   const exportCsv = () => {
     const from = Date.now() - days * DAY;
     const rows = d.enquiries.filter((e) => +new Date(e.created_at) >= from).map(({ details, ...r }) => ({ ...r, details }));
@@ -66,7 +70,7 @@ export function StaffDashboard() {
     <div className="sd-stage">
       <aside className="sd-side">
         <div className="sd-brand"><LogoMark size={26} /><span><b>KIMO SAFARIS</b><small><T>{"Staff workspace"}</T></small></span></div>
-        <button className="sd-search" onClick={() => openSearch()}><Icon name="search" size={15} /><span><T>{"Search"}</T></span><kbd>/</kbd></button>
+        <button className="sd-search" onClick={() => cmd[1](true)}><Icon name="search" size={15} /><span><T>{"Search"}</T></span><kbd>⌘K</kbd></button>
         <p className="sd-sec"><T>{"Workspace"}</T></p>
         <nav className="sd-nav">{NAV.map((n) => <button key={n.id} aria-current={view === n.id ? "page" : undefined} onClick={() => go(n.id)}><Icon name={n.icon} size={17} /><span><T>{n.label}</T></span>{badge[n.id] ? <em className="tnum">{badge[n.id]}</em> : null}</button>)}</nav>
         <p className="sd-sec"><T>{"Manage"}</T></p>
@@ -78,6 +82,7 @@ export function StaffDashboard() {
         </div>
       </aside>
 
+      <CommandBar d={d} go={go} openState={cmd} />
       <main className="sd-main no-enter">
         <header className="sd-top">
           <div>
@@ -85,6 +90,7 @@ export function StaffDashboard() {
             {view === "overview" && <p><T vars={{ a: waiting, b: closing }}>{waiting === 1 ? (closing === 1 ? "{a} enquiry needs a reply. {b} job closes this week." : "{a} enquiry needs a reply. {b} jobs close this week.") : (closing === 1 ? "{a} enquiries need a reply. {b} job closes this week." : "{a} enquiries need a reply. {b} jobs close this week.")}</T></p>}
           </div>
           <div className="sd-actions">
+            <button className="sd-btn sd-cmd-btn" aria-label={tx("Search")} onClick={() => cmd[1](true)}><Icon name="search" size={15} /></button>
             {view === "overview" && <>
               <label className="sd-select"><Icon name="clock" size={14} /><select value={days} onChange={(e) => setDays(+e.target.value)}>{[7, 30, 90].map((n) => <option key={n} value={n}>{tx(`Last ${n} days`)}</option>)}</select></label>
               <button className="sd-btn" onClick={exportCsv}><Icon name="download" size={14} /><T>{"Export"}</T></button>
@@ -96,6 +102,8 @@ export function StaffDashboard() {
 
         <div key={view} className="sd-view">
           {view === "overview" && <Overview d={d} days={days} open={go} />}
+          {view === "radar" && <Radar d={d} open={go} />}
+          {view === "tools" && <Tools d={d} />}
           {view === "clients" && <Clients key={focus ?? "c"} d={d} focus={focus} reload={reload} />}
           {view === "cases" && <Pipeline d={d} open={go} />}
           {view === "tasks" && <Tasks d={d} reload={reload} />}

@@ -6,6 +6,7 @@ import { haptic } from "@/lib/haptics";
 import { supa } from "@/lib/supabase";
 import { destinations } from "@/content/site";
 import { ago, type Case, type Client, type StaffData } from "./data";
+import { journeyText } from "./Radar";
 import { DOC_STATUS, KIND_LABEL, NOTE_KINDS, SERVICES, svc } from "./lifecycle";
 
 const COUNTRIES = [{ code: "rw", country: "Rwanda" }, ...destinations.map((d) => ({ code: d.code, country: d.country }))];
@@ -227,6 +228,7 @@ function CaseCard({ k, d, reload }: { k: Case; d: StaffData; reload: () => void 
         <p className="mr-auto text-[12.5px] text-[var(--sd-mute)]"><T vars={{ a: k.stage + 1, b: sv.steps.length }}>{"Step {a} of {b}"}</T>{k.due_on ? <> · <T vars={{ d: new Date(k.due_on).toLocaleDateString() }}>{"target {d}"}</T></> : null}</p>
         {k.stage > 0 && <button className="sd-btn" disabled={busy || k.status !== "open"} onClick={() => move(k.stage - 1)}><T>{"Back a step"}</T></button>}
         {!last && <button className="sd-btn sd-btn-blue" disabled={busy || k.status !== "open"} onClick={() => move(k.stage + 1)}><T vars={{ s: tx(sv.steps[k.stage + 1]) }}>{"Done → {s}"}</T></button>}
+        {(() => { const c = d.clients.find((x) => x.id === k.client_id); return c && !c.erased_at ? <a className="sd-btn" href={`https://wa.me/${(c.phone ?? "").replace(/\D/g, "")}?text=${encodeURIComponent(journeyText(c, k))}`} target="_blank" rel="noopener" onClick={() => haptic("tap")}><Icon name="chat" size={14} /><T>{"Send progress"}</T></a> : null; })()}
         {last && k.status === "open" && <button className="sd-btn sd-btn-blue" disabled={busy} onClick={() => run(supa().from("cases").update({ status: "done" }).eq("id", k.id))}><T>{"Close as done"}</T></button>}
       </div>
       {err && <p role="alert" className="sd-note sd-note-err mt-2">{err}</p>}

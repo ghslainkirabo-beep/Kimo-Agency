@@ -2584,3 +2584,48 @@ body:has(.sd-stage) .site-header, body:has(.sd-stage) nav[data-haze], body:has(.
   .sd-bento { grid-template-columns: 1.1fr 1fr 1fr 1fr; grid-template-rows: repeat(2, minmax(0, 1fr)); }
 }
 @media (min-width: 1024px) { .sd-bento .sd-bars { margin-top: 1.8rem; } .sd-bento .sd-bars > div > .sd-bar { height: calc(var(--h) * .72); } .sd-bento .sd-line, .sd-bento .sd-area { max-height: 9rem; } .sd-bento .sd-recv, .sd-bento .sd-blue { justify-content: space-between; } }
+/* ═════════ Staff: KIMO features (Radar, Journey tracker, Tools, Scam Shield, ⌘K) ═════════ */
+.sd-radar, .sd-tools { display: grid; gap: .9rem; align-content: start; }
+@media (min-width: 1024px) { .sd-radar { grid-template-columns: 1fr 1fr; } .sd-radar-hero { grid-column: 1 / -1; } .sd-tools { grid-template-columns: 1.1fr 1fr; align-items: start; } }
+.sd-radar-hero { display: flex; align-items: center; gap: 1.1rem; background: linear-gradient(135deg, #03203D, #0A3F72); color: #fff; box-shadow: none; }
+.sd-radar-hero p { color: rgb(255 255 255 / .75) !important; }
+.sd-sweep { position: relative; flex: none; width: 4.6rem; height: 4.6rem; border-radius: 99px; background: repeating-radial-gradient(circle, rgb(255 255 255 / .14) 0 1px, transparent 1px 11px); box-shadow: inset 0 0 0 1px rgb(255 255 255 / .25); overflow: hidden; }
+.sd-sweep i { position: absolute; inset: 0; border-radius: inherit; background: conic-gradient(from 0deg, rgb(141 187 221 / .65), transparent 25%); animation: sd-sweep 3.2s linear infinite; }
+.sd-sweep b { position: absolute; left: 62%; top: 30%; width: .4rem; height: .4rem; border-radius: 99px; background: #E9A23B; box-shadow: 0 0 0 4px rgb(233 162 59 / .25); animation: sd-blip 3.2s ease-out infinite; }
+@keyframes sd-sweep { to { transform: rotate(360deg); } }
+@keyframes sd-blip { 0%, 30% { opacity: .2; } 38% { opacity: 1; } 100% { opacity: .2; } }
+.sd-radar-hero .sd-chip { background: rgb(255 255 255 / .14); color: #fff; }
+.sd-days { display: grid; place-items: center; flex: none; width: 2.6rem; height: 2.6rem; border-radius: 12px; font-weight: 700; font-size: 14px; line-height: 1; background: #E8F0FA; color: var(--sd-blue); }
+.sd-days small { font-size: 9.5px; font-weight: 600; opacity: .7; }
+.sd-days[data-c="b"] { background: rgb(233 162 59 / .16); color: #92400E; } .sd-days[data-c="c"] { background: rgb(229 85 106 / .14); color: #BE123C; }
+.sd-jobrow > button.flex-1 b { display: block; font-size: 13.5px; } .sd-jobrow > button.flex-1 small { display: block; font-size: 12px; color: var(--sd-mute); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sd-msg { width: 100%; padding: .7rem .8rem; border: 0; border-radius: 12px; font: inherit; font-size: 13.5px; line-height: 1.5; color: var(--sd-ink); background: #E7F7EE; box-shadow: inset 0 0 0 1px rgb(22 163 74 / .2); resize: vertical; }
+[data-theme="dark"] .sd-msg { background: rgb(22 163 74 / .12); }
+.sd-msg:focus { outline: 0; box-shadow: inset 0 0 0 2px #16A34A; }
+.sd-tools .sd-seg { flex-wrap: wrap; }
+.sd-shield { display: grid; gap: .1rem; counter-reset: q; }
+.sd-shield li { display: flex; align-items: center; gap: .8rem; padding: .55rem .4rem; border-radius: 10px; font-size: 13px; transition: background .2s; }
+.sd-shield li > span:first-child { flex: 1; }
+.sd-shield li[data-bad] { background: rgb(229 85 106 / .1); }
+.sd-yn { display: flex; gap: 2px; padding: 2px; border-radius: 8px; background: var(--sd-bg); flex: none; }
+.sd-yn button { height: 1.75rem; padding: 0 .65rem; border-radius: 6px; font-size: 12px; font-weight: 550; color: var(--sd-mute); }
+.sd-yn button[aria-pressed="true"] { background: var(--sd-card); color: var(--sd-ink); box-shadow: 0 1px 3px rgb(0 0 0 / .12); }
+.sd-verdict { margin-top: .8rem; padding: .7rem .85rem; border-radius: 12px; font-size: 13px; font-weight: 550; background: var(--sd-bg); color: var(--sd-mute); }
+.sd-verdict[data-v="red"] { background: rgb(229 85 106 / .12); color: #9F1239; animation: sd-shake .4s; }
+.sd-verdict[data-v="ok"] { background: rgb(22 163 74 / .12); color: #166534; }
+@keyframes sd-shake { 25% { transform: translateX(-4px); } 75% { transform: translateX(4px); } }
+.sd-cmd-wrap { position: fixed; inset: 0; z-index: 90; display: grid; justify-items: center; align-items: start; padding: 12vh 1rem 1rem; background: rgb(15 23 42 / .28); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); animation: sd-in .18s both; }
+.sd-cmd { width: min(36rem, 100%); overflow: hidden; border-radius: 16px; background: rgb(255 255 255 / .92); backdrop-filter: saturate(1.6) blur(24px); -webkit-backdrop-filter: saturate(1.6) blur(24px); box-shadow: 0 24px 60px rgb(15 23 42 / .28), 0 0 0 1px rgb(0 0 0 / .06); animation: sd-pop .22s cubic-bezier(.22,1.3,.36,1) both; font-family: var(--ap-font); }
+[data-theme="dark"] .sd-cmd { background: rgb(21 27 34 / .92); }
+@keyframes sd-pop { from { opacity: 0; transform: translateY(-6px) scale(.97); } }
+.sd-cmd label { display: flex; align-items: center; gap: .6rem; padding: .85rem 1rem; border-bottom: 1px solid var(--sd-line, #E7E7EC); color: #6B7280; }
+.sd-cmd input { flex: 1; border: 0; outline: 0; background: transparent; font: inherit; font-size: 16px; color: inherit; }
+.sd-cmd kbd { padding: .05rem .4rem; border-radius: 5px; font-size: 11px; box-shadow: inset 0 0 0 1px #E7E7EC; }
+.sd-cmd ul { max-height: min(55vh, 24rem); overflow: auto; padding: .4rem; }
+.sd-cmd li button { display: flex; align-items: center; gap: .7rem; width: 100%; padding: .55rem .7rem; border-radius: 9px; text-align: left; font-size: 14px; color: #111827; }
+[data-theme="dark"] .sd-cmd li button { color: #F1F5F9; }
+.sd-cmd li button small { width: 4.2rem; flex: none; font-size: 11.5px; color: #6B7280; }
+.sd-cmd li button span { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sd-cmd li button svg { opacity: 0; }
+.sd-cmd li button[aria-selected="true"] { background: #0A63B8; color: #fff; } .sd-cmd li button[aria-selected="true"] small { color: rgb(255 255 255 / .75); } .sd-cmd li button[aria-selected="true"] svg { opacity: 1; }
+@media (min-width: 1024px) { .sd-cmd-btn { display: none !important; } }
