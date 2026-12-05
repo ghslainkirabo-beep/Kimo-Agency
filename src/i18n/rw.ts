@@ -1,6 +1,9 @@
 // Kinyarwanda phrasebook: English sentence → Kinyarwanda. Generated from the site text; native speakers must review before launch.
 // Missing lines fall back to English automatically.
 const rw: Record<string, string> = {
+  "Basics": "Iby’ibanze",
+  "What I want": "Ibyo nshaka",
+  "Languages & me": "Indimi nanjye",
   "Back to the website": "Subira ku rubuga",
   "Website": "Urubuga",
   "Profile mix": "Umwirondoro wawe mu bice",

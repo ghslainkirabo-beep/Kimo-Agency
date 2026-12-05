@@ -107,6 +107,8 @@ export function JobseekerPortal() {
   const [pin, setPin] = useState<string | null>(null);
   const [recover, setRecover] = useState(false);
   const [now, setNow] = useState(() => new Date());
+  const [card, setCard] = useState(0);
+  const [ptab, setPtab] = useState(0);
   useEffect(() => { const id = setInterval(() => setNow(new Date()), 30000); return () => clearInterval(id); }, []);
 
   useEffect(() => {
@@ -245,7 +247,7 @@ export function JobseekerPortal() {
 
           {view === "overview" && (
             <>
-              <div className="pt-main">
+              <div className="pt-ov">
                 {/* the sky: Kigali and the countries you chose, joined by flight paths */}
                 <section className="pt-map" aria-label={tx("Your countries")}>
                   <svg className="pt-arcs" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden>
@@ -281,9 +283,9 @@ export function JobseekerPortal() {
                   )}
                 </section>
 
-                {/* two charts, from your own data only */}
-                <div className="pt-charts">
-                  <section className="pt-glass pt-card">
+                {/* the cards: on a computer they sit around the map; on a phone they are a deck you swipe */}
+                <div className="pt-deck" onScroll={(e) => { const el = e.currentTarget; const i = Math.round(el.scrollLeft / el.clientWidth); if (i !== card) { setCard(i); haptic("tick"); } }}>
+                  <section className="pt-glass pt-card pt-a-ring">
                     <h2 className="pt-h"><T>{"Profile mix"}</T></h2>
                     <p className="pt-sub"><T>{"Each part of your profile, filled or still open"}</T></p>
                     <div className="flex items-center gap-5">
@@ -297,7 +299,7 @@ export function JobseekerPortal() {
                       </ul>
                     </div>
                   </section>
-                  <section className="pt-glass pt-card">
+                  <section className="pt-glass pt-card pt-a-time">
                     <div className="flex items-baseline justify-between gap-2"><h2 className="pt-h"><T>{"Time from Kigali"}</T></h2><span className="pt-sub tnum">{new Intl.DateTimeFormat(undefined, { hour: "2-digit", minute: "2-digit", timeZone: "Africa/Kigali" }).format(now)} · Kigali</span></div>
                     <p className="pt-sub"><T>{"Hours ahead or behind, for the countries you chose — live"}</T></p>
                     {chosen.length === 0 ? <p className="mt-4 text-[14px] text-white/60"><T>{"Choose countries to see them here."}</T></p> : (
@@ -319,12 +321,8 @@ export function JobseekerPortal() {
                       </div>
                     )}
                   </section>
-                </div>
-              </div>
 
-              {/* journey overview */}
-              <aside className="pt-right">
-                <div className="pt-glass pt-card">
+                <div className="pt-glass pt-card pt-a-hello">
                   <div className="flex items-center justify-between"><h2 className="pt-h"><T vars={{ n: first }}>{"Hello, {n}"}</T></h2><button className="pt-ic" aria-label={tx("Edit profile")} onClick={() => go("profile")}><Icon name="arrow" size={16} /></button></div>
                   {p.goals.length > 0 && (
                     <div className="mb-3 flex flex-wrap gap-1.5">{p.goals.map((g) => <span key={g} className="pt-badge"><T>{GOALS.find((x) => x.id === g)?.label ?? g}</T></span>)}</div>
@@ -341,7 +339,7 @@ export function JobseekerPortal() {
                   </div>
                 </div>
 
-                <div className="pt-glass pt-card">
+                <div className="pt-glass pt-card pt-a-next">
                   <p className="pt-tl"><T>{"Your next step"}</T></p>
                   <p className="mb-3 text-[17px] font-semibold text-white">{next ? <T>{next.k}</T> : <T>{"All done — we'll be in touch"}</T>}</p>
                   <div className="pt-segs" aria-hidden>{steps.map((s) => <i key={s.k} data-on={s.ok || undefined} />)}</div>
@@ -349,7 +347,7 @@ export function JobseekerPortal() {
                     : <button className="pt-btn mt-3" onClick={() => go("profile")}><T>{"Start"}</T><Icon name="arrow" size={16} /></button>)}
                 </div>
 
-                <div className="pt-glass pt-card">
+                <div className="pt-glass pt-card pt-a-msgs">
                   <div className="flex items-center justify-between"><h2 className="pt-h"><T>{"Messages"}</T></h2><button className="text-[13px] text-white/60" onClick={() => go("messages")}><T>{"View all"}</T></button></div>
                   <p className="text-[14px] text-white/65"><T>{"No messages yet. Our advisors write here after you send your plan."}</T></p>
                   <div className="mt-3 flex flex-wrap gap-2">
@@ -357,15 +355,21 @@ export function JobseekerPortal() {
                     {company.whatsapp && <a href={`https://wa.me/${company.whatsapp}`} target="_blank" rel="noopener" className="pt-btn pt-btn-ghost"><Icon name="chat" size={15} /><T>{"Talk to us"}</T></a>}
                   </div>
                 </div>
-              </aside>
+                </div>
+                <div className="pt-dots" aria-hidden>{[0, 1, 2, 3, 4].map((i) => <i key={i} data-on={i === card || undefined} />)}</div>
+              </div>
             </>
           )}
 
           {view === "profile" && (
             <form onSubmit={save} className="pt-glass pt-card lg:col-span-2">
               <h2 className="pt-h"><T>{"My profile"}</T></h2>
-              <p className="mb-4 text-[14px] text-white/65"><T>{"Filled once, used for every plan you send. No documents are uploaded here."}</T></p>
-              <div className="grid gap-3 sm:grid-cols-2">
+              <p className="mb-3 text-[14px] text-white/65"><T>{"Filled once, used for every plan you send. No documents are uploaded here."}</T></p>
+              <div className="pt-tabs" role="tablist">{["Basics", "What I want", "Countries", "Languages & me"].map((l, i) => (
+                <button type="button" role="tab" key={l} aria-selected={ptab === i} onClick={() => { setPtab(i); haptic("tick"); }} className="pt-tab"><T>{l}</T></button>
+              ))}</div>
+              <div className="pt-pane">
+              <div hidden={ptab !== 0} className="grid gap-3 sm:grid-cols-2">
                 <label className="pt-f"><span><T>{"Full name"}</T></span><input name="full_name" defaultValue={p.full_name} maxLength={120} className="pt-in" autoComplete="name" /></label>
                 <label className="pt-f"><span><T>{"Phone (WhatsApp)"}</T></span><input name="phone" defaultValue={p.phone} maxLength={40} className="pt-in" type="tel" autoComplete="tel" /></label>
                 <label className="pt-f"><span><T>{"Work or studies you want"}</T></span><input name="field" defaultValue={p.field} maxLength={80} className="pt-in" placeholder={tx("e.g. Nursing, IT, Hotel work")} /></label>
@@ -373,7 +377,7 @@ export function JobseekerPortal() {
                 <label className="pt-f"><span><T>{"Education"}</T></span><select name="education" defaultValue={p.education} className="pt-in"><option value="">—</option>{EDU.map((x) => <option key={x} value={x}>{tx(x)}</option>)}</select></label>
                 <label className="pt-f"><span><T>{"Experience"}</T></span><select name="experience" defaultValue={p.experience} className="pt-in"><option value="">—</option>{EXP.map((x) => <option key={x} value={x}>{tx(x)}</option>)}</select></label>
               </div>
-              <fieldset className="mt-4"><legend className="pt-tl mb-2"><T>{"What I want (choose all that fit)"}</T></legend>
+              <fieldset hidden={ptab !== 1}><legend className="pt-tl mb-2"><T>{"What I want (choose all that fit)"}</T></legend>
                 {(["Rwanda", "Abroad"] as const).map((w) => (
                   <div key={w} className="mb-2 flex flex-wrap items-center gap-2">
                     <span className="w-20 text-[13px] font-semibold text-white/55"><T>{w === "Rwanda" ? "In Rwanda" : "Abroad"}</T></span>
@@ -383,17 +387,20 @@ export function JobseekerPortal() {
                   </div>
                 ))}
               </fieldset>
-              <fieldset className="mt-4"><legend className="pt-tl mb-2"><T vars={{ n: p.countries.length }}>{"Countries (up to 5) · {n} chosen"}</T></legend>
+              <fieldset hidden={ptab !== 2}><legend className="pt-tl mb-2"><T vars={{ n: p.countries.length }}>{"Countries (up to 5) · {n} chosen"}</T></legend>
                 <div className="flex flex-wrap gap-2">{destinations.map((d) => (
                   <button type="button" key={d.code} aria-pressed={p.countries.includes(d.code)} onClick={() => toggle("countries", d.code, 5)} className="pt-pick"><span className={`fi fi-${d.code} rounded-[2px]`} /> <T>{d.country}</T></button>
                 ))}</div>
               </fieldset>
-              <fieldset className="mt-4"><legend className="pt-tl mb-2"><T>{"Languages I speak"}</T></legend>
+              <div hidden={ptab !== 3}>
+              <fieldset><legend className="pt-tl mb-2"><T>{"Languages I speak"}</T></legend>
                 <div className="flex flex-wrap gap-2">{LANGS.map((l) => (
                   <button type="button" key={l} aria-pressed={p.languages.includes(l)} onClick={() => toggle("languages", l, 8)} className="pt-pick"><T>{l}</T></button>
                 ))}</div>
               </fieldset>
               <label className="pt-f mt-4"><span><T>{"About me (optional)"}</T></span><textarea name="about" defaultValue={p.about} maxLength={1200} rows={3} className="pt-in" /></label>
+              </div>
+              </div>
               {!p.consent_at && (
                 <label className="mt-4 flex items-start gap-2 text-[14px] text-white/80"><input type="checkbox" name="consent" className="mt-1" />
                   <span><T>{"I agree that KIMO keeps my details to help with my plans, as in the"}</T> <Link href="/privacy" className="underline"><T>{"privacy notice"}</T></Link>.</span></label>
