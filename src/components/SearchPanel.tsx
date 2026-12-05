@@ -72,7 +72,7 @@ export function SearchPanel({ startOpen = false }: { startOpen?: boolean }) {
   }, [open]);
 
   useEffect(() => {
-    const show = () => { setOpen(true); setQ(""); setSel(0); setTyping(true); };
+    const show = () => { const w = window as unknown as { kimoQuery?: string }; const pre = w.kimoQuery ?? ""; w.kimoQuery = undefined; setOpen(true); setQ(pre); setSel(0); setTyping(!pre); };
     const key = (e: KeyboardEvent) => {
       const typing = /INPUT|TEXTAREA|SELECT/.test((e.target as HTMLElement)?.tagName ?? "");
       if ((e.key === "k" && (e.metaKey || e.ctrlKey)) || (e.key === "/" && !typing)) { e.preventDefault(); show(); }

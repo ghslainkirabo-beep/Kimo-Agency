@@ -36,6 +36,24 @@ const cats: { label: string; items: NavItem[] }[] = [
   ] },
   { label: "Help", items: [{ href: "/safety", label: "Safety" }] },
 ];
+// Computers (5 Dec 2026, the user's own Lovable structure): a short, calm menu; everything else sits under "More".
+const top: NavItem[] = [
+  { href: "/work", label: "Work" },
+  { href: "/study", label: "Study" },
+  { href: "/destinations", label: "Live & Relocate" },
+  { href: "/tours", label: "Rwanda" },
+  { href: "/portal/employer", label: "For Employers" },
+  { href: "#more", label: "More", group: [
+    { href: "/visas", label: "Visas", note: "Tourist, business and family visits", icon: "visa" },
+    { href: "/opportunities", label: "Opportunities", note: "Jobs and every portal in one place", icon: "spark" },
+    { href: "/portal/jobseeker", label: "Jobseekers portal", note: "Your profile and every step", icon: "users" },
+    { href: "/portal/partner", label: "Partners portal", note: "Schools and agencies — opening soon", icon: "globe" },
+    { href: "/travel", label: "Flights & stays", note: "Tickets, hotels and apartments", icon: "plane" },
+    { href: "/safety", label: "Scam shield", note: "Real offer or a trap? Check it free", icon: "shield" },
+    { href: "/compass", label: "Journey Compass", note: "Not sure where to start?", icon: "map" },
+  ] },
+];
+const topOwner = (path: string) => top.find((i) => [i, ...(i.group ?? [])].some((x) => x.href !== "#more" && (path === x.href || path.startsWith(x.href + "/"))));
 const links = cats.flatMap((c) => c.items.flatMap((i) => [i, ...(i.group ?? [])]));
 const owner = (path: string) => cats.flatMap((c) => c.items).find((i) => [i, ...(i.group ?? [])].some((x) => path === x.href || path.startsWith(x.href + "/")));
 
@@ -54,6 +72,7 @@ export function Nav() {
   const [hidden, setHidden] = useState(false);
   const [openGroup, setOpenGroup] = useState("");
   const [sheet, setSheet] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
   const me = useAccount();
   const [drop, setDrop] = useState<{ x: number; w: number } | null>(null);
   const listRef = useRef<HTMLDivElement>(null);
@@ -192,6 +211,7 @@ export function Nav() {
   useEffect(() => {
     const on = () => {
       const y = window.scrollY;
+      setScrolled(y > 24);
       setHidden(y > 120 && y > last.current + 4);
       if (y < last.current - 4 || y < 120) setHidden(false);
       last.current = y;
@@ -202,7 +222,7 @@ export function Nav() {
 
   // Glass droplet glides under the active link.
   useLayoutEffect(() => {
-    const hit = owner(path);
+    const hit = topOwner(path);
     const el = listRef.current?.querySelector<HTMLElement>(`[data-href="${hit?.href}"]`);
     const list = listRef.current;
     if (!el || !list) { setDrop(null); return; }
@@ -212,50 +232,43 @@ export function Nav() {
 
   return (
     <>
-      <header className={`site-header fixed inset-x-0 top-0 z-50 px-3 pt-3 transition-transform duration-500 ease-[cubic-bezier(.2,.8,.2,1)] sm:px-5 ${hidden && !sheet ? "lg:-translate-y-[120%]" : ""}`} data-sheet={sheet || undefined}>
+      <header className={`site-header fixed inset-x-0 top-0 z-50 px-3 pt-3 transition-transform duration-500 ease-[cubic-bezier(.2,.8,.2,1)] sm:px-5 ${hidden && !sheet ? "lg:-translate-y-[120%]" : ""}`} data-sheet={sheet || undefined} data-top={(!scrolled && !sheet && /^\/(fr|rw)?\/?$/.test(path)) || undefined}>
         <nav ref={navRef} aria-label={tx("Main")} className="glass spec relative mx-auto flex h-16 max-w-6xl items-center justify-between gap-2 rounded-full pl-4 pr-2">
           {wave && <span aria-hidden className="pointer-events-none absolute inset-0 overflow-hidden rounded-full"><span key={wave.n} className="nav-ripple" style={{ left: wave.x }} /></span>}
           <span aria-hidden className="read-progress pointer-events-none absolute inset-x-8 bottom-[3px] h-[2px] rounded-full bg-[var(--gold)]" />
           <Link href="/" onClick={slide("/", order)} className="shrink-0"><Logo badge /><span className="sr-only"> <T>{"— home"}</T></span></Link>
           <div ref={listRef} className="relative hidden items-center lg:flex">
             {drop && (
-              <span aria-hidden className="absolute top-1/2 h-10 -translate-y-1/2 rounded-full bg-[color-mix(in_oklch,var(--ink)_8%,transparent)] shadow-[inset_0_1px_0_var(--glass-rim)] transition-all duration-500 ease-[cubic-bezier(.3,1.4,.5,1)]"
+              <span aria-hidden className="nav-drop absolute top-1/2 h-10 -translate-y-1/2 rounded-full transition-all duration-500 ease-[cubic-bezier(.3,1.4,.5,1)]"
                 style={{ left: drop.x, width: drop.w }} />
             )}
-            {cats.map((c, ci) => (
-              <div key={c.label} role="group" aria-label={tx(c.label)} className="flex items-center">
-                {ci > 0 && <span aria-hidden className="mx-1 h-5 w-px bg-[color-mix(in_oklch,var(--ink)_14%,transparent)] xl:mx-1.5" />}
-                {c.items.map((i) => {
-                  const on = owner(path)?.href === i.href;
-                  const cls = `relative inline-flex items-center gap-1 whitespace-nowrap rounded-full px-2.5 py-2.5 text-[14px] font-medium transition-colors xl:px-2.5 xl:text-[15px] 2xl:px-4 ${on ? "text-ink" : "text-ink-2 hover:text-ink"}`;
-                  if (!i.group) return (
-                    <Link key={i.href} href={i.href} data-href={i.href} onClick={slide(i.href, order)} aria-current={on ? "page" : undefined} className={cls}>
-                      <T>{i.label}</T>
-                    </Link>
-                  );
-                  return (
-                    <div key={i.href} className="nav-group relative" data-open={openGroup === i.href || undefined}
-                      onPointerEnter={(e) => e.pointerType === "mouse" && setOpenGroup(i.href)} onPointerLeave={() => setOpenGroup("")}
-                      onFocus={() => setOpenGroup(i.href)} onBlur={(e) => { if (!e.currentTarget.contains(e.relatedTarget as Node)) setOpenGroup(""); }}
-                      onKeyDown={(e) => { if (e.key === "Escape") setOpenGroup(""); }}>
-                      <Link href={i.href} data-href={i.href} onClick={slide(i.href, order)} aria-haspopup="true" aria-expanded={openGroup === i.href} aria-current={on ? "page" : undefined} className={cls}>
-                        <T>{i.label}</T>
-                        <svg width="10" height="10" viewBox="0 0 10 10" aria-hidden className="nav-caret opacity-60"><path d="M2 3.5 5 6.5 8 3.5" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" /></svg>
+            {top.map((i) => {
+              const on = topOwner(path)?.href === i.href;
+              const cls = `relative inline-flex items-center gap-1 whitespace-nowrap rounded-full px-3 py-2.5 text-[15px] font-medium transition-colors 2xl:px-4 ${on ? "text-ink" : "text-ink-2 hover:text-ink"}`;
+              if (!i.group) return (
+                <Link key={i.href} href={i.href} data-href={i.href} onClick={slide(i.href, order)} aria-current={on ? "page" : undefined} className={cls}><T>{i.label}</T></Link>
+              );
+              return (
+                <div key={i.href} className="nav-group relative" data-open={openGroup === i.href || undefined}
+                  onPointerEnter={(e) => e.pointerType === "mouse" && setOpenGroup(i.href)} onPointerLeave={() => setOpenGroup("")}
+                  onFocus={() => setOpenGroup(i.href)} onBlur={(e) => { if (!e.currentTarget.contains(e.relatedTarget as Node)) setOpenGroup(""); }}
+                  onKeyDown={(e) => { if (e.key === "Escape") setOpenGroup(""); }}>
+                  <button type="button" data-href={i.href} aria-haspopup="true" aria-expanded={openGroup === i.href} onClick={() => setOpenGroup(openGroup === i.href ? "" : i.href)} className={cls}>
+                    <T>{i.label}</T>
+                    <svg width="10" height="10" viewBox="0 0 10 10" aria-hidden className="nav-caret opacity-60"><path d="M2 3.5 5 6.5 8 3.5" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" /></svg>
+                  </button>
+                  <div className="nav-fly glass spec" role="menu" aria-label={tx(i.label)}>
+                    {i.group.map((s) => (
+                      <Link key={s.href} href={s.href} role="menuitem" onClick={(e) => { setOpenGroup(""); slide(s.href, order)(e); }}
+                        aria-current={path === s.href ? "page" : undefined} className="nav-fly-item">
+                        <span className="clay-tile grid size-9 shrink-0 place-items-center rounded-xl text-teal-ink"><Icon name={s.icon} size={18} /></span>
+                        <span className="min-w-0"><span className="block text-[15px] font-semibold text-ink"><T>{s.label}</T></span><span className="block text-[13px] text-ink-3"><T>{s.note}</T></span></span>
                       </Link>
-                      <div className="nav-fly glass spec" role="menu" aria-label={tx(i.label)}>
-                        {i.group.map((s) => (
-                          <Link key={s.href} href={s.href} role="menuitem" onClick={(e) => { setOpenGroup(""); slide(s.href, order)(e); }}
-                            aria-current={path === s.href ? "page" : undefined} className="nav-fly-item">
-                            <span className="clay-tile grid size-9 shrink-0 place-items-center rounded-xl text-teal-ink"><Icon name={s.icon} size={18} /></span>
-                            <span className="min-w-0"><span className="block text-[15px] font-semibold text-ink"><T>{s.label}</T></span><span className="block text-[13px] text-ink-3"><T>{s.note}</T></span></span>
-                          </Link>
-                        ))}
-                      </div>
-                    </div>
-                  );
-                })}
-              </div>
-            ))}
+                    ))}
+                  </div>
+                </div>
+              );
+            })}
           </div>
           <div className="hidden shrink-0 items-center sm:gap-1 lg:flex">
             <button onClick={openSearch} aria-label={tx("Search everywhere")}
@@ -277,7 +290,7 @@ export function Nav() {
             ) : (
               <Link href="/join" className="join-nav"><Icon name="users" size={18} /><span className="hidden xl:inline"><T>{"Join"}</T></span><span className="sr-only xl:hidden"><T>{"Join"}</T></span></Link>
             )}
-            <Link href="/plan" onClick={slide("/plan", order)} className="btn btn-primary ml-1 hidden whitespace-nowrap sm:inline-flex"><span className="lg:hidden 2xl:inline"><T>{"Plan my journey"}</T></span><span className="hidden lg:inline 2xl:hidden"><T>{"Plan"}</T></span></Link>
+            <Link href="/plan" onClick={slide("/plan", order)} className="nav-plan ml-1 hidden whitespace-nowrap sm:inline-flex"><T>{"Plan my journey"}</T><Icon name="arrow" size={15} className="-rotate-45" /></Link>
           </div>
           {/* phones & tablets: everything from the top bar lives behind one button */}
           <button type="button" onClick={() => { setSheet(!sheet); haptic("tap"); }} aria-expanded={sheet} aria-controls="m-sheet" aria-label={tx(sheet ? "Close menu" : "Menu")} className="m-menu-btn lg:hidden">

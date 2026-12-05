@@ -4,25 +4,15 @@ import { faqPage, ldJson } from "@/lib/schema";
 import type { Metadata } from "next";
 import { Link, T } from "@/i18n/client";
 import { BoardingPass } from "@/components/BoardingPass";
-import { DestinationGrid } from "@/components/DestinationGrid";
 import { JourneyLine } from "@/components/JourneyLine";
 import { Icon } from "@/components/Icon";
-import { CtaBand, Faq, Feature, Section } from "@/components/ui";
-import { FeaturedSlider } from "@/components/FeaturedSlider";
+import { Faq, Feature, Section } from "@/components/ui";
 import { Reviews } from "@/components/Reviews";
-import { TrustStrip } from "@/components/TrustStrip";
-import { regions, rwandaTrips } from "@/content/site";
-import { PhotoSlides } from "@/components/PhotoSlides";
-import { RowArrows } from "@/components/RowArrows";
-import { HeroPlaylist } from "@/components/HeroPlaylist";
 import { Team } from "@/components/Team";
 import { Shelf } from "@/components/Shelf";
-
-const heroCards = [
-  { href: "/study", icon: "study", title: "Study abroad", text: "Course and school choice, applications, scholarships search, the visa file and your pre-departure checklist." },
-  { href: "/work", icon: "work", title: "Work abroad", text: "Work permits and checked job offers — never pay to reserve a job." },
-  { href: "/visas", icon: "visa", title: "Visit visas", text: "Tourism, business and family visits — documents, forms and appointments." },
-];
+import { HeroSearch } from "@/components/home/HeroSearch";
+import { CompareDestinations } from "@/components/home/CompareDestinations";
+import { company } from "@/content/site";
 
 const promises = [
   { icon: "doc", text: "A written price before you pay" },
@@ -37,100 +27,114 @@ export function HomeView({ lang }: { lang: Locale }) {
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={ldJson(faqPage(lang))} />
-      {/* Hero: a clay 3D world, the headline, and three glass cards rising over it */}
-      <section className="sky relative overflow-hidden pb-6 pt-20 sm:pb-10 sm:pt-28">
-        <div className="mx-auto max-w-6xl px-3 sm:px-5">
-          <div className="relative">
-            <HeroPlaylist className="h-[66svh] min-h-[500px] w-full sm:h-[60vh] sm:min-h-[480px] lg:max-h-[660px]" />
-            <div aria-hidden className="clay-fade pointer-events-none absolute inset-y-0 left-0 hidden w-[52%] rounded-l-[40px] lg:block" />
-            <div className="hero-over absolute inset-x-0 bottom-0 z-10 mx-auto max-w-3xl px-5 pb-7 text-center sm:relative sm:mt-7 sm:px-2 sm:pb-0 lg:pointer-events-none lg:absolute lg:inset-x-auto lg:bottom-auto lg:left-12 lg:top-12 lg:mt-0 lg:max-w-[31rem] lg:px-0 lg:text-left">
-              <p className="eyebrow" style={{ animation: "pop .5s both" }}><T>{"Kigali · to anywhere"}</T></p>
-              <h1 className="mt-4 text-balance text-[2.6rem] font-semibold leading-[1.02] tracking-[-0.045em] sm:text-7xl lg:text-[4.1rem]"> <T>{"Your world,"}</T> <span className="relative inline-block"><span className="bg-gradient-to-r from-[var(--teal-ink)] to-[var(--gold)] bg-clip-text text-transparent"><T>{"planned in Kigali."}</T></span><svg aria-hidden className="squiggle" viewBox="0 0 300 16" preserveAspectRatio="none"><path d="M3 11 C 40 3, 70 15, 105 8 S 170 2, 205 9 S 265 14, 297 5" /></svg></span>
-              </h1>
-              <p className="mx-auto mt-4 max-w-xl text-pretty text-[17px] text-ink-2 sm:mt-5 sm:text-lg lg:mx-0 lg:max-w-[24rem] lg:text-[17px]"> <T>{"Study, work, visit or travel. Pick where and why — we turn it into a clear plan, a written price and a journey you can track."}</T> </p>
-              <Link href="/plan" className="btn btn-primary pointer-events-auto mt-5 h-12 px-6 sm:mt-7"><T>{"Plan my journey"}</T> <Icon name="arrow" size={18} /></Link>
-            </div>
-          </div>
-          <div className="relative z-10 -mx-3 mt-6 flex snap-x gap-3 overflow-x-auto px-3 pb-2 [scrollbar-width:none] sm:mx-0 sm:grid sm:grid-cols-3 sm:overflow-visible sm:px-0 lg:-mt-20 lg:px-8">
-            {heroCards.map((c, i) => (
-              <Link key={c.href} href={c.href} className="glass-card reveal group w-[80%] shrink-0 snap-start p-5 sm:w-auto" style={{ transitionDelay: `${i * 90}ms` }}>
-                <div className="flex items-start justify-between">
-                  <span className="clay-tile size-11 text-teal-ink"><Icon name={c.icon} size={22} /></span>
-                  <span className="grid size-9 place-items-center rounded-full border border-line text-ink-2 transition group-hover:rotate-[-45deg] group-hover:bg-ink group-hover:text-bg"><Icon name="arrow" size={16} /></span>
-                </div>
-                <p className="mt-4 font-semibold tracking-tight"><T>{c.title}</T></p>
-                <p className="mt-1 text-sm leading-relaxed text-ink-2"><T>{c.text}</T></p>
-              </Link>
-            ))}
-          </div>
-          <RowArrows className="sm:hidden" />
-          <ul className="reveal mx-auto mt-5 flex max-w-3xl sm:mt-8 flex-wrap justify-center gap-x-6 gap-y-3 text-sm text-ink-2">
-            {promises.map((p, i) => (
-              <li key={p.text} className="flex items-center gap-2"><Icon name={p.icon} size={18} className="text-teal-ink" /><span className="mark" style={{ "--i": i } as React.CSSProperties}><T>{p.text}</T></span></li>
-            ))}
+      {/* 1 · Hero: one photo, one promise, one search (structure from the user's own Lovable build, 5 Dec 2026) */}
+      <section className="pw-hero">
+        {/* eslint-disable-next-line @next/next/no-img-element -- licensed photo, see content/photos.ts */}
+        <img src="/photos/kigali-1600.webp" srcSet="/photos/kigali-800.webp 800w, /photos/kigali-1600.webp 1600w" sizes="100vw" alt="" fetchPriority="high" className="pw-hero-img" />
+        <div className="pw-wrap relative z-10">
+          <p className="pw-eyebrow pw-eyebrow-light"><span aria-hidden /><T>{"Rwanda to the world. The world to Rwanda."}</T></p>
+          <h1 className="pw-h1"><T>{"Your next chapter,"}</T> <span className="pw-accent"><T>{"without borders."}</T></span></h1>
+          <p className="pw-lead"><T>{"Study, work, visit or move — abroad or to Rwanda. Compare your options, talk to a real advisor in Kigali, and get a written price before you pay."}</T></p>
+          <HeroSearch />
+          <ul className="pw-trust">
+            {promises.map((p) => <li key={p.text}><Icon name={p.icon} size={16} /><T>{p.text}</T></li>)}
           </ul>
         </div>
       </section>
 
-      <TrustStrip />
-      <FeaturedSlider />
+      {/* 2 · Places worth exploring — real facts and a side-by-side compare (no invented listings) */}
+      <section className="pw-sec">
+        <div className="pw-wrap">
+          <div className="pw-head">
+            <div>
+              <p className="pw-eyebrow"><T>{"Go abroad · popular with our clients"}</T></p>
+              <h2 className="pw-h2"><T>{"Places worth exploring"}</T></h2>
+              <p className="pw-sub"><T>{"Compare the details that matter. Take the next step when you are ready."}</T></p>
+            </div>
+            <Link href="/destinations" className="pw-pill"><T>{"All 16 countries"}</T><Icon name="arrow" size={15} className="-rotate-45" /></Link>
+          </div>
+          <CompareDestinations />
+        </div>
+      </section>
 
-      {/* Shelf 1 — where to (doors, places, regions, Rwanda trips) */}
-      <Section className="haze home-tight" id="doors" eyebrow="Where to?" title="Pick your way.">
-        <Shelf label="Where to" panels={[
-          { id: "doors", label: "Your door", icon: "pin", intro: "Leaving Rwanda, or coming home? Choose your door — everything after it is about your journey only.", content: (<>
-        <div className="shelf-row grid gap-4 md:grid-cols-2">
-          {[
-            { href: "/destinations", photo: "passport-stamps" as const, kicker: "Going abroad", title: "Study, work, visit or move — anywhere.", note: "16 countries, region by region, each with its own page." },
-            { href: "/travel#rwanda", photo: "kigali" as const, kicker: "Coming to Rwanda", title: "Safaris, family visits, study and work here.", note: "Gorillas, Akagera, Nyungwe, Lake Kivu and Kigali." },
-          ].map((d, i) => (
-            <Link key={d.href} href={d.href} className="region-card door-card">
-              <PhotoSlides names={[d.photo]} sizes="(min-width: 768px) 50vw, 100vw" />
-              <span className="region-text">
-                <span className="block text-xs font-semibold uppercase tracking-[.16em] text-white/80"><T>{d.kicker}</T></span>
-                <span className="mt-1 block text-2xl font-semibold tracking-tight sm:text-3xl"><T>{d.title}</T></span>
-                <span className="mt-1 block text-sm text-white/85"><T>{d.note}</T></span>
-                <span className="mt-4 inline-flex items-center gap-2 rounded-full bg-white/90 px-4 py-2 text-sm font-semibold text-[#1D1D1F]"><T>{"Open"}</T> <Icon name="arrow" size={16} /></span>
-              </span>
-            </Link>
-          ))}
+      {/* 3 · Every pathway starts here */}
+      <section className="pw-sec pw-sec-sand">
+        <div className="pw-wrap">
+          <p className="pw-eyebrow"><T>{"One platform. Every pathway."}</T></p>
+          <h2 className="pw-h2 max-w-xl"><T>{"Wherever you’re going, start here."}</T></h2>
+          <div className="pw-paths">
+            {[
+              { n: "01", icon: "work", title: "Work", note: "Work permits & checked job offers", href: "/work", go: "Explore work" },
+              { n: "02", icon: "study", title: "Study", note: "Universities, admissions & scholarships", href: "/study", go: "Explore study" },
+              { n: "03", icon: "visa", title: "Visit", note: "Tourist, business & family visas", href: "/visas", go: "Explore visas" },
+              { n: "04", icon: "home", title: "Live", note: "Moving for good & settling in", href: "/plan?for=live", go: "Explore living" },
+              { n: "05", icon: "leaf", title: "Rwanda", note: "Gorillas, safaris & coming home", href: "/tours", go: "Explore Rwanda" },
+            ].map((p) => (
+              <Link key={p.n} href={p.href} className="pw-path group">
+                <span className="flex items-start justify-between"><span className="pw-path-ic"><Icon name={p.icon} size={20} /></span><span className="pw-path-n tnum">{p.n}</span></span>
+                <span className="pw-path-t"><T>{p.title}</T></span>
+                <span className="pw-path-note"><T>{p.note}</T></span>
+                <span className="pw-path-go"><T>{p.go}</T><Icon name="arrow" size={15} className="transition group-hover:translate-x-1" /></span>
+              </Link>
+            ))}
+          </div>
         </div>
-        <p className="mt-5 text-center text-ink-2"><T>{"Not sure where to start?"}</T> <Link href="/compass" className="font-semibold text-[var(--link)] hover:underline"><T>{"Try the Journey Compass"}</T> →</Link></p>
-          </>) },
-          { id: "places", label: "Places", icon: "globe", intro: "Live local time, money and language for popular destinations. Tap one to start your plan.", content: <div id="destinations" className="shelf-row-host"><DestinationGrid /></div> },
-          { id: "regions", label: "Regions", icon: "map", intro: "Five regions, one plan from Kigali. Tap one to start with the first city already chosen.", content: (<div id="regions">
-        <div className="-mx-5 flex snap-x snap-mandatory scroll-px-5 gap-4 overflow-x-auto px-5 pb-2 [scrollbar-width:none] lg:mx-0 lg:grid lg:grid-cols-5 lg:overflow-visible lg:px-0 lg:pb-0">
-          {regions.map((r, i) => (
-            <Link key={r.name} href={r.href} className="region-card aspect-[4/5] w-[78%] shrink-0 snap-start sm:w-[44%] lg:w-auto">
-              <PhotoSlides names={r.photos} offset={i * 800} sizes="(min-width: 1024px) 50vw, (min-width: 640px) 50vw, 100vw" />
-              <span className="region-text">
-                <span className="block text-xl font-semibold tracking-tight"><T>{r.name}</T></span>
-                <span className="mt-1 block text-sm text-white/85"><T>{r.cities}</T></span>
-              </span>
-            </Link>
-          ))}
+      </section>
+
+      {/* 4 · A bridge, not just a listing site */}
+      <section className="pw-sec">
+        <div className="pw-wrap pw-bridge">
+          <div className="pw-bridge-photo reveal">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/photos/study-grads-1600.webp" alt="" loading="lazy" />
+            <div className="pw-bridge-card">
+              <p className="font-display text-xl font-bold leading-tight"><T>{"Two directions. One ambition."}</T></p>
+              <p className="mt-2 text-[14px] text-ink-2"><T>{"Helping Rwandans go global — and welcoming the world home to Rwanda."}</T></p>
+            </div>
+          </div>
+          <div className="reveal">
+            <p className="pw-eyebrow"><T>{"Made for both sides of the journey"}</T></p>
+            <h2 className="pw-h2"><T>{"A bridge, not just a listing site."}</T></h2>
+            <p className="pw-sub mt-4 max-w-lg"><T>{"KIMO SAFARIS brings real advice and real checks together — whether you are applying to a university abroad, taking a job, or coming home to Rwanda with family."}</T></p>
+            <ul className="pw-checks">
+              {["A written price and timeline before you pay", "Every job and school offer checked by two advisors", "One advisor from application to arrival", "Our Scam shield: check any offer you received, free"].map((c) => (
+                <li key={c}><span><Icon name="check" size={14} strokeWidth={2.6} /></span><T>{c}</T></li>
+              ))}
+            </ul>
+            <div className="mt-7 flex flex-wrap gap-3">
+              <Link href="/contact" className="pw-btn pw-btn-lg"><T>{"Talk to an advisor"}</T><Icon name="arrow" size={16} className="-rotate-45" /></Link>
+              <Link href="/safety" className="pw-btn-ghost pw-btn-lg"><Icon name="shield" size={16} /><T>{"Check an offer"}</T></Link>
+            </div>
+          </div>
         </div>
-          </div>) },
-          { id: "rwanda", label: "Rwanda", icon: "leaf", intro: "Coming home, or visiting? Permits, transport and lodges arranged for visitors, diaspora families and groups.", content: (<>
-        <div className="-mx-5 flex snap-x snap-mandatory gap-4 overflow-x-auto px-5 pb-2 [scrollbar-width:none]">
-          {rwandaTrips.map((t, i) => (
-            <Link key={t.name} href="/tours" className="card group flex w-[78%] shrink-0 snap-start flex-col overflow-hidden sm:w-[340px]">
-              <span aria-hidden className="fc-bg fc-one"><PhotoSlides names={t.photos} offset={i * 700} sizes="340px" className="absolute inset-0" /></span>
-              <div className="relative h-40">
-                <span className="glass absolute bottom-3 left-3 rounded-full px-3 py-1 text-xs font-semibold"><T>{t.days}</T></span>
-              </div>
-              <div className="flex-1 p-5">
-                <h3 className="text-lg font-semibold tracking-tight"><T>{t.name}</T></h3>
-                <p className="mt-0.5 flex items-center gap-1 text-sm text-ink-3"><Icon name="pin" size={14} /><T>{t.place}</T></p>
-                <p className="mt-2 text-[15px] text-ink-2"><T>{t.note}</T></p>
-              </div>
-              <span className="fc-foot"><span className="fc-note"><Icon name="shield" size={14} /> <T>{"Written price first"}</T></span><span className="fc-go"><T>{"See trips"}</T> <Icon name="arrow" size={15} /></span></span>
-            </Link>
-          ))}
+      </section>
+
+      {/* 5 · A clearer way forward */}
+      <section className="pw-dark">
+        <div className="pw-wrap">
+          <div className="pw-head pw-head-dark">
+            <div>
+              <p className="pw-eyebrow pw-eyebrow-light"><T>{"From possibility to arrival"}</T></p>
+              <h2 className="pw-h2 text-white"><T>{"A clearer way forward."}</T></h2>
+            </div>
+            <p className="max-w-sm text-[15px] text-white/60"><T>{"Less guesswork. More clarity. Every detail and every conversation in one tracked journey."}</T></p>
+          </div>
+          <ol className="pw-steps">
+            {[
+              { icon: "globe", t: "Discover", d: "Search pathways and countries matched to your plans." },
+              { icon: "doc", t: "Compare", d: "See costs, visa rules, timelines and requirements side by side." },
+              { icon: "chat", t: "Connect", d: "Talk to an advisor in Kigali — in English, French or Kinyarwanda." },
+              { icon: "plane", t: "Move forward", d: "Applications, visa, flight and arrival — tracked step by step." },
+            ].map((s, i) => (
+              <li key={s.t} className="reveal" style={{ transitionDelay: `${i * 80}ms` }}>
+                <span className="flex items-center justify-between"><span className="pw-step-ic"><Icon name={s.icon} size={18} /></span><span className="tnum text-[12px] text-white/40">0{i + 1}</span></span>
+                <span className="pw-step-t"><T>{s.t}</T></span>
+                <span className="pw-step-d"><T>{s.d}</T></span>
+              </li>
+            ))}
+          </ol>
         </div>
-          </>) },
-        ]} />
-      </Section>
+      </section>
 
       {/* Shelf 2 — what we do (services, one-minute plan, how it works) */}
       <Section className="home-tight" eyebrow="One place for the whole journey" title="Everything between here and there.">
@@ -178,7 +182,20 @@ export function HomeView({ lang }: { lang: Locale }) {
         ]} />
       </Section>
 
-      <CtaBand photo="mara-balloon" />
+      {/* 8 · The horizon is waiting */}
+      <section className="pw-cta">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src="/photos/paris-aerial-sunset-1600.webp" alt="" loading="lazy" />
+        <div className="pw-wrap relative z-10">
+          <p className="pw-eyebrow pw-eyebrow-light"><T>{"Your horizon is waiting"}</T></p>
+          <h2 className="pw-h1 max-w-3xl"><T>{"Let’s make your next move extraordinary."}</T></h2>
+          <p className="pw-lead"><T>{"Tell us where you want to go. An advisor replies with a clear plan and a written price."}</T></p>
+          <div className="mt-8 flex flex-wrap gap-3">
+            <Link href="/plan" className="pw-pill pw-pill-light"><T>{"Plan my journey"}</T><Icon name="arrow" size={15} className="-rotate-45" /></Link>
+            {company.whatsapp && <a href={`https://wa.me/${company.whatsapp}`} target="_blank" rel="noopener" className="pw-pill pw-pill-glass"><Icon name="chat" size={15} /><T>{"WhatsApp us"}</T></a>}
+          </div>
+        </div>
+      </section>
     </>
   );
 }

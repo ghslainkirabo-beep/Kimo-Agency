@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import { Geist, Geist_Mono, Syne } from "next/font/google";
 import "flag-icons/css/flag-icons.min.css";
 import "./globals.css";
 import type { ReactNode } from "react";
@@ -25,6 +25,7 @@ import { SITE_URL } from "@/content/site";
 
 const geistSans = Geist({ variable: "--font-geist-sans", subsets: ["latin"] });
 const geistMono = Geist_Mono({ variable: "--font-geist-mono", subsets: ["latin"] });
+const syne = Syne({ variable: "--font-display", subsets: ["latin"], weight: ["600", "700", "800"] });
 
 export const baseMetadata: Metadata = {
   metadataBase: new URL(SITE_URL),
@@ -51,7 +52,7 @@ const boot = `document.documentElement.classList.add('js');document.addEventList
 /** The page frame shared by every language. */
 export function Shell({ lang, children }: { lang: Locale; children: ReactNode }) {
   return (
-    <html lang={htmlLang[lang]} suppressHydrationWarning className={`${geistSans.variable} ${geistMono.variable} antialiased`}>
+    <html lang={htmlLang[lang]} suppressHydrationWarning className={`${geistSans.variable} ${geistMono.variable} ${syne.variable} antialiased`}>
       <head>
         <script dangerouslySetInnerHTML={{ __html: boot }} />
       </head>
