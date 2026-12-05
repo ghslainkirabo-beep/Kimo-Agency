@@ -29,21 +29,21 @@ export function HomeView({ lang }: { lang: Locale }) {
         <div className="absolute inset-x-0 bottom-0 -z-10 h-64 bg-gradient-to-t from-[var(--lv-dark-60)] to-transparent" />
         <div className="mx-auto flex min-h-[820px] max-w-7xl flex-col justify-center px-4 pb-16 pt-32 sm:px-6 lg:min-h-[860px] lg:px-8 lg:pb-20 lg:pt-36">
           <div className="max-w-4xl">
-            <div className="mb-6 flex items-center gap-3 text-xs font-semibold uppercase tracking-[0.22em] text-white/75 lv-in">
-              <span className="h-px w-8 bg-[var(--lv-sun)]" /><T>{"Rwanda to the world. The world to Rwanda."}</T>
+            <div className="lv-in mb-5 text-[17px] font-semibold text-[#8DBBDD]">
+              <T>{"KIMO SAFARIS · Remera, Kigali"}</T>
             </div>
             <h1 className="lv-in max-w-3xl font-display text-[2.85rem] font-bold leading-[1.02] tracking-[-0.045em] sm:text-6xl lg:text-[5.25rem]" style={{ animationDelay: ".08s" }}>
-              <T>{"Your next chapter,"}</T> <span className="text-[var(--lv-sun)]"><T>{"without borders."}</T></span>
+              <T>{"Work, study and live abroad."}</T> <span className="text-[var(--lv-sun)]"><T>{"Or right here in Rwanda."}</T></span>
             </h1>
             <p className="lv-in mt-6 max-w-2xl text-base leading-relaxed text-white/75 sm:text-lg" style={{ animationDelay: ".16s" }}>
-              <T>{"Discover work, study, and relocation opportunities in one place. Compare your options, connect with advisors, and move with confidence."}</T>
+              <T>{"We are a travel and placement agency in Kigali. We check every job and school offer, fill in the forms with you, and give you the price in writing before you pay anything."}</T>
             </p>
           </div>
           <div className="lv-in" style={{ animationDelay: ".24s" }}><HeroSearch /></div>
           <div className="lv-in mt-8 flex flex-wrap gap-x-8 gap-y-3 text-xs text-white/65 sm:text-sm" style={{ animationDelay: ".32s" }}>
-            <span className="inline-flex items-center gap-2"><Icon name="shield" size={16} className="text-[var(--lv-sun)]" /><T>{"Curated opportunities"}</T></span>
-            <span className="inline-flex items-center gap-2"><Icon name="globe" size={16} className="text-[var(--lv-sun)]" /><T>{"Two-way global mobility"}</T></span>
-            <span className="inline-flex items-center gap-2"><Icon name="users" size={16} className="text-[var(--lv-sun)]" /><T>{"Human guidance at every step"}</T></span>
+            {company.address && <span className="inline-flex items-center gap-2"><Icon name="pin" size={16} className="text-[var(--lv-sun)]" /><T>{company.address}</T></span>}
+            {company.phone && <a href={`tel:${company.phone}`} className="inline-flex items-center gap-2"><Icon name="phone" size={16} className="text-[var(--lv-sun)]" />{company.phone}</a>}
+            {company.hours && <span className="inline-flex items-center gap-2"><Icon name="clock" size={16} className="text-[var(--lv-sun)]" /><T>{company.hours}</T></span>}
             <span className="inline-flex items-center gap-2"><Icon name="doc" size={16} className="text-[var(--lv-sun)]" /><T>{"A written price before you pay"}</T></span>
           </div>
         </div>
@@ -61,14 +61,14 @@ export function HomeView({ lang }: { lang: Locale }) {
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src="/photos/lv-scholars-1600.webp" srcSet="/photos/lv-scholars-800.webp 800w, /photos/lv-scholars-1600.webp 1600w" sizes="(min-width: 1024px) 50vw, 100vw" alt="" loading="lazy" className="aspect-[4/4.5] w-full rounded-3xl object-cover sm:aspect-[5/4] lg:aspect-[4/4.5]" />
             <div className="absolute bottom-5 left-5 right-5 rounded-2xl bg-[var(--lv-bg-95)] p-5 shadow-lg backdrop-blur sm:bottom-7 sm:left-7 sm:right-auto sm:max-w-xs">
-              <p className="font-display text-xl font-bold"><T>{"Two directions. One ambition."}</T></p>
-              <p className="mt-1 text-sm leading-relaxed text-[var(--lv-muted)]"><T>{"Helping Rwandans go global and global talent feel at home in Rwanda."}</T></p>
+              <p className="font-display text-xl font-bold"><T>{"Leaving Rwanda, or coming home"}</T></p>
+              <p className="mt-1 text-sm leading-relaxed text-[var(--lv-muted)]"><T>{"Students, workers and families, both ways. Same office, same people."}</T></p>
             </div>
           </div>
           <div>
-            <p className="lv-eyebrow"><T>{"Made for both sides of the journey"}</T></p>
-            <h2 className="mt-4 font-display text-3xl font-bold leading-tight tracking-tight sm:text-5xl"><T>{"A bridge, not just a listing site."}</T></h2>
-            <p className="mt-5 max-w-xl text-base leading-relaxed text-[var(--lv-muted)]"><T>{"KIMO SAFARIS brings discovery and real human support together, whether you are pursuing a scholarship overseas, hiring in Kigali, or making Rwanda your new home."}</T></p>
+            <p className="lv-eyebrow"><T>{"Why people come to us"}</T></p>
+            <h2 className="mt-4 font-display text-3xl font-bold leading-tight tracking-tight sm:text-5xl"><T>{"Real people who check every step."}</T></h2>
+            <p className="mt-5 max-w-xl text-base leading-relaxed text-[var(--lv-muted)]"><T>{"You talk to the same advisor from the first question to the day you land. We confirm the employer or school ourselves, and we never ask you to pay to reserve a job."}</T></p>
             <ul className="mt-8 space-y-4">
               {["Clear visa, funding, and timeline details upfront", "Side-by-side comparisons before you commit", "Dedicated guidance from application to arrival", "Every job and school offer checked — and a free Scam shield"].map((c) => (
                 <li key={c} className="flex items-start gap-3 text-sm font-medium sm:text-base">
@@ -77,7 +77,7 @@ export function HomeView({ lang }: { lang: Locale }) {
               ))}
             </ul>
             <div className="mt-8 flex flex-wrap gap-3">
-              <Link href="/contact" className="lv-btn px-6"><T>{"Talk to a mobility advisor"}</T><Icon name="arrow" size={16} className="-rotate-45" /></Link>
+              <Link href="/contact" className="lv-btn px-6"><T>{"Talk to an advisor"}</T><Icon name="arrow" size={16} className="-rotate-45" /></Link>
               <Link href="/safety" className="lv-btn-outline"><Icon name="shield" size={15} /><T>{"Check an offer"}</T></Link>
             </div>
           </div>
@@ -88,17 +88,17 @@ export function HomeView({ lang }: { lang: Locale }) {
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="flex flex-col gap-5 md:flex-row md:items-end md:justify-between">
             <div className="max-w-2xl">
-              <p className="lv-eyebrow text-[var(--lv-sun)]"><T>{"From possibility to arrival"}</T></p>
-              <h2 className="mt-4 font-display text-3xl font-bold tracking-tight sm:text-5xl"><T>{"A clearer way forward."}</T></h2>
+              <p className="lv-eyebrow text-[var(--lv-sun)]"><T>{"Four steps"}</T></p>
+              <h2 className="mt-4 font-display text-3xl font-bold tracking-tight sm:text-5xl"><T>{"How it works."}</T></h2>
             </div>
-            <p className="max-w-md text-sm leading-relaxed text-white/60"><T>{"Less guesswork. More clarity. Every detail and every conversation in one connected journey."}</T></p>
+            <p className="max-w-md text-sm leading-relaxed text-white/60"><T>{"You can see each step in your account: what is done, what is next and who is working on it."}</T></p>
           </div>
           <div className="mt-12 grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
             {[
-              { icon: "map", t: "Discover", d: "Search curated pathways matched to your ambitions and destination." },
-              { icon: "doc", t: "Compare", d: "See funding, visa support, timelines, and requirements side by side." },
-              { icon: "chat", t: "Connect", d: "Apply directly or speak with an advisor about your best next step." },
-              { icon: "plane", t: "Move forward", d: "Navigate applications, travel, and arrival with one dedicated team." },
+              { icon: "chat", t: "Tell us your plan", d: "Four short questions, or a WhatsApp message. Takes two minutes." },
+              { icon: "doc", t: "Get a written price", d: "An advisor checks your case and sends the steps, the documents and the full price." },
+              { icon: "shield", t: "We do the paperwork", d: "Forms, appointments and checks with the employer or school, together with you." },
+              { icon: "plane", t: "You travel", d: "Ticket, arrival and the first days, with your advisor still a message away." },
             ].map((s, i) => (
               <div key={s.t} className="border-t border-white/20 pt-6">
                 <div className="flex items-center justify-between"><Icon name={s.icon} size={20} className="text-[var(--lv-sun)]" /><span className="text-xs text-white/40">0{i + 1}</span></div>
@@ -146,9 +146,9 @@ export function HomeView({ lang }: { lang: Locale }) {
         <div className="lv-scrim absolute inset-0 -z-10" />
         <div className="mx-auto max-w-7xl px-4 py-24 text-[var(--lv-on-dark)] sm:px-6 sm:py-32 lg:px-8">
           <div className="max-w-2xl">
-            <p className="lv-eyebrow text-[var(--lv-sun)]"><T>{"Your horizon is waiting"}</T></p>
-            <h2 className="mt-5 font-display text-4xl font-bold leading-tight tracking-tight sm:text-6xl"><T>{"Let’s make your next move extraordinary."}</T></h2>
-            <p className="mt-5 max-w-xl text-base leading-relaxed text-white/75"><T>{"Tell us where you want to go. We’ll help you find the pathway that gets you there."}</T></p>
+            <p className="lv-eyebrow text-[var(--lv-sun)]"><T>{"Start today"}</T></p>
+            <h2 className="mt-5 font-display text-4xl font-bold leading-tight tracking-tight sm:text-6xl"><T>{"Tell us where you want to go."}</T></h2>
+            <p className="mt-5 max-w-xl text-base leading-relaxed text-white/75"><T>{"An advisor replies within one working day with a plan and a written price. No payment until you agree."}</T></p>
             <div className="mt-8 flex flex-wrap gap-3">
               <Link href="/plan" className="lv-btn-light"><T>{"Plan my journey"}</T><Icon name="arrow" size={16} className="-rotate-45" /></Link>
               {company.whatsapp && <a href={`https://wa.me/${company.whatsapp}`} target="_blank" rel="noopener" className="lv-btn-glass"><Icon name="chat" size={15} /><T>{"WhatsApp us"}</T></a>}

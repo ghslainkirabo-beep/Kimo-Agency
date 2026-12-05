@@ -21,6 +21,7 @@ export function Shelf({ panels, label }: { panels: ShelfPanel[]; label: string }
   };
   return (
     <div className="shelf">
+      <div className="shelf-scroll">
       <div ref={tabs} role="tablist" aria-label={tx(label)} className="shelf-tabs" style={{ ["--n" as string]: panels.length, ["--i" as string]: on }}
         onKeyDown={(e) => { if (e.key === "ArrowRight") go(Math.min(on + 1, panels.length - 1)); if (e.key === "ArrowLeft") go(Math.max(on - 1, 0)); }}>
         <span aria-hidden className="shelf-pill" />
@@ -30,6 +31,7 @@ export function Shelf({ panels, label }: { panels: ShelfPanel[]; label: string }
             <Icon name={p.icon} size={17} /><span><T>{p.label}</T></span>
           </button>
         ))}
+      </div>
       </div>
       {panels.map((p, i) => (
         <div key={p.id} role="tabpanel" id={`panel-${p.id}`} aria-labelledby={`tab-${p.id}`} hidden={on !== i}

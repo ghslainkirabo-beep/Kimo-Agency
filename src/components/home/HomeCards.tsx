@@ -146,7 +146,7 @@ export function HomeCards() {
       </KCard>
 
       {/* 4 · More services */}
-      <KCard id="more-services" eyebrow="More from KIMO" title="Everything else on the way." intro="Flights, stays, Rwanda trips and study or work here at home — planned with you and priced in writing.">
+      <KCard id="more-services" eyebrow="More from KIMO" title="Flights, hotels and Rwanda trips." intro="Flights, stays, Rwanda trips and study or work here at home — planned with you and priced in writing.">
         <Shelf label="More services" panels={[
           { id: "sv-flights", label: "Flights", icon: "plane", content: <Svc photo="airport" title="Flights" text="Best-fare tickets — one-way, return or multi-city, for one person or a whole group. An advisor sends real fares, usually the same working day." href="/travel#flights" cta="Ask for fares" /> },
           { id: "sv-stays", label: "Hotels & stays", icon: "hotel", content: <Svc photo="hotel-room" title="Hotels & stays" text="Hotels, apartments and student housing near where you need to be." href="/travel#stays" cta="Find a stay" /> },

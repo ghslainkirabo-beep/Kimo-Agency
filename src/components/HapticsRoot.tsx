@@ -22,7 +22,7 @@ export function HapticsRoot() {
     const down = (e: PointerEvent) => {
       if (e.pointerType === "mouse") return; // touch and pen only
       if ((e.target as HTMLElement)?.hasAttribute?.("data-haptic-overlay")) { markOverlayTap(); return; }
-      const el = (e.target as HTMLElement)?.closest?.(".btn, [data-haptic], [role=tab], [role=radio], .fcard, .region-card, a.card, .team-arrow");
+      const el = (e.target as HTMLElement)?.closest?.(".btn, [data-haptic], [role=tab], [role=radio], .fcard, .region-card, a.card, .team-arrow, .lv-btn, .lv-btn-outline, .kc-open-btn, .kc-ghost, .nav-plan, .jb-card, .kc-slide, .kc-sch, a.lv-opp, .tabbar a, .m-lv-links a, .m-link, .m-menu-btn, .hs-go, .db-tpl, .pay-opt");
       if (el && !(el as HTMLButtonElement).disabled) haptic(el.getAttribute("data-haptic") as never || "tap");
     };
     document.addEventListener("pointerdown", down, { passive: true });
