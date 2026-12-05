@@ -3,23 +3,16 @@ import type { Locale } from "@/i18n/config";
 import { faqPage, ldJson } from "@/lib/schema";
 import type { Metadata } from "next";
 import { Link, T } from "@/i18n/client";
-import { BoardingPass } from "@/components/BoardingPass";
-import { JourneyLine } from "@/components/JourneyLine";
 import { Icon } from "@/components/Icon";
-import { Faq, Feature, Section } from "@/components/ui";
+import { Faq, Section } from "@/components/ui";
 import { Reviews } from "@/components/Reviews";
 import { Team } from "@/components/Team";
 import { Shelf } from "@/components/Shelf";
 import { FeaturedSlider } from "@/components/FeaturedSlider";
 import { HeroSearch } from "@/components/home/HeroSearch";
-import { CompareDestinations } from "@/components/home/CompareDestinations";
+import { HomeCards } from "@/components/home/HomeCards";
 import { company } from "@/content/site";
 
-const promises = [
-  { icon: "doc", text: "A written price before you pay" },
-  { icon: "shield", text: "Every job & school offer checked" },
-  { icon: "clock", text: "Each step tracked, nothing hidden" },
-];
 
 
 export const metadata: Metadata = { alternates: { canonical: "/", languages: languages("/") } };
@@ -59,58 +52,8 @@ export function HomeView({ lang }: { lang: Locale }) {
       {/* back by request (5 Dec 2026): the auto-sliding featured card under the hero photo */}
       <div className="lv pt-10 sm:pt-14"><FeaturedSlider /></div>
 
-      <section className="lv scroll-mt-20 py-16 sm:py-20" aria-labelledby="opportunity-results">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
-            <div>
-              <p className="lv-eyebrow"><T>{"Go abroad · popular with our clients"}</T></p>
-              <h2 id="opportunity-results" className="mt-3 font-display text-3xl font-bold tracking-tight sm:text-4xl"><T>{"Opportunities worth exploring"}</T></h2>
-              <p className="mt-2 text-sm text-[var(--lv-muted)]"><T>{"Compare the details that matter. Take the next step when you are ready."}</T></p>
-            </div>
-            <Link href="/destinations" className="lv-btn-outline self-start sm:self-auto"><T>{"View all destinations"}</T><Icon name="arrow" size={15} className="-rotate-45" /></Link>
-          </div>
-          <div className="mt-8"><CompareDestinations /></div>
-        </div>
-      </section>
-
-      <section className="lv bg-[var(--lv-warm)] py-16 sm:py-24">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="max-w-2xl">
-            <p className="lv-eyebrow"><T>{"One platform. Every pathway."}</T></p>
-            <h2 className="mt-4 font-display text-3xl font-bold tracking-tight sm:text-5xl"><T>{"Wherever you’re going, start here."}</T></h2>
-          </div>
-          <div className="lv-paths mt-10 grid overflow-hidden rounded-3xl border border-[var(--lv-border)] bg-[var(--lv-card)] md:grid-cols-3">
-            {[
-              { icon: "work", label: "Work", note: "Careers & sponsored roles", href: "/work", go: "Explore work" },
-              { icon: "study", label: "Study", note: "Degrees & scholarships", href: "/study", go: "Explore study" },
-              { icon: "home", label: "Live", note: "Visas & relocation", href: "/destinations", go: "Explore live" },
-            ].map((p, i) => (
-              <Link key={p.label} href={p.href} className="group relative border-b border-[var(--lv-border)] p-7 transition-colors last:border-b-0 hover:bg-[var(--lv-secondary-70)] md:border-b-0 md:border-r md:p-9 md:last:border-r-0">
-                <div className="flex items-start justify-between">
-                  <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[var(--lv-primary-10)] text-[var(--lv-primary)]"><Icon name={p.icon} size={20} /></span>
-                  <span className="text-xs font-semibold text-[var(--lv-muted)]">0{i + 1}</span>
-                </div>
-                <h3 className="mt-12 font-display text-3xl font-bold"><T>{p.label}</T></h3>
-                <p className="mt-2 text-sm text-[var(--lv-muted)]"><T>{p.note}</T></p>
-                <span className="mt-8 inline-flex items-center gap-2 text-sm font-semibold text-[var(--lv-primary)]"><T>{p.go}</T><Icon name="arrow" size={16} className="transition-transform group-hover:translate-x-1" /></span>
-              </Link>
-            ))}
-          </div>
-          {/* KIMO adds: the other doors, in the same quiet style */}
-          <div className="mt-4 grid gap-3 sm:grid-cols-3">
-            {[
-              { icon: "visa", label: "Visit visas", href: "/visas" },
-              { icon: "leaf", label: "Rwanda trips & safaris", href: "/tours" },
-              { icon: "plane", label: "Flights & stays", href: "/travel" },
-            ].map((p) => (
-              <Link key={p.href} href={p.href} className="group flex items-center gap-3 rounded-2xl border border-[var(--lv-border)] bg-[var(--lv-card)] px-5 py-4 text-sm font-semibold transition-colors hover:bg-[var(--lv-secondary-70)]">
-                <span className="flex size-9 items-center justify-center rounded-xl bg-[var(--lv-primary-10)] text-[var(--lv-primary)]"><Icon name={p.icon} size={17} /></span>
-                <T>{p.label}</T><Icon name="arrow" size={15} className="ml-auto text-[var(--lv-primary)] transition-transform group-hover:translate-x-1" />
-              </Link>
-            ))}
-          </div>
-        </div>
-      </section>
+      {/* the boss (5 Dec 2026): four big tabbed cards lead the home page */}
+      <HomeCards />
 
       <section className="lv py-16 sm:py-24">
         <div className="mx-auto grid max-w-7xl items-center gap-12 px-4 sm:px-6 lg:grid-cols-2 lg:gap-20 lg:px-8">
@@ -169,26 +112,6 @@ export function HomeView({ lang }: { lang: Locale }) {
 
       {/* KIMO adds: services, Scam shield, team, reviews and questions — in the same fonts */}
       <div className="lv lv-kimo">
-      {/* Shelf 2 — what we do (services, one-minute plan, how it works) */}
-      <Section className="home-tight" eyebrow="One place for the whole journey" title="Everything between here and there.">
-        <Shelf label="What we do" panels={[
-          { id: "services", label: "Services", icon: "study", intro: "From the first question to the day you land — admissions, permits, visas, tickets, stays and the safari on your way home.", content: (<>
-        <div className="shelf-row grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          <div><Feature morph icon="study" tone="night" badge="Abroad" tags={["Admissions", "Scholarships", "Student visa"]} title="Study abroad" text="The right university, admission and student visa — applications, scholarships search and your pre-departure checklist." href="/study" /></div>
-          <div><Feature morph icon="work" badge="Abroad" tags={["Work permits", "Checked offers"]} title="Work abroad" text="Work permits and checked job offers — never pay to reserve a job." href="/work" /></div>
-          <div><Feature morph icon="visa" badge="Visas" tags={["Tourism", "Business", "Family"]} title="Visit visas" text="Tourism, business and family visits — documents, forms and appointments." href="/visas" /></div>
-          <div><Feature icon="plane" badge="Travel" tags={["One-way", "Return", "Groups"]} title="Flights" text="Best-fare tickets, one-way, return or multi-city, for one or a whole group." href="/travel#flights" /></div>
-          <div><Feature icon="hotel" badge="Travel" tags={["Hotels", "Apartments"]} title="Hotels & stays" text="Hotels, apartments and student housing near where you need to be." href="/travel#stays" /></div>
-          <div><Feature icon="leaf" badge="Rwanda" tags={["Gorillas", "Akagera", "Kivu"]} title="Rwanda safaris" text="Gorillas, Akagera, Nyungwe and Lake Kivu — for visitors and returning families." href="/travel#rwanda" /></div>
-          <div><Feature icon="map" photo="campus" badge="Rwanda" tags={["Universities", "Internships"]} title="Study & work in Rwanda" text="Coming to Rwanda? Universities, internships and jobs here, with the right permit." href="/study#rwanda" /></div>
-          <div><Feature icon="home" photo="apartment" badge="Abroad" tags={["Residency", "Housing", "Schools"]} title="Live abroad" text="Moving for good: residency path, housing, school for children and settling in." href="/plan?for=live" /></div>
-        </div>
-          </>) },
-          { id: "plan", label: "Plan in a minute", icon: "plane", content: <BoardingPass /> },
-          { id: "how", label: "How it works", icon: "clock", intro: "Five steps, like tracking a parcel — you always know what is done, what is next and who is on it.", content: <JourneyLine /> },
-        ]} />
-      </Section>
-
       {/* Shelf 3 — why trust us (scam shield, team, reviews, questions) */}
       <Section className="haze home-tight" id="team" eyebrow="Why KIMO" title="Real people. Real checks.">
         <Shelf label="Why KIMO" panels={[

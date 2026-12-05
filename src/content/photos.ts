@@ -1,9 +1,21 @@
 // Photos: free to use under the Unsplash License (https://unsplash.com/license), credited to each photographer.
 // Real KIMO photos (office, team, clients with permission) replace these as they come in.
-export type PhotoName = "gorilla-rwanda" | "gorillas-volcanoes" | "gorilla-leaves" | "akagera" | "nyungwe" | "lake-kivu" | "kigali" | "rwanda-hills" | "bwindi" | "masai-mara" | "mara-lions" | "mara-balloon" | "serengeti" | "toronto" | "frankfurt" | "paris" | "study-grads" | "work-engineer" | "visa-passport" | "plane-wing" | "hotel-room" | "study-library" | "online-woman" | "safari-elephant" | "airport" | "advisor" | "graduate" | "books" | "handshake" | "handshake-office" | "auditorium" | "apartment" | "traveler" | "kigali-street" | "campus" | "classroom" | "passport-stamps" | "construction" | "office-team" | "passport-africa" | "jet-sky" | "paris-sunset" | "paris-aerial-sunset" | "london" | "new-york" | "dubai" | "sydney" | "istanbul" | "mauritius" | "shanghai" | "manhattan";
+export type PhotoName = "gorilla-rwanda" | "gorillas-volcanoes" | "gorilla-leaves" | "akagera" | "nyungwe" | "lake-kivu" | "kigali" | "rwanda-hills" | "bwindi" | "masai-mara" | "mara-lions" | "mara-balloon" | "serengeti" | "toronto" | "frankfurt" | "paris" | "study-grads" | "work-engineer" | "visa-passport" | "plane-wing" | "hotel-room" | "study-library" | "online-woman" | "safari-elephant" | "airport" | "advisor" | "graduate" | "books" | "handshake" | "handshake-office" | "auditorium" | "apartment" | "traveler" | "kigali-street" | "campus" | "classroom" | "passport-stamps" | "construction" | "office-team" | "passport-africa" | "jet-sky" | "paris-sunset" | "paris-aerial-sunset" | "london" | "new-york" | "dubai" | "sydney" | "istanbul" | "mauritius" | "shanghai" | "manhattan" | "px-toronto" | "px-berlin" | "px-london" | "px-dubai" | "px-students" | "px-passport" | "px-office" | "px-team" | "px-cv" | "px-desk" | "px-kigali";
 
 // lv-hero, lv-scholars, lv-horizon (public/photos/lv-*.webp): images from the user's own Lovable project "Rwanda Global Pathways" (5 Dec 2026), used with the owner's go-ahead.
+// px-* (public/photos/px-*.webp): free under the Pexels License (5 Dec 2026). Toronto 18325968 (David Gari), Berlin 18555724, London 28985476, Dubai 15533154, students 6140610, passport 32060712 (Jakub Zerdzicki), office 3869649 (PICHA Stock), team 30689114 (Ninthgrid), CV clipboard 4101343 (Markus Winkler), CV desk 590044 (Lukas Blazek), Kigali 31466706 (Faustin Nkurunziza). Pages: pexels.com/photo/<id>.
 export const photos: Record<PhotoName, { alt: string; by: string; page: string }> = {
+  "px-toronto": { alt: "Toronto skyline at sunset", by: "David Gari (Pexels)", page: "https://www.pexels.com/photo/18325968/" },
+  "px-berlin": { alt: "Berlin at dusk with the TV Tower", by: "Pexels contributor (Pexels)", page: "https://www.pexels.com/photo/18555724/" },
+  "px-london": { alt: "London skyline on the Thames", by: "Pexels contributor (Pexels)", page: "https://www.pexels.com/photo/28985476/" },
+  "px-dubai": { alt: "Dubai skyline at dusk", by: "Pexels contributor (Pexels)", page: "https://www.pexels.com/photo/15533154/" },
+  "px-students": { alt: "University students walking", by: "Pexels contributor (Pexels)", page: "https://www.pexels.com/photo/6140610/" },
+  "px-passport": { alt: "Passport and travel documents", by: "Jakub Zerdzicki (Pexels)", page: "https://www.pexels.com/photo/32060712/" },
+  "px-office": { alt: "Team meeting in an office", by: "PICHA Stock (Pexels)", page: "https://www.pexels.com/photo/3869649/" },
+  "px-team": { alt: "Colleagues working on a laptop", by: "Ninthgrid (Pexels)", page: "https://www.pexels.com/photo/30689114/" },
+  "px-cv": { alt: "A resume on a clipboard", by: "Markus Winkler (Pexels)", page: "https://www.pexels.com/photo/4101343/" },
+  "px-desk": { alt: "CV and laptop on a desk", by: "Lukas Blazek (Pexels)", page: "https://www.pexels.com/photo/590044/" },
+  "px-kigali": { alt: "Kigali from above", by: "Faustin Nkurunziza (Pexels)", page: "https://www.pexels.com/photo/31466706/" },
   "gorilla-rwanda": { alt: "Mountain gorilla, Rwanda", by: "Magdalena Kula Manchee", page: "https://unsplash.com/photos/WWVFejmLOFg" },
   "gorillas-volcanoes": { alt: "Mountain gorillas, Volcanoes National Park, Rwanda", by: "Emmy Shingiro", page: "https://unsplash.com/photos/iRCy13kFPwI" },
   "gorilla-leaves": { alt: "Mountain gorilla, Volcanoes National Park, Rwanda", by: "Emmy Shingiro", page: "https://unsplash.com/photos/GqXaY9O4Vyk" },

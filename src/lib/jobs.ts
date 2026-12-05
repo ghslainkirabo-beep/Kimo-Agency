@@ -1,0 +1,44 @@
+"use client";
+import { useEffect, useState } from "react";
+import { supa } from "@/lib/supabase";
+
+export type Job = {
+  id: string; title: string; employer: string; region: "rwanda" | "abroad"; country_code: string; city: string | null;
+  category: string | null; kind: string; summary: string | null; requirements: string | null; salary_label: string | null;
+  apply_url: string | null; apply_email: string | null; deadline: string; created_at: string; posted_by: string; checked_by: string | null;
+};
+
+/** Open jobs first (soonest deadline first), closed jobs after (most recently closed first). */
+export function sortJobs(list: Job[], now = Date.now()) {
+  const open = list.filter((j) => +new Date(j.deadline) > now).sort((a, b) => +new Date(a.deadline) - +new Date(b.deadline));
+  const closed = list.filter((j) => +new Date(j.deadline) <= now).sort((a, b) => +new Date(b.deadline) - +new Date(a.deadline));
+  return { open, closed, all: [...open, ...closed] };
+}
+
+/** Plain words for the time left: "3 days 4 h left", "5 h 12 min left", "Closed 2 days ago". */
+export function timeLeft(deadline: string, now = Date.now()) {
+  const ms = +new Date(deadline) - now, a = Math.abs(ms);
+  const d = Math.floor(a / 864e5), h = Math.floor((a % 864e5) / 36e5), m = Math.floor((a % 36e5) / 6e4);
+  const span = d > 0 ? `${d} day${d === 1 ? "" : "s"}${d < 7 && h ? ` ${h} h` : ""}` : h > 0 ? `${h} h ${m} min` : `${m} min`;
+  return { open: ms > 0, soon: ms > 0 && ms < 3 * 864e5, text: ms > 0 ? span : span, ms };
+}
+
+/** Published jobs for one region, live from the database (staff post them). */
+export function useJobs(region: "rwanda" | "abroad") {
+  const [jobs, setJobs] = useState<Job[] | null>(null);
+  const [error, setError] = useState(false);
+  useEffect(() => {
+    let live = true;
+    supa().from("jobs").select("*").eq("region", region).order("deadline", { ascending: true }).limit(200)
+      .then(({ data, error: e }) => { if (!live) return; if (e) { setError(true); setJobs([]); } else setJobs((data as Job[]) ?? []); });
+    return () => { live = false; };
+  }, [region]);
+  return { jobs, error };
+}
+
+/** A clock that ticks once a minute (for countdowns). */
+export function useNow(every = 60000) {
+  const [now, setNow] = useState(() => Date.now());
+  useEffect(() => { const id = setInterval(() => setNow(Date.now()), every); return () => clearInterval(id); }, [every]);
+  return now;
+}

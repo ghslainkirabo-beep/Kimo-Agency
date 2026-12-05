@@ -38,9 +38,10 @@ const cats: { label: string; items: NavItem[] }[] = [
 ];
 // Computers (5 Dec 2026, the user's own Lovable structure): a short, calm menu; everything else sits under "More".
 const top: NavItem[] = [
-  { href: "/work", label: "Work" },
+  { href: "/jobs", label: "Jobs" },
   { href: "/study", label: "Study" },
-  { href: "/destinations", label: "Live & Relocate" },
+  { href: "/relocate", label: "Live & Relocate" },
+  { href: "/documents", label: "Documents" },
   { href: "/portal/employer", label: "For Employers" },
 ];
 const topOwner = (path: string) => top.find((i) => path === i.href || path.startsWith(i.href + "/") || path.endsWith(i.href));
