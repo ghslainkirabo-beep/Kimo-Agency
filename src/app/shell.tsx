@@ -20,6 +20,7 @@ import { LiquidRoot } from "@/components/LiquidRoot";
 import { SlidesRoot } from "@/components/SlidesRoot";
 import { PhoneFeel } from "@/components/PhoneFeel";
 import { BackToTop } from "@/components/BackToTop";
+import { DeskLight } from "@/components/DeskLight";
 import { SITE_URL } from "@/content/site";
 
 const geistSans = Geist({ variable: "--font-geist-sans", subsets: ["latin"] });
@@ -72,6 +73,7 @@ export function Shell({ lang, children }: { lang: Locale; children: ReactNode })
         <LiquidRoot />
         <SlidesRoot />
         <PhoneFeel />
+        <DeskLight />
         <BackToTop />
         </LangProvider>
       </body>

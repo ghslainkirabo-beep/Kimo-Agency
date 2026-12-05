@@ -267,7 +267,7 @@ export function Nav() {
               <Icon name="heart" size={20} />
               {saved.length > 0 && <span key={saved.length} className="tnum absolute right-1 top-1 grid min-w-4 place-items-center rounded-full bg-gold px-1 text-[10px] font-bold text-[var(--on-accent)]" style={{ animation: "pop .4s cubic-bezier(.3,1.8,.5,1) both" }}><T>{saved.length}</T></span>}
             </Link>
-            <span className="mr-1 hidden 2xl:block"><LangSwitch compact /></span>
+            <span className="mr-1 hidden min-[2000px]:block"><LangSwitch compact /></span>
             <span className="hidden min-[380px]:block"><ThemeToggle /></span>
             {me ? (
               <Link href="/portal/jobseeker" aria-label={tx("My account")} className="join-nav join-nav-me">

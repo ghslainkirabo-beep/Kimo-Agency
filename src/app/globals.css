@@ -1658,3 +1658,28 @@ html:has(.pt-stage), body:has(.pt-stage) { height: 100%; overflow: hidden; overs
   html.m-locked, html.m-locked body { overflow: hidden; }
 }
 @media (prefers-reduced-motion: reduce) { .m-sheet, .m-sheet-in > *, .m-burger i { transition: none !important; } }
+
+/* ───────── Computers (5 Dec 2026, "polish desktop more") ───────── */
+/* 1 · Light follows the pointer: a soft glow inside the card and a bright rim where the light meets the edge. */
+@media (hover: hover) and (pointer: fine) and (min-width: 1024px) {
+  .card, .fcard, .glass-card { position: relative; }
+  .card::after, .fcard::after, .glass-card::after {
+    content: ""; position: absolute; inset: 0; z-index: 5; pointer-events: none; border-radius: inherit; padding: 1.5px;
+    background: radial-gradient(260px circle at var(--mx, 50%) var(--my, 50%), rgb(190 220 245), rgb(99 156 197 / .55) 40%, transparent 72%);
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor;
+    mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+    opacity: 0; transition: opacity .45s cubic-bezier(.32,.72,0,1); }
+  .card:not(.haze-card)::before, .fcard:not(.haze-card)::before, .glass-card:not(.haze-card)::before {
+    content: ""; position: absolute; inset: 0; z-index: 4; pointer-events: none; border-radius: inherit;
+    background: radial-gradient(440px circle at var(--mx, 50%) var(--my, 50%), rgb(99 156 197 / .2), transparent 65%);
+    opacity: 0; transition: opacity .45s cubic-bezier(.32,.72,0,1); }
+  [data-theme="dark"] .card:not(.haze-card)::before, .fcard.bg-night:not(.haze-card)::before { background: radial-gradient(420px circle at var(--mx, 50%) var(--my, 50%), rgb(141 187 221 / .16), transparent 65%); }
+  [data-lit]::after, [data-lit]::before { opacity: 1; }
+}
+/* 2 · Big screens: the whole site grows a little, so it fills a 1920/2560 display like an Apple page instead of floating small in the middle. */
+@media (min-width: 1680px) { html { font-size: 17px; } }
+@media (min-width: 2400px) { html { font-size: 19px; } }
+/* 3 · Wide screens: the top bar gets room for every link, the search, languages and the full "Plan my journey" button. */
+@media (min-width: 1024px) { .site-header > nav { max-width: min(80rem, calc(100vw - 2.5rem)); } }
+@media (min-width: 1536px) { .site-header > nav { max-width: min(94rem, calc(100vw - 2.5rem)); } }
+@media (min-width: 1024px) and (max-width: 1279px) { .site-header [role="group"] > a, .site-header .nav-group > a { padding-inline: .45rem; } .site-header > nav { padding-left: .75rem; } }
