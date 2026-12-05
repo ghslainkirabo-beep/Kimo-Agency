@@ -1868,12 +1868,12 @@ main:has(> .pw-cta:last-child) { padding-bottom: 0 !important; margin-bottom: 0 
 
 /* ═════════ "Rwanda Global Pathways" look (5 Dec 2026): the user's own Lovable design system, ported as is ═════════ */
 :root {
-  --lv-bg: oklch(0.986 0.004 95); --lv-fg: oklch(0.155 0.02 250); --lv-card: oklch(1 0 0);
-  --lv-primary: oklch(0.42 0.12 172); --lv-primary-10: oklch(0.42 0.12 172 / .1); --lv-primary-h: oklch(0.37 0.11 172);
-  --lv-secondary: oklch(0.945 0.012 92); --lv-secondary-70: oklch(0.945 0.012 92 / .7);
-  --lv-muted: oklch(0.45 0.018 250); --lv-accent: oklch(0.5 0.145 246); --lv-accent-10: oklch(0.5 0.145 246 / .1);
-  --lv-border: oklch(0.895 0.01 95); --lv-warm: oklch(0.958 0.012 88);
-  --lv-dark: oklch(0.145 0.022 250); --lv-dark-60: oklch(0.145 0.022 250 / .6); --lv-on-dark: oklch(0.97 0.005 95);
+  --lv-bg: oklch(0.986 0.004 95); --lv-fg: #0B1B2B; --lv-card: oklch(1 0 0);
+  --lv-primary: #03203D; --lv-primary-10: rgb(3 32 61 / .08); --lv-primary-h: #0A3358;
+  --lv-secondary: #ECE7DD; --lv-secondary-70: rgb(236 231 221 / .75);
+  --lv-muted: #4A5868; --lv-accent: oklch(0.5 0.145 246); --lv-accent-10: oklch(0.5 0.145 246 / .1);
+  --lv-border: #DCD5C6; --lv-warm: oklch(0.958 0.012 88);
+  --lv-dark: #041A31; --lv-dark-60: oklch(0.145 0.022 250 / .6); --lv-on-dark: oklch(0.97 0.005 95);
   --lv-sun: oklch(0.79 0.15 82); --lv-bg-95: oklch(0.986 0.004 95 / .95);
   --lv-overlay: linear-gradient(108deg, oklch(0.12 0.025 250 / 0.86) 0%, oklch(0.15 0.032 215 / 0.56) 54%, oklch(0.13 0.02 250 / 0.22) 100%);
   --lv-shadow: 0 24px 60px -24px oklch(0.15 0.03 250 / 0.18);
@@ -1882,7 +1882,7 @@ main:has(> .pw-cta:last-child) { padding-bottom: 0 !important; margin-bottom: 0 
   --lv-bg: oklch(0.16 0.02 250); --lv-fg: oklch(0.97 0.005 95); --lv-card: oklch(0.2 0.022 250);
   --lv-primary: oklch(0.72 0.12 172); --lv-primary-10: oklch(0.72 0.12 172 / .14); --lv-primary-h: oklch(0.78 0.11 172);
   --lv-secondary: oklch(0.25 0.02 250); --lv-secondary-70: oklch(0.25 0.02 250 / .7);
-  --lv-muted: oklch(0.72 0.02 250); --lv-border: oklch(1 0 0 / .1); --lv-warm: oklch(0.19 0.02 250); --lv-bg-95: oklch(0.2 0.022 250 / .95);
+  --lv-muted: oklch(0.72 0.02 250); --lv-border: oklch(1 0 0 / .1); --lv-warm: #03203D; --lv-bg-95: oklch(0.2 0.022 250 / .95);
 }
 .lv, .site-header, footer { font-family: var(--font-dm), var(--font-geist-sans), system-ui, sans-serif; }
 .lv h1, .lv h2, .lv h3, .lv h4, .lv .font-display, .font-display { font-family: var(--font-display), var(--font-dm), system-ui, sans-serif; }
@@ -1890,27 +1890,27 @@ main:has(.lv) { background: var(--lv-bg); color: var(--lv-fg); }
 .lv-eyebrow { font-size: .75rem; font-weight: 600; text-transform: uppercase; letter-spacing: .2em; color: var(--lv-primary); }
 .lv-scrim { background: var(--lv-overlay); }
 .lv-in { animation: word-in .9s cubic-bezier(.2,.7,.2,1) both; }
-.lv-command { background: oklch(1 0 0 / .96); color: oklch(0.155 0.02 250); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); box-shadow: var(--lv-shadow);
-  --lv-fg: oklch(0.155 0.02 250); --lv-muted: oklch(0.45 0.018 250); --lv-border: oklch(0.895 0.01 95); --lv-secondary: oklch(0.945 0.012 92); --lv-primary: oklch(0.42 0.12 172); --lv-primary-10: oklch(0.42 0.12 172 / .1); }
-.lv-input { display: block; width: 100%; height: 3.25rem; border-radius: 1rem; border: 1px solid transparent; background: oklch(0.945 0.012 92 / .7); font-size: 1rem; color: inherit; outline: 0; transition: background .2s, border-color .2s; }
-.lv-input::placeholder { color: oklch(0.45 0.018 250); }
-.lv-input:focus { background: #fff; border-color: oklch(0.42 0.12 172); }
+.lv-command { background: rgb(250 248 242 / .96); color: #0B1B2B; -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); box-shadow: var(--lv-shadow);
+  --lv-fg: #0B1B2B; --lv-muted: #4A5868; --lv-border: #DCD5C6; --lv-secondary: #ECE7DD; --lv-primary: #03203D; --lv-primary-10: rgb(3 32 61 / .08); }
+.lv-input { display: block; width: 100%; height: 3.25rem; border-radius: 1rem; border: 1px solid transparent; background: rgb(236 231 221 / .75); font-size: 1rem; color: inherit; outline: 0; transition: background .2s, border-color .2s; }
+.lv-input::placeholder { color: #4A5868; }
+.lv-input:focus { background: #fff; border-color: #03203D; }
 .lv-btn, .lv-btn-outline, .lv-btn-light, .lv-btn-glass { display: inline-flex; align-items: center; justify-content: center; gap: .5rem; border-radius: 999px; font-weight: 600; white-space: nowrap; transition: background .2s, transform .15s, border-color .2s; }
-.lv-btn { height: 2.5rem; padding: 0 1.25rem; font-size: .875rem; color: oklch(0.99 0.003 172); background: oklch(0.42 0.12 172); }
-.lv-btn:hover { background: oklch(0.37 0.11 172); } .lv-btn:active, .lv-btn-outline:active, .lv-btn-light:active { transform: scale(.97); }
+.lv-btn { height: 2.5rem; padding: 0 1.25rem; font-size: .875rem; color: #F8F6EE; background: #03203D; }
+.lv-btn:hover { background: #0A3358; } .lv-btn:active, .lv-btn-outline:active, .lv-btn-light:active { transform: scale(.97); }
 .lv-btn:disabled { opacity: .5; }
 .lv-btn-sm { height: 2.25rem; padding: 0 1rem; font-size: .8125rem; }
 .lv-btn-outline { height: 2.5rem; padding: 0 1.15rem; font-size: .875rem; color: var(--lv-fg); background: var(--lv-card); border: 1px solid var(--lv-border); }
 .lv-btn-outline:hover { background: var(--lv-secondary); }
 .lv-btn-outline[aria-pressed="true"] { background: var(--lv-secondary); }
-.lv-btn-light { height: 2.75rem; padding: 0 1.75rem; font-size: .9375rem; color: oklch(0.19 0.02 250); background: oklch(0.945 0.012 92); }
+.lv-btn-light { height: 2.75rem; padding: 0 1.75rem; font-size: .9375rem; color: #03203D; background: #ECE7DD; }
 .lv-btn-light:hover { background: #fff; }
 .lv-btn-glass { height: 2.75rem; padding: 0 1.5rem; font-size: .9375rem; color: #fff; border: 1px solid rgb(255 255 255 / .3); background: rgb(255 255 255 / .08); }
 .lv-cards { display: grid; gap: 1.25rem; }
 @media (min-width: 768px) { .lv-cards { grid-template-columns: repeat(2, 1fr); } }
 @media (min-width: 1024px) { .lv-cards { grid-template-columns: repeat(3, 1fr); } }
 .lv-opp { display: flex; flex-direction: column; justify-content: space-between; padding: 1.5rem; border-radius: 1rem; border: 1px solid var(--lv-border); background: var(--lv-card); transition: transform .2s, border-color .2s, box-shadow .2s; }
-.lv-opp:hover { transform: translateY(-2px); border-color: oklch(0.42 0.12 172 / .4); box-shadow: 0 10px 30px -12px rgb(0 0 0 / .18); }
+.lv-opp:hover { transform: translateY(-2px); border-color: rgb(99 156 197 / .55); box-shadow: 0 10px 30px -12px rgb(0 0 0 / .18); }
 .lv-opp-t { display: flex; align-items: center; gap: .5rem; margin-top: 1rem; font-family: var(--font-display); font-size: 1.25rem; font-weight: 700; letter-spacing: -.01em; transition: color .2s; }
 .lv-opp:hover .lv-opp-t { color: var(--lv-primary); }
 .lv-chip { display: inline-flex; align-items: center; gap: .375rem; padding: .25rem .75rem; border-radius: 999px; }
@@ -1918,13 +1918,13 @@ main:has(.lv) { background: var(--lv-bg); color: var(--lv-fg); }
 [data-theme="dark"] .lv-chip-accent { color: oklch(0.75 0.11 246); }
 .lv-chip-soft { color: var(--lv-fg); background: var(--lv-secondary); }
 .lv-cbar { position: fixed; z-index: 45; left: 1rem; right: 1rem; bottom: 1rem; margin-inline: auto; max-width: 56rem; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .75rem;
-  padding: .875rem 1.25rem; border-radius: 1rem; color: #fff; background: oklch(0.145 0.022 250); border: 1px solid rgb(255 255 255 / .1); box-shadow: 0 25px 50px -12px rgb(0 0 0 / .5); animation: word-in .45s cubic-bezier(.32,.72,0,1) both; }
+  padding: .875rem 1.25rem; border-radius: 1rem; color: #fff; background: #041A31; border: 1px solid rgb(255 255 255 / .1); box-shadow: 0 25px 50px -12px rgb(0 0 0 / .5); animation: word-in .45s cubic-bezier(.32,.72,0,1) both; }
 @media (max-width: 1023px) { .lv-cbar { bottom: calc(4.75rem + env(safe-area-inset-bottom)); } }
 .lv-dialog { position: fixed; inset: 0; z-index: 70; display: grid; place-items: center; padding: 1rem; background: rgb(0 0 0 / .5); animation: fade-in .25s both; }
 .lv-dialog-in { width: min(56rem, 100%); max-height: 85vh; overflow-y: auto; padding: 1.5rem; border-radius: 1rem; background: var(--lv-bg); color: var(--lv-fg); box-shadow: 0 25px 50px -12px rgb(0 0 0 / .4); animation: word-in .4s cubic-bezier(.32,.72,0,1) both; }
 .lv-kimo { --bg: var(--lv-bg); }
 .lv-kimo .eyebrow { color: var(--lv-primary); letter-spacing: .2em; }
-.lv-kimo .btn-primary { background: oklch(0.42 0.12 172); color: #fff; }
+.lv-kimo .btn-primary { background: #03203D; color: #fff; }
 @media (max-width: 767px) {
   .lv-cards { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; margin-inline: -1rem; padding: .25rem 1rem 1rem; gap: .9rem; }
   .lv-cards::-webkit-scrollbar { display: none; }
@@ -1939,7 +1939,7 @@ main:has(.lv) { background: var(--lv-bg); color: var(--lv-fg); }
   background: transparent !important; box-shadow: none !important; border-color: transparent !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; color: #fff; }
 .site-header[data-home] > nav::before, .site-header[data-home] > nav::after, .site-header[data-home] .read-progress, .site-header[data-home] .nav-drop { opacity: 0 !important; }
 .site-header[data-home] .m-menu-btn { color: #fff; }
-.site-header[data-home] .nav-plan { background: oklch(0.945 0.012 92); color: oklch(0.19 0.02 250); box-shadow: none; }
+.site-header[data-home] .nav-plan { background: #ECE7DD; color: #03203D; box-shadow: none; }
 .site-header[data-home] .nav-plan:hover { background: #fff; }
 .site-header[data-home] [aria-label="Search everywhere"] { background: transparent !important; color: rgb(255 255 255 / .8) !important; box-shadow: none !important; }
 @media (min-width: 1024px) {
@@ -1952,9 +1952,9 @@ main:has(.lv) { background: var(--lv-bg); color: var(--lv-fg); }
 }
 @media (max-width: 1023px) { .site-header[data-home] > nav { height: 5rem; padding-inline: 1rem 0.5rem; } }
 .nav-plan { height: 2.5rem; padding: 0 1.25rem; font-size: .875rem; font-weight: 600; }
-.site-header:not([data-home]) .nav-plan { background: oklch(0.42 0.12 172); color: #fff; box-shadow: none; }
-.site-header:not([data-home]) .nav-plan:hover { background: oklch(0.37 0.11 172); }
-footer:not(.pw-keep) { background: oklch(0.145 0.022 250) !important; }
+.site-header:not([data-home]) .nav-plan { background: #03203D; color: #fff; box-shadow: none; }
+.site-header:not([data-home]) .nav-plan:hover { background: #0A3358; }
+footer:not(.pw-keep) { background: #041A31 !important; }
 /* phone menu, the Lovable way: a panel from the right, four big numbered links, then everything else KIMO has */
 @media (max-width: 1023px) {
   .m-sheet { position: fixed !important; top: 0 !important; bottom: 0; left: auto !important; right: 0; width: min(88vw, 24rem); max-height: none !important; height: 100dvh; z-index: 60;
@@ -1967,7 +1967,7 @@ footer:not(.pw-keep) { background: oklch(0.145 0.022 250) !important; }
   .m-lv-links a { display: flex; align-items: center; justify-content: space-between; padding: 1.25rem 0; border-bottom: 1px solid var(--lv-border); font-family: var(--font-display); font-size: 1.5rem; font-weight: 600; color: var(--lv-fg); }
   .m-lv-links a[aria-current="page"] { color: var(--lv-primary); }
   .m-lv-links small { font-family: var(--font-dm); font-size: .75rem; font-weight: 500; color: var(--lv-muted); }
-  .m-lv-plan { display: inline-flex; align-items: center; justify-content: center; gap: .5rem; height: 3rem; border-radius: 999px; font-weight: 600; color: #fff; background: oklch(0.42 0.12 172); }
+  .m-lv-plan { display: inline-flex; align-items: center; justify-content: center; gap: .5rem; height: 3rem; border-radius: 999px; font-weight: 600; color: #fff; background: #03203D; }
   .m-scrim { z-index: 55 !important; background: rgb(0 0 0 / .5) !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
   .m-cat-h { color: var(--lv-muted); }
   .m-link { font-size: 15px; min-height: 2.6rem; }
@@ -1985,19 +1985,19 @@ footer:not(.pw-keep) { background: oklch(0.145 0.022 250) !important; }
    The KIMO logo stays. Palette before this date: see git history (Egyptian Blue / Stone Blue / Earthy). */
 :root {
   --bg: oklch(0.986 0.004 95); --bg-2: oklch(0.958 0.012 88); --card: oklch(1 0 0);
-  --ink: oklch(0.155 0.02 250); --ink-2: oklch(0.36 0.02 250); --ink-3: oklch(0.45 0.018 250); --mute: oklch(0.7 0.01 250);
-  --line: oklch(0.895 0.01 95);
-  --primary: oklch(0.42 0.12 172); --on-primary: oklch(0.99 0.003 172);
-  --gold: oklch(0.79 0.15 82); --gold-ink: oklch(0.52 0.11 75); --on-accent: oklch(0.155 0.02 250);
-  --teal: oklch(0.5 0.145 246); --teal-ink: oklch(0.42 0.12 172);
-  --sand: oklch(0.945 0.012 92); --link: oklch(0.5 0.145 246);
-  --night: oklch(0.145 0.022 250);
-  --glass: oklch(1 0 0 / .9); --glass-rim: oklch(0.895 0.01 95);
+  --ink: #0B1B2B; --ink-2: oklch(0.36 0.02 250); --ink-3: #4A5868; --mute: oklch(0.7 0.01 250);
+  --line: #DCD5C6;
+  --primary: #03203D; --on-primary: #F8F6EE;
+  --gold: oklch(0.79 0.15 82); --gold-ink: oklch(0.52 0.11 75); --on-accent: #0B1B2B;
+  --teal: oklch(0.5 0.145 246); --teal-ink: #03203D;
+  --sand: #ECE7DD; --link: oklch(0.5 0.145 246);
+  --night: #041A31;
+  --glass: oklch(1 0 0 / .9); --glass-rim: #DCD5C6;
   --shadow: 0 1px 2px oklch(0.15 0.03 250 / .05), 0 24px 60px -24px oklch(0.15 0.03 250 / 0.18);
   --radius: 1.25rem;
 }
 [data-theme="dark"] {
-  --bg: oklch(0.16 0.02 250); --bg-2: oklch(0.19 0.02 250); --card: oklch(0.2 0.022 250);
+  --bg: oklch(0.16 0.02 250); --bg-2: #03203D; --card: oklch(0.2 0.022 250);
   --ink: oklch(0.97 0.005 95); --ink-2: oklch(0.85 0.01 250); --ink-3: oklch(0.72 0.02 250); --mute: oklch(0.5 0.02 250);
   --line: oklch(1 0 0 / .1);
   --primary: oklch(0.72 0.12 172); --on-primary: oklch(0.16 0.02 250);
@@ -2024,3 +2024,43 @@ body::before, body::after { display: none !important; }
 .text-teal-ink { color: var(--primary); }
 /* the phone bottom bar takes the same quiet look */
 @media (max-width: 1023px) { .tabbar { background: color-mix(in oklch, var(--bg) 95%, transparent) !important; } }
+
+/* ═════════ Blue & cream (5 Dec 2026, user): Lovable structure, KIMO colours — Egyptian Blue, Stone Blue and creamy blue; little pure white ═════════ */
+:root {
+  --lv-bg: #F4F0E6; --lv-fg: #0B1B2B; --lv-card: #FBF8F1;
+  --lv-primary: #03203D; --lv-primary-10: rgb(99 156 197 / .16); --lv-primary-h: #0A3358;
+  --lv-secondary: #ECE7DD; --lv-secondary-70: rgb(230 237 242 / .8);
+  --lv-muted: #4A5868; --lv-accent: #3F78A3; --lv-accent-10: rgb(99 156 197 / .16);
+  --lv-border: #DCD5C6; --lv-warm: #E6EDF2;
+  --lv-dark: #041A31; --lv-dark-60: rgb(4 26 49 / .6); --lv-on-dark: #F4F0E6;
+  --lv-sun: #8DBBDD; --lv-bg-95: rgb(251 248 241 / .95);
+  --lv-overlay: linear-gradient(108deg, rgb(3 26 49 / .88) 0%, rgb(3 32 61 / .6) 54%, rgb(3 32 61 / .2) 100%);
+  --lv-shadow: 0 24px 60px -24px rgb(3 32 61 / .28);
+  --bg: #F4F0E6; --bg-2: #E6EDF2; --card: #FBF8F1; --ink: #0B1B2B; --ink-2: #2D3D4F; --ink-3: #4A5868; --line: #DCD5C6;
+  --primary: #03203D; --on-primary: #F4F0E6; --gold: #8DBBDD; --gold-ink: #3F78A3; --on-accent: #03203D;
+  --teal: #639CC5; --teal-ink: #3F78A3; --sand: #E6EDF2; --link: #2F6FA3; --night: #041A31;
+  --glass: rgb(251 248 241 / .88); --glass-rim: #DCD5C6;
+}
+[data-theme="dark"] {
+  --lv-bg: #06182B; --lv-fg: #EEF1F2; --lv-card: #0B2238; --lv-primary: #8DBBDD; --lv-primary-10: rgb(141 187 221 / .16); --lv-primary-h: #A9CDEB;
+  --lv-secondary: #10293F; --lv-secondary-70: rgb(16 41 63 / .8); --lv-muted: #9FB2C3; --lv-border: rgb(255 255 255 / .1); --lv-warm: #081F35;
+  --lv-dark: #020F1D; --lv-bg-95: rgb(11 34 56 / .95);
+  --bg: #06182B; --bg-2: #081F35; --card: #0B2238; --ink: #EEF1F2; --ink-2: #C9D4DE; --ink-3: #9FB2C3; --line: rgb(255 255 255 / .1);
+  --primary: #8DBBDD; --on-primary: #03203D; --gold: #8DBBDD; --gold-ink: #A9CDEB; --teal: #8DBBDD; --teal-ink: #A9CDEB; --sand: #10293F; --night: #020F1D;
+}
+[data-theme="dark"] .lv-btn, [data-theme="dark"] .nav-plan, [data-theme="dark"] .m-lv-plan { background: #8DBBDD !important; color: #03203D !important; }
+.lv-btn-light { background: #F4F0E6 !important; color: #03203D !important; }
+.site-header[data-home] .nav-plan { background: #F4F0E6; color: #03203D; }
+footer:not(.pw-keep) { background: #041A31 !important; }
+main:has(.lv) { background: var(--lv-bg); }
+/* sharp text and edges on every screen */
+html { -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; text-rendering: optimizeLegibility; }
+img { image-rendering: auto; }
+
+/* app feel on every device: safe areas, no rubber-band flashes, thumb-sized targets */
+html { background: var(--bg); overscroll-behavior-y: none; }
+@supports (padding: env(safe-area-inset-top)) { .site-header > nav { padding-top: env(safe-area-inset-top); } }
+@media (pointer: coarse) { a, button, select, input { touch-action: manipulation; } .lv-btn, .lv-btn-outline, .nav-plan { min-height: 44px; } }
+body { -webkit-tap-highlight-color: transparent; }
+/* foldables and tablets: two comfortable columns, never a stretched phone */
+@media (min-width: 600px) and (max-width: 1023px) { .lv-cards { display: grid !important; grid-template-columns: repeat(2, 1fr); overflow: visible; margin: 0; padding: 0; } .lv-cards > * { flex: none; } }
