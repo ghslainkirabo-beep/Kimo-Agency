@@ -1,6 +1,15 @@
 // French phrasebook: English sentence → French. Generated from the site text; native speakers must review before launch.
 // Missing lines fall back to English automatically.
 const fr: Record<string, string> = {
+  "Back to the website": "Retour au site",
+  "Website": "Site",
+  "Profile mix": "Votre profil en détail",
+  "Each part of your profile, filled or still open": "Chaque partie de votre profil, remplie ou encore ouverte",
+  "{n} parts done": "{n} parties faites",
+  "{n} still open": "{n} encore ouvertes",
+  "Time from Kigali": "Décalage avec Kigali",
+  "Hours ahead or behind, for the countries you chose — live": "Heures d’avance ou de retard pour les pays choisis — en direct",
+  "Choose countries to see them here.": "Choisissez des pays pour les voir ici.",
   "Appearance": "Apparence",
   "Blue sky": "Ciel bleu",
   "The new look": "Le nouveau style",

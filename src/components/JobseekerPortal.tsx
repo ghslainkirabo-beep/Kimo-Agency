@@ -6,6 +6,7 @@ import { useSaved } from "@/lib/saved";
 import { haptic } from "@/lib/haptics";
 import { destinations, destPhoto, destSlug, company } from "@/content/site";
 import { Icon } from "./Icon";
+import { Logo } from "./Logo";
 import { openSearch } from "./SearchPalette";
 
 type Profile = {
@@ -40,6 +41,32 @@ const parts = (p: Profile) => [
   { k: "Countries", ok: p.countries.length > 0 }, { k: "Languages", ok: p.languages.length > 0 },
   { k: "Education", ok: !!p.education }, { k: "Experience", ok: !!p.experience }, { k: "Available from", ok: !!p.available },
 ];
+
+
+// Hours between a country's time zone and Kigali (UTC+2), from the browser's own time-zone data.
+function hoursFromKigali(tz: string, now = new Date()) {
+  const part = new Intl.DateTimeFormat("en-US", { timeZone: tz, timeZoneName: "shortOffset" }).formatToParts(now).find((x) => x.type === "timeZoneName")?.value ?? "GMT";
+  const m = part.match(/GMT([+-])(\d{1,2})(?::(\d{2}))?/);
+  const off = m ? (m[1] === "-" ? -1 : 1) * (Number(m[2]) + Number(m[3] ?? 0) / 60) : 0;
+  return off - 2;
+}
+
+/** Segmented ring: one segment per profile part, filled when done (Pinea's ring, with honest data). */
+function PartsRing({ parts, pct }: { parts: { k: string; ok: boolean }[]; pct: number }) {
+  const n = parts.length, r = 44, C = 2 * Math.PI * r, gap = 3.2, seg = C / n - gap;
+  return (
+    <svg viewBox="0 0 120 120" className="size-36 shrink-0" role="img" aria-label={`${pct}%`}>
+      <defs><linearGradient id="pr" x1="0" x2="1" y1="0" y2="1"><stop offset="0" stopColor="#8DBBDD" /><stop offset="1" stopColor="#639CC5" /></linearGradient></defs>
+      {parts.map((s, i) => (
+        <circle key={s.k} cx="60" cy="60" r={r} fill="none" strokeWidth="11" strokeLinecap="round" stroke={s.ok ? "url(#pr)" : "rgb(255 255 255 / .1)"}
+          strokeDasharray={`${seg} ${C - seg}`} strokeDashoffset={-(i * (C / n)) + C / 4} className="pt-ring-seg" style={{ ["--i" as string]: i }} />
+      ))}
+      <circle cx="60" cy="60" r="31" fill="rgb(3 24 46 / .55)" />
+      <text x="60" y="61" textAnchor="middle" fill="#F8F6EE" fontSize="22" fontWeight="650" className="tnum">{pct}%</text>
+      <text x="60" y="76" textAnchor="middle" fill="rgb(248 246 238 / .55)" fontSize="8.5" letterSpacing=".6">COMPLETE</text>
+    </svg>
+  );
+}
 
 function Gauge({ pct, label }: { pct: number; label: string }) {
   const r = 46, c = Math.PI * r; // half circle
@@ -79,6 +106,8 @@ export function JobseekerPortal() {
   const [busy, setBusy] = useState(false);
   const [pin, setPin] = useState<string | null>(null);
   const [recover, setRecover] = useState(false);
+  const [now, setNow] = useState(() => new Date());
+  useEffect(() => { const id = setInterval(() => setNow(new Date()), 30000); return () => clearInterval(id); }, []);
 
   useEffect(() => {
     if (user === null) router.push("/join");
@@ -115,7 +144,7 @@ export function JobseekerPortal() {
   ];
   const stepsDone = steps.filter((s) => s.ok).length;
   const next = steps.find((s) => !s.ok);
-  const bg = (chosen[0] && destPhoto[chosen[0].code]) || "jet-sky";
+  const bg = (chosen[0] && destPhoto[chosen[0].code]) || "lake-kivu";
   const first = (p.full_name || user?.email || "").split(/[\s@]/)[0];
   const initials = (p.full_name || user?.email || "?").split(/\s+/).map((s) => s[0]).join("").slice(0, 2).toUpperCase();
   const active = pin ? chosen.find((d) => d.code === pin) : null;
@@ -182,19 +211,21 @@ export function JobseekerPortal() {
       </div>
 
       <div className="relative z-10 mx-auto max-w-[1400px] px-3 pb-24 pt-24 sm:px-5 lg:pt-28">
-        {/* top bar */}
-        <div className="mb-4 flex items-center gap-3">
+        {/* the portal's own bar: focus mode, the website menu steps aside */}
+        <div className="pt-bar">
+          <Link href="/" className="pt-glass pt-brand" aria-label={tx("Back to the website")}><Logo /></Link>
           <button onClick={openSearch} className="pt-glass pt-search">
             <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden><circle cx="11" cy="11" r="6.5" /><path d="m20 20-4.2-4.2" /></svg>
-            <span><T>{"Search countries, steps, tours…"}</T></span>
+            <span><T>{"Search countries, steps, tours…"}</T></span><kbd className="pt-kbd">⌘K</kbd>
           </button>
-          <div className="pt-glass ml-auto flex items-center gap-2.5 rounded-full py-1.5 pl-1.5 pr-4">
-            <span className="grid size-9 place-items-center rounded-full bg-[#D9C9B2] text-[13px] font-bold text-[#03203D]">{initials}</span>
+          <Link href="/" className="pt-glass pt-back"><Icon name="arrow" size={15} className="rotate-180" /><span><T>{"Website"}</T></span></Link>
+          <div className="pt-glass pt-user">
+            <span className="grid size-9 place-items-center rounded-full bg-[#8DBBDD] text-[13px] font-bold text-[#03203D]">{initials}</span>
             <span className="hidden leading-tight sm:block"><span className="block text-[14px] font-semibold text-white">{p.full_name || user.email}</span><span className="block text-[12px] text-white/60"><T>{"Jobseeker"}</T></span></span>
           </div>
         </div>
 
-        <div className="grid gap-4 lg:grid-cols-[200px_1fr_400px]">
+        <div className="pt-grid">
           {/* side menu */}
           <nav aria-label={tx("Portal")} className="pt-glass pt-side">
             {VIEWS.map((v) => (
@@ -214,43 +245,91 @@ export function JobseekerPortal() {
 
           {view === "overview" && (
             <>
-              {/* the sky: Kigali and the countries you chose */}
-              <section className="pt-map" aria-label={tx("Your countries")}>
-                <div className="pt-chips">
+              <div className="pt-main">
+                {/* the sky: Kigali and the countries you chose, joined by flight paths */}
+                <section className="pt-map" aria-label={tx("Your countries")}>
+                  <svg className="pt-arcs" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden>
+                    {chosen.map((d, i) => {
+                      const [x, y] = SPOTS[i], hx = 9, hy = 88, cx = (hx + x) / 2, cy = Math.min(hy, y) - 22;
+                      return <path key={d.code} d={`M${hx} ${hy} Q${cx} ${cy} ${x} ${y}`} className="pt-arc" data-on={pin === d.code || undefined} style={{ ["--i" as string]: i }} />;
+                    })}
+                  </svg>
+                  <span className="pt-home" style={{ left: "9%", top: "88%" }} aria-hidden />
                   <span className="pt-chip pt-chip-home"><span className="pt-pulse" /><T>{"Kigali"}</T> · <T>{"You are here"}</T></span>
+                  {chosen.length === 0 && (
+                    <div className="pt-empty-map">
+                      <p className="text-lg font-semibold text-white"><T>{"Where do you want to go?"}</T></p>
+                      <p className="text-white/70"><T>{"Choose up to 5 countries in your profile. They appear here."}</T></p>
+                      <button className="pt-btn" onClick={() => go("profile")}><T>{"Choose countries"}</T></button>
+                    </div>
+                  )}
+                  {chosen.map((d, i) => (
+                    <button key={d.code} className="pt-pin" style={{ left: `${SPOTS[i][0]}%`, top: `${SPOTS[i][1]}%`, ["--d" as string]: `${300 + i * 110}ms` }}
+                      aria-pressed={pin === d.code} onClick={() => { setPin(pin === d.code ? null : d.code); haptic("tick"); }}>
+                      <span className="pt-pin-label">{pin === d.code ? <Icon name="plane" size={14} /> : <span className={`fi fi-${d.code} rounded-[3px]`} />} <T>{d.country}</T>
+                        <em>· {new Intl.DateTimeFormat(undefined, { hour: "2-digit", minute: "2-digit", timeZone: d.tz }).format(now)}</em></span>
+                      <span className="pt-pin-stem" /><span className="pt-pin-dot" />
+                    </button>
+                  ))}
+                  {active && (
+                    <div className="pt-glass pt-detail" role="dialog" aria-label={tx(active.country)}>
+                      {destPhoto[active.code] && (/* eslint-disable-next-line @next/next/no-img-element */ <img src={`/photos/${destPhoto[active.code]}-800.webp`} alt="" className="pt-detail-img" />)}
+                      <p className="text-[15px] font-semibold text-white"><T>{active.country}</T> · <T>{active.city}</T></p>
+                      <p className="text-[13px] text-white/65">{active.currency} · <T>{active.language}</T> · {new Intl.DateTimeFormat(undefined, { hour: "2-digit", minute: "2-digit", timeZone: active.tz }).format(now)}</p>
+                      <Link href={`/destinations/${destSlug(active.country)}`} className="pt-btn mt-2 w-full justify-center"><T>{"Open country page"}</T><Icon name="arrow" size={16} /></Link>
+                    </div>
+                  )}
+                </section>
+
+                {/* two charts, from your own data only */}
+                <div className="pt-charts">
+                  <section className="pt-glass pt-card">
+                    <h2 className="pt-h"><T>{"Profile mix"}</T></h2>
+                    <p className="pt-sub"><T>{"Each part of your profile, filled or still open"}</T></p>
+                    <div className="flex items-center gap-5">
+                      <PartsRing parts={list} pct={pct} />
+                      <ul className="grid min-w-0 gap-2 text-[14px]">
+                        <li className="flex items-center gap-2 text-white"><i className="pt-key bg-[#8DBBDD]" /><T vars={{ n: list.filter((x) => x.ok).length }}>{"{n} parts done"}</T></li>
+                        <li className="flex items-center gap-2 text-white/70"><i className="pt-key bg-white/15" /><T vars={{ n: list.filter((x) => !x.ok).length }}>{"{n} still open"}</T></li>
+                        {list.filter((x) => !x.ok).slice(0, 3).map((x) => (
+                          <li key={x.k}><button onClick={() => go("profile")} className="pt-badge"><T>{x.k}</T> →</button></li>
+                        ))}
+                      </ul>
+                    </div>
+                  </section>
+                  <section className="pt-glass pt-card">
+                    <div className="flex items-baseline justify-between gap-2"><h2 className="pt-h"><T>{"Time from Kigali"}</T></h2><span className="pt-sub tnum">{new Intl.DateTimeFormat(undefined, { hour: "2-digit", minute: "2-digit", timeZone: "Africa/Kigali" }).format(now)} · Kigali</span></div>
+                    <p className="pt-sub"><T>{"Hours ahead or behind, for the countries you chose — live"}</T></p>
+                    {chosen.length === 0 ? <p className="mt-4 text-[14px] text-white/60"><T>{"Choose countries to see them here."}</T></p> : (
+                      <div className="pt-bars" role="list">
+                        {chosen.map((d, i) => {
+                          const h = hoursFromKigali(d.tz, now), hgt = Math.min(Math.abs(h), 12) / 12 * 100;
+                          return (
+                            <div key={d.code} role="listitem" className="pt-bar-col" aria-label={`${d.country}: ${h >= 0 ? "+" : "−"}${Math.abs(h)} h`}>
+                              <span className="pt-bar-val tnum">{h === 0 ? "0 h" : `${h > 0 ? "+" : "−"}${Math.abs(h)} h`}</span>
+                              <div className="pt-bar-track">
+                                <span className="pt-bar-zero" />
+                                <span className="pt-bar-fill" data-neg={h < 0 || undefined} style={{ height: `${Math.max(hgt / 2, h === 0 ? 1.5 : 4)}%`, ["--i" as string]: i }} />
+                              </div>
+                              <span className={`fi fi-${d.code} rounded-[3px]`} />
+                              <span className="pt-bar-name"><T>{d.country}</T></span>
+                            </div>
+                          );
+                        })}
+                      </div>
+                    )}
+                  </section>
                 </div>
-                {chosen.length === 0 && (
-                  <div className="pt-empty-map">
-                    <p className="text-lg font-semibold text-white"><T>{"Where do you want to go?"}</T></p>
-                    <p className="text-white/70"><T>{"Choose up to 5 countries in your profile. They appear here."}</T></p>
-                    <button className="pt-btn" onClick={() => go("profile")}><T>{"Choose countries"}</T></button>
-                  </div>
-                )}
-                {chosen.map((d, i) => (
-                  <button key={d.code} className="pt-pin" style={{ left: `${SPOTS[i][0]}%`, top: `${SPOTS[i][1]}%`, ["--d" as string]: `${i * 90}ms` }}
-                    aria-pressed={pin === d.code} onClick={() => { setPin(pin === d.code ? null : d.code); haptic("tick"); }}>
-                    <span className="pt-pin-label"><span className={`fi fi-${d.code} rounded-[3px]`} /> <T>{d.country}</T> <em>· <T>{"Your choice"}</T></em></span>
-                    <span className="pt-pin-dot" />
-                  </button>
-                ))}
-                {active && (
-                  <div className="pt-glass pt-detail" role="dialog" aria-label={tx(active.country)}>
-                    {destPhoto[active.code] && (/* eslint-disable-next-line @next/next/no-img-element */ <img src={`/photos/${destPhoto[active.code]}-800.webp`} alt="" className="pt-detail-img" />)}
-                    <p className="text-[15px] font-semibold text-white"><T>{active.country}</T> · <T>{active.city}</T></p>
-                    <p className="text-[13px] text-white/65">{active.currency} · <T>{active.language}</T> · {new Intl.DateTimeFormat(undefined, { hour: "2-digit", minute: "2-digit", timeZone: active.tz }).format(new Date())}</p>
-                    <Link href={`/destinations/${destSlug(active.country)}`} className="pt-btn mt-2 w-full justify-center"><T>{"Open country page"}</T><Icon name="arrow" size={16} /></Link>
-                  </div>
-                )}
-              </section>
+              </div>
 
               {/* journey overview */}
-              <aside className="grid content-start gap-4">
+              <aside className="pt-right">
                 <div className="pt-glass pt-card">
                   <div className="flex items-center justify-between"><h2 className="pt-h"><T vars={{ n: first }}>{"Hello, {n}"}</T></h2><button className="pt-ic" aria-label={tx("Edit profile")} onClick={() => go("profile")}><Icon name="arrow" size={16} /></button></div>
                   {p.goals.length > 0 && (
                     <div className="mb-3 flex flex-wrap gap-1.5">{p.goals.map((g) => <span key={g} className="pt-badge"><T>{GOALS.find((x) => x.id === g)?.label ?? g}</T></span>)}</div>
                   )}
-                  <div className="grid grid-cols-2 gap-3">
+                  <div className="pt-tiles">
                     <div className="pt-tile"><span className="pt-tl"><T>{"Profile"}</T></span><Gauge pct={pct} label={tx("complete")} /></div>
                     <div className="pt-tile">
                       <span className="pt-tl"><T>{"Countries"}</T></span>
@@ -273,6 +352,10 @@ export function JobseekerPortal() {
                 <div className="pt-glass pt-card">
                   <div className="flex items-center justify-between"><h2 className="pt-h"><T>{"Messages"}</T></h2><button className="text-[13px] text-white/60" onClick={() => go("messages")}><T>{"View all"}</T></button></div>
                   <p className="text-[14px] text-white/65"><T>{"No messages yet. Our advisors write here after you send your plan."}</T></p>
+                  <div className="mt-3 flex flex-wrap gap-2">
+                    <Link href="/plan" className="pt-btn"><T>{"Send my plan"}</T></Link>
+                    {company.whatsapp && <a href={`https://wa.me/${company.whatsapp}`} target="_blank" rel="noopener" className="pt-btn pt-btn-ghost"><Icon name="chat" size={15} /><T>{"Talk to us"}</T></a>}
+                  </div>
                 </div>
               </aside>
             </>

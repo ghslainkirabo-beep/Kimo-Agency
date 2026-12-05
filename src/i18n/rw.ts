@@ -1,6 +1,15 @@
 // Kinyarwanda phrasebook: English sentence → Kinyarwanda. Generated from the site text; native speakers must review before launch.
 // Missing lines fall back to English automatically.
 const rw: Record<string, string> = {
+  "Back to the website": "Subira ku rubuga",
+  "Website": "Urubuga",
+  "Profile mix": "Umwirondoro wawe mu bice",
+  "Each part of your profile, filled or still open": "Buri gice cy’umwirondoro wawe, cyuzuye cyangwa kitaruzura",
+  "{n} parts done": "Ibice {n} byuzuye",
+  "{n} still open": "Ibice {n} bitaruzura",
+  "Time from Kigali": "Ikinyuranyo cy’isaha na Kigali",
+  "Hours ahead or behind, for the countries you chose — live": "Amasaha imbere cyangwa inyuma, ku bihugu wahisemo — ako kanya",
+  "Choose countries to see them here.": "Hitamo ibihugu ubibone hano.",
   "Appearance": "Imigaragarire",
   "Blue sky": "Ikirere cy'ubururu",
   "The new look": "Isura nshya",
