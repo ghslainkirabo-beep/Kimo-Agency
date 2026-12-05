@@ -2,6 +2,7 @@
 // Real KIMO photos (office, team, clients with permission) replace these as they come in.
 export type PhotoName = "gorilla-rwanda" | "gorillas-volcanoes" | "gorilla-leaves" | "akagera" | "nyungwe" | "lake-kivu" | "kigali" | "rwanda-hills" | "bwindi" | "masai-mara" | "mara-lions" | "mara-balloon" | "serengeti" | "toronto" | "frankfurt" | "paris" | "study-grads" | "work-engineer" | "visa-passport" | "plane-wing" | "hotel-room" | "study-library" | "online-woman" | "safari-elephant" | "airport" | "advisor" | "graduate" | "books" | "handshake" | "handshake-office" | "auditorium" | "apartment" | "traveler" | "kigali-street" | "campus" | "classroom" | "passport-stamps" | "construction" | "office-team" | "passport-africa" | "jet-sky" | "paris-sunset" | "paris-aerial-sunset" | "london" | "new-york" | "dubai" | "sydney" | "istanbul" | "mauritius" | "shanghai" | "manhattan";
 
+// lv-hero, lv-scholars, lv-horizon (public/photos/lv-*.webp): images from the user's own Lovable project "Rwanda Global Pathways" (5 Dec 2026), used with the owner's go-ahead.
 export const photos: Record<PhotoName, { alt: string; by: string; page: string }> = {
   "gorilla-rwanda": { alt: "Mountain gorilla, Rwanda", by: "Magdalena Kula Manchee", page: "https://unsplash.com/photos/WWVFejmLOFg" },
   "gorillas-volcanoes": { alt: "Mountain gorillas, Volcanoes National Park, Rwanda", by: "Emmy Shingiro", page: "https://unsplash.com/photos/iRCy13kFPwI" },

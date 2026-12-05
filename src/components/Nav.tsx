@@ -41,19 +41,9 @@ const top: NavItem[] = [
   { href: "/work", label: "Work" },
   { href: "/study", label: "Study" },
   { href: "/destinations", label: "Live & Relocate" },
-  { href: "/tours", label: "Rwanda" },
   { href: "/portal/employer", label: "For Employers" },
-  { href: "#more", label: "More", group: [
-    { href: "/visas", label: "Visas", note: "Tourist, business and family visits", icon: "visa" },
-    { href: "/opportunities", label: "Opportunities", note: "Jobs and every portal in one place", icon: "spark" },
-    { href: "/portal/jobseeker", label: "Jobseekers portal", note: "Your profile and every step", icon: "users" },
-    { href: "/portal/partner", label: "Partners portal", note: "Schools and agencies — opening soon", icon: "globe" },
-    { href: "/travel", label: "Flights & stays", note: "Tickets, hotels and apartments", icon: "plane" },
-    { href: "/safety", label: "Scam shield", note: "Real offer or a trap? Check it free", icon: "shield" },
-    { href: "/compass", label: "Journey Compass", note: "Not sure where to start?", icon: "map" },
-  ] },
 ];
-const topOwner = (path: string) => top.find((i) => [i, ...(i.group ?? [])].some((x) => x.href !== "#more" && (path === x.href || path.startsWith(x.href + "/"))));
+const topOwner = (path: string) => top.find((i) => path === i.href || path.startsWith(i.href + "/") || path.endsWith(i.href));
 const links = cats.flatMap((c) => c.items.flatMap((i) => [i, ...(i.group ?? [])]));
 const owner = (path: string) => cats.flatMap((c) => c.items).find((i) => [i, ...(i.group ?? [])].some((x) => path === x.href || path.startsWith(x.href + "/")));
 
@@ -232,56 +222,23 @@ export function Nav() {
 
   return (
     <>
-      <header className={`site-header fixed inset-x-0 top-0 z-50 px-3 pt-3 transition-transform duration-500 ease-[cubic-bezier(.2,.8,.2,1)] sm:px-5 ${hidden && !sheet ? "lg:-translate-y-[120%]" : ""}`} data-sheet={sheet || undefined} data-top={(!scrolled && !sheet && /^\/(fr|rw)?\/?$/.test(path)) || undefined}>
+      <header className={`site-header fixed inset-x-0 top-0 z-50 px-3 pt-3 transition-transform duration-500 ease-[cubic-bezier(.2,.8,.2,1)] sm:px-5 ${hidden && !sheet ? "lg:-translate-y-[120%]" : ""}`} data-sheet={sheet || undefined} data-home={/^\/(fr|rw)?\/?$/.test(path) || undefined}>
         <nav ref={navRef} aria-label={tx("Main")} className="glass spec relative mx-auto flex h-16 max-w-6xl items-center justify-between gap-2 rounded-full pl-4 pr-2">
           {wave && <span aria-hidden className="pointer-events-none absolute inset-0 overflow-hidden rounded-full"><span key={wave.n} className="nav-ripple" style={{ left: wave.x }} /></span>}
           <span aria-hidden className="read-progress pointer-events-none absolute inset-x-8 bottom-[3px] h-[2px] rounded-full bg-[var(--gold)]" />
           <Link href="/" onClick={slide("/", order)} className="shrink-0"><Logo badge /><span className="sr-only"> <T>{"— home"}</T></span></Link>
-          <div ref={listRef} className="relative hidden items-center lg:flex">
-            {drop && (
-              <span aria-hidden className="nav-drop absolute top-1/2 h-10 -translate-y-1/2 rounded-full transition-all duration-500 ease-[cubic-bezier(.3,1.4,.5,1)]"
-                style={{ left: drop.x, width: drop.w }} />
-            )}
+          <div ref={listRef} className="lv-links absolute left-1/2 hidden -translate-x-1/2 items-center lg:flex">
             {top.map((i) => {
               const on = topOwner(path)?.href === i.href;
-              const cls = `relative inline-flex items-center gap-1 whitespace-nowrap rounded-full px-3 py-2.5 text-[15px] font-medium transition-colors 2xl:px-4 ${on ? "text-ink" : "text-ink-2 hover:text-ink"}`;
-              if (!i.group) return (
-                <Link key={i.href} href={i.href} data-href={i.href} onClick={slide(i.href, order)} aria-current={on ? "page" : undefined} className={cls}><T>{i.label}</T></Link>
-              );
-              return (
-                <div key={i.href} className="nav-group relative" data-open={openGroup === i.href || undefined}
-                  onPointerEnter={(e) => e.pointerType === "mouse" && setOpenGroup(i.href)} onPointerLeave={() => setOpenGroup("")}
-                  onFocus={() => setOpenGroup(i.href)} onBlur={(e) => { if (!e.currentTarget.contains(e.relatedTarget as Node)) setOpenGroup(""); }}
-                  onKeyDown={(e) => { if (e.key === "Escape") setOpenGroup(""); }}>
-                  <button type="button" data-href={i.href} aria-haspopup="true" aria-expanded={openGroup === i.href} onClick={() => setOpenGroup(openGroup === i.href ? "" : i.href)} className={cls}>
-                    <T>{i.label}</T>
-                    <svg width="10" height="10" viewBox="0 0 10 10" aria-hidden className="nav-caret opacity-60"><path d="M2 3.5 5 6.5 8 3.5" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" /></svg>
-                  </button>
-                  <div className="nav-fly glass spec" role="menu" aria-label={tx(i.label)}>
-                    {i.group.map((s) => (
-                      <Link key={s.href} href={s.href} role="menuitem" onClick={(e) => { setOpenGroup(""); slide(s.href, order)(e); }}
-                        aria-current={path === s.href ? "page" : undefined} className="nav-fly-item">
-                        <span className="clay-tile grid size-9 shrink-0 place-items-center rounded-xl text-teal-ink"><Icon name={s.icon} size={18} /></span>
-                        <span className="min-w-0"><span className="block text-[15px] font-semibold text-ink"><T>{s.label}</T></span><span className="block text-[13px] text-ink-3"><T>{s.note}</T></span></span>
-                      </Link>
-                    ))}
-                  </div>
-                </div>
-              );
+              return <Link key={i.href} href={i.href} data-href={i.href} onClick={slide(i.href, order)} aria-current={on ? "page" : undefined}><T>{i.label}</T></Link>;
             })}
           </div>
           <div className="hidden shrink-0 items-center sm:gap-1 lg:flex">
             <button onClick={openSearch} aria-label={tx("Search everywhere")}
-              className="grid size-11 place-items-center rounded-full transition active:scale-90 hover:bg-[color-mix(in_oklch,var(--ink)_8%,transparent)] xl:flex xl:h-10 xl:w-auto xl:gap-2 xl:bg-bg-2 xl:px-3.5 xl:text-sm xl:text-ink-3">
+              className="grid size-10 place-items-center rounded-full text-ink-2 transition hover:text-ink active:scale-90">
               <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden><circle cx="11" cy="11" r="6.5" /><path d="m20 20-4.2-4.2" /></svg>
-              <span className="hidden xl:inline"><T>{"Search"}</T></span><kbd className="hidden rounded border border-line px-1 text-[11px] xl:inline"><T>{"⌘K"}</T></kbd>
+              
             </button>
-            <Link href="/saved" aria-label={`Dream Board, ${saved.length} saved`} className="relative grid size-11 place-items-center rounded-full transition active:scale-90 hover:bg-[color-mix(in_oklch,var(--ink)_8%,transparent)]">
-              <Icon name="heart" size={20} />
-              {saved.length > 0 && <span key={saved.length} className="tnum absolute right-1 top-1 grid min-w-4 place-items-center rounded-full bg-gold px-1 text-[10px] font-bold text-[var(--on-accent)]" style={{ animation: "pop .4s cubic-bezier(.3,1.8,.5,1) both" }}><T>{saved.length}</T></span>}
-            </Link>
-            <span className="mr-1 hidden min-[2000px]:block"><LangSwitch compact /></span>
-            <span className="hidden min-[380px]:block"><ThemeToggle /></span>
             {me ? (
               <Link href="/portal/jobseeker" aria-label={tx("My account")} className="join-nav join-nav-me">
                 <span className="grid size-8 place-items-center rounded-full bg-[var(--sand,#D9C9B2)] text-[12px] font-bold text-[#03203D]">{String(me.user_metadata?.full_name || me.email || "?").split(/\s+/).map((s: string) => s[0]).join("").slice(0, 2).toUpperCase()}</span>
@@ -300,6 +257,13 @@ export function Nav() {
         </nav>
         <div id="m-sheet" className="m-sheet lg:hidden" data-open={sheet || undefined} inert={!sheet}>
           <div className="m-sheet-in">
+            <div className="m-lv-head"><Logo /><p><T>{"Work, study, and live without borders."}</T></p></div>
+            <nav className="m-lv-links" aria-label={tx("Mobile navigation")}>
+              {top.map((i, n) => (
+                <Link key={i.href} href={i.href} aria-current={topOwner(path)?.href === i.href ? "page" : undefined}><span><T>{i.label}</T></span><small>0{n + 1}</small></Link>
+              ))}
+            </nav>
+            <Link href="/plan" className="m-lv-plan"><T>{"Plan my journey"}</T><Icon name="arrow" size={16} className="-rotate-45" /></Link>
             <button type="button" className="m-search" onClick={() => { setSheet(false); openSearch(); }}>
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden><circle cx="11" cy="11" r="6.5" /><path d="m20 20-4.2-4.2" /></svg>
               <T>{"Search everywhere"}</T>
