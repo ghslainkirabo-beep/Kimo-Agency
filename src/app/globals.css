@@ -2685,3 +2685,4 @@ body:has(.sd-stage) .site-header, body:has(.sd-stage) nav[data-haze], body:has(.
 @keyframes sd-view { from { opacity: 0; transform: translateY(8px) scale(.995); filter: blur(4px); } }
 .sd-pills { position: sticky; top: 0; z-index: 5; padding-top: .4rem; padding-bottom: .4rem; -webkit-backdrop-filter: blur(18px) saturate(1.6); backdrop-filter: blur(18px) saturate(1.6); }
 @media (prefers-reduced-motion: reduce) { .sd-view, .sd-nav button, .sd-seg button { animation: none !important; } }
+.sd-stage.grid { grid-template-columns: minmax(0, 1fr) !important; }
