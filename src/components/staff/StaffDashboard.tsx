@@ -8,7 +8,9 @@ import { supa, useAccount } from "@/lib/supabase";
 import { openSearch } from "@/components/SearchPalette";
 import { DAY, toCsv, useStaffData } from "./data";
 import { Overview } from "./Overview";
-import { ActivityLog, Clients, Enquiries, Jobs, Reviews, Team } from "./Views";
+import { ActivityLog, Clients as Jobseekers, Enquiries, Jobs, Reviews, Team } from "./Views";
+import { Clients } from "./Clients";
+import { DataCenter, Pipeline, Tasks } from "./Pipeline";
 
 // KIMO staff dashboard (5 Dec 2026, after the CarePath reference video the user sent):
 // sidebar workspace, greeting with today's summary, bento of live cards. Real data only, read with each
@@ -16,12 +18,16 @@ import { ActivityLog, Clients, Enquiries, Jobs, Reviews, Team } from "./Views";
 
 const NAV = [
   { id: "overview", label: "Overview", icon: "home" },
+  { id: "clients", label: "Clients", icon: "users" },
+  { id: "cases", label: "Cases", icon: "map" },
+  { id: "tasks", label: "Follow-ups", icon: "check" },
   { id: "enquiries", label: "Enquiries", icon: "chat" },
   { id: "jobs", label: "Jobs", icon: "work" },
-  { id: "clients", label: "Jobseekers", icon: "users" },
+  { id: "jobseekers", label: "Jobseekers", icon: "study" },
   { id: "reviews", label: "Reviews", icon: "heart" },
 ] as const;
 const MANAGE = [
+  { id: "data", label: "Data", icon: "lock" },
   { id: "activity", label: "Activity", icon: "clock" },
   { id: "team", label: "Team", icon: "shield" },
 ] as const;
@@ -47,7 +53,7 @@ export function StaffDashboard() {
   const waiting = d.enquiries.filter((e) => e.status === "new").length;
   const t0 = Date.now(); // eslint-disable-line react-hooks/purity -- the dashboard reads the clock on each render
   const closing = d.jobs.filter((j) => j.published && +new Date(j.deadline) > t0 && +new Date(j.deadline) - t0 < 7 * DAY).length;
-  const badge: Record<string, number> = { enquiries: waiting, jobs: d.jobs.filter((j) => !j.published).length, reviews: d.reviews.filter((r) => r.status === "pending").length };
+  const badge: Record<string, number> = { tasks: d.tasks.filter((x) => !x.done_at && +new Date(x.due_at) < t0 && x.assigned_to === d.me?.full_name).length, data: d.requests.filter((r) => r.status === "open").length, enquiries: waiting, jobs: d.jobs.filter((j) => !j.published).length, reviews: d.reviews.filter((r) => r.status === "pending").length };
   const exportCsv = () => {
     const from = Date.now() - days * DAY;
     const rows = d.enquiries.filter((e) => +new Date(e.created_at) >= from).map(({ details, ...r }) => ({ ...r, details }));
@@ -64,7 +70,7 @@ export function StaffDashboard() {
         <p className="sd-sec"><T>{"Workspace"}</T></p>
         <nav className="sd-nav">{NAV.map((n) => <button key={n.id} aria-current={view === n.id ? "page" : undefined} onClick={() => go(n.id)}><Icon name={n.icon} size={17} /><span><T>{n.label}</T></span>{badge[n.id] ? <em className="tnum">{badge[n.id]}</em> : null}</button>)}</nav>
         <p className="sd-sec"><T>{"Manage"}</T></p>
-        <nav className="sd-nav">{MANAGE.map((n) => <button key={n.id} aria-current={view === n.id ? "page" : undefined} onClick={() => go(n.id)}><Icon name={n.icon} size={17} /><span><T>{n.label}</T></span></button>)}</nav>
+        <nav className="sd-nav">{MANAGE.map((n) => <button key={n.id} aria-current={view === n.id ? "page" : undefined} onClick={() => go(n.id)}><Icon name={n.icon} size={17} /><span><T>{n.label}</T></span>{badge[n.id] ? <em className="tnum">{badge[n.id]}</em> : null}</button>)}</nav>
         <div className="sd-me">
           <span className="sd-av">{(d.me?.full_name ?? "?").split(/\s+/).map((s) => s[0]).join("").slice(0, 2).toUpperCase()}</span>
           <span className="min-w-0 flex-1"><b>{d.me?.full_name}</b><small><T>{d.me?.role ?? ""}</T></small></span>
@@ -90,9 +96,13 @@ export function StaffDashboard() {
 
         <div key={view} className="sd-view">
           {view === "overview" && <Overview d={d} days={days} open={go} />}
-          {view === "enquiries" && <Enquiries d={d} focus={focus} reload={reload} />}
+          {view === "clients" && <Clients key={focus ?? "c"} d={d} focus={focus} reload={reload} />}
+          {view === "cases" && <Pipeline d={d} open={go} />}
+          {view === "tasks" && <Tasks d={d} reload={reload} />}
+          {view === "data" && <DataCenter d={d} reload={reload} />}
+          {view === "enquiries" && <Enquiries d={d} focus={focus} reload={reload} open={go} />}
           {view === "jobs" && <Jobs d={d} reload={reload} />}
-          {view === "clients" && <Clients d={d} />}
+          {view === "jobseekers" && <Jobseekers d={d} />}
           {view === "reviews" && <Reviews d={d} reload={reload} />}
           {view === "activity" && <ActivityLog d={d} />}
           {view === "team" && <Team d={d} />}

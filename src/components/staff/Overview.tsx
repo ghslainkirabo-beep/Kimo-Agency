@@ -3,6 +3,7 @@ import { useMemo, useState } from "react";
 import { T } from "@/i18n/client";
 import { Icon } from "@/components/Icon";
 import { haptic } from "@/lib/haptics";
+import { SERVICES } from "./lifecycle";
 import { DAY, PURPOSE, STATUS, ago, type Enquiry, type StaffData } from "./data";
 
 /** Count up once (hice.ai style). */
@@ -120,6 +121,32 @@ export function Overview({ d, days, open }: { d: StaffData; days: number; open: 
         </div>
         <p className="sd-big"><Num n={inRange.length} /><small>{change === null ? <T vars={{ d: days }}>{"in {d} days"}</T> : <span data-up={change >= 0 || undefined} className="sd-delta">{change >= 0 ? "▲" : "▼"} {Math.abs(change)}% <T>{"vs before"}</T></span>}</small></p>
       </section>
+
+      {/* client care: today's follow-ups and every lifecycle */}
+      {d.crm && (() => {
+        const end = new Date(now); end.setHours(23, 59, 59, 999);
+        const due = d.tasks.filter((x) => !x.done_at && +new Date(x.due_at) <= +end && x.assigned_to === d.me?.full_name);
+        const openCases = d.cases.filter((k) => k.status === "open");
+        const maxN = Math.max(1, ...SERVICES.map((s) => openCases.filter((k) => k.service === s.id).length));
+        return (
+          <section className="sd-card sd-wide" style={{ ["--i" as string]: 5 }}>
+            <div className="sd-wide-grid">
+              <div>
+                <header className="sd-card-h"><h2><T>{"Your follow-ups today"}</T> <span className="sd-chip tnum">{due.length}</span></h2><button onClick={() => open("tasks")} className="sd-link"><T>{"All"}</T><Icon name="arrow" size={13} /></button></header>
+                {due.length === 0 ? <p className="sd-empty"><T>{"Nothing due. Plan follow-ups from a client card."}</T></p> : (
+                  <ul className="sd-rows">{due.slice(0, 5).map((x) => <li key={x.id}><button onClick={() => x.client_id ? open("clients", x.client_id) : open("tasks")}><span className="sd-dot" data-s={+new Date(x.due_at) < now ? "new" : "contacted"} /><span className="min-w-0 flex-1"><b>{x.title}</b><small>{d.clients.find((c) => c.id === x.client_id)?.name ?? ""}</small></span><span className="sd-when tnum" data-soon={+new Date(x.due_at) < now || undefined}>{new Date(x.due_at).toLocaleTimeString(undefined, { hour: "2-digit", minute: "2-digit" })}</span></button></li>)}</ul>
+                )}
+              </div>
+              <div>
+                <header className="sd-card-h"><h2><T>{"Open cases by service"}</T> <span className="sd-chip tnum">{openCases.length}</span></h2><button onClick={() => open("cases")} className="sd-link"><T>{"Board"}</T><Icon name="arrow" size={13} /></button></header>
+                <ul className="sd-hbars">{SERVICES.map((s, i) => { const n = openCases.filter((k) => k.service === s.id).length; return (
+                  <li key={s.id}><span><T>{s.label}</T></span><i style={{ ["--w" as string]: `${n / maxN * 100}%`, ["--i" as string]: i }} /><b className="tnum">{n}</b></li>
+                ); })}</ul>
+              </div>
+            </div>
+          </section>
+        );
+      })()}
 
       {/* replied */}
       <section className="sd-card sd-blue" style={{ ["--i" as string]: 4 }}>

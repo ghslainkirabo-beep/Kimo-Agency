@@ -6,11 +6,14 @@ import { haptic } from "@/lib/haptics";
 import { supa } from "@/lib/supabase";
 import { destinations } from "@/content/site";
 import { timeLeft, type Job } from "@/lib/jobs";
+import { svc } from "./lifecycle";
 import { PURPOSE, STATUS, ago, type Enquiry, type StaffData } from "./data";
 
 const COUNTRIES = [{ code: "rw", country: "Rwanda" }, ...destinations.map((d) => ({ code: d.code, country: d.country }))];
 
-export function Enquiries({ d, focus, reload }: { d: StaffData; focus?: number; reload: () => void }) {
+const PURPOSE_CASE: Record<string, string> = { study: "study", work: "work", visit: "visit", live: "live", travel: "flight", flight: "flight", tour: "tour", fare: "flight" };
+
+export function Enquiries({ d, focus, reload, open }: { d: StaffData; focus?: number; reload: () => void; open: (view: string, id?: number) => void }) {
   const tx = useT();
   const [filter, setFilter] = useState<Enquiry["status"] | "all">("all");
   const [sel, setSel] = useState<number | undefined>(focus);
@@ -59,6 +62,25 @@ export function Enquiries({ d, focus, reload }: { d: StaffData; focus?: number; 
               {e.phone && <a className="sd-btn" href={`https://wa.me/${e.phone.replace(/\D/g, "")}`} target="_blank" rel="noopener"><Icon name="chat" size={15} />WhatsApp</a>}
               {e.email && <a className="sd-btn" href={`mailto:${e.email}?subject=${encodeURIComponent(`KIMO SAFARIS · ${e.ref ?? ""}`)}`}><Icon name="mail" size={15} />{e.email}</a>}
             </div>
+            {d.crm && (() => {
+              const linked = d.clients.find((c) => c.enquiry_id === e.id);
+              return linked
+                ? <button className="sd-btn mt-3" onClick={() => open("clients", linked.id)}><Icon name="users" size={15} /><T>{"Open client card"}</T></button>
+                : <button className="sd-btn sd-btn-blue mt-3" disabled={busy} onClick={async () => {
+                    setBusy(true);
+                    const { data: c, error } = await supa().from("clients").insert({ kind: "customer", name: e.name, phone: e.phone, email: e.email, region: "rwanda", country_code: "rw",
+                      owner: e.assigned_to ?? d.me?.full_name ?? null, consent_at: e.created_at, consent_source: "website form", enquiry_id: e.id, note: e.message }).select("id").single();
+                    if (!error && c) {
+                      const service = PURPOSE_CASE[e.purpose ?? e.kind];
+                      if (service) {
+                        const sv = svc(service);
+                        const { data: k } = await supa().from("cases").insert({ client_id: c.id, service, region: sv.region === "rwanda" ? "rwanda" : "abroad", destination: e.destination, title: `${e.name} · ${sv.label}`, assigned_to: e.assigned_to ?? d.me?.full_name ?? null }).select("id").single();
+                        if (k) await supa().from("case_docs").insert(sv.docs.map((name) => ({ case_id: k.id, name })));
+                      }
+                    }
+                    setBusy(false); haptic(error ? "error" : "success"); reload(); if (c) open("clients", c.id);
+                  }}><Icon name="users" size={15} /><T>{"Make this a client"}</T></button>;
+            })()}
             <div className="mt-5 grid gap-3 sm:grid-cols-2">
               <label className="sd-f"><span><T>{"Status"}</T></span>
                 <select disabled={busy} value={e.status} onChange={(ev) => save({ status: ev.target.value as Enquiry["status"] })}>{STATUS.map((s) => <option key={s.id} value={s.id}>{tx(s.label)}</option>)}</select></label>
