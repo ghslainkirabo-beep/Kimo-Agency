@@ -2218,3 +2218,56 @@ body { -webkit-tap-highlight-color: transparent; }
 .lv-btn, .lv-btn-outline, .kc-open-btn, .shelf-tab, .jb-card, .lv-opp { transition-timing-function: cubic-bezier(.22,1,.36,1); }
 .reveal { transition-duration: .95s !important; transition-timing-function: cubic-bezier(.2,.75,.2,1) !important; }
 @media (prefers-reduced-motion: reduce) { .kc-panel::before, .ar-bar i[data-run]::after { animation: none !important; } }
+
+/* ═════════ Native feel per device (5 Dec 2026, user: "on iPhone it must look like an Apple product; the same on every phone; PC and tablet like macOS / HarmonyOS") ═════════
+   html[data-os] = ios · android · harmony · mac · windows · other (set before paint in shell.tsx). Same layout and brand everywhere —
+   only the type, glass, corners, bars and touch feedback follow each system's own design language. */
+
+/* Apple (iPhone, iPad, Mac): San Francisco, vibrancy glass, continuous corners, springy press */
+html[data-os="ios"], html[data-os="mac"] { --sys-font: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "Helvetica Neue", sans-serif; }
+html[data-os="ios"] body, html[data-os="mac"] body, html[data-os="ios"] .lv, html[data-os="mac"] .lv, html[data-os="ios"] .site-header, html[data-os="mac"] .site-header, html[data-os="ios"] footer, html[data-os="mac"] footer { font-family: var(--sys-font); letter-spacing: -0.01em; }
+html[data-os="ios"] h1, html[data-os="ios"] h2, html[data-os="mac"] h1, html[data-os="mac"] h2 { letter-spacing: -0.025em; }
+html[data-os="ios"] .site-header > nav, html[data-os="mac"] .site-header:not([data-home]) > nav { -webkit-backdrop-filter: saturate(1.8) blur(20px) !important; backdrop-filter: saturate(1.8) blur(20px) !important; }
+html[data-os="ios"] .tabbar { -webkit-backdrop-filter: saturate(1.8) blur(20px); backdrop-filter: saturate(1.8) blur(20px); background: color-mix(in oklch, var(--bg) 78%, transparent) !important; box-shadow: inset 0 .5px 0 rgb(0 0 0 / .18) !important; }
+html[data-os="ios"] .tabbar > a { font-size: 10px; font-weight: 500; letter-spacing: .01em; }
+html[data-os="ios"] .lv-btn, html[data-os="ios"] .kc-open-btn, html[data-os="ios"] .hs-go, html[data-os="ios"] .lv-btn-outline, html[data-os="mac"] .lv-btn { transition: transform .32s cubic-bezier(.3,1.5,.5,1), background .2s; }
+html[data-os="ios"] .lv-btn:active, html[data-os="ios"] .kc-open-btn:active, html[data-os="ios"] .lv-btn-outline:active, html[data-os="ios"] .jb-card:active, html[data-os="ios"] .lv-opp:active { transform: scale(.96); }
+html[data-os="ios"] .lv-input { font-size: 17px; border-radius: 12px; }   /* 17px: iOS body size, and no zoom on focus */
+html[data-os="ios"] .kc-panel, html[data-os="ios"] .lv-command { border-radius: 26px; }
+html[data-os="ios"] .lv-dialog-in { border-radius: 22px; -webkit-backdrop-filter: saturate(1.8) blur(30px); backdrop-filter: saturate(1.8) blur(30px); background: color-mix(in oklch, var(--lv-bg) 88%, transparent); }
+@media (max-width: 1023px) { html[data-os="ios"] .m-sheet { border-radius: 22px 0 0 22px; } }
+/* macOS: menu-bar calm, crisp hairlines, larger window-like radius on panels */
+html[data-os="mac"] .site-header:not([data-home]) > nav { box-shadow: inset 0 -.5px 0 rgb(0 0 0 / .18) !important; }
+html[data-os="mac"] .kc-panel { border-radius: 24px; }
+
+/* Android (Samsung, Pixel…): Roboto / Google Sans, Material You — tonal pill under the active tab, rounded 28px sheets, ripple-like press */
+html[data-os="android"] { --sys-font: "Google Sans", "Google Sans Text", Roboto, "Samsung One", system-ui, sans-serif; }
+html[data-os="android"] body, html[data-os="android"] .lv, html[data-os="android"] .site-header, html[data-os="android"] footer { font-family: var(--sys-font); }
+html[data-os="android"] .tabbar { background: color-mix(in oklch, var(--bg) 96%, #639CC5) !important; box-shadow: none !important; }
+html[data-os="android"] .tabbar > a[aria-current="page"] > span:first-child { background: rgb(99 156 197 / .28) !important; border-radius: 999px; }
+html[data-os="android"] .lv-btn, html[data-os="android"] .kc-open-btn, html[data-os="android"] .lv-btn-outline { transition: filter .15s, transform .15s; }
+html[data-os="android"] .lv-btn:active, html[data-os="android"] .kc-open-btn:active, html[data-os="android"] .lv-btn-outline:active { filter: brightness(1.12); transform: scale(.98); }
+html[data-os="android"] .lv-dialog-in, html[data-os="android"] .m-sheet { border-radius: 28px; }
+html[data-os="android"] .lv-input { border-radius: 16px; }
+
+/* HarmonyOS (Huawei): HarmonyOS Sans, big soft corners, frosted cards, gentle depth */
+html[data-os="harmony"] { --sys-font: "HarmonyOS Sans", "HarmonyOS Sans SC", "HarmonyOS_Sans", system-ui, sans-serif; }
+html[data-os="harmony"] body, html[data-os="harmony"] .lv, html[data-os="harmony"] .site-header, html[data-os="harmony"] footer { font-family: var(--sys-font); }
+html[data-os="harmony"] .kc-panel, html[data-os="harmony"] .lv-command { border-radius: 32px; }
+html[data-os="harmony"] .jb-card, html[data-os="harmony"] .lv-opp, html[data-os="harmony"] .kc-sch, html[data-os="harmony"] .kc-slide, html[data-os="harmony"] .kc-doc { border-radius: 24px; }
+html[data-os="harmony"] .tabbar { -webkit-backdrop-filter: blur(30px) saturate(1.3); backdrop-filter: blur(30px) saturate(1.3); background: color-mix(in oklch, var(--bg) 80%, transparent) !important; box-shadow: 0 -10px 30px -20px rgb(3 32 61 / .35) !important; }
+html[data-os="harmony"] .lv-btn:active, html[data-os="harmony"] .kc-open-btn:active, html[data-os="harmony"] .jb-card:active { transform: scale(.95); transition: transform .25s cubic-bezier(.2,.9,.3,1.2); }
+html[data-os="harmony"] .lv-dialog-in, html[data-os="harmony"] .m-sheet { border-radius: 32px; }
+
+/* Windows: Segoe UI Variable, Mica-like header, 8px corners on controls */
+html[data-os="windows"] { --sys-font: "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif; }
+html[data-os="windows"] body, html[data-os="windows"] .lv, html[data-os="windows"] .site-header, html[data-os="windows"] footer { font-family: var(--sys-font); }
+html[data-os="windows"] .lv-input { border-radius: 8px; }
+
+/* Tablets (iPad, MatePad, Galaxy Tab, open foldables): two-pane comfort, never a stretched phone */
+html[data-form="tablet"] .ar-item { flex-basis: calc((100% - 1rem) / 2); }
+html[data-form="tablet"] .kc-doc { grid-template-columns: 1fr 1fr; }
+@media (min-width: 900px) { html[data-form="tablet"] .ar-item { flex-basis: calc((100% - 2rem) / 3); } }
+/* every phone: no 300ms delay, no accidental text-zoom, thumb-sized controls */
+html[data-form="phone"] .lv-input { font-size: max(16px, 1rem); }
+html[data-form="phone"] .shelf-tab { min-height: 44px; }
