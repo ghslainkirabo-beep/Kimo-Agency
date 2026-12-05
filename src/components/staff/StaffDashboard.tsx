@@ -1,0 +1,116 @@
+"use client";
+import { useEffect, useState } from "react";
+import { Link, T, useT } from "@/i18n/client";
+import { Icon } from "@/components/Icon";
+import { LogoMark } from "@/components/Logo";
+import { haptic } from "@/lib/haptics";
+import { supa, useAccount } from "@/lib/supabase";
+import { openSearch } from "@/components/SearchPalette";
+import { DAY, toCsv, useStaffData } from "./data";
+import { Overview } from "./Overview";
+import { ActivityLog, Clients, Enquiries, Jobs, Reviews, Team } from "./Views";
+
+// KIMO staff dashboard (5 Dec 2026, after the CarePath reference video the user sent):
+// sidebar workspace, greeting with today's summary, bento of live cards. Real data only, read with each
+// staff member's own rights; every change lands in the activity log.
+
+const NAV = [
+  { id: "overview", label: "Overview", icon: "home" },
+  { id: "enquiries", label: "Enquiries", icon: "chat" },
+  { id: "jobs", label: "Jobs", icon: "work" },
+  { id: "clients", label: "Jobseekers", icon: "users" },
+  { id: "reviews", label: "Reviews", icon: "heart" },
+] as const;
+const MANAGE = [
+  { id: "activity", label: "Activity", icon: "clock" },
+  { id: "team", label: "Team", icon: "shield" },
+] as const;
+
+export function StaffDashboard() {
+  const tx = useT();
+  const user = useAccount();
+  const { data: d, state, reload } = useStaffData(user?.id);
+  const [view, setView] = useState("overview");
+  const [focus, setFocus] = useState<number | undefined>();
+  const [days, setDays] = useState(7);
+  useEffect(() => { const h = location.hash.slice(1); if (h) setView(h); }, []);
+  const go = (v: string, id?: number) => { setView(v); setFocus(id); haptic("tick"); history.replaceState(null, "", `#${v}`); window.scrollTo({ top: 0 }); };
+
+  if (user === undefined || (user && state === "loading")) return <div className="sd-stage grid min-h-[100svh] place-items-center"><span className="sd-spin" aria-label={tx("Loading")} /></div>;
+  if (!user) return <Gate title="Staff sign in" text="This dashboard is for KIMO staff. Sign in with your staff account." cta={<Link href="/join" className="sd-btn sd-btn-blue"><T>{"Sign in"}</T></Link>} />;
+  if (state === "not-staff") return <Gate title="Not a staff account" text="You are signed in, but this account is not on the KIMO staff list. Ask an admin to add you." cta={<Link href="/portal/jobseeker" className="sd-btn"><T>{"Go to my account"}</T></Link>} />;
+  if (state === "error" || !d) return <Gate title="Could not load" text="Check the connection and try again." cta={<button className="sd-btn sd-btn-blue" onClick={reload}><T>{"Try again"}</T></button>} />;
+
+  const hour = new Date().getHours();
+  const hello = hour < 12 ? "Good morning, {n}" : hour < 18 ? "Good afternoon, {n}" : "Good evening, {n}";
+  const first = (d.me?.full_name ?? "").split(/\s+/)[0] || "";
+  const waiting = d.enquiries.filter((e) => e.status === "new").length;
+  const t0 = Date.now(); // eslint-disable-line react-hooks/purity -- the dashboard reads the clock on each render
+  const closing = d.jobs.filter((j) => j.published && +new Date(j.deadline) > t0 && +new Date(j.deadline) - t0 < 7 * DAY).length;
+  const badge: Record<string, number> = { enquiries: waiting, jobs: d.jobs.filter((j) => !j.published).length, reviews: d.reviews.filter((r) => r.status === "pending").length };
+  const exportCsv = () => {
+    const from = Date.now() - days * DAY;
+    const rows = d.enquiries.filter((e) => +new Date(e.created_at) >= from).map(({ details, ...r }) => ({ ...r, details }));
+    const url = URL.createObjectURL(new Blob([toCsv(rows)], { type: "text/csv" }));
+    const a = Object.assign(document.createElement("a"), { href: url, download: `kimo-enquiries-${days}d.csv` }); a.click(); URL.revokeObjectURL(url); haptic("success");
+  };
+  const title = [...NAV, ...MANAGE].find((n) => n.id === view)?.label ?? "Overview";
+
+  return (
+    <div className="sd-stage">
+      <aside className="sd-side">
+        <div className="sd-brand"><LogoMark size={26} /><span><b>KIMO SAFARIS</b><small><T>{"Staff workspace"}</T></small></span></div>
+        <button className="sd-search" onClick={() => openSearch()}><Icon name="search" size={15} /><span><T>{"Search"}</T></span><kbd>/</kbd></button>
+        <p className="sd-sec"><T>{"Workspace"}</T></p>
+        <nav className="sd-nav">{NAV.map((n) => <button key={n.id} aria-current={view === n.id ? "page" : undefined} onClick={() => go(n.id)}><Icon name={n.icon} size={17} /><span><T>{n.label}</T></span>{badge[n.id] ? <em className="tnum">{badge[n.id]}</em> : null}</button>)}</nav>
+        <p className="sd-sec"><T>{"Manage"}</T></p>
+        <nav className="sd-nav">{MANAGE.map((n) => <button key={n.id} aria-current={view === n.id ? "page" : undefined} onClick={() => go(n.id)}><Icon name={n.icon} size={17} /><span><T>{n.label}</T></span></button>)}</nav>
+        <div className="sd-me">
+          <span className="sd-av">{(d.me?.full_name ?? "?").split(/\s+/).map((s) => s[0]).join("").slice(0, 2).toUpperCase()}</span>
+          <span className="min-w-0 flex-1"><b>{d.me?.full_name}</b><small><T>{d.me?.role ?? ""}</T></small></span>
+          <button aria-label={tx("Sign out")} onClick={async () => { await supa().auth.signOut(); location.href = "/"; }}><Icon name="arrow" size={15} className="rotate-180" /></button>
+        </div>
+      </aside>
+
+      <main className="sd-main no-enter">
+        <header className="sd-top">
+          <div>
+            <h1>{view === "overview" ? <T vars={{ n: first }}>{hello}</T> : <T>{title}</T>}</h1>
+            {view === "overview" && <p><T vars={{ a: waiting, b: closing }}>{waiting === 1 ? (closing === 1 ? "{a} enquiry needs a reply. {b} job closes this week." : "{a} enquiry needs a reply. {b} jobs close this week.") : (closing === 1 ? "{a} enquiries need a reply. {b} job closes this week." : "{a} enquiries need a reply. {b} jobs close this week.")}</T></p>}
+          </div>
+          <div className="sd-actions">
+            {view === "overview" && <>
+              <label className="sd-select"><Icon name="clock" size={14} /><select value={days} onChange={(e) => setDays(+e.target.value)}>{[7, 30, 90].map((n) => <option key={n} value={n}>{tx(`Last ${n} days`)}</option>)}</select></label>
+              <button className="sd-btn" onClick={exportCsv}><Icon name="download" size={14} /><T>{"Export"}</T></button>
+            </>}
+            {view !== "jobs" && <button className="sd-btn sd-btn-dark" onClick={() => go("jobs")}><Icon name="spark" size={14} /><T>{"Post a job"}</T></button>}
+          </div>
+        </header>
+        <div className="sd-pills" role="tablist">{[...NAV, ...MANAGE].map((n) => <button key={n.id} role="tab" aria-selected={view === n.id} onClick={() => go(n.id)}><T>{n.label}</T>{"badge" in n ? null : null}</button>)}</div>
+
+        <div key={view} className="sd-view">
+          {view === "overview" && <Overview d={d} days={days} open={go} />}
+          {view === "enquiries" && <Enquiries d={d} focus={focus} reload={reload} />}
+          {view === "jobs" && <Jobs d={d} reload={reload} />}
+          {view === "clients" && <Clients d={d} />}
+          {view === "reviews" && <Reviews d={d} reload={reload} />}
+          {view === "activity" && <ActivityLog d={d} />}
+          {view === "team" && <Team d={d} />}
+        </div>
+      </main>
+    </div>
+  );
+}
+
+function Gate({ title, text, cta }: { title: string; text: string; cta: React.ReactNode }) {
+  return (
+    <div className="sd-stage grid min-h-[100svh] place-items-center p-6">
+      <div className="sd-card max-w-sm text-center">
+        <span className="mx-auto mb-3 grid size-12 place-items-center rounded-2xl bg-[#E8F0FA] text-[#0A63B8]"><Icon name="shield" size={22} /></span>
+        <h1 className="text-xl font-bold"><T>{title}</T></h1>
+        <p className="mt-2 text-[14px] text-[var(--sd-mute)]"><T>{text}</T></p>
+        <div className="mt-5 flex justify-center">{cta}</div>
+      </div>
+    </div>
+  );
+}

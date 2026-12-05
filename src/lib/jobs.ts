@@ -5,7 +5,7 @@ import { supa } from "@/lib/supabase";
 export type Job = {
   id: string; title: string; employer: string; region: "rwanda" | "abroad"; country_code: string; city: string | null;
   category: string | null; kind: string; summary: string | null; requirements: string | null; salary_label: string | null;
-  apply_url: string | null; apply_email: string | null; deadline: string; created_at: string; posted_by: string; checked_by: string | null;
+  apply_url: string | null; apply_email: string | null; deadline: string; created_at: string; posted_by: string; checked_by: string | null; published?: boolean;
 };
 
 /** Open jobs first (soonest deadline first), closed jobs after (most recently closed first). */
