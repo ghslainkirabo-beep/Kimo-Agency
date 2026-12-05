@@ -53,6 +53,7 @@ export function Nav() {
   const path = usePathname();
   const [hidden, setHidden] = useState(false);
   const [openGroup, setOpenGroup] = useState("");
+  const [sheet, setSheet] = useState(false);
   const me = useAccount();
   const [drop, setDrop] = useState<{ x: number; w: number } | null>(null);
   const listRef = useRef<HTMLDivElement>(null);
@@ -177,7 +178,17 @@ export function Nav() {
     (window as unknown as { kimoDir?: number }).kimoDir = window.setTimeout(() => delete root.dataset.dir, 1200);
   };
 
-  // Navbar tucks away while reading down, returns on scroll up.
+  // Phones: the menu closes when the page changes or on Escape; the page stays still behind it.
+  useEffect(() => { setSheet(false); }, [path]);
+  useEffect(() => {
+    if (!sheet) return;
+    const k = (e: KeyboardEvent) => { if (e.key === "Escape") setSheet(false); };
+    const html = document.documentElement; html.classList.add("m-locked");
+    addEventListener("keydown", k);
+    return () => { removeEventListener("keydown", k); html.classList.remove("m-locked"); };
+  }, [sheet]);
+
+  // Navbar tucks away while reading down, returns on scroll up (computers only; on phones it stays put).
   useEffect(() => {
     const on = () => {
       const y = window.scrollY;
@@ -201,7 +212,7 @@ export function Nav() {
 
   return (
     <>
-      <header className={`site-header fixed inset-x-0 top-0 z-50 px-3 pt-3 transition-transform duration-500 ease-[cubic-bezier(.2,.8,.2,1)] sm:px-5 ${hidden ? "-translate-y-[120%]" : ""}`}>
+      <header className={`site-header fixed inset-x-0 top-0 z-50 px-3 pt-3 transition-transform duration-500 ease-[cubic-bezier(.2,.8,.2,1)] sm:px-5 ${hidden && !sheet ? "lg:-translate-y-[120%]" : ""}`} data-sheet={sheet || undefined}>
         <nav ref={navRef} aria-label={tx("Main")} className="glass spec relative mx-auto flex h-16 max-w-6xl items-center justify-between gap-2 rounded-full pl-4 pr-2">
           {wave && <span aria-hidden className="pointer-events-none absolute inset-0 overflow-hidden rounded-full"><span key={wave.n} className="nav-ripple" style={{ left: wave.x }} /></span>}
           <span aria-hidden className="read-progress pointer-events-none absolute inset-x-8 bottom-[3px] h-[2px] rounded-full bg-[var(--gold)]" />
@@ -246,7 +257,7 @@ export function Nav() {
               </div>
             ))}
           </div>
-          <div className="flex shrink-0 items-center sm:gap-1">
+          <div className="hidden shrink-0 items-center sm:gap-1 lg:flex">
             <button onClick={openSearch} aria-label={tx("Search everywhere")}
               className="grid size-11 place-items-center rounded-full transition active:scale-90 hover:bg-[color-mix(in_oklch,var(--ink)_8%,transparent)] xl:flex xl:h-10 xl:w-auto xl:gap-2 xl:bg-bg-2 xl:px-3.5 xl:text-sm xl:text-ink-3">
               <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden><circle cx="11" cy="11" r="6.5" /><path d="m20 20-4.2-4.2" /></svg>
@@ -268,8 +279,50 @@ export function Nav() {
             )}
             <Link href="/plan" onClick={slide("/plan", order)} className="btn btn-primary ml-1 hidden whitespace-nowrap sm:inline-flex"><span className="lg:hidden 2xl:inline"><T>{"Plan my journey"}</T></span><span className="hidden lg:inline 2xl:hidden"><T>{"Plan"}</T></span></Link>
           </div>
+          {/* phones & tablets: everything from the top bar lives behind one button */}
+          <button type="button" onClick={() => { setSheet(!sheet); haptic("tap"); }} aria-expanded={sheet} aria-controls="m-sheet" aria-label={tx(sheet ? "Close menu" : "Menu")} className="m-menu-btn lg:hidden">
+            {saved.length > 0 && !sheet && <span aria-hidden className="m-dot" />}
+            <span className="m-burger" aria-hidden><i /><i /></span>
+          </button>
         </nav>
+        <div id="m-sheet" className="m-sheet lg:hidden" data-open={sheet || undefined} inert={!sheet}>
+          <div className="m-sheet-in">
+            <button type="button" className="m-search" onClick={() => { setSheet(false); openSearch(); }}>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden><circle cx="11" cy="11" r="6.5" /><path d="m20 20-4.2-4.2" /></svg>
+              <T>{"Search everywhere"}</T>
+            </button>
+            {cats.map((c) => (
+              <section key={c.label} className="m-cat" aria-label={tx(c.label)}>
+                <p className="m-cat-h"><T>{c.label}</T></p>
+                {c.items.map((i) => i.group ? (
+                  <div key={i.href} className="m-group">
+                    {i.group.map((s) => (
+                      <Link key={s.href} href={s.href} aria-current={path === s.href ? "page" : undefined} className="m-link m-link-sub">
+                        <span className="clay-tile grid size-9 shrink-0 place-items-center rounded-xl text-teal-ink"><Icon name={s.icon} size={18} /></span>
+                        <span className="min-w-0"><span className="block font-semibold"><T>{s.label}</T></span><span className="block text-[13px] text-ink-3"><T>{s.note}</T></span></span>
+                      </Link>
+                    ))}
+                    <Link href={i.href} className="m-link m-more"><T>{"All opportunities"}</T><Icon name="arrow" size={16} /></Link>
+                  </div>
+                ) : (
+                  <Link key={i.href} href={i.href} aria-current={owner(path)?.href === i.href ? "page" : undefined} className="m-link"><T>{i.label}</T><Icon name="arrow" size={16} /></Link>
+                ))}
+              </section>
+            ))}
+            <div className="m-tools">
+              <Link href="/saved" className="m-tool"><Icon name="heart" size={19} /><span><T>{"Dream Board"}</T></span>{saved.length > 0 && <b className="tnum">{saved.length}</b>}</Link>
+              <span className="m-tool m-tool-plain"><ThemeToggle /></span>
+              <span className="m-tool m-tool-plain"><LangSwitch compact /></span>
+            </div>
+            <div className="m-actions">
+              {me ? <Link href="/portal/jobseeker" className="btn btn-ghost flex-1 justify-center"><Icon name="users" size={18} /><T>{"My account"}</T></Link>
+                : <Link href="/join" className="btn btn-ghost flex-1 justify-center"><Icon name="users" size={18} /><T>{"Join"}</T></Link>}
+              <Link href="/plan" className="btn btn-primary flex-1 justify-center"><T>{"Plan my journey"}</T></Link>
+            </div>
+          </div>
+        </div>
       </header>
+      {sheet && <button type="button" aria-label={tx("Close menu")} className="m-scrim lg:hidden" onClick={() => setSheet(false)} />}
 
       {/* Phones: thumb-reach tab bar */}
       <nav ref={barRef} data-haze aria-label={tx("Sections")} data-mini={mini || undefined} onPointerDown={onBarDown} onPointerMove={onBarMove} onPointerUp={onBarUp} onPointerCancel={() => { drag.current = null; setOver(-1); setLens(null); }}

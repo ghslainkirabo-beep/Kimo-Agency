@@ -1,6 +1,8 @@
 // French phrasebook: English sentence → French. Generated from the site text; native speakers must review before launch.
 // Missing lines fall back to English automatically.
 const fr: Record<string, string> = {
+  "Menu": "Menu",
+  "Close menu": "Fermer le menu",
   "Basics": "L’essentiel",
   "What I want": "Ce que je veux",
   "Languages & me": "Langues et moi",
