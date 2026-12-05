@@ -47,7 +47,7 @@ export function HeroSearch() {
         <div className="flex items-center gap-1 self-start rounded-full border border-[var(--lv-border)] p-1 sm:self-auto">
           {(["abroad", "rwanda"] as const).map((d) => (
             <button key={d} type="button" aria-pressed={dir === d} onClick={() => { setDir(d); setDest(""); haptic("tick"); }}
-              className={`rounded-full px-3 py-1.5 text-xs font-semibold transition-colors sm:px-4 ${dir === d ? "bg-[var(--lv-primary-10)] text-[var(--lv-primary)]" : "text-[var(--lv-muted)] hover:text-[var(--lv-fg)]"}`}>
+              className={`whitespace-nowrap rounded-full px-3 py-1.5 text-xs font-semibold transition-colors sm:px-4 ${dir === d ? "bg-[var(--lv-primary-10)] text-[var(--lv-primary)]" : "text-[var(--lv-muted)] hover:text-[var(--lv-fg)]"}`}>
               <T>{d === "abroad" ? "Go abroad" : "Come to Rwanda"}</T>
             </button>
           ))}
