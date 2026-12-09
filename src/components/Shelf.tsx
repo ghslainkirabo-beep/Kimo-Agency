@@ -9,18 +9,22 @@ import { Icon } from "./Icon";
 // in one row you swipe left or right. Every panel stays in the page (hidden ones too) for search engines.
 export type ShelfPanel = { id: string; label: string; icon: string; intro?: string; content: ReactNode };
 
-export function Shelf({ panels, label }: { panels: ShelfPanel[]; label: string }) {
+// 9 Dec 2026 (the boss): a card can drive the shelf from outside (its own segment bar and arrows),
+// so the active panel can come in as a prop. Without the prop the shelf keeps its own state.
+export function Shelf({ panels, label, index, onIndex }: { panels: ShelfPanel[]; label: string; index?: number; onIndex?: (i: number) => void }) {
   const tx = useT();
-  const [on, setOn] = useState(0);
+  const [own, setOwn] = useState(0);
+  const on = index ?? own;
   const [dir, setDir] = useState<"l" | "r" | "">("");
   const tabs = useRef<HTMLDivElement>(null);
+  const touch = useRef<number | null>(null);
   const go = (i: number) => {
-    if (i === on) return;
-    setDir(i > on ? "r" : "l"); setOn(i); haptic("tick");
+    if (i === on || i < 0 || i >= panels.length) return;
+    setDir(i > on ? "r" : "l"); setOwn(i); onIndex?.(i); haptic("tick");
     tabs.current?.querySelectorAll<HTMLElement>("[role=tab]")[i]?.scrollIntoView({ block: "nearest", inline: "center", behavior: "smooth" });
   };
   return (
-    <div className="shelf">
+    <div className="shelf" onTouchStart={(e) => { touch.current = e.touches[0].clientX; }} onTouchEnd={(e) => { const d = (touch.current ?? 0) - e.changedTouches[0].clientX; if (Math.abs(d) > 48) { const n = on + (d > 0 ? 1 : -1); if (n >= 0 && n < panels.length) go(n); } touch.current = null; }}>
       <div className="shelf-scroll">
       <div ref={tabs} role="tablist" aria-label={tx(label)} className="shelf-tabs" style={{ ["--n" as string]: panels.length, ["--i" as string]: on }}
         onKeyDown={(e) => { if (e.key === "ArrowRight") go(Math.min(on + 1, panels.length - 1)); if (e.key === "ArrowLeft") go(Math.max(on - 1, 0)); }}>

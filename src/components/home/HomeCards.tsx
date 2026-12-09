@@ -5,7 +5,7 @@ import { Icon } from "@/components/Icon";
 import { Shelf } from "@/components/Shelf";
 import { AutoRail } from "./AutoRail";
 import { JobCard } from "@/components/jobs/JobCard";
-import { sortJobs, timeLeft, useJobs, useNow } from "@/lib/jobs";
+import { sortJobs, useJobs, useNow } from "@/lib/jobs";
 import { destinations, destPhoto, destSlug } from "@/content/site";
 import { docServices, relocate, relocateDocs, scholarships } from "@/content/pathways";
 
@@ -32,48 +32,46 @@ function Open({ href, children }: { href: string; children: ReactNode }) {
   return <div className="kc-open"><Link href={href} className="kc-open-btn">{children}<Icon name="arrow" size={16} className="-rotate-45" /></Link></div>;
 }
 
-function Empty({ text, href, cta }: { text: string; href: string; cta: string }) {
-  return (
-    <div className="kc-empty">
-      <Icon name="work" size={22} />
-      <p><T>{text}</T></p>
-      <Link href={href} className="kc-open-btn kc-open-btn-sm"><T>{cta}</T><Icon name="arrow" size={14} /></Link>
-    </div>
-  );
-}
-
 function Photo({ name, alt = "" }: { name: string; alt?: string }) {
   // eslint-disable-next-line @next/next/no-img-element -- licensed photos, see content/photos.ts
   return <img src={`/photos/${name}-800.webp`} srcSet={`/photos/${name}-800.webp 800w, /photos/${name}-1600.webp 1600w`} sizes="(min-width: 1024px) 33vw, 85vw" alt={alt} loading="lazy" decoding="async" />;
 }
 
-export function HomeCards() {
+export function HomeCards({ after }: { after?: ReactNode }) {
   const now = useNow();
-  const rw = useJobs("rwanda"), ab = useJobs("abroad");
-  const r = useMemo(() => sortJobs(rw.jobs ?? [], now), [rw.jobs, now]);
+  // 9 Dec 2026 (the boss): the first card stays alone, with the same look as the trips card.
+  // The switch bar and the small jobs card below it are removed.
+  const ab = useJobs("abroad");
   const a = useMemo(() => sortJobs(ab.jobs ?? [], now), [ab.jobs, now]);
-  const soon = r.open.filter((j) => timeLeft(j.deadline, now).soon);
   const workCountries = destinations.filter((d) => d.for.includes("work"));
 
   return (
     <div className="lv kc-wrap">
-      {/* 1 · Jobs in Rwanda */}
-      <KCard id="jobs-rwanda" eyebrow="Jobs in Rwanda" title="Open jobs, posted by our team." intro="Every job is posted by a KIMO staff member after the employer confirms it. Open jobs come first, with the time left before they close.">
-        <Shelf label="Jobs in Rwanda" panels={[
-          { id: "rw-open", label: "Open now", icon: "work", content: rw.jobs === null ? <div className="kc-skel" /> : r.open.length ? (
-            <AutoRail label="Open jobs in Rwanda">{r.open.slice(0, 8).map((j) => <JobCard key={j.id} job={j} now={now} compact />)}</AutoRail>
-          ) : <Empty text="No open jobs in Rwanda right now — new ones are posted as soon as employers confirm them." href="/plan?for=work" cta="Tell me when one fits" /> },
-          { id: "rw-soon", label: "Closing soon", icon: "clock", content: rw.jobs === null ? <div className="kc-skel" /> : soon.length ? (
-            <AutoRail label="Jobs closing soon">{soon.map((j) => <JobCard key={j.id} job={j} now={now} compact />)}</AutoRail>
-          ) : <Empty text="Nothing closes in the next 3 days." href="/jobs" cta="See every job" /> },
-          { id: "rw-closed", label: "Recently closed", icon: "doc", content: rw.jobs === null ? <div className="kc-skel" /> : r.closed.length ? (
-            <AutoRail label="Recently closed jobs">{r.closed.slice(0, 6).map((j) => <JobCard key={j.id} job={j} now={now} compact />)}</AutoRail>
-          ) : <Empty text="No closed jobs yet." href="/jobs" cta="See every job" /> },
-        ]} />
-        <Open href="/jobs"><T vars={{ n: r.open.length }}>{"View all jobs in Rwanda ({n} open)"}</T></Open>
-      </KCard>
+      {/* 1 · Jobs in Rwanda — the reference split card, first on the page (9 Dec 2026, the boss) */}
+      <section id="jobs-rwanda" className="kc reveal">
+        <div className="kc-panel kc-panel-feat">
+          <div className="kcf-split">
+            <div className="kcf-body">
+              <p className="kcf-eyebrow"><T>{"Jobs in Rwanda"}</T></p>
+              <h2 className="kcf-title"><T>{"Open jobs, posted by our team."}</T></h2>
+              <p className="kcf-intro"><T>{"Every job is posted by a KIMO staff member after the employer confirms it. Open jobs come first, with the time left before they close."}</T></p>
+              <div className="kcf-actions">
+                <Link href="/jobs" className="kcf-btn kcf-btn-main"><T>{"See every job"}</T><Icon name="arrow" size={16} /></Link>
+                <Link href="/plan?for=work" className="kcf-btn kcf-btn-ghost"><T>{"Tell me when one fits"}</T></Link>
+              </div>
+            </div>
+            <div className="kcf-photo">
+              {/* eslint-disable-next-line @next/next/no-img-element -- licensed photos, see content/photos.ts */}
+              <img src="/photos/px-kigali-800.webp" srcSet="/photos/px-kigali-800.webp 800w, /photos/px-kigali-1600.webp 1600w" sizes="(min-width: 900px) 46vw, 100vw" alt="" loading="lazy" decoding="async" />
+              <span className="kcf-flag"><span className="fi fi-rw" /></span>
+            </div>
+          </div>
+        </div>
+      </section>
 
-      {/* 2 · Abroad: work / live / study */}
+      {after}
+
+      {/* 3 · Abroad: work / live / study */}
       <KCard id="abroad" eyebrow="Go abroad" title="Work, live or study abroad." intro="Switch between work, living and study. Each one moves through the countries and offers on its own — tap any slide, or open the full list.">
         <Shelf label="Abroad" panels={[
           { id: "ab-work", label: "Work", icon: "work", content: (<>

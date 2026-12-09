@@ -49,11 +49,9 @@ export function HomeView({ lang }: { lang: Locale }) {
         </div>
       </section>
 
-      {/* back by request (5 Dec 2026): the auto-sliding featured card under the hero photo */}
-      <div className="lv pt-10 sm:pt-14"><FeaturedSlider /></div>
-
-      {/* the boss (5 Dec 2026): four big tabbed cards lead the home page */}
-      <HomeCards />
+      {/* the boss (9 Dec 2026): jobs in Rwanda comes first, right under the hero photo;
+          the auto-sliding featured card follows it, then the other three tabbed cards. */}
+      <HomeCards after={<div className="lv pt-2 sm:pt-4"><FeaturedSlider /></div>} />
 
       <section className="lv py-16 sm:py-24">
         <div className="mx-auto grid max-w-7xl items-center gap-12 px-4 sm:px-6 lg:grid-cols-2 lg:gap-20 lg:px-8">
