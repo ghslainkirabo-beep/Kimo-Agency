@@ -3767,3 +3767,23 @@ body:has(.sd-stage) .site-header, body:has(.sd-stage) nav[data-haze], body:has(.
 @media (prefers-reduced-motion: reduce) {
   .pt-stage .pt-plan-card { animation: none !important; }
 }
+
+/* ───────── KIMO loader (10 Dec 2026, the boss): the Altuvera-style opening screen.
+   Logo, name, tagline, "Preparing your journey …", a percent counter and a thin line.
+   Cream background, deep ink-blue text, gold line. It lifts away like a sheet.
+   One full open only. Page moves inside the site never show it again. ───────── */
+.kimo-loader { position: fixed; inset: 0; z-index: 200; display: grid; place-items: center; padding: 1.25rem; background: linear-gradient(165deg, #F7F2E6 0%, #F1EAD9 48%, #E7DEC8 100%); color: #03203D; }
+.kimo-loader-card { display: grid; justify-items: center; text-align: center; width: min(24rem, 100%); }
+.kimo-loader-mark { display: grid; place-items: center; width: 7rem; height: 7rem; border-radius: 2.2rem; background: rgb(255 255 255 / .72); box-shadow: inset 0 1px 0 #fff, inset 0 0 0 1px rgb(255 255 255 / .8), 0 18px 40px -18px rgb(3 32 61 / .35); }
+.kimo-loader-name { margin-top: 1.1rem; font-family: var(--font-display), Syne, sans-serif; font-size: clamp(2rem, 7vw, 2.6rem); font-weight: 800; letter-spacing: .14em; line-height: 1; }
+.kimo-loader-tag { margin-top: .45rem; font-size: 1.02rem; font-weight: 600; letter-spacing: .02em; color: #42586e; }
+.kimo-loader-prep { margin-top: 1.15rem; font-size: 1.12rem; font-weight: 650; }
+.kimo-loader-dots { display: inline-flex; gap: .18rem; margin-left: .2rem; vertical-align: baseline; }
+.kimo-loader-dots i { width: .3rem; height: .3rem; border-radius: 999px; background: currentColor; display: block; }
+.kimo-loader-track { margin-top: 1.1rem; width: min(19rem, 78vw); height: .32rem; border-radius: 999px; overflow: hidden; background: rgb(3 32 61 / .14); }
+.kimo-loader-bar { height: 100%; width: 100%; border-radius: inherit; background: linear-gradient(90deg, #C98512, #E9A92B, #FFD976); transform: scaleX(0); transform-origin: left center; }
+.kimo-loader-pct { margin-top: .7rem; font-size: 1.05rem; font-weight: 700; font-variant-numeric: tabular-nums; color: #42586e; }
+.kimo-loader-plane { margin-top: .4rem; color: #2F6A96; }
+@media (prefers-reduced-motion: reduce) {
+  .kimo-loader-dots i { animation: none !important; opacity: 1 !important; }
+}

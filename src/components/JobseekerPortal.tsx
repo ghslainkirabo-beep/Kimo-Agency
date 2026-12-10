@@ -309,7 +309,7 @@ export function JobseekerPortal() {
             <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden><circle cx="11" cy="11" r="6.5" /><path d="m20 20-4.2-4.2" /></svg>
             <span><T>{"Search countries, trips, scholarships…"}</T></span>
           </button>
-          <Link href="/" className="pt-glass pt-back"><Icon name="arrow" size={15} className="rotate-180" /><span><T>{"Website"}</T></span></Link>
+          <Link href="/" className="pt-glass pt-back" onClick={() => { try { window.sessionStorage.setItem("kimo-in-account", "1"); } catch {} }}><Icon name="arrow" size={15} className="rotate-180" /><span><T>{"Website"}</T></span></Link>
           <div className="pt-glass pt-user">
             {savedPhoto ? (/* eslint-disable-next-line @next/next/no-img-element -- the person's own profile photo */ <img src={savedPhoto} alt="" className="pt-avatar-img" />) : <span className="pt-avatar-fallback">{initials}</span>}
             <span className="hidden leading-tight sm:block"><span className="block text-[14px] font-semibold text-white">{p.full_name || user.email}</span><span className="block text-[12px] text-white/60"><T>{"Jobseeker"}</T></span></span>
