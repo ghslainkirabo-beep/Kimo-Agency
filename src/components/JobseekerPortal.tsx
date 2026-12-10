@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useMemo, useRef, useState, type ChangeEvent, type FormEvent } from "react";
+import gsap from "gsap";
 import { Link, T, useLocaleRouter, useT } from "@/i18n/client";
 import { supa, useAccount, forget } from "@/lib/supabase";
 import { useSaved } from "@/lib/saved";
@@ -116,7 +117,32 @@ export function JobseekerPortal() {
   const [photoBusy, setPhotoBusy] = useState(false);
   const [photoMsg, setPhotoMsg] = useState("");
   const photoInput = useRef<HTMLInputElement>(null);
+  const gridRef = useRef<HTMLDivElement>(null);
+  const planCardRef = useRef<HTMLDivElement>(null);
+  const firstView = useRef(true);
   useEffect(() => { const id = setInterval(() => setNow(new Date()), 30000); return () => clearInterval(id); }, []);
+
+  // GSAP: a soft movement when a room or the plan sheet opens. It changes nothing visual
+  // except motion. It respects the person's reduced-motion choice and removes its own styles after.
+  useEffect(() => {
+    const el = gridRef.current;
+    if (!el || firstView.current) { firstView.current = false; return; }
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const ctx = gsap.context(() => {
+      gsap.fromTo(el, { opacity: 0.55, y: 14 }, { opacity: 1, y: 0, duration: 0.38, ease: "power2.out", clearProps: "opacity,transform" });
+    }, el);
+    return () => ctx.revert();
+  }, [view]);
+
+  useEffect(() => {
+    if (!planFor) return;
+    const el = planCardRef.current;
+    if (!el || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const ctx = gsap.context(() => {
+      gsap.fromTo(el, { opacity: 0.6, y: 22, scale: 0.985 }, { opacity: 1, y: 0, scale: 1, duration: 0.42, ease: "power3.out", clearProps: "opacity,transform" });
+    }, el);
+    return () => ctx.revert();
+  }, [planFor, planDest]);
 
   useEffect(() => {
     if (user === null) router.push("/join");
@@ -290,7 +316,7 @@ export function JobseekerPortal() {
           </div>
         </div>
 
-        <div className="pt-grid">
+        <div className="pt-grid" ref={gridRef}>
           {/* side menu */}
           <nav aria-label={tx("Portal")} className="pt-glass pt-side">
             {VIEWS.map((v) => (
@@ -579,7 +605,7 @@ export function JobseekerPortal() {
       {planFor && (
         <div className="pt-plan-sheet" role="dialog" aria-modal="true" aria-label={tx("Send my plan")}>
           <button type="button" className="pt-plan-backdrop" aria-label={tx("Close")} onClick={() => setPlanFor(null)} />
-          <div className="pt-glass pt-plan-card">
+          <div className="pt-glass pt-plan-card" ref={planCardRef}>
             <div className="pt-plan-head">
               <div className="min-w-0">
                 <h2 className="pt-h"><T>{"Send my plan"}</T></h2>
