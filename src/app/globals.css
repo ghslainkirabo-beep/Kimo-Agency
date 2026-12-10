@@ -3578,3 +3578,30 @@ body:has(.sd-stage) .site-header, body:has(.sd-stage) nav[data-haze], body:has(.
 @media (prefers-reduced-motion: reduce) {
   .pt-stage .pt-deck > *, .pt-stage .pt-ov > *, .pt-stage .pt-grid > :not(nav) { animation: none !important; }
 }
+
+/* ───────── Jobseeker v5.6 (10 Dec 2026, the boss): every room scrolls up and down inside its card.
+   Why it felt stuck: the room cards are sections, and an older rule clipped their overflow
+   (overflow: hidden on grid cards) which wins over the room's own scroll setting.
+   This layer gives the room itself the scroll back, on computer and phone, in every room:
+   Abroad, Jobs & gigs, My applications, and the other cards too. The page itself stays still;
+   the card content moves under your finger or wheel. The look does not change. ───────── */
+.pt-stage .pt-grid > section.pt-rooms {
+  overflow-y: auto; overflow-x: hidden;
+  overscroll-behavior-y: contain;
+  -webkit-overflow-scrolling: touch; scroll-behavior: smooth;
+  scrollbar-width: none;
+}
+.pt-stage .pt-grid > section.pt-rooms::-webkit-scrollbar { display: none; }
+/* the plain rooms (Saved, Messages, Privacy) scroll the same way when they are tall */
+.pt-stage .pt-grid > section.pt-card:not(.pt-rooms) { overflow-y: auto; scrollbar-width: none; }
+.pt-stage .pt-grid > section.pt-card:not(.pt-rooms)::-webkit-scrollbar { display: none; }
+/* Overview cards: a card taller than its place scrolls inside itself instead of being cut off */
+.pt-stage .pt-ov .pt-card { overflow-y: auto; scrollbar-width: none; }
+.pt-stage .pt-ov .pt-card::-webkit-scrollbar { display: none; }
+@media (max-width: 1023px) {
+  .pt-stage .pt-deck > .pt-card { overflow-y: auto; scrollbar-width: none; }
+  .pt-stage .pt-deck > .pt-card::-webkit-scrollbar { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pt-stage .pt-grid > section.pt-rooms, .pt-stage .pt-ov .pt-card { scroll-behavior: auto; }
+}
