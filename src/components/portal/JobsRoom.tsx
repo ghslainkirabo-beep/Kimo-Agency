@@ -1,6 +1,6 @@
 "use client";
 import { useMemo, useState } from "react";
-import { Link, T, useT } from "@/i18n/client";
+import { T, useT } from "@/i18n/client";
 import { Icon } from "@/components/Icon";
 import { timeLeft, sortJobs, type Job } from "@/lib/jobs";
 
@@ -50,7 +50,7 @@ export function JobTile({ job, now, done, onApply }: { job: Job; now: number; do
 }
 
 /** Every open job and gig in Rwanda, inside the account. Apply here; track it in My applications. */
-export function JobsRoom({ jobs, now, applied, onApply }: { jobs: Job[] | null; now: number; applied: (ref: string) => boolean; onApply: (job: Job) => void }) {
+export function JobsRoom({ jobs, now, applied, onApply, onPlan }: { jobs: Job[] | null; now: number; applied: (ref: string) => boolean; onApply: (job: Job) => void; onPlan: (forWhat: string) => void }) {
   const tx = useT();
   const [q, setQ] = useState("");
   const [tab, setTab] = useState<"all" | "job" | "gig" | "internship">("all");
@@ -98,7 +98,7 @@ export function JobsRoom({ jobs, now, applied, onApply }: { jobs: Job[] | null; 
           <Icon name="work" size={26} />
           <p className="pt-empty-h"><T>{q ? "No listing matches your search." : "No open jobs right now."}</T></p>
           <p className="pt-sub"><T>{"Our staff post a job only after the employer confirms it. Check again soon, or tell us the work you want."}</T></p>
-          <Link href="/plan" className="pt-btn mt-2"><T>{"Tell us the work I want"}</T><Icon name="arrow" size={16} /></Link>
+          <button type="button" className="pt-btn mt-2" data-haptic onClick={() => onPlan("job-rw")}><T>{"Tell us the work I want"}</T><Icon name="arrow" size={16} /></button>
         </div>
       ) : (
         <div className="pt-jobs">{found.map((j) => <JobTile key={j.id} job={j} now={now} done={applied(j.id)} onApply={onApply} />)}</div>

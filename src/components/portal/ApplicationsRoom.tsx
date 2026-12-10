@@ -1,6 +1,6 @@
 "use client";
 import { useState } from "react";
-import { Link, T } from "@/i18n/client";
+import { T } from "@/i18n/client";
 import { Icon } from "@/components/Icon";
 import { relocateDocs } from "@/content/pathways";
 import type { Application, AppKind } from "@/lib/applications";
@@ -48,13 +48,15 @@ function Row({ app, onWithdraw, onRestore, onRemove }: {
 }
 
 /** My applications: the ones made here in Rwanda, and the ones abroad, with what each one still needs. */
-export function ApplicationsRoom({ apps, onWithdraw, onRestore, onRemove, onBrowse, onAbroad }: {
+export function ApplicationsRoom({ apps, onWithdraw, onRestore, onRemove, onBrowse, onAbroad, onPlan, onExplore }: {
   apps: Application[];
   onWithdraw: (id: string) => void;
   onRestore: (id: string) => void;
   onRemove: (id: string) => void;
   onBrowse: () => void;
   onAbroad: () => void;
+  onPlan: (forWhat: string) => void;
+  onExplore: (tab?: string) => void;
 }) {
   const [tab, setTab] = useState<AppKind>("job-abroad");
   const rw = apps.filter((a) => a.kind === "job-rw");
@@ -124,10 +126,10 @@ export function ApplicationsRoom({ apps, onWithdraw, onRestore, onRemove, onBrow
             <p className="pt-sub text-center">
               {tab === "job-abroad" ? <T>{"No job application abroad yet."}</T> : tab === "study-abroad" ? <T>{"No study application abroad yet."}</T> : <T>{"No move-abroad application yet."}</T>}
             </p>
-            <Link href={tab === "job-abroad" ? "/jobs/abroad" : tab === "study-abroad" ? "/study" : "/relocate"} className="pt-btn pt-btn-sm mt-1">
+            <button type="button" className="pt-btn pt-btn-sm mt-1" data-haptic onClick={() => tab === "job-abroad" ? onAbroad() : tab === "study-abroad" ? onExplore("study") : onExplore("live")}>
               <T>{tab === "job-abroad" ? "See jobs abroad" : tab === "study-abroad" ? "Study abroad" : "Live abroad"}</T>
               <Icon name="arrow" size={14} />
-            </Link>
+            </button>
           </div>
         ) : (
           <ul className="pt-apps">{shown.map((a) => <Row key={a.id} app={a} onWithdraw={onWithdraw} onRestore={onRestore} onRemove={onRemove} />)}</ul>

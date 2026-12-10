@@ -4,7 +4,8 @@ import { Link, T, useLocaleRouter, useT } from "@/i18n/client";
 import { supa, useAccount, forget } from "@/lib/supabase";
 import { useSaved } from "@/lib/saved";
 import { haptic } from "@/lib/haptics";
-import { destinations, destPhoto, destSlug, company } from "@/content/site";
+import { destinations, destPhoto, company } from "@/content/site";
+import { tours } from "@/content/tours";
 import { useJobs, type Job } from "@/lib/jobs";
 import { useApplications, type AppKind } from "@/lib/applications";
 import { Icon } from "./Icon";
@@ -12,7 +13,8 @@ import { Logo } from "./Logo";
 import { AbroadRoom } from "./portal/AbroadRoom";
 import { JobsRoom } from "./portal/JobsRoom";
 import { ApplicationsRoom } from "./portal/ApplicationsRoom";
-import { openSearch } from "./SearchPalette";
+import { InsidePlan } from "./portal/InsidePlan";
+import { InsideGuide } from "./portal/InsideGuide";
 
 type Profile = {
   full_name: string; phone: string; field: string; goals: string[]; countries: string[]; languages: string[];
@@ -25,6 +27,7 @@ const VIEWS = [
   { id: "abroad", label: "Abroad", icon: "plane" },
   { id: "jobs", label: "Jobs & gigs", icon: "work" },
   { id: "applications", label: "My applications", icon: "doc" },
+  { id: "explore", label: "Explore", icon: "globe" },
   { id: "saved", label: "Saved", icon: "heart" },
   { id: "messages", label: "Messages", icon: "chat" },
   { id: "privacy", label: "Privacy", icon: "shield" },
@@ -92,11 +95,14 @@ export function JobseekerPortal() {
   const tx = useT();
   const router = useLocaleRouter();
   const user = useAccount();
-  const { items: saved } = useSaved();
+  const { items: saved, toggle: toggleSaved } = useSaved();
   const { jobs: rwJobs } = useJobs("rwanda");
   const { jobs: abroadJobs } = useJobs("abroad");
   const apps = useApplications();
   const [view, setView] = useState<View>("overview");
+  const [planFor, setPlanFor] = useState<string | null>(null);
+  const [planDest, setPlanDest] = useState("");
+  const [guideTab, setGuideTab] = useState<string | null>(null);
   const [p, setP] = useState<Profile>(EMPTY);
   const [loaded, setLoaded] = useState(false);
   const [msg, setMsg] = useState("");
@@ -134,7 +140,9 @@ export function JobseekerPortal() {
     });
   }, [user]);
 
-  const go = (v: View) => { setView(v); haptic("tick"); history.replaceState(null, "", `#${v}`); };
+  const go = (v: View) => { setView(v); setPlanFor(null); haptic("tick"); history.replaceState(null, "", `#${v}`); };
+  const goExplore = (tab?: string) => { setGuideTab(tab ?? "world"); setPlanFor(null); setView("explore"); haptic("tick"); history.replaceState(null, "", "#explore"); };
+  const openPlan = (forWhat = "work", destination = "") => { setPlanFor(forWhat); setPlanDest(destination); haptic("tick"); };
   // Cadre the face in the middle and shrink the file, so the photo stays light and sharp.
   const readPhoto = (e: ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -189,7 +197,7 @@ export function JobseekerPortal() {
     { k: "Complete your profile", ok: pct >= 75 },
     { k: "Say what you want: Rwanda or abroad", ok: p.goals.length > 0 },
     { k: "Choose up to 5 countries", ok: chosen.length > 0 || (p.goals.length > 0 && p.goals.every((g) => g.endsWith("-rw"))) },
-    { k: "Send your plan for a written price", ok: false, href: "/plan" },
+    { k: "Send your plan for a written price", ok: false },
   ];
   const stepsDone = steps.filter((s) => s.ok).length;
   const next = steps.find((s) => !s.ok);
@@ -270,10 +278,10 @@ export function JobseekerPortal() {
       <div className="relative z-10 mx-auto max-w-[1400px] px-3 pb-24 pt-24 sm:px-5 lg:pt-28">
         {/* the portal's own bar: focus mode, the website menu steps aside */}
         <div className="pt-bar">
-          <Link href="/" className="pt-glass pt-brand" aria-label={tx("Back to the website")}><Logo /></Link>
-          <button onClick={openSearch} className="pt-glass pt-search">
+          <button type="button" onClick={() => go("overview")} className="pt-glass pt-brand" aria-label={tx("Account home")}><Logo /></button>
+          <button onClick={() => goExplore("world")} className="pt-glass pt-search" data-haptic>
             <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden><circle cx="11" cy="11" r="6.5" /><path d="m20 20-4.2-4.2" /></svg>
-            <span><T>{"Search countries, steps, tours…"}</T></span><kbd className="pt-kbd">⌘K</kbd>
+            <span><T>{"Search countries, trips, scholarships…"}</T></span>
           </button>
           <Link href="/" className="pt-glass pt-back"><Icon name="arrow" size={15} className="rotate-180" /><span><T>{"Website"}</T></span></Link>
           <div className="pt-glass pt-user">
@@ -333,7 +341,10 @@ export function JobseekerPortal() {
                       {destPhoto[active.code] && (/* eslint-disable-next-line @next/next/no-img-element */ <img src={`/photos/${destPhoto[active.code]}-800.webp`} alt="" className="pt-detail-img" />)}
                       <p className="text-[15px] font-semibold text-white"><T>{active.country}</T> · <T>{active.city}</T></p>
                       <p className="text-[13px] text-white/65">{active.currency} · <T>{active.language}</T> · {new Intl.DateTimeFormat(undefined, { hour: "2-digit", minute: "2-digit", timeZone: active.tz }).format(now)}</p>
-                      <Link href={`/destinations/${destSlug(active.country)}`} className="pt-btn mt-2 w-full justify-center"><T>{"Open country page"}</T><Icon name="arrow" size={16} /></Link>
+                      <div className="mt-2 flex flex-wrap gap-2">
+                        <button type="button" className="pt-btn flex-1 justify-center" data-haptic onClick={() => goExplore("world")}><T>{"Explore this country"}</T><Icon name="arrow" size={16} /></button>
+                        <button type="button" className="pt-btn pt-btn-ghost flex-1 justify-center" data-haptic onClick={() => openPlan("work", active.country)}><T>{"Plan for this country"}</T></button>
+                      </div>
                     </div>
                   )}
                 </section>
@@ -395,7 +406,7 @@ export function JobseekerPortal() {
                       <span className="pt-big tnum">{chosen.length}<small className="text-white/50"> / 5</small></span>
                       <span className="pt-stems" aria-hidden>{[0, 1, 2, 3, 4].map((i) => <i key={i} data-on={i < chosen.length || undefined} />)}</span>
                     </div>
-                    <div className="pt-tile"><span className="pt-tl"><T>{"Saved"}</T></span><span className="pt-big tnum">{saved.length}</span><Link href="/saved" className="pt-badge"><T>{"Dream Board"}</T></Link></div>
+                    <div className="pt-tile"><span className="pt-tl"><T>{"Saved"}</T></span><span className="pt-big tnum">{saved.length}</span><button type="button" className="pt-badge" data-haptic onClick={() => go("saved")}><T>{"Dream Board"}</T></button></div>
                     <div className="pt-tile"><span className="pt-tl"><T>{"Journey"}</T></span><span className="pt-big tnum">{stepsDone}<small className="text-white/50"> / {steps.length}</small></span><span className="pt-badge"><T>{"steps done"}</T></span></div>
                   </div>
                 </div>
@@ -404,15 +415,14 @@ export function JobseekerPortal() {
                   <p className="pt-tl"><T>{"Your next step"}</T></p>
                   <p className="mb-3 text-[17px] font-semibold text-white">{next ? <T>{next.k}</T> : <T>{"All done — we'll be in touch"}</T>}</p>
                   <div className="pt-segs" aria-hidden>{steps.map((s) => <i key={s.k} data-on={s.ok || undefined} />)}</div>
-                  {next && (next.href ? <Link href={next.href} className="pt-btn mt-3"><T>{"Start"}</T><Icon name="arrow" size={16} /></Link>
-                    : <button className="pt-btn mt-3" onClick={() => go("profile")}><T>{"Start"}</T><Icon name="arrow" size={16} /></button>)}
+                  <button type="button" className="pt-btn mt-3" data-haptic onClick={() => next?.k.startsWith("Send") ? openPlan("work") : go("profile")}><T>{"Start"}</T><Icon name="arrow" size={16} /></button>
                 </div>
 
                 <div className="pt-glass pt-card pt-a-msgs">
                   <div className="flex items-center justify-between"><h2 className="pt-h"><T>{"Messages"}</T></h2><button className="text-[13px] text-white/60" onClick={() => go("messages")}><T>{"View all"}</T></button></div>
                   <p className="text-[14px] text-white/65"><T>{"No messages yet. Our advisors write here after you send your plan."}</T></p>
                   <div className="mt-3 flex flex-wrap gap-2">
-                    <Link href="/plan" className="pt-btn"><T>{"Send my plan"}</T></Link>
+                    <button type="button" className="pt-btn" data-haptic onClick={() => openPlan("work")}><T>{"Send my plan"}</T></button>
                     {company.whatsapp && <a href={`https://wa.me/${company.whatsapp}`} target="_blank" rel="noopener" className="pt-btn pt-btn-ghost"><Icon name="chat" size={15} /><T>{"Talk to us"}</T></a>}
                   </div>
                 </div>
@@ -480,24 +490,61 @@ export function JobseekerPortal() {
               </div>
               {!p.consent_at && (
                 <label className="mt-4 flex items-start gap-2 text-[14px] text-white/80"><input type="checkbox" name="consent" className="mt-1" />
-                  <span><T>{"I agree that KIMO keeps my details to help with my plans, as in the"}</T> <Link href="/privacy" className="underline"><T>{"privacy notice"}</T></Link>.</span></label>
+                  <span><T>{"I agree that KIMO keeps my details to help with my plans, as in the"}</T> <button type="button" className="underline" onClick={(e) => { e.preventDefault(); go("privacy"); }}><T>{"privacy notice"}</T></button>.</span></label>
               )}
               <div className="mt-5 flex items-center gap-3"><button className="pt-btn" disabled={busy}>{busy ? <T>{"Saving…"}</T> : <T>{"Save"}</T>}</button>{msg && <span role="status" className="text-[14px] text-[#D9C9B2]">{msg}</span>}</div>
             </form>
           )}
 
-          {view === "abroad" && <AbroadRoom jobs={abroadJobs} now={now.getTime()} applied={apps.has} onApply={applyJob} />}
-          {view === "jobs" && <JobsRoom jobs={rwJobs} now={now.getTime()} applied={apps.has} onApply={applyJob} />}
+          {view === "abroad" && <AbroadRoom jobs={abroadJobs} now={now.getTime()} applied={apps.has} onApply={applyJob} onExplore={goExplore} onPlan={(f) => openPlan(f)} />}
+          {view === "jobs" && <JobsRoom jobs={rwJobs} now={now.getTime()} applied={apps.has} onApply={applyJob} onPlan={(f) => openPlan(f)} />}
           {view === "applications" && (
             <ApplicationsRoom apps={apps.items} onWithdraw={apps.withdraw} onRestore={apps.restore} onRemove={apps.remove}
-              onBrowse={() => go("jobs")} onAbroad={() => go("abroad")} />
+              onBrowse={() => go("jobs")} onAbroad={() => go("abroad")} onPlan={(f) => openPlan(f)} onExplore={goExplore} />
           )}
 
+          {view === "explore" && <InsideGuide key={guideTab ?? "world"} initialTab={guideTab} onPlan={(f, d) => openPlan(f, d ?? "")} />}
+
           {view === "saved" && (
-            <section className="pt-glass pt-card lg:col-span-2">
+            <section className="pt-glass pt-card pt-rooms lg:col-span-2">
               <h2 className="pt-h"><T>{"Saved"}</T></h2>
-              <p className="text-white/70"><T vars={{ n: saved.length }}>{"{n} saved on this device."}</T></p>
-              <Link href="/saved" className="pt-btn mt-3"><T>{"Open my Dream Board"}</T><Icon name="arrow" size={16} /></Link>
+              <p className="pt-sub"><T vars={{ n: saved.length }}>{"{n} saved here in your account."}</T></p>
+              {saved.length === 0 ? (
+                <div className="pt-empty">
+                  <Icon name="heart" size={26} />
+                  <p className="pt-empty-h"><T>{"Nothing saved yet."}</T></p>
+                  <p className="pt-sub"><T>{"Save a country or a trip while you explore. It stays here, in your account."}</T></p>
+                  <button type="button" className="pt-btn mt-2" data-haptic onClick={() => goExplore("world")}><T>{"Explore countries"}</T><Icon name="arrow" size={16} /></button>
+                </div>
+              ) : (
+                <div className="pt-guide-list">
+                  {destinations.filter((d) => saved.some((x) => x.kind === "place" && x.id === d.code)).map((d) => (
+                    <article key={d.code} className="pt-guide-row">
+                      <div className="min-w-0">
+                        <p className="pt-guide-h"><span className={`fi fi-${d.code} rounded-[2px]`} /> <T>{d.country}</T></p>
+                        <p className="pt-guide-sub">{d.city} · {d.currency} · {d.language}</p>
+                      </div>
+                      <div className="pt-guide-acts">
+                        <button type="button" className="pt-mini" data-haptic onClick={() => openPlan("work", d.country)}><T>{"Plan for this country"}</T></button>
+                        <button type="button" className="pt-mini pt-mini-danger" data-haptic onClick={() => toggleSaved({ kind: "place", id: d.code })}><T>{"Remove"}</T></button>
+                      </div>
+                    </article>
+                  ))}
+                  {tours.filter((t) => saved.some((x) => x.kind === "tour" && x.id === t.slug)).map((t) => (
+                    <article key={t.slug} className="pt-guide-row">
+                      <div className="min-w-0">
+                        <p className="pt-guide-h"><T>{t.name}</T></p>
+                        <p className="pt-guide-sub">{t.start} → {t.end} · {t.days} <T>{"days"}</T></p>
+                        <p className="pt-guide-p">{t.summary}</p>
+                      </div>
+                      <div className="pt-guide-acts">
+                        <button type="button" className="pt-mini" data-haptic onClick={() => openPlan("travel", t.name)}><T>{"Plan this trip"}</T></button>
+                        <button type="button" className="pt-mini pt-mini-danger" data-haptic onClick={() => toggleSaved({ kind: "tour", id: t.slug })}><T>{"Remove"}</T></button>
+                      </div>
+                    </article>
+                  ))}
+                </div>
+              )}
             </section>
           )}
 
@@ -506,7 +553,7 @@ export function JobseekerPortal() {
               <h2 className="pt-h"><T>{"Messages"}</T></h2>
               <p className="text-white/70"><T>{"No messages yet. Our advisors write here after you send your plan."}</T></p>
               <div className="mt-3 flex flex-wrap gap-2">
-                <Link href="/plan" className="pt-btn"><T>{"Send my plan"}</T></Link>
+                <button type="button" className="pt-btn" data-haptic onClick={() => openPlan("work")}><T>{"Send my plan"}</T></button>
                 {company.whatsapp && <a href={`https://wa.me/${company.whatsapp}`} target="_blank" rel="noopener" className="pt-btn pt-btn-ghost"><T>{"WhatsApp us"}</T></a>}
               </div>
             </section>
@@ -528,6 +575,23 @@ export function JobseekerPortal() {
           )}
         </div>
       </div>
+
+      {planFor && (
+        <div className="pt-plan-sheet" role="dialog" aria-modal="true" aria-label={tx("Send my plan")}>
+          <button type="button" className="pt-plan-backdrop" aria-label={tx("Close")} onClick={() => setPlanFor(null)} />
+          <div className="pt-glass pt-plan-card">
+            <div className="pt-plan-head">
+              <div className="min-w-0">
+                <h2 className="pt-h"><T>{"Send my plan"}</T></h2>
+                <p className="pt-sub"><T>{"You get a written price before you pay. An advisor replies in Messages."}</T></p>
+              </div>
+              <button type="button" className="pt-ic" aria-label={tx("Close")} data-haptic onClick={() => setPlanFor(null)}><Icon name="x" size={18} /></button>
+            </div>
+            <InsidePlan key={`${planFor}-${planDest}`} userId={user.id} email={user.email} profileName={p.full_name} purpose={planFor} destination={planDest}
+              onDone={() => setPlanFor(null)} onPrivacy={() => go("privacy")} />
+          </div>
+        </div>
+      )}
     </div>
   );
 }

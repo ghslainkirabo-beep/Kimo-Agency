@@ -1,24 +1,24 @@
 "use client";
-import { Link, T } from "@/i18n/client";
+import { T } from "@/i18n/client";
 import { Icon } from "@/components/Icon";
 import { destinations } from "@/content/site";
 import { scholarships, relocate } from "@/content/pathways";
 import type { Job } from "@/lib/jobs";
 import { JobTile } from "./JobsRoom";
 
-/** Abroad: every service that takes a person from Kigali to another country, with real numbers. */
-export function AbroadRoom({ jobs, now, applied, onApply }: { jobs: Job[] | null; now: number; applied: (ref: string) => boolean; onApply: (job: Job) => void }) {
+/** Abroad: every service that takes a person from Kigali to another country, with real numbers. Every card stays inside the account. */
+export function AbroadRoom({ jobs, now, applied, onApply, onExplore, onPlan }: { jobs: Job[] | null; now: number; applied: (ref: string) => boolean; onApply: (job: Job) => void; onExplore: (tab?: string) => void; onPlan: (forWhat: string) => void }) {
   const workCountries = destinations.filter((d) => d.for.includes("work")).length;
   const studyCountries = destinations.filter((d) => d.for.includes("study")).length;
   const openAbroad = (jobs ?? []).filter((j) => +new Date(j.deadline) > now).length;
 
   const services = [
-    { id: "work", icon: "work", title: "Work abroad", text: "Work permits and job contracts we check with the employer.", metric: `${workCountries} countries`, href: "/work" },
-    { id: "jobs", icon: "globe", title: "Jobs abroad", text: "Checked jobs, open ones first. Apply here and track every one.", metric: `${openAbroad} open now`, href: "/jobs/abroad" },
-    { id: "study", icon: "study", title: "Study abroad", text: "Admission, scholarships and the student visa, step by step.", metric: `${studyCountries} countries · ${scholarships.length} scholarships`, href: "/scholarships" },
-    { id: "live", icon: "home", title: "Live or relocate abroad", text: "Residence routes, papers and the official page for each country.", metric: `${relocate.length} country guides`, href: "/relocate" },
-    { id: "travel", icon: "umbrella", title: "Vacations abroad", text: "Flights, visas and trips with a written price before you pay.", metric: `${destinations.length} destinations`, href: "/travel" },
-    { id: "docs", icon: "visa", title: "Visas & documents", text: "The exact papers a country asks for, checked twice.", metric: "Checklist per country", href: "/documents" },
+    { id: "work", icon: "work", title: "Work abroad", text: "Work permits and job contracts we check with the employer.", metric: `${workCountries} countries`, tab: "world" },
+    { id: "jobs", icon: "globe", title: "Jobs abroad", text: "Checked jobs, open ones first. Apply here and track every one.", metric: `${openAbroad} open now`, tab: "world" },
+    { id: "study", icon: "study", title: "Study abroad", text: "Admission, scholarships and the student visa, step by step.", metric: `${studyCountries} countries · ${scholarships.length} scholarships`, tab: "study" },
+    { id: "live", icon: "home", title: "Live or relocate abroad", text: "Residence routes, papers and the official page for each country.", metric: `${relocate.length} country guides`, tab: "live" },
+    { id: "travel", icon: "umbrella", title: "Vacations abroad", text: "Flights, visas and trips with a written price before you pay.", metric: `${destinations.length} destinations`, tab: "travel" },
+    { id: "docs", icon: "visa", title: "Visas & documents", text: "The exact papers a country asks for, checked twice.", metric: "Checklist per country", tab: "docs" },
   ] as const;
 
   return (
@@ -40,18 +40,18 @@ export function AbroadRoom({ jobs, now, applied, onApply }: { jobs: Job[] | null
 
       <div className="pt-svcs">
         {services.map((s) => (
-          <Link key={s.id} href={s.href} className="pt-svc" data-haptic>
+          <button key={s.id} type="button" onClick={() => s.id === "jobs" ? document.getElementById("pt-abroad-jobs")?.scrollIntoView({ behavior: "smooth", block: "start" }) : onExplore(s.tab)} className="pt-svc" data-haptic>
             <span className="pt-svc-ic"><Icon name={s.icon} size={18} /></span>
             <span className="pt-svc-h"><T>{s.title}</T></span>
             <span className="pt-svc-p"><T>{s.text}</T></span>
             <span className="pt-svc-m">{s.metric}</span>
-          </Link>
+          </button>
         ))}
       </div>
 
-      <div className="pt-roomsub">
+      <div className="pt-roomsub" id="pt-abroad-jobs">
         <h3 className="pt-roomh3"><T>{"Open jobs abroad"}</T></h3>
-        <Link href="/jobs/abroad" className="pt-roommore"><T>{"All jobs abroad"}</T><Icon name="arrow" size={14} /></Link>
+        <button type="button" className="pt-roommore" data-haptic onClick={() => onPlan("work")}><T>{"Start my work plan"}</T><Icon name="arrow" size={14} /></button>
       </div>
       {jobs === null ? (
         <div className="pt-jobs">{[0, 1].map((i) => <div key={i} className="pt-job pt-job-skel" />)}</div>
@@ -60,7 +60,7 @@ export function AbroadRoom({ jobs, now, applied, onApply }: { jobs: Job[] | null
           <Icon name="globe" size={26} />
           <p className="pt-empty-h"><T>{"No open jobs abroad right now."}</T></p>
           <p className="pt-sub"><T>{"We post a job abroad only after the employer confirms it. Tell us the country you want and we write to you when one fits."}</T></p>
-          <Link href="/plan?for=work" className="pt-btn mt-2"><T>{"Start my work plan"}</T><Icon name="arrow" size={16} /></Link>
+          <button type="button" className="pt-btn mt-2" data-haptic onClick={() => onPlan("work")}><T>{"Start my work plan"}</T><Icon name="arrow" size={16} /></button>
         </div>
       ) : (
         <div className="pt-jobs">{jobs.map((j) => <JobTile key={j.id} job={j} now={now} done={applied(j.id)} onApply={onApply} />)}</div>
