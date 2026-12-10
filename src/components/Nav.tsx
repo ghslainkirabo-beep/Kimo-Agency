@@ -10,6 +10,7 @@ import { useSaved } from "@/lib/saved";
 import { openSearch } from "./SearchPalette";
 import { haptic } from "@/lib/haptics";
 import { useAccount } from "@/lib/supabase";
+import gsap from "gsap";
 
 // Computers: every link visible, ordered by category (abroad → Rwanda → help), a hairline between
 // categories. Nothing hidden in menus (1 Dec 2026).
@@ -60,7 +61,6 @@ const tabs = [
 export function Nav() {
   const tx = useT();
   const path = usePathname();
-  const [hidden, setHidden] = useState(false);
   const [openGroup, setOpenGroup] = useState("");
   const [sheet, setSheet] = useState(false);
   const [scrolled, setScrolled] = useState(false);
@@ -198,15 +198,38 @@ export function Nav() {
     return () => { removeEventListener("keydown", k); html.classList.remove("m-locked"); };
   }, [sheet]);
 
-  // Navbar tucks away while reading down, returns on scroll up (computers only; on phones it stays put).
+  // GSAP on the phone menu only: rows rise in turn when the menu opens,
+  // and the light/dark toggle drops in below the menu button on a full open.
+  // Reduced motion gets no GSAP and no inline styles are left behind.
+  const sheetRef = useRef<HTMLDivElement>(null);
+  const dropRef = useRef<HTMLSpanElement>(null);
+  useEffect(() => {
+    if (!sheet) return;
+    const root = sheetRef.current;
+    if (!root || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const ctx = gsap.context(() => {
+      gsap.fromTo(".m-sheet-in > *", { opacity: 0, y: 22 }, { opacity: 1, y: 0, duration: 0.55, stagger: 0.05, ease: "power3.out", clearProps: "opacity,transform" });
+    }, root);
+    return () => ctx.revert();
+  }, [sheet]);
+  useEffect(() => {
+    const el = dropRef.current;
+    if (!el || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const ctx = gsap.context(() => {
+      gsap.fromTo(el, { opacity: 0, y: -14, scale: 0.9 }, { opacity: 1, y: 0, scale: 1, duration: 0.6, delay: 0.45, ease: "back.out(1.6)", clearProps: "opacity,transform" });
+    });
+    return () => ctx.revert();
+  }, []);
+
+  // The navbar stays fixed and visible at all times. `scrolled` only changes its look:
+  // clear over the home photo at the top, solid once the page has moved.
   useEffect(() => {
     const on = () => {
       const y = window.scrollY;
       setScrolled(y > 24);
-      setHidden(y > 120 && y > last.current + 4);
-      if (y < last.current - 4 || y < 120) setHidden(false);
       last.current = y;
     };
+    on();
     window.addEventListener("scroll", on, { passive: true });
     return () => window.removeEventListener("scroll", on);
   }, []);
@@ -223,7 +246,7 @@ export function Nav() {
 
   return (
     <>
-      <header className={`site-header fixed inset-x-0 top-0 z-50 px-3 pt-3 transition-transform duration-500 ease-[cubic-bezier(.2,.8,.2,1)] sm:px-5 ${hidden && !sheet ? "lg:-translate-y-[120%]" : ""}`} data-sheet={sheet || undefined} data-home={/^\/(fr|rw)?\/?$/.test(path) || undefined}>
+      <header className="site-header fixed inset-x-0 top-0 z-50 px-3 pt-3 sm:px-5" data-sheet={sheet || undefined} data-home={(/^\/(fr|rw)?\/?$/.test(path) && !scrolled) || undefined}>
         <nav ref={navRef} aria-label={tx("Main")} className="glass spec relative mx-auto flex h-16 max-w-6xl items-center justify-between gap-2 rounded-full pl-4 pr-2">
           {wave && <span aria-hidden className="pointer-events-none absolute inset-0 overflow-hidden rounded-full"><span key={wave.n} className="nav-ripple" style={{ left: wave.x }} /></span>}
           <span aria-hidden className="read-progress pointer-events-none absolute inset-x-8 bottom-[3px] h-[2px] rounded-full bg-[var(--gold)]" />
@@ -250,13 +273,24 @@ export function Nav() {
             )}
             <Link href="/plan" onClick={slide("/plan", order)} className="nav-plan ml-1 hidden whitespace-nowrap sm:inline-flex"><T>{"Plan my journey"}</T><Icon name="arrow" size={15} className="-rotate-45" /></Link>
           </div>
-          {/* phones & tablets: everything from the top bar lives behind one button */}
-          <button type="button" onClick={() => { setSheet(!sheet); haptic("tap"); }} aria-expanded={sheet} aria-controls="m-sheet" aria-label={tx(sheet ? "Close menu" : "Menu")} className="m-menu-btn lg:hidden">
-            {saved.length > 0 && !sheet && <span aria-hidden className="m-dot" />}
-            <span className="m-burger" aria-hidden><i /><i /></span>
-          </button>
+          {/* phones & tablets: Join / My account sits on the right of the menu button.
+              The light/dark toggle floats below the menu button (about 2 cm from its centre) and drops in with GSAP. */}
+          <div className="m-right lg:hidden">
+            <button type="button" onClick={() => { setSheet(!sheet); haptic("tap"); }} aria-expanded={sheet} aria-controls="m-sheet" aria-label={tx(sheet ? "Close menu" : "Menu")} className="m-menu-btn">
+              {saved.length > 0 && !sheet && <span aria-hidden className="m-dot" />}
+              <span className="m-burger" aria-hidden><i /><i /></span>
+            </button>
+            {me ? (
+              <Link href="/portal/jobseeker" aria-label={tx("My account")} className="m-account">
+                <span className="m-account-initials">{String(me.user_metadata?.full_name || me.email || "?").split(/\s+/).map((s: string) => s[0]).join("").slice(0, 2).toUpperCase()}</span>
+              </Link>
+            ) : (
+              <Link href="/join" aria-label={tx("Join")} className="m-account"><Icon name="users" size={20} /><span className="sr-only"><T>{"Join"}</T></span></Link>
+            )}
+            <span ref={dropRef} className="m-theme-drop"><ThemeToggle /></span>
+          </div>
         </nav>
-        <div id="m-sheet" className="m-sheet lg:hidden" data-open={sheet || undefined} inert={!sheet}>
+        <div id="m-sheet" ref={sheetRef} className="m-sheet lg:hidden" data-open={sheet || undefined} inert={!sheet}>
           <div className="m-sheet-in">
             <div className="m-lv-head"><Logo /><p><T>{"Work, study, and live without borders."}</T></p></div>
             <nav className="m-lv-links" aria-label={tx("Mobile navigation")}>
@@ -269,33 +303,31 @@ export function Nav() {
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden><circle cx="11" cy="11" r="6.5" /><path d="m20 20-4.2-4.2" /></svg>
               <T>{"Search everywhere"}</T>
             </button>
-            {cats.map((c) => (
-              <section key={c.label} className="m-cat" aria-label={tx(c.label)}>
-                <p className="m-cat-h"><T>{c.label}</T></p>
-                {c.items.map((i) => i.group ? (
-                  <div key={i.href} className="m-group">
-                    {i.group.map((s) => (
-                      <Link key={s.href} href={s.href} aria-current={path === s.href ? "page" : undefined} className="m-link m-link-sub">
-                        <span className="clay-tile grid size-9 shrink-0 place-items-center rounded-xl text-teal-ink"><Icon name={s.icon} size={18} /></span>
-                        <span className="min-w-0"><span className="block font-semibold"><T>{s.label}</T></span><span className="block text-[13px] text-ink-3"><T>{s.note}</T></span></span>
-                      </Link>
-                    ))}
-                    <Link href={i.href} className="m-link m-more"><T>{"All opportunities"}</T><Icon name="arrow" size={16} /></Link>
-                  </div>
-                ) : (
-                  <Link key={i.href} href={i.href} aria-current={owner(path)?.href === i.href ? "page" : undefined} className="m-link"><T>{i.label}</T><Icon name="arrow" size={16} /></Link>
-                ))}
+            <div className="m-groups">
+              <section className="m-cat" aria-label={tx("Go abroad")}>
+                <p className="m-cat-h"><T>{"Go abroad"}</T></p>
+                <Link href="/destinations" aria-current={path === "/destinations" ? "page" : undefined} className="m-link">Destinations<Icon name="arrow" size={16} /></Link>
+                <Link href="/study" aria-current={path === "/study" ? "page" : undefined} className="m-link">Study<Icon name="arrow" size={16} /></Link>
+                <Link href="/visas" aria-current={path === "/visas" ? "page" : undefined} className="m-link">Visas<Icon name="arrow" size={16} /></Link>
               </section>
-            ))}
+              <section className="m-cat" aria-label={tx("Opportunities")}>
+                <p className="m-cat-h"><T>{"Opportunities"}</T></p>
+                <Link href="/work" aria-current={path === "/work" ? "page" : undefined} className="m-link">Jobs abroad<Icon name="arrow" size={16} /></Link>
+                <Link href="/portal/jobseeker" aria-current={path === "/portal/jobseeker" ? "page" : undefined} className="m-link">Jobseekers portal<Icon name="arrow" size={16} /></Link>
+                <Link href="/portal/employer" aria-current={path === "/portal/employer" ? "page" : undefined} className="m-link">Employers portal<Icon name="arrow" size={16} /></Link>
+                <Link href="/portal/partner" aria-current={path === "/portal/partner" ? "page" : undefined} className="m-link">Partners portal<Icon name="arrow" size={16} /></Link>
+                <Link href="/opportunities" className="m-link m-more">All opportunities<Icon name="arrow" size={16} /></Link>
+              </section>
+              <section className="m-cat" aria-label={tx("Rwanda & travel")}>
+                <p className="m-cat-h"><T>{"Rwanda & travel"}</T></p>
+                <Link href="/tours" aria-current={path === "/tours" ? "page" : undefined} className="m-link">Tours<Icon name="arrow" size={16} /></Link>
+                <Link href="/travel" aria-current={path === "/travel" ? "page" : undefined} className="m-link">Travel<Icon name="arrow" size={16} /></Link>
+                <Link href="/safety" aria-current={path === "/safety" ? "page" : undefined} className="m-link">Safety<Icon name="arrow" size={16} /></Link>
+              </section>
+            </div>
             <div className="m-tools">
               <Link href="/saved" className="m-tool"><Icon name="heart" size={19} /><span><T>{"Dream Board"}</T></span>{saved.length > 0 && <b className="tnum">{saved.length}</b>}</Link>
-              <span className="m-tool m-tool-plain"><ThemeToggle /></span>
               <span className="m-tool m-tool-plain"><LangSwitch compact /></span>
-            </div>
-            <div className="m-actions">
-              {me ? <Link href="/portal/jobseeker" className="btn btn-ghost flex-1 justify-center"><Icon name="users" size={18} /><T>{"My account"}</T></Link>
-                : <Link href="/join" className="btn btn-ghost flex-1 justify-center"><Icon name="users" size={18} /><T>{"Join"}</T></Link>}
-              <Link href="/plan" className="btn btn-primary flex-1 justify-center"><T>{"Plan my journey"}</T></Link>
             </div>
           </div>
         </div>
