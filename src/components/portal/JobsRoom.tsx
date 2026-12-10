@@ -1,0 +1,108 @@
+"use client";
+import { useMemo, useState } from "react";
+import { Link, T, useT } from "@/i18n/client";
+import { Icon } from "@/components/Icon";
+import { timeLeft, sortJobs, type Job } from "@/lib/jobs";
+
+/** One checked job, with the time left, what it needs and an Apply button that stays in the account. */
+export function JobTile({ job, now, done, onApply }: { job: Job; now: number; done: boolean; onApply: (job: Job) => void }) {
+  const tx = useT();
+  const t = timeLeft(job.deadline, now);
+  return (
+    <article className="pt-job" data-open={t.open || undefined}>
+      <div className="pt-job-top">
+        <span className="pt-job-flag">
+          <span className={`fi fi-${job.country_code} rounded-[2px]`} />
+          {job.city ? `${job.city}` : job.country_code.toUpperCase()}
+          {job.kind !== "job" && <> · <T>{job.kind === "internship" ? "Internship" : job.kind === "contract" ? "Gig" : "Volunteer"}</T></>}
+        </span>
+        <span className="pt-job-time" data-soon={(t.open && t.soon) || undefined}>
+          <Icon name="clock" size={13} />
+          {t.open ? <T vars={{ t: t.text }}>{"{t} left"}</T> : <T>{"Closed"}</T>}
+        </span>
+      </div>
+      <h3 className="pt-job-h">{job.title}</h3>
+      <p className="pt-job-sub">{job.employer}{job.category ? ` · ${job.category}` : ""}</p>
+      {job.summary && <p className="pt-job-sum">{job.summary}</p>}
+      {job.requirements && (
+        <details className="pt-job-more">
+          <summary><T>{"What this job needs"}</T></summary>
+          <p>{job.requirements}</p>
+        </details>
+      )}
+      <div className="pt-job-foot">
+        <span>{job.salary_label || <T>{"Salary on request"}</T>}</span>
+        {done ? (
+          <span className="pt-done"><Icon name="check" size={14} /><T>{"Applied"}</T></span>
+        ) : t.open ? (
+          <button type="button" className="pt-btn pt-btn-sm" data-haptic onClick={() => onApply(job)}>
+            <T>{"Apply"}</T><Icon name="arrow" size={14} />
+          </button>
+        ) : (
+          <span className="pt-badge"><T>{"Closed"}</T></span>
+        )}
+      </div>
+      <p className="pt-job-by"><Icon name="shield" size={12} />
+        {job.checked_by ? <T vars={{ n: job.checked_by }}>{"Checked by {n}"}</T> : <T vars={{ n: job.posted_by }}>{"Posted by {n}"}</T>}
+      </p>
+    </article>
+  );
+}
+
+/** Every open job and gig in Rwanda, inside the account. Apply here; track it in My applications. */
+export function JobsRoom({ jobs, now, applied, onApply }: { jobs: Job[] | null; now: number; applied: (ref: string) => boolean; onApply: (job: Job) => void }) {
+  const tx = useT();
+  const [q, setQ] = useState("");
+  const [tab, setTab] = useState<"all" | "job" | "gig" | "internship">("all");
+
+  const found = useMemo(() => {
+    const list = (jobs ?? []).filter((j) => {
+      if (tab === "job" && j.kind !== "job") return false;
+      if (tab === "gig" && !(j.kind === "contract" || j.kind === "volunteer")) return false;
+      if (tab === "internship" && j.kind !== "internship") return false;
+      if (!q) return true;
+      return `${j.title} ${j.employer} ${j.category ?? ""} ${j.city ?? ""}`.toLowerCase().includes(q.toLowerCase());
+    });
+    return sortJobs(list, now).all;
+  }, [jobs, q, tab, now]);
+  const open = found.filter((j) => +new Date(j.deadline) > now).length;
+
+  return (
+    <section className="pt-glass pt-card pt-rooms lg:col-span-2">
+      <div className="pt-roomhead">
+        <span className="pt-roomic"><Icon name="work" size={20} /></span>
+        <div className="min-w-0">
+          <h2 className="pt-h"><T>{"Jobs & gigs in Rwanda"}</T></h2>
+          <p className="pt-sub"><T>{"Every checked job, internship and gig in one room. Apply here and track it in My applications."}</T></p>
+        </div>
+      </div>
+
+      <div className="pt-roomtools">
+        <label className="pt-searchline">
+          <Icon name="search" size={16} />
+          <span className="sr-only"><T>{"Search jobs"}</T></span>
+          <input value={q} onChange={(e) => setQ(e.target.value)} placeholder={tx("Search by job, employer or city")} className="pt-in" />
+        </label>
+        <div className="pt-tabs" role="tablist">
+          {([["all", "All"], ["job", "Jobs"], ["gig", "Gigs"], ["internship", "Internships"]] as const).map(([id, label]) => (
+            <button key={id} type="button" role="tab" aria-selected={tab === id} className="pt-tab" onClick={() => setTab(id)}>{label}</button>
+          ))}
+        </div>
+        <p className="pt-roomcount"><b className="tnum">{open}</b> <T>{"open now"}</T> · <span className="tnum">{found.length - open}</span> <T>{"closed"}</T></p>
+      </div>
+
+      {jobs === null ? (
+        <div className="pt-jobs">{[0, 1, 2, 3].map((i) => <div key={i} className="pt-job pt-job-skel" />)}</div>
+      ) : found.length === 0 ? (
+        <div className="pt-empty">
+          <Icon name="work" size={26} />
+          <p className="pt-empty-h"><T>{q ? "No listing matches your search." : "No open jobs right now."}</T></p>
+          <p className="pt-sub"><T>{"Our staff post a job only after the employer confirms it. Check again soon, or tell us the work you want."}</T></p>
+          <Link href="/plan" className="pt-btn mt-2"><T>{"Tell us the work I want"}</T><Icon name="arrow" size={16} /></Link>
+        </div>
+      ) : (
+        <div className="pt-jobs">{found.map((j) => <JobTile key={j.id} job={j} now={now} done={applied(j.id)} onApply={onApply} />)}</div>
+      )}
+    </section>
+  );
+}

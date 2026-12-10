@@ -3209,3 +3209,266 @@ body:has(.sd-stage) .site-header, body:has(.sd-stage) nav[data-haze], body:has(.
   .pt-stage .pt-btn::after { display: none; }
   .pt-stage .pt-pane { scroll-behavior: auto; }
 }
+
+/* ───────── Jobseeker v5.1 (10 Dec 2026, the boss): the side menu goes back to the quiet icon rail.
+   Normal: 68px, icons only. Hold the cursor on it (or tab into it): it opens as a panel with labels.
+   Move the cursor away: it closes to its icon form. No label sits over the page any more. ───────── */
+@media (min-width: 1024px) {
+  .pt-stage .pt-side {
+    width: 68px !important; max-width: 68px !important;
+    flex: none; z-index: 30; overflow: hidden !important; gap: .2rem;
+    transition: width .42s cubic-bezier(.2,.75,.2,1), max-width .42s cubic-bezier(.2,.75,.2,1),
+                background-color .42s ease, box-shadow .42s ease;
+    will-change: width;
+  }
+  .pt-stage .pt-side:hover, .pt-stage .pt-side:focus-within {
+    width: 212px !important; max-width: 212px !important;
+    background: linear-gradient(150deg, rgb(255 255 255 / .95), rgb(240 247 253 / .93) 55%, rgb(249 252 255 / .92));
+    -webkit-backdrop-filter: blur(34px) saturate(1.5);
+    backdrop-filter: blur(34px) saturate(1.5);
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / .95), inset 0 0 0 1px rgb(3 32 61 / .05), 0 30px 70px -30px rgb(3 32 61 / .55);
+  }
+  .pt-stage .pt-side-btn { justify-content: flex-start; padding: .8rem .95rem; gap: .75rem; }
+  .pt-stage .pt-side-btn span {
+    position: static; padding: 0; border: 0; background: none; box-shadow: none;
+    -webkit-backdrop-filter: none; backdrop-filter: none;
+    transform: none; pointer-events: none;
+    font-size: 1rem; font-weight: 600; color: var(--pt-ink); white-space: nowrap;
+    opacity: 0; transition: opacity .28s ease .06s;
+  }
+  .pt-stage .pt-side .pt-side-btn[aria-current="page"] span { opacity: 0; }
+  .pt-stage .pt-side:hover .pt-side-btn span,
+  .pt-stage .pt-side:focus-within .pt-side-btn span,
+  .pt-stage .pt-side:hover .pt-side-btn[aria-current="page"] span,
+  .pt-stage .pt-side:focus-within .pt-side-btn[aria-current="page"] span { opacity: 1; transform: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pt-stage .pt-side, .pt-stage .pt-side-btn span { transition: none !important; }
+}
+
+/* ───────── Jobseeker v5.2 (10 Dec 2026, the boss): a 5% blue-cream film on every card.
+   The cards keep their liquid glass and their whiteness, but the colour turns a little blue
+   and creamy. Words and numbers now stand clear on busy photo areas. ───────── */
+.pt-stage .pt-card.pt-glass {
+  background: linear-gradient(150deg, rgb(247 251 255 / .6), rgb(236 245 253 / .5) 55%, rgb(243 249 254 / .44));
+}
+.pt-stage .pt-tile { background: linear-gradient(160deg, rgb(247 251 255 / .52), rgb(237 245 253 / .42)); }
+.pt-stage .pt-step { background: rgb(247 251 255 / .5); }
+.pt-stage .pt-tabs { background: rgb(247 251 255 / .42); }
+.pt-stage .pt-photo-row { background: linear-gradient(145deg, rgb(247 251 255 / .58), rgb(237 245 253 / .46)); }
+.pt-stage .pt-empty-map { background: rgb(248 251 255 / .55); }
+.pt-stage .pt-chip, .pt-stage .pt-pin-label { background: rgb(248 252 255 / .74); }
+.pt-stage .pt-btn-ghost, .pt-stage .pt-remove-btn { background: rgb(247 251 255 / .5); }
+.pt-stage .pt-ic { background: rgb(247 251 255 / .52); }
+.pt-stage .pt-pick { background: rgb(247 251 255 / .5); }
+.pt-stage .pt-in { background: rgb(249 252 255 / .66); }
+.pt-stage .pt-in:focus { background: #FBFDFF; }
+.pt-stage .pt-side-btn[aria-current="page"] {
+  background: linear-gradient(145deg, rgb(250 253 255 / .62), rgb(232 242 251 / .46));
+}
+
+/* ───────── Jobseeker v5.3 (10 Dec 2026, the boss): three new rooms on the dock.
+   Abroad (the plane grows into a whole room), Jobs & gigs in Rwanda, and My applications.
+   Creamy glass, dark ink, the same gentle Apple motion. ───────── */
+.pt-stage .pt-rooms { display: grid; gap: 1rem; }
+.pt-stage .pt-roomhead { display: flex; align-items: center; gap: .9rem; margin-bottom: 1rem; }
+.pt-stage .pt-roomhead .pt-h { margin: 0; }
+.pt-stage .pt-roomhead .pt-sub { margin: .15rem 0 0; }
+.pt-stage .pt-roomic { display: grid; place-items: center; flex: none; width: 3rem; height: 3rem; border-radius: 18px;
+  color: #fff; background: linear-gradient(150deg, #A9CDEB, #639CC5);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / .6), 0 14px 26px -14px rgb(3 32 61 / .6); }
+.pt-stage .pt-stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .65rem; margin-bottom: 1.1rem; }
+@media (min-width: 720px) { .pt-stage .pt-stats { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+.pt-stage .pt-stat { display: grid; gap: .15rem; padding: .95rem 1.05rem; border-radius: 20px;
+  background: linear-gradient(160deg, rgb(255 255 255 / .8), rgb(240 247 253 / .55));
+  border: 1px solid rgb(255 255 255 / .7); box-shadow: inset 0 1px 0 #fff, 0 12px 26px -18px rgb(3 32 61 / .3); }
+.pt-stage .pt-stat b { font-size: 1.75rem; font-weight: 700; line-height: 1.05; letter-spacing: -.03em; color: var(--pt-ink); }
+.pt-stage .pt-stat span { font-size: .82rem; color: var(--pt-ink-3); }
+
+/* the service cards: a row of them, each lifts a little under the pointer */
+.pt-stage .pt-svcs { display: grid; gap: .75rem; }
+@media (min-width: 640px) { .pt-stage .pt-svcs { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (min-width: 1180px) { .pt-stage .pt-svcs { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.pt-stage .pt-svc { display: grid; align-content: start; gap: .3rem; padding: 1.05rem; border-radius: 22px;
+  background: linear-gradient(160deg, rgb(255 255 255 / .82), rgb(238 246 253 / .56));
+  border: 1px solid rgb(255 255 255 / .72); box-shadow: inset 0 1px 0 #fff, 0 14px 30px -20px rgb(3 32 61 / .35);
+  transition: transform .4s cubic-bezier(.2,.75,.2,1), box-shadow .4s cubic-bezier(.2,.75,.2,1); }
+.pt-stage .pt-svc:hover { transform: translateY(-3px); box-shadow: inset 0 1px 0 #fff, 0 24px 44px -22px rgb(3 32 61 / .45); }
+.pt-stage .pt-svc:active { transform: scale(.985); }
+.pt-stage .pt-svc-ic { display: grid; place-items: center; width: 2.3rem; height: 2.3rem; margin-bottom: .2rem; border-radius: 13px;
+  color: var(--pt-blue); background: rgb(141 187 221 / .22); box-shadow: inset 0 0 0 1px rgb(141 187 221 / .3); }
+.pt-stage .pt-svc-h { font-size: 1rem; font-weight: 700; color: var(--pt-ink); letter-spacing: -.01em; }
+.pt-stage .pt-svc-p { font-size: .87rem; line-height: 1.45; color: var(--pt-ink-3); }
+.pt-stage .pt-svc-m { margin-top: .35rem; font-size: .82rem; font-weight: 650; color: #2F5D84; }
+
+/* a small heading inside a room, with a quiet link on the right */
+.pt-stage .pt-roomsub { display: flex; align-items: flex-start; justify-content: space-between; gap: .8rem; margin: 1.3rem 0 .8rem; }
+.pt-stage .pt-roomh3 { font-size: 1.02rem; font-weight: 700; color: var(--pt-ink); letter-spacing: -.01em; }
+.pt-stage .pt-roommore { display: inline-flex; align-items: center; gap: .3rem; flex: none; padding: .35rem .7rem; border-radius: 999px;
+  font-size: .82rem; font-weight: 650; color: var(--pt-blue); background: rgb(255 255 255 / .7); box-shadow: inset 0 0 0 1px rgb(3 32 61 / .08); transition: background .25s, transform .25s; }
+.pt-stage .pt-roommore:hover { background: #fff; transform: translateY(-1px); }
+.pt-stage .pt-roomnote { display: flex; align-items: center; gap: .4rem; margin-top: 1rem; font-size: .78rem; color: var(--pt-ink-3); }
+
+/* jobs: two columns of cards on a computer, one under the other on a phone */
+.pt-stage .pt-jobs { display: grid; gap: .75rem; }
+@media (min-width: 900px) { .pt-stage .pt-jobs { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.pt-stage .pt-job { display: grid; align-content: start; gap: .4rem; padding: 1rem 1.05rem; border-radius: 22px;
+  background: linear-gradient(160deg, rgb(255 255 255 / .84), rgb(238 246 253 / .58));
+  border: 1px solid rgb(255 255 255 / .74); box-shadow: inset 0 1px 0 #fff, 0 14px 30px -22px rgb(3 32 61 / .35);
+  transition: transform .4s cubic-bezier(.2,.75,.2,1), box-shadow .4s; animation: pt-rise .55s cubic-bezier(.2,.75,.2,1) both; }
+.pt-stage .pt-job:hover { transform: translateY(-2px); box-shadow: inset 0 1px 0 #fff, 0 22px 40px -22px rgb(3 32 61 / .45); }
+.pt-stage .pt-job[data-open] { box-shadow: inset 0 0 0 1px rgb(141 187 221 / .4), 0 14px 30px -22px rgb(3 32 61 / .35); }
+.pt-stage .pt-job-top { display: flex; align-items: center; justify-content: space-between; gap: .5rem; }
+.pt-stage .pt-job-flag { display: inline-flex; align-items: center; gap: .4rem; font-size: .8rem; font-weight: 650; color: var(--pt-ink-2); }
+.pt-stage .pt-job-time { display: inline-flex; align-items: center; gap: .3rem; font-size: .76rem; color: var(--pt-ink-3); }
+.pt-stage .pt-job-time[data-soon] { color: #B4562F; font-weight: 650; }
+.pt-stage .pt-job-h { font-size: 1.02rem; font-weight: 700; color: var(--pt-ink); line-height: 1.25; letter-spacing: -.01em; }
+.pt-stage .pt-job-sub { font-size: .84rem; color: var(--pt-ink-3); }
+.pt-stage .pt-job-sum { font-size: .87rem; line-height: 1.45; color: var(--pt-ink-2); }
+.pt-stage .pt-job-more { font-size: .82rem; color: var(--pt-ink-2); }
+.pt-stage .pt-job-more summary { cursor: pointer; font-weight: 650; color: var(--pt-blue); }
+.pt-stage .pt-job-more p { margin-top: .35rem; line-height: 1.45; color: var(--pt-ink-3); }
+.pt-stage .pt-job-foot { display: flex; align-items: center; justify-content: space-between; gap: .6rem; margin-top: .3rem; font-size: .82rem; color: var(--pt-ink-2); }
+.pt-stage .pt-btn-sm { min-height: 2.4rem; height: 2.4rem; padding: 0 1.05rem; font-size: .9rem; }
+.pt-stage .pt-done { display: inline-flex; align-items: center; gap: .3rem; font-size: .82rem; font-weight: 700; color: #2E6B4F; }
+.pt-stage .pt-job-by { display: flex; align-items: center; gap: .3rem; font-size: .72rem; color: var(--pt-ink-3); }
+.pt-stage .pt-job-skel { min-height: 11rem; border: 0; background: linear-gradient(100deg, rgb(255 255 255 / .5), rgb(226 240 251 / .8), rgb(255 255 255 / .5));
+  background-size: 200% 100%; animation: pt-shimmer 1.4s linear infinite; }
+@keyframes pt-shimmer { to { background-position: -200% 0; } }
+
+/* search + tabs inside a room */
+.pt-stage .pt-roomtools { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem; margin-bottom: 1rem; }
+.pt-stage .pt-searchline { display: flex; align-items: center; gap: .55rem; flex: 1 1 15rem; min-width: 0; padding: 0 .9rem; border-radius: 16px;
+  color: var(--pt-ink-3); background: rgb(255 255 255 / .8); box-shadow: inset 0 0 0 1px rgb(3 32 61 / .1); }
+.pt-stage .pt-searchline .pt-in { flex: 1; min-width: 0; min-height: 2.9rem; padding: .55rem 0; border-radius: 0; background: none; box-shadow: none; }
+.pt-stage .pt-searchline .pt-in:focus { background: none; box-shadow: none; }
+.pt-stage .pt-roomtools .pt-tabs { margin: 0; }
+.pt-stage .pt-roomcount { font-size: .82rem; color: var(--pt-ink-3); }
+.pt-stage .pt-roomcount b { color: var(--pt-ink); }
+
+/* an empty room: calm, one symbol, one line, one button */
+.pt-stage .pt-empty { display: grid; justify-items: center; gap: .45rem; padding: 1.6rem 1rem; border-radius: 22px; text-align: center;
+  color: var(--pt-blue-soft); background: linear-gradient(160deg, rgb(255 255 255 / .6), rgb(238 246 253 / .4));
+  box-shadow: inset 0 0 0 1px rgb(3 32 61 / .06); }
+.pt-stage .pt-empty .pt-sub { margin: 0; max-width: 28rem; }
+.pt-stage .pt-empty-h { font-size: 1rem; font-weight: 700; color: var(--pt-ink); }
+.pt-stage .pt-empty-mini { padding: 1.1rem .8rem; }
+
+/* applications */
+.pt-stage .pt-subcard { margin-top: 1rem; padding: 1.05rem; border-radius: 24px;
+  background: linear-gradient(160deg, rgb(255 255 255 / .5), rgb(234 244 253 / .4));
+  border: 1px solid rgb(255 255 255 / .62); box-shadow: inset 0 1px 0 rgb(255 255 255 / .85); }
+.pt-stage .pt-subcard > .pt-roomsub { margin-top: 0; }
+.pt-stage .pt-apps { display: grid; gap: .55rem; }
+.pt-stage .pt-app-row { display: grid; gap: .5rem; padding: .9rem 1rem; border-radius: 18px;
+  background: rgb(255 255 255 / .72); border: 1px solid rgb(255 255 255 / .8); box-shadow: inset 0 1px 0 #fff; }
+@media (min-width: 720px) { .pt-stage .pt-app-row { grid-template-columns: minmax(0, 1fr) auto; align-items: center; } }
+.pt-stage .pt-app-h { font-size: .95rem; font-weight: 700; color: var(--pt-ink); }
+.pt-stage .pt-app-sub { margin-top: .1rem; font-size: .79rem; color: var(--pt-ink-3); }
+.pt-stage .pt-status { display: inline-flex; align-items: center; gap: .28rem; padding: .18rem .55rem; border-radius: 999px; font-size: .72rem; font-weight: 700; }
+.pt-stage .pt-status[data-s="submitted"] { color: #1F5A3D; background: rgb(146 205 168 / .34); }
+.pt-stage .pt-status[data-s="withdrawn"] { color: #6B5836; background: rgb(217 201 178 / .45); }
+.pt-stage .pt-app-acts { display: flex; flex-wrap: wrap; align-items: center; gap: .35rem; }
+.pt-stage .pt-mini { height: 2.15rem; padding: 0 .8rem; border-radius: 999px; font-size: .78rem; font-weight: 650; color: #2F5D84;
+  background: rgb(255 255 255 / .8); box-shadow: inset 0 0 0 1px rgb(3 32 61 / .1); transition: background .25s, transform .2s; }
+.pt-stage .pt-mini:hover { background: #fff; transform: translateY(-1px); }
+.pt-stage .pt-mini-danger { color: #A9381A; }
+.pt-stage .pt-abroad-tabs { display: grid; gap: .55rem; margin-bottom: .8rem; }
+@media (min-width: 640px) { .pt-stage .pt-abroad-tabs { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.pt-stage .pt-abroad-tab { display: flex; align-items: center; justify-content: space-between; gap: .5rem; padding: .8rem .95rem; border-radius: 18px;
+  text-align: left; color: var(--pt-ink-2); background: rgb(255 255 255 / .62); box-shadow: inset 0 0 0 1px rgb(3 32 61 / .08);
+  transition: background .3s, color .3s, transform .3s; }
+.pt-stage .pt-abroad-tab:hover { transform: translateY(-2px); }
+.pt-stage .pt-abroad-tab[aria-pressed="true"] { color: #fff; background: linear-gradient(160deg, #A9CDEB, #639CC5); box-shadow: inset 0 1px 0 rgb(255 255 255 / .5), 0 12px 24px -16px rgb(3 32 61 / .55); }
+.pt-stage .pt-abroad-tab-h { font-size: .88rem; font-weight: 650; }
+.pt-stage .pt-abroad-tab .tnum { font-size: 1.15rem; font-weight: 700; }
+.pt-stage .pt-req { margin-top: .9rem; padding: .95rem 1.05rem; border-radius: 20px;
+  background: rgb(255 255 255 / .6); box-shadow: inset 0 0 0 1px rgb(3 32 61 / .06); }
+.pt-stage .pt-req ul { margin-top: .5rem; display: grid; gap: .3rem; }
+.pt-stage .pt-req li { display: flex; align-items: flex-start; gap: .45rem; font-size: .82rem; line-height: 1.4; color: var(--pt-ink-2); }
+.pt-stage .pt-req li svg { flex: none; margin-top: .1rem; color: #2E6B4F; }
+.pt-stage .pt-reqnote { margin-top: .6rem; font-size: .76rem; line-height: 1.4; color: var(--pt-ink-3); }
+@media (prefers-reduced-motion: reduce) {
+  .pt-stage .pt-svc, .pt-stage .pt-job, .pt-stage .pt-app-row, .pt-stage .pt-abroad-tab, .pt-stage .pt-mini { transition: none !important; transform: none !important; }
+  .pt-stage .pt-job-skel { animation: none !important; }
+}
+
+/* v5.3b: a room takes only the height it needs, so no empty glass below it */
+.pt-stage .pt-rooms { align-self: start; }
+
+/* ───────── Jobseeker v5.4 (10 Dec 2026, the boss): the phone feels like a native app.
+   Bottom tab bar with icons and a dot under the open one, like iOS. Fast, light entry.
+   Every press answers at once (scale + tick). Content scrolls inside its card, smooth.
+   No new pages, no new screens — the same rooms, near the thumb. ───────── */
+.pt-stage .pt-bar { padding-top: env(safe-area-inset-top); }
+.pt-stage .pt-deck { -webkit-overflow-scrolling: touch; scroll-behavior: smooth; }
+.pt-stage .pt-pane, .pt-stage .pt-side { -webkit-overflow-scrolling: touch; }
+
+@media (max-width: 1023px) {
+  /* the stage becomes a real app screen: bar on top, content scrolls, tabs at the thumb */
+  .pt-stage .pt-grid { flex-direction: column; }
+  .pt-stage .pt-grid > :not(nav) { flex: 1; min-height: 0; }
+  /* the side menu becomes the bottom tab bar */
+  .pt-stage .pt-side {
+    order: 99; flex: none; position: relative; z-index: 40;
+    display: flex; flex-direction: row; align-items: flex-end; gap: .15rem;
+    margin-top: .5rem; padding: .35rem .4rem calc(.35rem + env(safe-area-inset-bottom));
+    border-radius: 28px; overflow-x: auto; overflow-y: hidden; scrollbar-width: none;
+    background: linear-gradient(160deg, rgb(250 253 255 / .9), rgb(234 244 253 / .82));
+    -webkit-backdrop-filter: blur(30px) saturate(1.6); backdrop-filter: blur(30px) saturate(1.6);
+    box-shadow: inset 0 1px 0 #fff, inset 0 0 0 1px rgb(3 32 61 / .05), 0 -10px 40px -18px rgb(3 32 61 / .35);
+    scroll-snap-type: x proximity;
+  }
+  .pt-stage .pt-side::-webkit-scrollbar { display: none; }
+  .pt-stage .pt-side-btn {
+    flex: 1 0 auto; min-width: 3.9rem; flex-direction: column; align-items: center; justify-content: center;
+    gap: .18rem; padding: .5rem .35rem .42rem; border-radius: 20px; scroll-snap-align: center;
+    font-size: .62rem; font-weight: 600; line-height: 1.1; color: #5B6B7C; white-space: nowrap;
+    transition: transform .18s cubic-bezier(.2,.75,.2,1), background .3s, color .3s;
+    -webkit-tap-highlight-color: transparent; touch-action: manipulation;
+  }
+  .pt-stage .pt-side-btn svg { width: 22px; height: 22px; transition: transform .35s cubic-bezier(.2,1.4,.3,1); }
+  .pt-stage .pt-side-btn:active { transform: scale(.88); }
+  .pt-stage .pt-side-btn:active svg { transform: scale(.9); }
+  .pt-stage .pt-side-btn[aria-current="page"] {
+    color: #0B3D66;
+    background: linear-gradient(150deg, rgb(255 255 255 / .95), rgb(225 240 252 / .55));
+    box-shadow: inset 0 1px 0 #fff, inset 0 0 0 1px rgb(99 156 197 / .35), 0 8px 18px -10px rgb(3 32 61 / .4);
+  }
+  .pt-stage .pt-side-btn[aria-current="page"]::after {
+    content: ""; position: absolute; bottom: .22rem; left: 50%; transform: translateX(-50%);
+    width: .3rem; height: .3rem; border-radius: 999px; background: #639CC5;
+  }
+  .pt-stage .pt-side-btn[aria-current="page"] svg { transform: scale(1.12); color: #2F6A96; }
+  .pt-stage .pt-side-btn.mt-auto { margin-top: 0; opacity: .75; }
+  /* a room scrolls inside its card on a phone, so nothing is hidden under anything */
+  .pt-stage .pt-rooms { overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
+  .pt-stage .pt-rooms::-webkit-scrollbar { display: none; }
+  .pt-stage .pt-rooms { scrollbar-width: none; }
+  /* name the open room once, small and quiet, so the thumb bar labels can stay tiny */
+  .pt-stage .pt-roomhead { position: sticky; top: -.1rem; z-index: 2; padding-top: .1rem; }
+  .pt-stage .pt-rooms { scroll-padding-top: 4.2rem; }
+  /* bigger, kinder targets under the thumb */
+  .pt-stage .pt-btn-sm { min-height: 2.75rem; height: 2.75rem; padding: 0 1.2rem; }
+  .pt-stage .pt-mini { min-height: 2.6rem; padding: 0 1rem; font-size: .84rem; }
+  .pt-stage .pt-abroad-tab { min-height: 3.4rem; }
+  .pt-stage .pt-job-more summary { min-height: 2.75rem; display: inline-flex; align-items: center; }
+  .pt-stage .pt-roommore { min-height: 2.4rem; }
+  .pt-stage .pt-svc:active, .pt-stage .pt-job:active { transform: scale(.985); }
+  .pt-stage .pt-searchline, .pt-stage .pt-in { font-size: 16px; }
+}
+@media (max-width: 1023px) and (prefers-reduced-motion: no-preference) {
+  /* entry: quick and light, no long rise, no lag under the finger */
+  .pt-stage .pt-grid > :not(nav), .pt-stage .pt-ov > *, .pt-stage .pt-deck > *, .pt-stage .pt-rooms {
+    animation: pt-rise .42s cubic-bezier(.2,.75,.2,1) both;
+  }
+  .pt-stage .pt-job, .pt-stage .pt-app-row { animation: pt-rise .38s cubic-bezier(.2,.75,.2,1) both; }
+  .pt-stage .pt-job:nth-child(2), .pt-stage .pt-app-row:nth-child(2) { animation-delay: .04s; }
+  .pt-stage .pt-job:nth-child(3), .pt-stage .pt-app-row:nth-child(3) { animation-delay: .08s; }
+  .pt-stage .pt-job:nth-child(4), .pt-stage .pt-app-row:nth-child(4) { animation-delay: .12s; }
+  .pt-stage .pt-side { animation: pt-rise .4s cubic-bezier(.2,.75,.2,1) both; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pt-stage .pt-side-btn, .pt-stage .pt-side-btn svg { transition: none !important; }
+  .pt-stage .pt-deck, .pt-stage .pt-pane { scroll-behavior: auto; }
+}

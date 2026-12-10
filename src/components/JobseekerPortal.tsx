@@ -5,8 +5,13 @@ import { supa, useAccount, forget } from "@/lib/supabase";
 import { useSaved } from "@/lib/saved";
 import { haptic } from "@/lib/haptics";
 import { destinations, destPhoto, destSlug, company } from "@/content/site";
+import { useJobs, type Job } from "@/lib/jobs";
+import { useApplications, type AppKind } from "@/lib/applications";
 import { Icon } from "./Icon";
 import { Logo } from "./Logo";
+import { AbroadRoom } from "./portal/AbroadRoom";
+import { JobsRoom } from "./portal/JobsRoom";
+import { ApplicationsRoom } from "./portal/ApplicationsRoom";
 import { openSearch } from "./SearchPalette";
 
 type Profile = {
@@ -17,7 +22,9 @@ const EMPTY: Profile = { full_name: "", phone: "", field: "", goals: [], countri
 const VIEWS = [
   { id: "overview", label: "Overview", icon: "home" },
   { id: "profile", label: "My profile", icon: "users" },
-  { id: "journey", label: "My journey", icon: "plane" },
+  { id: "abroad", label: "Abroad", icon: "plane" },
+  { id: "jobs", label: "Jobs & gigs", icon: "work" },
+  { id: "applications", label: "My applications", icon: "doc" },
   { id: "saved", label: "Saved", icon: "heart" },
   { id: "messages", label: "Messages", icon: "chat" },
   { id: "privacy", label: "Privacy", icon: "shield" },
@@ -81,24 +88,14 @@ function Gauge({ pct, label }: { pct: number; label: string }) {
   );
 }
 
-function Ring({ done, total }: { done: number; total: number }) {
-  const r = 38, c = 2 * Math.PI * r;
-  return (
-    <svg viewBox="0 0 100 100" className="size-28 shrink-0" aria-hidden>
-      <circle cx="50" cy="50" r={r} fill="none" stroke="rgb(255 255 255 / .1)" strokeWidth="9" />
-      <circle cx="50" cy="50" r={r} fill="none" stroke="#C96F4F" strokeWidth="9" strokeLinecap="round" transform="rotate(-90 50 50)"
-        strokeDasharray={c} strokeDashoffset={c * (1 - done / total)} className="pt-gauge" />
-      <text x="50" y="50" textAnchor="middle" fill="#F8F6EE" fontSize="22" fontWeight="600" className="tnum">{done}</text>
-      <text x="50" y="66" textAnchor="middle" fill="#AAAAAA" fontSize="9">/ {total}</text>
-    </svg>
-  );
-}
-
 export function JobseekerPortal() {
   const tx = useT();
   const router = useLocaleRouter();
   const user = useAccount();
   const { items: saved } = useSaved();
+  const { jobs: rwJobs } = useJobs("rwanda");
+  const { jobs: abroadJobs } = useJobs("abroad");
+  const apps = useApplications();
   const [view, setView] = useState<View>("overview");
   const [p, setP] = useState<Profile>(EMPTY);
   const [loaded, setLoaded] = useState(false);
@@ -230,6 +227,13 @@ export function JobseekerPortal() {
     setP({ ...p, [key]: has ? p[key].filter((x) => x !== v) : [...p[key], v] });
   };
 
+  // Apply inside the account: the job is saved with its status, so it shows in My applications.
+  const applyJob = (job: Job) => {
+    const kind: AppKind = job.region === "rwanda" ? "job-rw" : "job-abroad";
+    apps.add({ kind, ref: job.id, title: job.title, employer: job.employer, countryCode: job.country_code, city: job.city,
+      salary: job.salary_label, deadline: job.deadline, url: job.apply_url || (job.apply_email ? `mailto:${job.apply_email}` : null) });
+    haptic("success");
+  };
   const signOut = async () => { haptic("tap"); await supa().auth.signOut(); router.push("/join"); };
   const download = () => {
     const blob = new Blob([JSON.stringify({ account: { email: user?.email, created_at: user?.created_at }, profile: p }, null, 2)], { type: "application/json" });
@@ -482,20 +486,11 @@ export function JobseekerPortal() {
             </form>
           )}
 
-          {view === "journey" && (
-            <section className="pt-glass pt-card lg:col-span-2">
-              <h2 className="pt-h"><T>{"My journey"}</T></h2>
-              <div className="mb-5 flex items-center gap-5"><Ring done={stepsDone} total={steps.length} /><p className="text-white/70"><T>{"Each step opens the next. When you send your plan, an advisor answers with a written price."}</T></p></div>
-              <ol className="grid gap-2">
-                {steps.map((s, i) => (
-                  <li key={s.k} className="pt-step" data-on={s.ok || undefined}>
-                    <span className="pt-step-n">{s.ok ? <Icon name="check" size={15} /> : i + 1}</span>
-                    <span className="flex-1 text-white"><T>{s.k}</T></span>
-                    {!s.ok && (s.href ? <Link href={s.href} className="pt-badge"><T>{"Open"}</T></Link> : <button className="pt-badge" onClick={() => go("profile")}><T>{"Open"}</T></button>)}
-                  </li>
-                ))}
-              </ol>
-            </section>
+          {view === "abroad" && <AbroadRoom jobs={abroadJobs} now={now.getTime()} applied={apps.has} onApply={applyJob} />}
+          {view === "jobs" && <JobsRoom jobs={rwJobs} now={now.getTime()} applied={apps.has} onApply={applyJob} />}
+          {view === "applications" && (
+            <ApplicationsRoom apps={apps.items} onWithdraw={apps.withdraw} onRestore={apps.restore} onRemove={apps.remove}
+              onBrowse={() => go("jobs")} onAbroad={() => go("abroad")} />
           )}
 
           {view === "saved" && (
