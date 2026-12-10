@@ -14,7 +14,7 @@ const iosPatterns: Record<string, HapticPattern> = {
   success: [{ duration: 12, intensity: 1 }, { duration: 12, intensity: 1, delay: 60 }],
   error: [{ duration: 20, intensity: 1 }, { duration: 20, intensity: 1, delay: 40 }, { duration: 20, intensity: 1, delay: 40 }],
 };
-const IOS_HOSTS = "button.btn, button[role=tab], button[role=radio], button[data-haptic], summary[data-haptic], .team-arrow, .team-dots button, .kcf-arrow";
+const IOS_HOSTS = "button.btn, button[role=tab], button[role=radio], button[data-haptic], summary[data-haptic], .team-arrow, .team-dots button, .kcf-arrow, .pt-btn, .pt-pick, .pt-tab, .pt-side-btn, .pt-photo-face, .pt-hello-face";
 
 /** One listener for the whole site: every button and link-button gives a light tap when pressed. */
 export function HapticsRoot() {
@@ -22,7 +22,7 @@ export function HapticsRoot() {
     const down = (e: PointerEvent) => {
       if (e.pointerType === "mouse") return; // touch and pen only
       if ((e.target as HTMLElement)?.hasAttribute?.("data-haptic-overlay")) { markOverlayTap(); return; }
-      const el = (e.target as HTMLElement)?.closest?.(".btn, [data-haptic], [role=tab], [role=radio], .fcard, .region-card, a.card, .team-arrow, .lv-btn, .lv-btn-outline, .kc-open-btn, .kc-ghost, .nav-plan, .jb-card, .kc-slide, .kc-sch, a.lv-opp, .tabbar a, .m-lv-links a, .m-link, .m-menu-btn, .hs-go, .db-tpl, .pay-opt, .kcf-btn, .kcf-arrow, .kcf-seg, .kc-panel-feat");
+      const el = (e.target as HTMLElement)?.closest?.(".btn, [data-haptic], [role=tab], [role=radio], .fcard, .region-card, a.card, .team-arrow, .lv-btn, .lv-btn-outline, .kc-open-btn, .kc-ghost, .nav-plan, .jb-card, .kc-slide, .kc-sch, a.lv-opp, .tabbar a, .m-lv-links a, .m-link, .m-menu-btn, .hs-go, .db-tpl, .pay-opt, .kcf-btn, .kcf-arrow, .kcf-seg, .kc-panel-feat, .pt-btn, .pt-pick, .pt-tab, .pt-side-btn, .pt-badge, .pt-photo-face, .pt-hello-face");
       if (el && !(el as HTMLButtonElement).disabled) haptic(el.getAttribute("data-haptic") as never || "tap");
     };
     document.addEventListener("pointerdown", down, { passive: true });

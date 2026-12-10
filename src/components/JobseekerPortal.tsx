@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useMemo, useState, type FormEvent } from "react";
+import { useEffect, useMemo, useRef, useState, type ChangeEvent, type FormEvent } from "react";
 import { Link, T, useLocaleRouter, useT } from "@/i18n/client";
 import { supa, useAccount, forget } from "@/lib/supabase";
 import { useSaved } from "@/lib/saved";
@@ -11,9 +11,9 @@ import { openSearch } from "./SearchPalette";
 
 type Profile = {
   full_name: string; phone: string; field: string; goals: string[]; countries: string[]; languages: string[];
-  education: string; experience: string; available: string; about: string; consent_at: string | null;
+  education: string; experience: string; available: string; about: string; consent_at: string | null; avatar_url: string;
 };
-const EMPTY: Profile = { full_name: "", phone: "", field: "", goals: [], countries: [], languages: [], education: "", experience: "", available: "", about: "", consent_at: null };
+const EMPTY: Profile = { full_name: "", phone: "", field: "", goals: [], countries: [], languages: [], education: "", experience: "", available: "", about: "", consent_at: null, avatar_url: "" };
 const VIEWS = [
   { id: "overview", label: "Overview", icon: "home" },
   { id: "profile", label: "My profile", icon: "users" },
@@ -36,10 +36,10 @@ const EXP = ["No experience yet", "Less than 1 year", "1–3 years", "3–5 year
 // Where each chosen country sits on the night sky (decorative, spread so labels never touch).
 const SPOTS = [[18, 26], [62, 18], [76, 46], [30, 58], [54, 66]];
 
-const parts = (p: Profile) => [
+const parts = (p: Profile, photo = "") => [
   { k: "Name", ok: !!p.full_name }, { k: "My goals", ok: p.goals.length > 0 }, { k: "Phone", ok: !!p.phone }, { k: "Work or studies", ok: !!p.field },
   { k: "Countries", ok: p.countries.length > 0 }, { k: "Languages", ok: p.languages.length > 0 },
-  { k: "Education", ok: !!p.education }, { k: "Experience", ok: !!p.experience }, { k: "Available from", ok: !!p.available },
+  { k: "Education", ok: !!p.education }, { k: "Experience", ok: !!p.experience },     { k: "Available from", ok: !!p.available }, { k: "Profile photo", ok: !!(p.avatar_url || photo) },
 ];
 
 
@@ -109,6 +109,10 @@ export function JobseekerPortal() {
   const [now, setNow] = useState(() => new Date());
   const [card, setCard] = useState(0);
   const [ptab, setPtab] = useState(0);
+  const [photo, setPhoto] = useState("");
+  const [photoBusy, setPhotoBusy] = useState(false);
+  const [photoMsg, setPhotoMsg] = useState("");
+  const photoInput = useRef<HTMLInputElement>(null);
   useEffect(() => { const id = setInterval(() => setNow(new Date()), 30000); return () => clearInterval(id); }, []);
 
   useEffect(() => {
@@ -134,7 +138,53 @@ export function JobseekerPortal() {
   }, [user]);
 
   const go = (v: View) => { setView(v); haptic("tick"); history.replaceState(null, "", `#${v}`); };
-  const list = parts(p);
+  // Cadre the face in the middle and shrink the file, so the photo stays light and sharp.
+  const readPhoto = (e: ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    e.target.value = "";
+    if (!file || !user) return;
+    if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) { setPhotoMsg(tx("Please choose a JPG, PNG or WebP photo.")); haptic("error"); return; }
+    setPhotoBusy(true); setPhotoMsg("");
+    const url = URL.createObjectURL(file);
+    const img = new Image();
+    img.onload = () => {
+      URL.revokeObjectURL(url);
+      const side = Math.min(img.width, img.height), size = 512;
+      const canvas = document.createElement("canvas"); canvas.width = canvas.height = size;
+      const ctx = canvas.getContext("2d");
+      if (!ctx) { setPhotoBusy(false); return; }
+      ctx.drawImage(img, (img.width - side) / 2, Math.max(0, (img.height - side) * 0.18), side, side, 0, 0, size, size);
+      canvas.toBlob(async (blob) => {
+        if (!blob) { setPhotoBusy(false); setPhotoMsg(tx("This photo could not be read.")); return; }
+        const path = `${user.id}/avatar.webp`;
+        const { error } = await supa().storage.from("avatars").upload(path, blob, { contentType: "image/webp", upsert: true, cacheControl: "3600" });
+        if (error) { setPhotoBusy(false); setPhotoMsg(tx("Could not upload. Check your connection and try again.")); haptic("error"); return; }
+        const { data } = supa().storage.from("avatars").getPublicUrl(path);
+        const next = data.publicUrl;
+        const { error: saveError } = await supa().from("jobseeker_profiles").upsert({ user_id: user.id, avatar_url: next, updated_at: new Date().toISOString() }, { onConflict: "user_id" });
+        if (saveError) { setPhotoBusy(false); setPhotoMsg(tx("The photo is uploaded. Save your profile to keep it.")); }
+        setP((prev) => ({ ...prev, avatar_url: next }));
+        setPhoto(next);
+        setPhotoBusy(false);
+        setPhotoMsg(tx("Photo saved"));
+        haptic("success");
+        setTimeout(() => setPhotoMsg(""), 2200);
+      }, "image/webp", 0.86);
+    };
+    img.onerror = () => { URL.revokeObjectURL(url); setPhotoBusy(false); setPhotoMsg(tx("This photo could not be read.")); haptic("error"); };
+    img.src = url;
+  };
+  const removePhoto = async () => {
+    if (!user) return;
+    setPhotoBusy(true); setPhotoMsg("");
+    const { error } = await supa().storage.from("avatars").remove([`${user.id}/avatar.webp`]);
+    if (error) { setPhotoBusy(false); setPhotoMsg(tx("Could not remove the photo. Try again.")); haptic("error"); return; }
+    await supa().from("jobseeker_profiles").upsert({ user_id: user.id, avatar_url: null, updated_at: new Date().toISOString() }, { onConflict: "user_id" });
+    setP((prev) => ({ ...prev, avatar_url: "" }));
+    setPhoto(""); setPhotoBusy(false); setPhotoMsg(tx("Photo removed")); haptic("tick");
+    setTimeout(() => setPhotoMsg(""), 2200);
+  };
+  const list = parts(p, photo);
   const pct = Math.round((list.filter((x) => x.ok).length / list.length) * 100);
   const chosen = useMemo(() => p.countries.map((c) => destinations.find((d) => d.code === c)).filter(Boolean) as typeof destinations, [p.countries]);
   const steps = [
@@ -149,6 +199,7 @@ export function JobseekerPortal() {
   const bg = (chosen[0] && destPhoto[chosen[0].code]) || "lake-kivu";
   const first = (p.full_name || user?.email || "").split(/[\s@]/)[0];
   const initials = (p.full_name || user?.email || "?").split(/\s+/).map((s) => s[0]).join("").slice(0, 2).toUpperCase();
+  const savedPhoto = photo || p.avatar_url;
   const active = pin ? chosen.find((d) => d.code === pin) : null;
 
   const save = async (e: FormEvent<HTMLFormElement>) => {
@@ -162,13 +213,13 @@ export function JobseekerPortal() {
       full_name: String(f.get("full_name") || "").trim().slice(0, 120), phone: String(f.get("phone") || "").trim().slice(0, 40),
       field: String(f.get("field") || "").trim().slice(0, 80), education: String(f.get("education") || ""), experience: String(f.get("experience") || ""),
       available: String(f.get("available") || ""), about: String(f.get("about") || "").trim().slice(0, 1200),
-      goals: p.goals.slice(0, 6), countries: p.countries.slice(0, 5), languages: p.languages.slice(0, 8),
+      goals: p.goals.slice(0, 6), countries: p.countries.slice(0, 5), languages: p.languages.slice(0, 8), avatar_url: p.avatar_url || null,
     };
     setBusy(true);
     const { error } = await supa().from("jobseeker_profiles").upsert(row);
     setBusy(false);
     if (error) { setMsg(tx("Could not save. Check your connection and try again.")); haptic("error"); return; }
-    setP({ ...p, ...row }); setMsg(tx("Saved")); haptic("success");
+    setP({ ...p, ...row, avatar_url: row.avatar_url ?? "" }); setMsg(tx("Saved")); haptic("success");
     setTimeout(() => setMsg(""), 2200);
   };
 
@@ -222,7 +273,7 @@ export function JobseekerPortal() {
           </button>
           <Link href="/" className="pt-glass pt-back"><Icon name="arrow" size={15} className="rotate-180" /><span><T>{"Website"}</T></span></Link>
           <div className="pt-glass pt-user">
-            <span className="grid size-9 place-items-center rounded-full bg-[#8DBBDD] text-[13px] font-bold text-[#03203D]">{initials}</span>
+            {savedPhoto ? (/* eslint-disable-next-line @next/next/no-img-element -- the person's own profile photo */ <img src={savedPhoto} alt="" className="pt-avatar-img" />) : <span className="pt-avatar-fallback">{initials}</span>}
             <span className="hidden leading-tight sm:block"><span className="block text-[14px] font-semibold text-white">{p.full_name || user.email}</span><span className="block text-[12px] text-white/60"><T>{"Jobseeker"}</T></span></span>
           </div>
         </div>
@@ -323,7 +374,13 @@ export function JobseekerPortal() {
                   </section>
 
                 <div className="pt-glass pt-card pt-a-hello">
-                  <div className="flex items-center justify-between"><h2 className="pt-h"><T vars={{ n: first }}>{"Hello, {n}"}</T></h2><button className="pt-ic" aria-label={tx("Edit profile")} onClick={() => go("profile")}><Icon name="arrow" size={16} /></button></div>
+                  <div className="flex items-center gap-3">
+                    <button type="button" className="pt-hello-face" onClick={() => { go("profile"); setPtab(0); }} aria-label={tx("Open my profile")}>
+                      {savedPhoto ? (/* eslint-disable-next-line @next/next/no-img-element -- the person's own profile photo */ <img src={savedPhoto} alt="" />) : <span>{initials}</span>}
+                    </button>
+                    <h2 className="pt-h mb-0 flex-1"><T vars={{ n: first }}>{"Hello, {n}"}</T></h2>
+                    <button className="pt-ic" aria-label={tx("Edit profile")} onClick={() => go("profile")}><Icon name="arrow" size={16} /></button>
+                  </div>
                   {p.goals.length > 0 && (
                     <div className="mb-3 flex flex-wrap gap-1.5">{p.goals.map((g) => <span key={g} className="pt-badge"><T>{GOALS.find((x) => x.id === g)?.label ?? g}</T></span>)}</div>
                   )}
@@ -364,7 +421,23 @@ export function JobseekerPortal() {
           {view === "profile" && (
             <form onSubmit={save} className="pt-glass pt-card lg:col-span-2">
               <h2 className="pt-h"><T>{"My profile"}</T></h2>
-              <p className="mb-3 text-[14px] text-white/65"><T>{"Filled once, used for every plan you send. No documents are uploaded here."}</T></p>
+              <p className="mb-3 text-[14px] text-white/75"><T>{"Filled once, used for every plan you send."}</T></p>
+              <div className="pt-photo-row">
+                <button type="button" className="pt-photo-face" data-haptic onClick={() => { photoInput.current?.click(); }} aria-label={tx(savedPhoto ? "Change photo" : "Add photo")}>
+                  {savedPhoto ? (/* eslint-disable-next-line @next/next/no-img-element -- the person's own profile photo */ <img src={savedPhoto} alt="" />) : <span className="pt-photo-initials">{initials}</span>}
+                  <span className="pt-photo-cam" aria-hidden><Icon name="users" size={14} /></span>
+                </button>
+                <div className="min-w-0">
+                  <p className="pt-photo-title"><T>{savedPhoto ? "Profile photo" : "Add your photo"}</T></p>
+                  <p className="pt-photo-note"><T>{"JPG, PNG or WebP. It shows on your profile."}</T></p>
+                  <div className="mt-2 flex flex-wrap gap-2">
+                    <button type="button" className="pt-btn pt-photo-btn" disabled={photoBusy} onClick={() => { photoInput.current?.click(); }}><Icon name="users" size={15} /><T>{photoBusy ? "Uploading…" : savedPhoto ? "Change photo" : "Add photo"}</T></button>
+                    {savedPhoto && <button type="button" className="pt-btn pt-btn-ghost pt-remove-btn" disabled={photoBusy} onClick={() => { void removePhoto(); }}><T>{"Remove"}</T></button>}
+                  </div>
+                  {photoMsg && <p role="status" className="pt-photo-msg">{photoMsg}</p>}
+                </div>
+                <input ref={photoInput} type="file" accept="image/jpeg,image/png,image/webp" className="sr-only" onChange={readPhoto} aria-label={tx("Choose a photo")} />
+              </div>
               <div className="pt-tabs" role="tablist">{["Basics", "What I want", "Countries", "Languages & me"].map((l, i) => (
                 <button type="button" role="tab" key={l} aria-selected={ptab === i} onClick={() => { setPtab(i); haptic("tick"); }} className="pt-tab"><T>{l}</T></button>
               ))}</div>
