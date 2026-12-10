@@ -145,7 +145,7 @@ export function ApplicationsRoom({ apps, onWithdraw, onRestore, onRemove, onBrow
       </div>
 
       {apps.length > 0 && (
-        <p className="pt-roomnote"><Icon name="shield" size={12} /><T>{"These applications are kept on this device. Sign in on another device to start again."}</T></p>
+        <p className="pt-roomnote"><Icon name="shield" size={12} /><T>{"These applications are saved in your account. They follow you on every device you sign in on."}</T></p>
       )}
     </section>
   );
