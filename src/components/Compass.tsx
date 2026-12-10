@@ -32,7 +32,7 @@ const steps: Record<Purpose, string[]> = {
 };
 const monthAhead = (m: string) => {
   if (!m) return "";
-  const d = new Date(); d.setMonth(d.getMonth() + Number(m));
+  const d = new Date(); d.setDate(1); d.setMonth(d.getMonth() + Number(m));
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`;
 };
 

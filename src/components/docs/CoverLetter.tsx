@@ -11,10 +11,11 @@ const KEY = "kimo-cover";
 
 export function CoverLetter() {
   const [c, setC] = useState<Cl>(EMPTY);
+  const [date, setDate] = useState("");
   useEffect(() => { try { const s = localStorage.getItem(KEY); if (s) setC({ ...EMPTY, ...JSON.parse(s) }); } catch {} }, []);
   useEffect(() => { try { localStorage.setItem(KEY, JSON.stringify(c)); } catch {} }, [c]);
+  useEffect(() => { setDate(new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "long", year: "numeric" }).format(new Date())); }, []);
   const set = (k: keyof Cl) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => setC({ ...c, [k]: e.target.value });
-  const date = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "long", year: "numeric" }).format(new Date());
   const job = c.job || "[job title]", emp = c.employer || "[employer]";
   const print = () => { haptic("tap"); document.documentElement.dataset.print = "cover"; window.print(); setTimeout(() => delete document.documentElement.dataset.print, 500); };
 
@@ -34,7 +35,7 @@ export function CoverLetter() {
         <div className="db-sheet-wrap doc-print" data-doc="cover">
           <div className="cv-sheet cl-sheet">
             <header className="cl-head"><h1>{c.name || "Your Name"}</h1><p>{c.contact || "email · phone"}</p></header>
-            <p className="cl-date">{date}</p>
+            <p className="cl-date" suppressHydrationWarning>{date}</p>
             <p>Dear Hiring Manager at {emp},</p>
             <p>I am applying for the position of {job}. {c.why || "Say in one or two sentences why this role and this organisation matter to you."}</p>
             <p>{c.proof || "Then give your strongest proof: one result you achieved, with numbers if you can, and how it prepares you for this job."}</p>
