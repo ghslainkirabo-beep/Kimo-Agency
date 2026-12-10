@@ -3605,3 +3605,109 @@ body:has(.sd-stage) .site-header, body:has(.sd-stage) nav[data-haze], body:has(.
 @media (prefers-reduced-motion: reduce) {
   .pt-stage .pt-grid > section.pt-rooms, .pt-stage .pt-ov .pt-card { scroll-behavior: auto; }
 }
+
+/* ───────── Jobseeker v5.7 (10 Dec 2026, the boss): scale everything in the account up, measured and clear.
+   Bigger titles, words, numbers, cards, gaps, buttons and icons, so the whole account reads at a glance.
+   The creamy glass, the colours, the scroll inside every room and the phone tab bar all stay as they are.
+   Nothing is removed and nothing else on the site changes. ───────── */
+.pt-stage .pt-card { padding: 1.9rem 2rem; border-radius: 34px; }
+.pt-stage .pt-rooms { gap: 1.25rem; }
+.pt-stage .pt-h { font-size: clamp(1.7rem, 2vw, 2rem); line-height: 1.15; }
+.pt-stage .pt-sub { font-size: 1.02rem; line-height: 1.5; }
+.pt-stage .pt-tl { font-size: 1rem; }
+.pt-stage .pt-ov { gap: 1rem; }
+.pt-stage .pt-big, .pt-stage .pt-a-hello .pt-big { font-size: 2.9rem; line-height: 1.05; }
+.pt-stage .pt-bar-name { font-size: 1rem; }
+.pt-stage .pt-bar-val { font-size: 1.12rem; }
+.pt-stage .pt-photo-title { font-size: 1.32rem; }
+.pt-stage .pt-photo-note { font-size: 1.05rem; line-height: 1.5; }
+.pt-stage .pt-photo-face { width: 7rem; height: 7rem; }
+.pt-stage .pt-photo-initials { font-size: 1.9rem; }
+.pt-stage .pt-hello-face { width: 5rem; height: 5rem; font-size: 1.45rem; }
+.pt-stage .pt-f { font-size: 1rem; }
+.pt-stage .pt-in { min-height: 3.4rem; font-size: 1.12rem; padding: .8rem 1.1rem; border-radius: 18px; }
+.pt-stage .pt-btn { min-height: 3.3rem; padding: 0 1.6rem; font-size: 1.08rem; }
+.pt-stage .pt-tab { font-size: 1.08rem; padding: .78rem 1.35rem; }
+.pt-stage .pt-pick { min-height: 3rem; font-size: 1.08rem; padding: .65rem 1.15rem; }
+.pt-stage .pt-pin-label { font-size: 1rem; padding: .6rem 1rem; }
+.pt-stage .pt-side-btn svg { width: 24px; height: 24px; }
+.pt-stage .pt-roomhead { gap: 1.1rem; margin-bottom: 1.35rem; }
+.pt-stage .pt-roomic { width: 3.6rem; height: 3.6rem; border-radius: 20px; }
+.pt-stage .pt-roomic svg { width: 24px; height: 24px; }
+.pt-stage .pt-stats { gap: .85rem; margin-bottom: 1.4rem; }
+.pt-stage .pt-stat { padding: 1.25rem 1.2rem; border-radius: 24px; gap: .25rem; }
+.pt-stage .pt-stat b { font-size: 2.3rem; }
+.pt-stage .pt-stat span { font-size: .95rem; line-height: 1.4; }
+.pt-stage .pt-svcs { gap: 1rem; }
+.pt-stage .pt-svc { padding: 1.35rem; border-radius: 26px; gap: .45rem; }
+.pt-stage .pt-svc-ic { width: 2.9rem; height: 2.9rem; border-radius: 16px; margin-bottom: .35rem; }
+.pt-stage .pt-svc-ic svg { width: 24px; height: 24px; }
+.pt-stage .pt-svc-h { font-size: 1.18rem; line-height: 1.3; }
+.pt-stage .pt-svc-p { font-size: 1rem; line-height: 1.55; }
+.pt-stage .pt-svc-m { font-size: .95rem; margin-top: .5rem; }
+.pt-stage .pt-roomsub { margin: 1.6rem 0 1rem; }
+.pt-stage .pt-roomh3 { font-size: 1.22rem; line-height: 1.3; }
+.pt-stage .pt-roommore { min-height: 2.7rem; font-size: .95rem; padding: .55rem 1rem; gap: .45rem; }
+.pt-stage .pt-roommore svg { width: 16px; height: 16px; }
+.pt-stage .pt-roomnote { font-size: .92rem; line-height: 1.5; margin-top: 1.2rem; }
+.pt-stage .pt-jobs { gap: 1rem; }
+.pt-stage .pt-job { padding: 1.3rem 1.3rem; border-radius: 26px; gap: .55rem; }
+.pt-stage .pt-job-flag { font-size: .92rem; }
+.pt-stage .pt-job-flag svg { width: 18px; height: 18px; }
+.pt-stage .pt-job-time { font-size: .88rem; }
+.pt-stage .pt-job-h { font-size: 1.2rem; line-height: 1.3; }
+.pt-stage .pt-job-sub { font-size: .98rem; line-height: 1.45; }
+.pt-stage .pt-job-sum { font-size: 1.02rem; line-height: 1.55; }
+.pt-stage .pt-job-more { font-size: .95rem; }
+.pt-stage .pt-job-more p { line-height: 1.55; margin-top: .5rem; }
+.pt-stage .pt-job-foot { font-size: .95rem; margin-top: .5rem; }
+.pt-stage .pt-btn-sm { min-height: 2.9rem; height: 2.9rem; padding: 0 1.3rem; font-size: 1.02rem; }
+.pt-stage .pt-done { font-size: .95rem; }
+.pt-stage .pt-done svg { width: 18px; height: 18px; }
+.pt-stage .pt-job-by { font-size: .84rem; }
+.pt-stage .pt-roomtools { gap: .75rem; margin-bottom: 1.25rem; }
+.pt-stage .pt-searchline { padding: 0 1.1rem; border-radius: 18px; }
+.pt-stage .pt-searchline svg { width: 20px; height: 20px; }
+.pt-stage .pt-searchline .pt-in { min-height: 3.3rem; }
+.pt-stage .pt-roomcount { font-size: .95rem; }
+.pt-stage .pt-empty { padding: 2rem 1.25rem; border-radius: 26px; gap: .6rem; }
+.pt-stage .pt-empty-h { font-size: 1.18rem; }
+.pt-stage .pt-empty svg { width: 30px; height: 30px; }
+.pt-stage .pt-subcard { margin-top: 1.25rem; padding: 1.35rem; border-radius: 28px; }
+.pt-stage .pt-apps { gap: .75rem; }
+.pt-stage .pt-app-row { padding: 1.15rem 1.2rem; border-radius: 22px; gap: .6rem; }
+.pt-stage .pt-app-h { font-size: 1.1rem; line-height: 1.35; }
+.pt-stage .pt-app-sub { font-size: .92rem; line-height: 1.45; margin-top: .2rem; }
+.pt-stage .pt-status { font-size: .84rem; padding: .3rem .7rem; }
+.pt-stage .pt-mini { height: 2.6rem; padding: 0 1rem; font-size: .9rem; }
+.pt-stage .pt-abroad-tabs { gap: .75rem; margin-bottom: 1rem; }
+.pt-stage .pt-abroad-tab { padding: 1rem 1.15rem; border-radius: 22px; min-height: 3.8rem; }
+.pt-stage .pt-abroad-tab-h { font-size: 1.02rem; }
+.pt-stage .pt-abroad-tab .tnum { font-size: 1.35rem; }
+.pt-stage .pt-req { margin-top: 1.1rem; padding: 1.2rem 1.25rem; border-radius: 24px; }
+.pt-stage .pt-req li { font-size: .96rem; line-height: 1.5; gap: .6rem; }
+.pt-stage .pt-req li svg { width: 18px; height: 18px; }
+.pt-stage .pt-reqnote { font-size: .88rem; line-height: 1.5; margin-top: .75rem; }
+@media (max-width: 1023px) {
+  .pt-stage .pt-card { padding: 1.45rem 1.3rem; border-radius: 30px; }
+  .pt-stage .pt-h { font-size: 1.55rem; }
+  .pt-stage .pt-sub { font-size: 1rem; }
+  .pt-stage .pt-big, .pt-stage .pt-a-hello .pt-big { font-size: 2.5rem; }
+  .pt-stage .pt-photo-face { width: 6rem; height: 6rem; }
+  .pt-stage .pt-hello-face { width: 4.4rem; height: 4.4rem; font-size: 1.25rem; }
+  .pt-stage .pt-in { font-size: 16px; min-height: 3.4rem; }
+  .pt-stage .pt-side-btn { min-width: 4.3rem; font-size: .7rem; padding: .6rem .4rem .52rem; }
+  .pt-stage .pt-side-btn svg { width: 25px; height: 25px; }
+  .pt-stage .pt-roomic { width: 3.3rem; height: 3.3rem; }
+  .pt-stage .pt-stat { padding: 1.1rem 1rem; }
+  .pt-stage .pt-stat b { font-size: 2rem; }
+  .pt-stage .pt-stat span { font-size: .9rem; }
+  .pt-stage .pt-svc { padding: 1.2rem; }
+  .pt-stage .pt-job { padding: 1.2rem 1.15rem; }
+  .pt-stage .pt-job-h { font-size: 1.14rem; }
+  .pt-stage .pt-btn-sm { min-height: 3rem; height: 3rem; font-size: 1rem; }
+  .pt-stage .pt-mini { min-height: 2.8rem; font-size: .88rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pt-stage .pt-svc, .pt-stage .pt-job, .pt-stage .pt-app-row, .pt-stage .pt-abroad-tab { transition: none !important; }
+}
