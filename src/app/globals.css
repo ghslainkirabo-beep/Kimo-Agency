@@ -3915,3 +3915,107 @@ body:has(.sd-stage) .site-header, body:has(.sd-stage) nav[data-haze], body:has(.
 @media (prefers-reduced-motion: reduce) {
   .pt-stage .pt-ov, .pt-stage .pt-deck { scroll-behavior: auto; }
 }
+
+/* ───────── Job cards v6.0 (11 Dec 2026, the boss): each card opens with a sharp photo
+   of that work at the top edge, edge to edge and rounded, like the travel cards on
+   Altuvera Safaris. The facts sit under the photo with room to breathe, and the Apply
+   button has its own shine and arrow motion. Closed cards keep their place, in grey. ───────── */
+.jb-grid { gap: 1.15rem; align-items: stretch; }
+.jb-card { padding: 0 !important; gap: 0 !important; overflow: hidden; border-radius: 1.5rem;
+  background: #FCFAF5; min-height: 0;
+  box-shadow: inset 0 0 0 1px #E3DAC9, 0 20px 40px -30px rgb(3 32 61 / .55); }
+.jb-card:has(.an-wrap) { overflow: visible; }
+.jb-media { position: relative; aspect-ratio: 16 / 10; overflow: hidden; background: #E7DFCF; }
+.jb-media img { display: block; width: 100%; height: 100%; object-fit: cover;
+  transform: scale(1.01); transition: transform .9s cubic-bezier(.22,1,.36,1); }
+.jb-media::after { content: ""; position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(180deg, rgb(3 24 46 / .34) 0%, rgb(3 24 46 / 0) 40%, rgb(3 24 46 / .10) 100%); }
+.jb-card:hover .jb-media img, .jb-card:focus-within .jb-media img { transform: scale(1.06); }
+.jb-media-top { position: absolute; inset: .7rem .7rem auto; z-index: 2; display: flex; align-items: center; justify-content: space-between; gap: .5rem; }
+.jb-media .jb-chip, .jb-media .jb-time { padding: .34rem .68rem; border-radius: 999px; font-size: 11.5px; font-weight: 650; line-height: 1.1;
+  color: #fff; background: rgb(9 26 44 / .48); -webkit-backdrop-filter: blur(10px) saturate(1.2); backdrop-filter: blur(10px) saturate(1.2);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / .24), 0 6px 16px -10px rgb(0 0 0 / .7); }
+.jb-media .jb-time { flex: none; }
+.jb-media .jb-time svg { color: #F0D8A6; }
+.jb-card[data-soon] .jb-media .jb-time { background: rgb(180 79 43 / .82); color: #fff; }
+.jb-card[data-soon] .jb-media .jb-time svg { color: #fff; }
+.jb-card[data-closed] { opacity: .8; filter: none; }
+.jb-card[data-closed] .jb-media img { filter: grayscale(.6) saturate(.65) brightness(1.02); }
+.jb-body { display: flex; flex-direction: column; gap: .4rem; flex: 1; padding: 1rem 1.15rem 1.05rem; }
+.jb-title { margin-top: 0; font-size: 1.16rem; line-height: 1.22; overflow-wrap: anywhere; }
+.jb-emp { font-size: 12.5px; line-height: 1.45; color: #56677A; }
+.jb-sum { font-size: 13.6px; line-height: 1.5; color: #4A5868; }
+.jb-body .jb-foot { margin-top: auto; padding-top: .8rem; border-top: 1px solid #E9E1D1; display: flex; align-items: center; justify-content: space-between; gap: .6rem; flex-wrap: wrap; }
+.jb-pay { flex: 1 1 8rem; min-width: 0; font-size: 12.5px; color: var(--lv-muted); }
+.jb-pay b { display: block; font-size: 13.5px; font-weight: 700; line-height: 1.3; color: var(--lv-fg); }
+.jb-apply { position: relative; flex: none; display: inline-flex; align-items: center; gap: .35rem; height: 2.5rem; padding: 0 1.05rem;
+  border-radius: 999px; font-size: 13px; font-weight: 650; color: #FBF8F1; overflow: hidden; cursor: pointer;
+  background: linear-gradient(160deg, #0D3A5E, #03203D);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / .2), 0 14px 26px -16px rgb(3 32 61 / .95);
+  transition: transform .22s cubic-bezier(.22,1,.36,1), box-shadow .3s, background .3s; }
+.jb-apply > span { position: relative; z-index: 1; }
+.jb-apply svg { position: relative; z-index: 1; transition: transform .35s cubic-bezier(.22,1,.36,1); }
+.jb-apply::after { content: ""; position: absolute; inset: 0; transform: translateX(-130%);
+  background: linear-gradient(110deg, transparent 35%, rgb(255 255 255 / .38) 50%, transparent 65%); }
+.jb-apply:hover { transform: translateY(-1px); background: linear-gradient(160deg, #12456E, #06294B);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / .24), 0 18px 30px -16px rgb(3 32 61 / .95); }
+.jb-apply:hover::after { animation: jb-shine 1.05s ease-out; }
+.jb-apply:hover svg { transform: rotate(-45deg) translate(2px, -2px) !important; }
+.jb-apply:active { transform: scale(.96); }
+@keyframes jb-shine { from { transform: translateX(-130%); } to { transform: translateX(130%); } }
+.jb-by { font-size: 11.5px; line-height: 1.4; color: #6B7785; }
+[data-theme="dark"] .jb-card { background: #0B2238; box-shadow: inset 0 0 0 1px rgb(255 255 255 / .1); }
+[data-theme="dark"] .jb-body .jb-foot { border-color: rgb(255 255 255 / .1); }
+[data-theme="dark"] .jb-pay b { color: #EEF1F2; }
+@media (max-width: 639px) {
+  .jb-media { aspect-ratio: 16 / 9; }
+  .jb-body { padding: .9rem 1rem 1rem; }
+  .jb-title { font-size: 1.1rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .jb-media img, .jb-apply, .jb-apply svg { transition: none !important; }
+  .jb-card:hover .jb-media img { transform: none; }
+}
+
+/* ───────── Jobseeker phones v6.0 (11 Dec 2026, the boss): every card sits inside its frame.
+   The cards get a soft 5% blue tint of the same family, so the words stand out from the photo.
+   Inner rows wrap instead of running out of the card, and the space around the words grows.
+   The layout is still one vertical scroll, and the desktop view does not change. ───────── */
+@media (max-width: 1023px) {
+  .pt-stage .pt-ov { padding-inline: .1rem; gap: .7rem; }
+  .pt-stage .pt-deck { gap: .7rem; }
+  .pt-stage .pt-deck > .pt-card { width: 100%; max-width: 100%; min-width: 0; }
+  /* a soft related tint, 5%, over the navy glass: words stay clear on every photo */
+  .pt-stage .pt-card { padding: 1.1rem 1.1rem 1.15rem;
+    background-image: linear-gradient(180deg, rgb(141 187 221 / .05) 0%, rgb(141 187 221 / .05) 58%, rgb(9 32 54 / .05) 100%);
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / .14), inset 0 0 0 1px rgb(141 187 221 / .16), 0 26px 60px -34px rgb(0 0 0 / .8); }
+  .pt-stage .pt-card > * { min-width: 0; }
+  .pt-stage .pt-card .pt-h, .pt-stage .pt-card p, .pt-stage .pt-card li, .pt-stage .pt-card span { overflow-wrap: anywhere; }
+  .pt-stage .pt-h { padding-right: .2rem; }
+  .pt-stage .pt-sub { margin-bottom: .7rem; }
+  /* ring and its list: side by side when there is room, stacked when there is not */
+  .pt-stage .pt-a-ring > .flex { flex-wrap: wrap; gap: .9rem 1.1rem; }
+  .pt-stage .pt-a-ring > .flex > ul { flex: 1 1 9rem; min-width: 0; }
+  /* four tiles: two by two, never squeezed */
+  .pt-stage .pt-a-hello .pt-tiles { gap: .6rem; }
+  .pt-stage .pt-a-hello .pt-tile { padding: .7rem .8rem; }
+  .pt-stage .pt-a-hello .pt-big { font-size: 1.45rem; }
+  /* the next step button takes its own line, so its words never touch the text */
+  .pt-stage .pt-a-next { grid-template-columns: minmax(0, 1fr); row-gap: .6rem; }
+  .pt-stage .pt-a-next > .pt-btn { width: 100%; justify-content: center; }
+  .pt-stage .pt-a-time .pt-bars { padding-inline: .15rem; }
+  .pt-stage .pt-bar-name { font-size: 11.5px; }
+  .pt-stage .pt-a-msg, .pt-stage .pt-a-msgs > .mt-3 { padding-top: .8rem; }
+  .pt-stage .pt-a-msgs .mt-3 { border-top: 1px solid rgb(141 187 221 / .16); }
+  /* the map: labels stay inside the frame and above the edges */
+  .pt-stage .pt-map { margin-top: 1.8rem; padding-top: .4rem; overflow: hidden; }
+  .pt-stage .pt-pin-label { max-width: 11rem; font-size: 12px; padding: .35rem .6rem; }
+  .pt-stage .pt-ov .pt-detail { left: .5rem; right: .5rem; width: auto; max-width: none; }
+  .pt-stage .pt-ov .pt-chip-home { left: .4rem; }
+  .pt-stage .pt-empty-map { padding: 1.1rem; }
+  .pt-stage .pt-btn { max-width: 100%; }
+}
+@media (max-width: 380px) {
+  .pt-stage .pt-a-hello .pt-tiles { grid-template-columns: minmax(0, 1fr); }
+  .pt-stage .pt-card { padding: 1rem 1rem 1.05rem; }
+}

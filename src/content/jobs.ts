@@ -96,6 +96,35 @@ export function seedJobs(region: "rwanda" | "abroad", now = Date.now()): Job[] {
   }));
 }
 
+/** Which photo belongs to a job, from its title and its field of work.
+ *  The photos live in public/jobs/ and show African people at that kind of work.
+ *  Every photo comes from Pexels (Pexels License), picked for the job it shows:
+ *  waitress 3800514, cook 37101132, cleaner 7345430, nurse 5430213, technician 8486929,
+ *  farm 2382665, developer 12902899, office 7792817, teacher 8617957, security 7714715,
+ *  tailor 40785949, driver 7540490, barber 7697205, warehouse 8069547, nanny 41542540. */
+export type JobPhoto = "waitress" | "cook" | "cleaner" | "nanny" | "nurse" | "technician" | "farm" | "developer" | "office" | "teacher" | "security" | "tailor" | "driver" | "barber" | "warehouse";
+
+export function jobPhoto(title: string, category?: string | null): JobPhoto {
+  const s = `${title} ${category ?? ""}`.toLowerCase();
+  // the title names the work, so it wins over the wider field of work
+  if (/reception|account|cashier|sales|data entry|call centre|office/.test(s)) return "office";
+  if (/garden|plant|farm|agronom|greenhouse|fruit/.test(s)) return "farm";
+  if (/nanny|child|family/.test(s)) return "nanny";
+  if (/housekeep|clean|laundry/.test(s)) return "cleaner";
+  if (/chef|cook|baker|kitchen/.test(s)) return "cook";
+  if (/nurse|lab |clinic|caregiver|health|doctor/.test(s)) return "nurse";
+  if (/plumb|electric|mechanic|weld|technic|garage/.test(s)) return "technician";
+  if (/develop|software|it support|\bit\b|web|design|social media|market/.test(s)) return "developer";
+  if (/teacher|education|school/.test(s)) return "teacher";
+  if (/security|guard/.test(s)) return "security";
+  if (/tailor|sew/.test(s)) return "tailor";
+  if (/barber|hairdress|salon/.test(s)) return "barber";
+  if (/driver|truck|moto|deliver|transport/.test(s)) return "driver";
+  if (/warehouse|factory|packing|logistic|industrial|storekeeper/.test(s)) return "warehouse";
+  if (/waitress|waiter|barista|bartender|hotel|front desk/.test(s)) return "waitress";
+  return "office";
+}
+
 /** A two-letter country code for the flag on a job abroad, from its city. */
 function countryOf(region: string, city: string) {
   if (region === "rwanda") return "rw";
