@@ -3,6 +3,7 @@ import { company } from "@/content/site";
 import { Logo } from "./Logo";
 import { Icon } from "./Icon";
 import { Socials } from "./Socials";
+import { FootGsap } from "./FootGsap";
 import { LangSwitch } from "./LangSwitch";const cols = [
   { title: "Go abroad", links: [["Study abroad", "/study"], ["Work abroad", "/work"], ["Visas", "/visas"], ["Live abroad", "/plan?for=live"]] },
   { title: "Travel", links: [["Flights", "/travel#flights"], ["Hotels & stays", "/travel#stays"], ["Tours & safaris", "/tours"], ["Insurance & transfers", "/travel#extras"]] },
@@ -12,7 +13,7 @@ import { LangSwitch } from "./LangSwitch";const cols = [
 
 export function Footer() {
   return (
-    <footer className="imigongo-light mt-16 border-t border-line bg-bg-2 pb-28 pt-10 sm:mt-24 sm:pt-16 lg:pb-12">
+    <footer className="imigongo-light mt-16 border-t border-line bg-bg-2 pb-28 pt-10 sm:mt-24 sm:pt-16 lg:pb-12"><FootGsap />
       <div className="mx-auto max-w-6xl px-5">
         <div className="grid gap-8 sm:gap-12 lg:grid-cols-[1.2fr_2fr]">
           <div className="space-y-4 sm:space-y-5">

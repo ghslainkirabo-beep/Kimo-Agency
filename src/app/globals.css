@@ -4502,3 +4502,20 @@ body:has(.sd-stage) .site-header, body:has(.sd-stage) nav[data-haze], body:has(.
 .kt-tray-clear { color: #fff; }
 .kt-tray .kt-link { color: #fff; }
 
+
+/* ---------- v10: plain GSAP title, strips in place, live footer, phone language ---------- */
+.kcf-title .magic-word { will-change: transform, opacity; }
+.kcf-title .magic-word-hl { color: var(--gold); }
+@media (max-width: 767px) {
+  .kc-wrap { gap: .55rem !important; padding-block: .55rem .9rem !important; }
+  .kc-panel { padding: .95rem !important; border-radius: 1.5rem !important; }
+  .kcf-title { font-size: 1.55rem !important; line-height: 1.12 !important; }
+  .magic { padding: .8rem .6rem .55rem !important; }
+  .magic-title { font-size: 1.35rem !important; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .kt-cal-day:hover, .kt-flight2:hover, .kt-hotel-open:hover { transform: none; }
+}
+/* footer: GSAP rows rise in turn (see Footer.tsx); class is set by JS, removed after */
+.footer-row { will-change: transform, opacity; }
+
