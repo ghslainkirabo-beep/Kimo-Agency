@@ -98,9 +98,10 @@ export function seedJobs(region: "rwanda" | "abroad", now = Date.now()): Job[] {
 
 /** Which photo belongs to a job, from its title and its field of work.
  *  The photos live in public/jobs/ and show African people at that kind of work.
- *  Every photo comes from Pexels (Pexels License), picked for the job it shows:
- *  waitress 3800514, cook 37101132, cleaner 7345430, nurse 5430213, technician 8486929,
- *  farm 2382665, developer 12902899, office 7792817, teacher 8617957, security 7714715,
+ *  Every photo comes from Pexels (Pexels License), picked for the job it shows, converted to
+ *  small WebP — except teacher, a Wikimedia Commons classroom photo of African students
+ *  (CC BY-SA 4.0): waitress 3800514, cook 37101132, cleaner 7345430, nurse 5430213, technician 8486929,
+ *  farm 2382665, developer 12902899, office 7792817, security 7714715,
  *  tailor 40785949, driver 7540490, barber 7697205, warehouse 8069547, nanny 41542540. */
 export type JobPhoto = "waitress" | "cook" | "cleaner" | "nanny" | "nurse" | "technician" | "farm" | "developer" | "office" | "teacher" | "security" | "tailor" | "driver" | "barber" | "warehouse";
 

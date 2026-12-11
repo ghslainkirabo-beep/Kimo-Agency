@@ -17,7 +17,7 @@ export function JobCard({ job, now, compact = false }: { job: Job; now: number; 
     <article className="jb-card" data-closed={!t.open || undefined} data-soon={t.soon || undefined}>
       <div className="jb-media">
         {/* eslint-disable-next-line @next/next/no-img-element -- a small local photo of this kind of work */}
-        <img src={`/jobs/job-${photo}.jpg`} alt="" width={760} height={507} loading="lazy" decoding="async" />
+        <img src={`/jobs/job-${photo}.webp`} alt="" width={760} height={475} loading="lazy" decoding="async" fetchPriority="low" />
         <div className="jb-media-top">
           <span className="jb-chip"><span className={`fi fi-${job.country_code} rounded-[2px]`} /> {job.city ? `${job.city}, ` : ""}{job.country_code.toUpperCase()}</span>
           <span className="jb-time" aria-label={tx(t.open ? "Time left" : "Closed")}>

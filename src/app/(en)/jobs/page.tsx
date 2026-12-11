@@ -15,7 +15,7 @@ export default function Jobs() {
         <Link href="/jobs/abroad" className="btn btn-ghost"><Icon name="globe" size={18} /><T>{"Jobs abroad"}</T></Link>
         <Link href="/safety" className="btn btn-ghost"><Icon name="shield" size={18} /><T>{"Is this offer real?"}</T></Link>
       </PageHero>
-      <section className="mx-auto max-w-6xl px-5 pb-20 pt-8"><JobsBoard region="rwanda" /></section>
+      <section id="gigs" className="mx-auto max-w-6xl px-5 pb-20 pt-8"><JobsBoard region="rwanda" /></section>
     </div>
   );
 }

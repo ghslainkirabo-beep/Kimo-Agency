@@ -37,25 +37,48 @@ const cats: { label: string; items: NavItem[] }[] = [
   ] },
   { label: "Help", items: [{ href: "/safety", label: "Safety" }] },
 ];
-// Computers (5 Dec 2026, the user's own Lovable structure): a short, calm menu; everything else sits under "More".
+// Computers (11 Dec 2026, the boss): five main links. Jobs/gigs, Abroad (drop-down), Visa assistance,
+// KIMO Travel (flights, hotels, stays — assisted travel), FAQs, About us. Plan keeps its button on the right.
 const top: NavItem[] = [
-  { href: "/jobs", label: "Jobs" },
-  { href: "/study", label: "Study" },
-  { href: "/relocate", label: "Live & Relocate" },
-  { href: "/documents", label: "Documents" },
-  { href: "/portal/employer", label: "For Employers" },
+  { href: "/jobs", label: "Jobs / Gigs", group: [
+    { href: "/jobs", label: "Jobs in Rwanda", note: "Checked jobs with time left", icon: "work" },
+    { href: "/jobs#gigs", label: "Gigs & short work", note: "Day work and short contracts", icon: "spark" },
+    { href: "/jobs/abroad", label: "Jobs abroad", note: "Checked offers & work permits", icon: "globe" },
+    { href: "/portal/jobseeker", label: "My jobseeker account", note: "Profile, applications, messages", icon: "users" },
+    { href: "/portal/employer", label: "For employers", note: "Hire through KIMO", icon: "doc" },
+  ] },
+  { href: "/work", label: "Abroad", group: [
+    { href: "/study", label: "Study abroad", note: "Universities & scholarships", icon: "study" },
+    { href: "/work", label: "Work abroad", note: "Permits & checked offers", icon: "work" },
+    { href: "/relocate", label: "Live & relocate", note: "Move with the papers right", icon: "home" },
+    { href: "/destinations", label: "Destinations", note: "Every country we cover", icon: "globe" },
+    { href: "/documents", label: "Documents assistance", note: "Visa, passport, CV & every paper", icon: "doc" },
+  ] },
+  { href: "/visas", label: "Visa assistance" },
+  { href: "/travel", label: "KIMO Travel", group: [
+    { href: "/travel#flights", label: "Flights", note: "Real fares, team-booked", icon: "plane" },
+    { href: "/travel#stays", label: "Hotels & stays", note: "Rooms checked before you pay", icon: "hotel" },
+    { href: "/tours", label: "Tours & safaris", note: "Rwanda trips & gorilla treks", icon: "leaf" },
+    { href: "/travel#extras", label: "Insurance & transfers", note: "The small things that save a trip", icon: "shield" },
+  ] },
+  { href: "/#faq", label: "FAQs" },
+  { href: "/#team", label: "About us" },
 ];
-const topOwner = (path: string) => top.find((i) => path === i.href || path.startsWith(i.href + "/") || path.endsWith(i.href));
+const topOwner = (path: string) => top.find((i) => {
+  const base = i.href.split("#")[0];
+  return (base && base !== "/" && (path === base || path.startsWith(base + "/"))) || i.group?.some((g) => { const gb = g.href.split("#")[0]; return gb && (path === gb || path.startsWith(gb + "/")); });
+});
 const links = cats.flatMap((c) => c.items.flatMap((i) => [i, ...(i.group ?? [])]));
 const owner = (path: string) => cats.flatMap((c) => c.items).find((i) => [i, ...(i.group ?? [])].some((x) => path === x.href || path.startsWith(x.href + "/")));
 
 // Phones & tablets: the logo is Home, so the centre slot goes to the main action.
+// 11 Dec 2026 (the boss): Abroad holds study, work, live and travel — one tab. Jobs/gigs and KIMO Travel join it.
 const tabs = [
-  { href: "/study", label: "Study", icon: "study" },
-  { href: "/work", label: "Work", icon: "work" },
+  { href: "/jobs", label: "Jobs / Gigs", icon: "work" },
+  { href: "/work", label: "Abroad", icon: "globe" },
   { href: "/plan", label: "Plan", icon: "spark", main: true },
   { href: "/visas", label: "Visas", icon: "visa" },
-  { href: "/travel", label: "Travel", icon: "plane" },
+  { href: "/travel", label: "KIMO Travel", icon: "plane" },
 ];
 
 export function Nav() {
@@ -254,7 +277,25 @@ export function Nav() {
           <div ref={listRef} className="lv-links absolute left-1/2 hidden -translate-x-1/2 items-center lg:flex">
             {top.map((i) => {
               const on = topOwner(path)?.href === i.href;
-              return <Link key={i.href} href={i.href} data-href={i.href} onClick={slide(i.href, order)} aria-current={on ? "page" : undefined}><T>{i.label}</T></Link>;
+              if (!i.group) return <Link key={i.href} href={i.href} data-href={i.href} onClick={slide(i.href, order)} aria-current={on ? "page" : undefined}><T>{i.label}</T></Link>;
+              return (
+                <span key={i.href} className="nv-group" data-open={openGroup === i.href || undefined}>
+                  <Link href={i.href} data-href={i.href} onMouseEnter={() => setOpenGroup(i.href)} onFocus={() => setOpenGroup(i.href)}
+                    onClick={(e) => { if (openGroup === i.href && !e.metaKey && !e.ctrlKey) { e.preventDefault(); setOpenGroup(""); } else slide(i.href, order)(e); }}
+                    aria-expanded={openGroup === i.href} aria-current={on ? "page" : undefined}>
+                    <T>{i.label}</T><Icon name="chevron" size={13} strokeWidth={2.5} className="nv-chev" />
+                  </Link>
+                  <span className="nv-menu" role="menu" onMouseLeave={() => openGroup === i.href && setOpenGroup("")}>
+                    {i.group.map((g) => (
+                      <Link key={g.href + g.label} href={g.href} role="menuitem" onClick={() => { setOpenGroup(""); slide(g.href, order); }}>
+                        <span className="nv-mi-icon"><Icon name={g.icon} size={17} /></span>
+                        <span className="nv-mi-text"><b><T>{g.label}</T></b><small><T>{g.note}</T></small></span>
+                        <Icon name="arrow" size={15} className="nv-mi-arrow" />
+                      </Link>
+                    ))}
+                  </span>
+                </span>
+              );
             })}
           </div>
           <div className="hidden shrink-0 items-center sm:gap-1 lg:flex">
@@ -307,19 +348,34 @@ export function Nav() {
               <T>{"Search everywhere"}</T>
             </button>
             <div className="m-groups">
+              <section className="m-cat" aria-label={tx("Jobs / Gigs")}>
+                <p className="m-cat-h"><T>{"Jobs / Gigs"}</T></p>
+                <Link href="/jobs" className="m-link">Jobs in Rwanda<Icon name="arrow" size={16} /></Link>
+                <Link href="/jobs/abroad" className="m-link">Jobs abroad<Icon name="arrow" size={16} /></Link>
+                <Link href="/portal/jobseeker" className="m-link">Jobseekers portal<Icon name="arrow" size={16} /></Link>
+                <Link href="/portal/employer" className="m-link">For employers<Icon name="arrow" size={16} /></Link>
+              </section>
               <section className="m-cat" aria-label={tx("Go abroad")}>
                 <p className="m-cat-h"><T>{"Go abroad"}</T></p>
+                <Link href="/study" aria-current={path === "/study" ? "page" : undefined} className="m-link">Study abroad<Icon name="arrow" size={16} /></Link>
+                <Link href="/work" aria-current={path === "/work" ? "page" : undefined} className="m-link">Work abroad<Icon name="arrow" size={16} /></Link>
+                <Link href="/relocate" aria-current={path === "/relocate" ? "page" : undefined} className="m-link">Live & relocate<Icon name="arrow" size={16} /></Link>
                 <Link href="/destinations" aria-current={path === "/destinations" ? "page" : undefined} className="m-link">Destinations<Icon name="arrow" size={16} /></Link>
-                <Link href="/study" aria-current={path === "/study" ? "page" : undefined} className="m-link">Study<Icon name="arrow" size={16} /></Link>
-                <Link href="/visas" aria-current={path === "/visas" ? "page" : undefined} className="m-link">Visas<Icon name="arrow" size={16} /></Link>
+                <Link href="/documents" aria-current={path === "/documents" ? "page" : undefined} className="m-link">Documents assistance<Icon name="arrow" size={16} /></Link>
               </section>
-              <section className="m-cat" aria-label={tx("Opportunities")}>
-                <p className="m-cat-h"><T>{"Opportunities"}</T></p>
-                <Link href="/work" aria-current={path === "/work" ? "page" : undefined} className="m-link">Jobs abroad<Icon name="arrow" size={16} /></Link>
-                <Link href="/portal/jobseeker" aria-current={path === "/portal/jobseeker" ? "page" : undefined} className="m-link">Jobseekers portal<Icon name="arrow" size={16} /></Link>
-                <Link href="/portal/employer" aria-current={path === "/portal/employer" ? "page" : undefined} className="m-link">Employers portal<Icon name="arrow" size={16} /></Link>
-                <Link href="/portal/partner" aria-current={path === "/portal/partner" ? "page" : undefined} className="m-link">Partners portal<Icon name="arrow" size={16} /></Link>
-                <Link href="/opportunities" className="m-link m-more">All opportunities<Icon name="arrow" size={16} /></Link>
+              <section className="m-cat" aria-label={tx("Assistance")}>
+                <p className="m-cat-h"><T>{"Assistance"}</T></p>
+                <Link href="/visas" aria-current={path === "/visas" ? "page" : undefined} className="m-link">Visa assistance<Icon name="arrow" size={16} /></Link>
+                <Link href="/travel" aria-current={path === "/travel" ? "page" : undefined} className="m-link">KIMO Travel<Icon name="arrow" size={16} /></Link>
+                <Link href="/travel#flights" className="m-link">Flights<Icon name="arrow" size={16} /></Link>
+                <Link href="/travel#stays" className="m-link">Hotels & stays<Icon name="arrow" size={16} /></Link>
+                <Link href="/tours" className="m-link">Tours & safaris<Icon name="arrow" size={16} /></Link>
+              </section>
+              <section className="m-cat" aria-label={tx("Help")}>
+                <p className="m-cat-h"><T>{"Help"}</T></p>
+                <Link href="/#faq" className="m-link">FAQs<Icon name="arrow" size={16} /></Link>
+                <Link href="/#team" className="m-link">About us<Icon name="arrow" size={16} /></Link>
+                <Link href="/safety" aria-current={path === "/safety" ? "page" : undefined} className="m-link">Safety<Icon name="arrow" size={16} /></Link>
               </section>
               <section className="m-cat" aria-label={tx("Rwanda & travel")}>
                 <p className="m-cat-h"><T>{"Rwanda & travel"}</T></p>

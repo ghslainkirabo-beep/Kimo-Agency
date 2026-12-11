@@ -2,6 +2,7 @@ import { languages } from "@/i18n/meta";
 import type { Metadata } from "next";
 import { Link, T } from "@/i18n/client";
 import { FareForm } from "@/components/FareForm";
+import { Skyscanner } from "@/components/Skyscanner";
 import { Icon } from "@/components/Icon";
 import { CtaBand, Feature, PageHero, Section } from "@/components/ui";
 import { rwandaTrips } from "@/content/site";
@@ -18,7 +19,8 @@ export default function Travel() {
       </PageHero>
 
       <Section id="flights" eyebrow="Flights" title="Where are you flying?" intro="One-way, return, multi-city or a whole group. An advisor sends you real fares, usually the same working day.">
-        <FareForm />
+        <Skyscanner />
+        <div className="mt-8"><FareForm /></div>
         <p className="mt-3 text-sm text-ink-3"><T>{"Instant online booking is on our roadmap. Today a person checks every fare and rule for you."}</T></p>
       </Section>
 

@@ -37,7 +37,7 @@ function Photo({ name, alt = "" }: { name: string; alt?: string }) {
   return <img src={`/photos/${name}-800.webp`} srcSet={`/photos/${name}-800.webp 800w, /photos/${name}-1600.webp 1600w`} sizes="(min-width: 1024px) 33vw, 85vw" alt={alt} loading="lazy" decoding="async" />;
 }
 
-export function HomeCards({ after }: { after?: ReactNode }) {
+export function HomeCards({ after, magic1, magic2 }: { after?: ReactNode; magic1?: ReactNode; magic2?: ReactNode }) {
   const now = useNow();
   // 9 Dec 2026 (the boss): the first card stays alone, with the same look as the trips card.
   // The switch bar and the small jobs card below it are removed.
@@ -52,9 +52,14 @@ export function HomeCards({ after }: { after?: ReactNode }) {
         <div className="kc-panel kc-panel-feat">
           <div className="kcf-split">
             <div className="kcf-body">
-              <p className="kcf-eyebrow"><T>{"Jobs in Rwanda"}</T></p>
-              <h2 className="kcf-title"><T>{"Open jobs, posted by our team."}</T></h2>
-              <p className="kcf-intro"><T>{"Every job is posted by a KIMO staff member after the employer confirms it. Open jobs come first, with the time left before they close."}</T></p>
+              <p className="kcf-eyebrow"><T>{"Jobs \u00b7 Gigs \u00b7 in Rwanda"}</T></p>
+              <h2 className="kcf-title"><T>{"Open jobs available in Rwanda."}</T></h2>
+              <p className="kcf-intro"><T>{"Jobs and short gigs across Kigali and Rwanda \u2014 every one is checked by our team before it is posted. Open first, with the time left to apply, pay and conditions in writing."}</T></p>
+              <ul className="kcf-feats">
+                <li><Icon name="check" size={14} strokeWidth={2.6} /><T>{"Checked by our team before posting"}</T></li>
+                <li><Icon name="check" size={14} strokeWidth={2.6} /><T>{"Time left, pay and conditions shown"}</T></li>
+                <li><Icon name="check" size={14} strokeWidth={2.6} /><T>{"Apply in your account, step by step"}</T></li>
+              </ul>
               <div className="kcf-actions">
                 <Link href="/jobs" className="kcf-btn kcf-btn-main"><T>{"See every job"}</T><Icon name="arrow" size={16} /></Link>
                 <Link href="/plan?for=work" className="kcf-btn kcf-btn-ghost"><T>{"Tell me when one fits"}</T></Link>
@@ -69,7 +74,11 @@ export function HomeCards({ after }: { after?: ReactNode }) {
         </div>
       </section>
 
+      {magic1}
+
       {after}
+
+      {magic2}
 
       {/* 3 · Abroad: work / live / study */}
       <KCard id="abroad" eyebrow="Go abroad" title="Work, live or study abroad." intro="Switch between work, living and study. Each one moves through the countries and offers on its own — tap any slide, or open the full list.">

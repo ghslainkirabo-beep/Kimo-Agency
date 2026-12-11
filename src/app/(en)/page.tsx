@@ -11,6 +11,8 @@ import { Shelf } from "@/components/Shelf";
 import { FeaturedSlider } from "@/components/FeaturedSlider";
 import { HeroSearch } from "@/components/home/HeroSearch";
 import { HomeCards } from "@/components/home/HomeCards";
+import { StepsRail } from "@/components/home/StepsRail";
+import { MagicWords } from "@/components/MagicWords";
 import { company } from "@/content/site";
 
 
@@ -51,7 +53,13 @@ export function HomeView({ lang }: { lang: Locale }) {
 
       {/* the boss (9 Dec 2026): jobs in Rwanda comes first, right under the hero photo;
           the auto-sliding featured card follows it, then the other three tabbed cards. */}
-      <HomeCards after={<div className="lv pt-2 sm:pt-4"><FeaturedSlider /></div>} />
+      {
+        /* 11 Dec 2026: the brand strip sits between the hero search card and the first jobs card;
+           the second one brands the abroad card that follows. HomeCards renders them in place. */
+      }
+      <HomeCards after={<div className="lv pt-2 sm:pt-4"><FeaturedSlider /></div>}
+        magic1={<MagicWords eyebrow="KIMO · Jobs & gigs in Rwanda" title="Open jobs in Rwanda, checked by our team." pre="Open jobs" highlight="in Rwanda," post="checked by our team." href="/jobs" cta="See every job" />}
+        magic2={<MagicWords eyebrow="KIMO · Go abroad" title="Work, live and study in East Africa and beyond." pre="Go abroad —" highlight="work, live & study" post="across East Africa and the world." href="/work" cta="Explore abroad" />} />
 
       <section className="lv py-16 sm:py-24">
         <div className="mx-auto grid max-w-7xl items-center gap-12 px-4 sm:px-6 lg:grid-cols-2 lg:gap-20 lg:px-8">
@@ -91,20 +99,7 @@ export function HomeView({ lang }: { lang: Locale }) {
             </div>
             <p className="max-w-md text-sm leading-relaxed text-white/60"><T>{"You can see each step in your account: what is done, what is next and who is working on it."}</T></p>
           </div>
-          <div className="mt-12 grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
-            {[
-              { icon: "chat", t: "Tell us your plan", d: "Four short questions, or a WhatsApp message. Takes two minutes." },
-              { icon: "doc", t: "Get a written price", d: "An advisor checks your case and sends the steps, the documents and the full price." },
-              { icon: "shield", t: "We do the paperwork", d: "Forms, appointments and checks with the employer or school, together with you." },
-              { icon: "plane", t: "You travel", d: "Ticket, arrival and the first days, with your advisor still a message away." },
-            ].map((s, i) => (
-              <div key={s.t} className="border-t border-white/20 pt-6">
-                <div className="flex items-center justify-between"><Icon name={s.icon} size={20} className="text-[var(--lv-sun)]" /><span className="text-xs text-white/40">0{i + 1}</span></div>
-                <h3 className="mt-8 font-display text-xl font-bold"><T>{s.t}</T></h3>
-                <p className="mt-3 text-sm leading-relaxed text-white/60"><T>{s.d}</T></p>
-              </div>
-            ))}
-          </div>
+          <StepsRail />
         </div>
       </section>
 
