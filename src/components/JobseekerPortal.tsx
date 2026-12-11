@@ -1,7 +1,9 @@
 "use client";
 import { useEffect, useMemo, useRef, useState, type ChangeEvent, type FormEvent } from "react";
 import gsap from "gsap";
-import { Link, T, useLocaleRouter, useT } from "@/i18n/client";
+import { Link, T, useLang, useLocaleRouter, useT } from "@/i18n/client";
+import { usePathname } from "next/navigation";
+import { basePath, localePath, locales } from "@/i18n/config";
 import { supa, useAccount, forget } from "@/lib/supabase";
 import { useSaved } from "@/lib/saved";
 import { haptic } from "@/lib/haptics";
@@ -10,6 +12,7 @@ import { tours } from "@/content/tours";
 import { useJobs, type Job } from "@/lib/jobs";
 import { useApplications, type AppKind } from "@/lib/applications";
 import { Icon } from "./Icon";
+import { ThemeToggle } from "./ThemeToggle";
 import { Logo } from "./Logo";
 import { AbroadRoom } from "./portal/AbroadRoom";
 import { JobsRoom } from "./portal/JobsRoom";
@@ -31,9 +34,9 @@ const VIEWS = [
   { id: "explore", label: "Explore", icon: "globe" },
   { id: "saved", label: "Saved", icon: "heart" },
   { id: "messages", label: "Messages", icon: "chat" },
-  { id: "privacy", label: "Privacy", icon: "shield" },
 ] as const;
-type View = (typeof VIEWS)[number]["id"];
+// Privacy lives in the profile card menu at the top, not in the dock (11 Dec 2026).
+type View = (typeof VIEWS)[number]["id"] | "privacy";
 // Who this portal is for: anyone looking for a job in Rwanda, or to study, live or work abroad or in Rwanda.
 const GOALS = [
   { id: "job-rw", label: "A job in Rwanda", where: "Rwanda" }, { id: "work-rw", label: "Work in Rwanda", where: "Rwanda" },
@@ -94,6 +97,8 @@ function Gauge({ pct, label }: { pct: number; label: string }) {
 
 export function JobseekerPortal() {
   const tx = useT();
+  const lang = useLang();
+  const pathname = usePathname();
   const router = useLocaleRouter();
   const user = useAccount();
   const { items: saved, toggle: toggleSaved } = useSaved();
@@ -116,6 +121,10 @@ export function JobseekerPortal() {
   const [photo, setPhoto] = useState("");
   const [photoBusy, setPhotoBusy] = useState(false);
   const [photoMsg, setPhotoMsg] = useState("");
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [menuView, setMenuView] = useState<"main" | "privacy">("main");
+  const [confirmDelete, setConfirmDelete] = useState(false);
+  const userMenuRef = useRef<HTMLDivElement>(null);
   const photoInput = useRef<HTMLInputElement>(null);
   const gridRef = useRef<HTMLDivElement>(null);
   const planCardRef = useRef<HTMLDivElement>(null);
@@ -158,7 +167,7 @@ export function JobseekerPortal() {
     const { data } = supa().auth.onAuthStateChange((e) => { if (e === "PASSWORD_RECOVERY") setRecover(true); });
     if (new URLSearchParams(location.search).get("reset")) setRecover(true);
     const h = location.hash.slice(1) as View;
-    if (VIEWS.some((v) => v.id === h)) setView(h);
+    if (VIEWS.some((v) => v.id === h) || h === "privacy") setView(h);
     return () => data.subscription.unsubscribe();
   }, []);
 
@@ -172,7 +181,7 @@ export function JobseekerPortal() {
     });
   }, [user]);
 
-  const go = (v: View) => { setView(v); setPlanFor(null); haptic("tick"); history.replaceState(null, "", `#${v}`); };
+  const go = (v: View) => { setView(v); setPlanFor(null); setMenuOpen(false); setMenuView("main"); setConfirmDelete(false); haptic("tick"); history.replaceState(null, "", `#${v}`); };
   const goExplore = (tab?: string) => { setGuideTab(tab ?? "world"); setPlanFor(null); setView("explore"); haptic("tick"); history.replaceState(null, "", "#explore"); };
   const openPlan = (forWhat = "work", destination = "") => { setPlanFor(forWhat); setPlanDest(destination); haptic("tick"); };
   // Cadre the face in the middle and shrink the file, so the photo stays light and sharp.
@@ -267,6 +276,18 @@ export function JobseekerPortal() {
     setP({ ...p, [key]: has ? p[key].filter((x) => x !== v) : [...p[key], v] });
   };
 
+  // The tap on the profile card opens its menu; taps outside close it, Escape closes it.
+  useEffect(() => {
+    if (!menuOpen) return;
+    const close = (e: PointerEvent) => {
+      if (userMenuRef.current && !userMenuRef.current.contains(e.target as Node)) { setMenuOpen(false); setMenuView("main"); setConfirmDelete(false); }
+    };
+    const esc = (e: KeyboardEvent) => { if (e.key === "Escape") { setMenuOpen(false); setMenuView("main"); setConfirmDelete(false); } };
+    document.addEventListener("pointerdown", close, true);
+    document.addEventListener("keydown", esc);
+    return () => { document.removeEventListener("pointerdown", close, true); document.removeEventListener("keydown", esc); };
+  }, [menuOpen]);
+
   // Apply inside the account: the job is saved with its status, so it shows in My applications.
   const applyJob = (job: Job) => {
     const kind: AppKind = job.region === "rwanda" ? "job-rw" : "job-abroad";
@@ -316,9 +337,52 @@ export function JobseekerPortal() {
             <span><T>{"Search countries, trips, scholarships…"}</T></span>
           </button>
           <Link href="/" className="pt-glass pt-back" onClick={() => { try { window.sessionStorage.setItem("kimo-in-account", "1"); } catch {} }}><Icon name="arrow" size={15} className="rotate-180" /><span><T>{"Website"}</T></span></Link>
-          <div className="pt-glass pt-user">
-            {savedPhoto ? (/* eslint-disable-next-line @next/next/no-img-element -- the person's own profile photo */ <img src={savedPhoto} alt="" className="pt-avatar-img" />) : <span className="pt-avatar-fallback">{initials}</span>}
-            <span className="hidden leading-tight sm:block"><span className="block text-[14px] font-semibold text-white">{p.full_name || user.email}</span><span className="block text-[12px] text-white/60"><T>{"Jobseeker"}</T></span></span>
+          <div className="pt-user-menu" ref={userMenuRef}>
+            <button type="button" className="pt-glass pt-user" data-haptic aria-haspopup="menu" aria-expanded={menuOpen} onClick={() => { setMenuOpen((o) => !o); setMenuView("main"); setConfirmDelete(false); haptic("tick"); }} aria-label={tx("Account menu")}>
+              {savedPhoto ? (<img src={savedPhoto} alt="" className="pt-avatar-img" />) : <span className="pt-avatar-fallback">{initials}</span>}
+              <span className="hidden leading-tight sm:block"><span className="block text-[14px] font-bold text-white">{p.full_name || user.email}</span><span className="block text-[12px] font-bold text-white/60"><T>{"Jobseeker"}</T></span></span>
+              <Icon name="chevron" size={16} className={`pt-user-chev${menuOpen ? " pt-user-chev-open" : ""}`} />
+            </button>
+            {menuOpen && (
+              <div className="pt-glass pt-menu" role="menu" aria-label={tx("Account menu")}>
+                {menuView === "privacy" ? (
+                  <>
+                    <button type="button" role="menuitem" className="pt-menu-item" data-haptic onClick={() => { setMenuView("main"); haptic("tick"); }}><Icon name="arrow" size={18} className="rotate-180" /><span><T>{"Back"}</T></span></button>
+                    <p className="pt-menu-head"><Icon name="shield" size={18} /><T>{"Privacy"}</T></p>
+                    <p className="pt-menu-note"><T>{"Your data is yours. See it, take it, or delete it — Rwanda's data law (058/2021)."}</T></p>
+                    <button type="button" role="menuitem" className="pt-menu-item" data-haptic onClick={() => { download(); }}><Icon name="download" size={18} /><span><T>{"Download my data"}</T></span></button>
+                    <button type="button" role="menuitem" className="pt-menu-item" data-haptic onClick={() => { void signOut(); }}><Icon name="arrow" size={18} /><span><T>{"Sign out"}</T></span></button>
+                    {!confirmDelete ? (
+                      <button type="button" role="menuitem" className="pt-menu-item pt-menu-danger" data-haptic onClick={() => { setConfirmDelete(true); haptic("tick"); }}><Icon name="x" size={18} /><span><T>{"Delete my account"}</T></span></button>
+                    ) : (
+                      <form onSubmit={del} className="pt-menu-del">
+                        <p><T>{"This removes your account and profile for good. Type DELETE to confirm."}</T></p>
+                        <div className="flex flex-wrap gap-2"><input name="confirm" className="pt-in flex-1" autoComplete="off" aria-label={tx("Type DELETE to confirm")} /><button className="pt-btn pt-danger" type="submit"><T>{"Delete for good"}</T></button></div>
+                        {msg && <span role="status" className="pt-menu-note">{msg}</span>}
+                      </form>
+                    )}
+                  </>
+                ) : (
+                  <>
+                    <button type="button" role="menuitem" className="pt-menu-item" data-haptic onClick={() => { setMenuView("privacy"); haptic("tick"); }}><Icon name="shield" size={18} /><span><T>{"Privacy"}</T></span><Icon name="chevron" size={16} className="pt-menu-go" /></button>
+                    <div className="pt-menu-sep" aria-hidden />
+                    <p className="pt-menu-head pt-menu-head-sm"><T>{"Language"}</T></p>
+                    <div className="pt-menu-langs" role="group" aria-label={tx("Language")}>
+                      {locales.map((l) => (
+                        <a key={l} href={`${localePath(l, basePath(pathname || "/"))}${typeof window !== "undefined" ? window.location.hash : ""}`} hrefLang={l} lang={l} aria-current={l === lang ? "true" : undefined} role="menuitemradio" aria-checked={l === lang} data-haptic
+                          onClick={() => { try { localStorage.setItem("kimo-lang", l); sessionStorage.setItem("kimo-ripple", "1"); } catch {} }}
+                          className={`pt-menu-lang${l === lang ? " pt-menu-lang-on" : ""}`}>{l === "en" ? "EN" : l === "fr" ? "FR" : "KIN"}</a>
+                      ))}
+                    </div>
+                    <div className="pt-menu-sep" aria-hidden />
+                    <div className="pt-menu-row">
+                      <span className="pt-menu-label"><T>{"Look"}</T></span>
+                      <ThemeToggle />
+                    </div>
+                  </>
+                )}
+              </div>
+            )}
           </div>
         </div>
 
@@ -330,7 +394,6 @@ export function JobseekerPortal() {
                 <Icon name={v.icon} size={18} /><span><T>{v.label}</T></span>
               </button>
             ))}
-            <button onClick={signOut} className="pt-side-btn mt-auto opacity-70" data-haptic><Icon name="arrow" size={18} /><span><T>{"Sign out"}</T></span></button>
           </nav>
 
           {recover && (
@@ -595,7 +658,11 @@ export function JobseekerPortal() {
             <section className="pt-glass pt-card lg:col-span-2">
               <h2 className="pt-h"><T>{"Privacy"}</T></h2>
               <p className="mb-4 text-white/70"><T>{"Your data is yours. See it, take it, or delete it — Rwanda's data law (058/2021)."}</T></p>
-              <div className="flex flex-wrap gap-2"><button className="pt-btn" onClick={download}><T>{"Download my data"}</T></button><button className="pt-btn pt-btn-ghost" onClick={signOut}><T>{"Sign out"}</T></button></div>
+              <div className="flex flex-wrap gap-2">
+                <button className="pt-btn" onClick={download}><T>{"Download my data"}</T></button>
+                <button className="pt-btn pt-btn-ghost" onClick={() => { void signOut(); }}><T>{"Sign out"}</T></button>
+                <button className="pt-btn pt-btn-ghost" onClick={() => { setMenuOpen(true); setMenuView("privacy"); setConfirmDelete(false); window.scrollTo({ top: 0, behavior: "smooth" }); }}><T>{"Account menu"}</T></button>
+              </div>
               <details className="mt-6"><summary className="cursor-pointer text-[#E9A58D]"><T>{"Delete my account"}</T></summary>
                 <form onSubmit={del} className="mt-3 grid gap-2">
                   <p className="text-[14px] text-white/70"><T>{"This removes your account and profile for good. Type DELETE to confirm."}</T></p>
