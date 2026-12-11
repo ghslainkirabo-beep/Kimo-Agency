@@ -19,7 +19,9 @@ const KIND_LABEL: Record<AppKind, string> = {
   "live-abroad": "Go or live abroad",
 };
 
-const day = (iso: string) => new Intl.DateTimeFormat(undefined, { day: "numeric", month: "short", year: "numeric" }).format(new Date(iso));
+// One formatter for every row: making a new Intl formatter inside the row cost time on each redraw.
+const fmt = new Intl.DateTimeFormat(undefined, { day: "numeric", month: "short", year: "numeric" });
+const day = (iso: string) => fmt.format(new Date(iso));
 
 function Row({ app, onWithdraw, onRestore, onRemove }: {
   app: Application; onWithdraw: (id: string) => void; onRestore: (id: string) => void; onRemove: (id: string) => void;

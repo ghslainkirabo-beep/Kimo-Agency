@@ -24,7 +24,7 @@ export function FeaturedSlider() {
   const [still, setStill] = useState(false);
   const [tick, setTick] = useState(0); // restarts the progress bar
   const touch = useRef<number | null>(null);
-  const [dx, setDx] = useState(0);
+  const split = useRef<HTMLDivElement>(null);
   const [dir, setDir] = useState<1 | -1>(1);
 
   const go = useCallback((n: number, felt = true, d: 1 | -1 = 1) => {
@@ -46,12 +46,18 @@ export function FeaturedSlider() {
     <section aria-roledescription="carousel" aria-label={tx("Featured journeys")} className="mx-auto max-w-6xl px-5"
       onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)} onFocus={() => setPaused(true)} onBlur={() => setPaused(false)}
       onKeyDown={(e) => { if (e.key === "ArrowRight") go(i + 1); if (e.key === "ArrowLeft") go(i - 1, true, -1); }}>
+      {/* The finger writes the card's style directly. With React state the whole card re-rendered on every
+          finger move, which made the swipe feel heavy. */}
       <div className="kc-panel kc-panel-feat reveal" role="group" aria-roledescription="slide" aria-label={`${i + 1} of ${slides.length}`}
-        onTouchStart={(e) => { touch.current = e.touches[0].clientX; setPaused(true); }}
-        onTouchMove={(e) => { if (touch.current !== null) setDx(e.touches[0].clientX - touch.current); }}
-        onTouchEnd={(e) => { const d = (touch.current ?? 0) - e.changedTouches[0].clientX; if (Math.abs(d) > 40) go(i + (d > 0 ? 1 : -1), true, d > 0 ? 1 : -1); touch.current = null; setDx(0); setPaused(false); }}>
-        <div key={i} className={`kcf-split ${still ? "" : dir > 0 ? "slide-enter-r" : "slide-enter-l"}`}
-          style={{ translate: `${dx * 0.5}px 0`, transition: dx ? "none" : "translate .55s cubic-bezier(.2,1.4,.4,1)" }}>
+        onTouchStart={(e) => { touch.current = e.touches[0].clientX; setPaused(true); if (split.current) split.current.style.transition = "none"; }}
+        onTouchMove={(e) => { if (touch.current !== null && split.current) split.current.style.translate = `${(e.touches[0].clientX - touch.current) * 0.5}px 0`; }}
+        onTouchEnd={(e) => {
+          const d = (touch.current ?? 0) - e.changedTouches[0].clientX;
+          touch.current = null; setPaused(false);
+          if (split.current) { split.current.style.transition = "translate .55s cubic-bezier(.2,1.4,.4,1)"; split.current.style.translate = "0px 0px"; }
+          if (Math.abs(d) > 40) go(i + (d > 0 ? 1 : -1), true, d > 0 ? 1 : -1);
+        }}>
+        <div key={i} ref={split} className={`kcf-split ${still ? "" : dir > 0 ? "slide-enter-r" : "slide-enter-l"}`}>
           <div className="kcf-body">
             <div className="kcf-segs" aria-hidden>
               {slides.map((_, k) => (

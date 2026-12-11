@@ -23,8 +23,16 @@ export function MotionRoot() {
     document.querySelectorAll<HTMLImageElement>("img[data-photo]").forEach((i) => { if (i.complete) done(i); });
     const on = (e: Event) => { const t = e.target as HTMLElement; if (t instanceof HTMLImageElement && t.dataset.photo !== undefined) done(t); };
     document.addEventListener("load", on, true); document.addEventListener("error", on, true);
-    const mo = new MutationObserver(() => document.querySelectorAll<HTMLImageElement>("img[data-photo]:not(.loaded)").forEach((i) => { if (i.complete) done(i); }));
-    mo.observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ["class"] });
+    // Only watch for NEW photos. The old watcher also watched every class change in the whole page,
+    // then re-scanned every photo each time — and adding `loaded` started the watcher again.
+    const mo = new MutationObserver((list) => {
+      for (const m of list) for (const n of m.addedNodes) {
+        if (!(n instanceof Element)) continue;
+        if (n instanceof HTMLImageElement) { if (n.dataset.photo !== undefined && n.complete) done(n); continue; }
+        n.querySelectorAll<HTMLImageElement>("img[data-photo]:not(.loaded)").forEach((i) => { if (i.complete) done(i); });
+      }
+    });
+    mo.observe(document.body, { childList: true, subtree: true });
     return () => { document.removeEventListener("load", on, true); document.removeEventListener("error", on, true); mo.disconnect(); };
   }, []);
 
