@@ -4019,3 +4019,55 @@ body:has(.sd-stage) .site-header, body:has(.sd-stage) nav[data-haze], body:has(.
   .pt-stage .pt-a-hello .pt-tiles { grid-template-columns: minmax(0, 1fr); }
   .pt-stage .pt-card { padding: 1rem 1rem 1.05rem; }
 }
+
+/* ───────── Jobseeker v6.1 (11 Dec 2026, the boss): the account reads clearly, and nothing is cut.
+   Why the profile card showed empty fields: the form was a fixed-height column and its inside
+   pane was squeezed to a few pixels, so the inputs and the choice pills were cut off.
+   Now the whole form scrolls as one sheet, so every field and every choice is seen.
+   Why some words disappeared: the cards turned creamy white in v4, but some words still asked
+   for white (text-white/75, /80, /50 …). Each one now uses the account ink colours.
+   The 5% blue tint is now really on the card: an older rule used to win over it.
+   Fields get a clear edge and a white face. The four tabs fit on a phone in two short rows. ───────── */
+.pt-stage form.pt-card,
+.pt-stage .pt-rooms { min-width: 0; max-width: 100%; }
+.pt-stage .pt-photo-row > * { min-width: 0; }
+
+/* the profile sheet scrolls as one piece; its pane no longer hides the fields */
+.pt-stage .pt-grid > form.pt-card {
+  overflow-y: auto; overflow-x: hidden; overscroll-behavior: contain;
+  scrollbar-width: none; -webkit-overflow-scrolling: touch; scroll-behavior: smooth;
+}
+.pt-stage .pt-grid > form.pt-card::-webkit-scrollbar { display: none; }
+.pt-stage form.pt-card > .pt-pane {
+  flex: 0 0 auto; height: auto; min-height: 0; overflow: visible; padding-right: 0;
+}
+
+/* every word on the cream glass uses ink, not white */
+.pt-stage .text-white\/75, .pt-stage .text-white\/80, .pt-stage .text-white\/85,
+.pt-stage .text-white\/90, .pt-stage .text-white\/95 { color: var(--pt-ink-2) !important; }
+.pt-stage .text-white\/45, .pt-stage .text-white\/50, .pt-stage .text-white\/55 { color: var(--pt-ink-3) !important; }
+
+/* the 5% related tint, on the creamy glass, in the same colour family */
+.pt-stage .pt-card.pt-glass {
+  background:
+    linear-gradient(180deg, rgb(141 187 221 / .05) 0%, rgb(141 187 221 / .05) 58%, rgb(9 32 54 / .05) 100%),
+    linear-gradient(145deg, rgb(255 253 248 / .84), rgb(248 246 238 / .66) 55%, rgb(255 255 255 / .54));
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / .95), inset 0 0 0 1px rgb(141 187 221 / .18), 0 28px 64px -30px rgb(3 32 61 / .35);
+}
+
+/* fields read as fields: a clear edge and a white face */
+.pt-stage .pt-in { background: rgb(255 255 255 / .92); box-shadow: inset 0 1px 0 #fff, inset 0 0 0 1px rgb(3 32 61 / .18); }
+.pt-stage .pt-in:focus { background: #fff; }
+.pt-stage .pt-f, .pt-stage .pt-f span { color: var(--pt-ink-2); }
+.pt-stage .pt-pick { background: rgb(255 255 255 / .86); }
+
+/* the four profile tabs always fit: one row on a tablet, two short rows on a phone */
+.pt-stage .pt-tab { white-space: nowrap; }
+@media (max-width: 1023px) {
+  .pt-stage .pt-tabs { width: 100%; max-width: 100%; min-width: 0; padding: .32rem; gap: .25rem; }
+  .pt-stage .pt-tab { padding: .55rem .7rem; font-size: .92rem; }
+}
+@media (max-width: 560px) {
+  .pt-stage .pt-tabs { display: flex; flex-wrap: wrap; border-radius: 22px; }
+  .pt-stage .pt-tab { flex: 1 1 40%; display: inline-flex; justify-content: center; text-align: center; padding: .5rem .4rem; font-size: .86rem; }
+}

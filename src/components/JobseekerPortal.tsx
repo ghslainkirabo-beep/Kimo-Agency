@@ -124,6 +124,12 @@ export function JobseekerPortal() {
 
   // GSAP: a soft movement when a room or the plan sheet opens. It changes nothing visual
   // except motion. It respects the person's reduced-motion choice and removes its own styles after.
+  // Every room opens at its first line, so the top of the room is never cut.
+  useEffect(() => {
+    gridRef.current?.querySelectorAll<HTMLElement>(".pt-rooms, .pt-ov, .pt-pane, form.pt-card")
+      .forEach((el) => { el.scrollTop = 0; });
+  }, [view]);
+
   useEffect(() => {
     const el = gridRef.current;
     if (!el || firstView.current) { firstView.current = false; return; }
