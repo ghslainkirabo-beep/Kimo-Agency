@@ -3815,3 +3815,103 @@ body:has(.sd-stage) .site-header, body:has(.sd-stage) nav[data-haze], body:has(.
   /* phones: the panel starts just under the bar, so its grabber and first row are never hidden behind it */
   @media (max-width: 767px) { .m-sheet { height: calc(100dvh - 5rem) !important; } }
 }
+
+/* ───────── Jobs board pages (11 Dec 2026, the boss): eighteen jobs on one screen.
+   The numbers 1 2 3 and the two arrows move between the pages, so the page stays short
+   even with many jobs. Closed jobs stay at the end, as before. ───────── */
+.jb-pager { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: .45rem; margin-top: 1.8rem; }
+.jb-page, .jb-page-arrow {
+  display: grid; place-items: center; min-width: 2.85rem; height: 2.85rem; padding: 0 .75rem; border-radius: 999px;
+  font-size: .95rem; font-weight: 650; font-variant-numeric: tabular-nums; color: #0B1B2B; background: #FBF8F1;
+  box-shadow: inset 0 0 0 1px #DCD5C6, 0 10px 22px -18px rgb(3 32 61 / .5);
+  transition: transform .18s cubic-bezier(.22,1,.36,1), background .25s, color .25s, box-shadow .25s;
+}
+.jb-page:hover, .jb-page-arrow:hover:not(:disabled) { transform: translateY(-1px); }
+.jb-page:active, .jb-page-arrow:active:not(:disabled) { transform: scale(.95); }
+.jb-page[aria-current="page"] { color: #FBF8F1; background: #03203D; box-shadow: inset 0 1px 0 rgb(255 255 255 / .2), 0 14px 28px -14px rgb(3 32 61 / .75); }
+.jb-page-arrow { font-size: 1.25rem; line-height: 1; }
+.jb-page-arrow:disabled { opacity: .35; cursor: default; }
+.jb-page-gap { display: grid; place-items: center; min-width: 1.5rem; height: 2.85rem; color: #6B7785; }
+.jb-page-note { margin-left: .4rem; font-size: .9rem; font-weight: 600; color: var(--lv-muted); }
+@media (max-width: 480px) {
+  .jb-page, .jb-page-arrow { min-width: 2.55rem; height: 2.55rem; font-size: .9rem; }
+  .jb-page-gap { height: 2.55rem; }
+  .jb-page-note { flex-basis: 100%; text-align: center; margin: .2rem 0 0; }
+}
+
+/* ───────── Apply notice (11 Dec 2026, the boss): a warm note instead of a cold jump.
+   The person reads why the answer comes at the end of December, and what happens next.
+   Cream card, gold seal, soft GSAP motion. Reduced motion shows the same card, still. ───────── */
+.jb-card:has(.an-wrap) { transform: none !important; }
+.an-wrap { position: fixed; inset: 0; z-index: 140; display: grid; place-items: center; padding: 1rem; }
+.an-scrim { position: absolute; inset: 0; border: 0; cursor: pointer;
+  background: rgb(3 24 46 / .44); -webkit-backdrop-filter: blur(10px) saturate(1.2); backdrop-filter: blur(10px) saturate(1.2); }
+.an-card { position: relative; width: min(34rem, 100%); max-height: min(92svh, 48rem); overflow-y: auto; scrollbar-width: none;
+  padding: 2.2rem 2rem 1.7rem; border-radius: 32px; color: #03203D;
+  background: linear-gradient(165deg, #FCF9F2 0%, #F6F0E3 55%, #EFE7D6 100%);
+  box-shadow: inset 0 1px 0 #fff, inset 0 0 0 1px rgb(255 255 255 / .75), 0 60px 120px -50px rgb(3 24 46 / .85); }
+.an-card::-webkit-scrollbar { display: none; }
+.an-seal { position: relative; display: grid; place-items: center; width: 4.4rem; height: 4.4rem; margin-bottom: 1rem;
+  border-radius: 999px; color: #C98512; background: rgb(255 255 255 / .62);
+  box-shadow: inset 0 1px 0 #fff, inset 0 0 0 1px rgb(201 133 18 / .25); }
+.an-seal svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.an-seal > svg { opacity: .9; }
+.an-glow { position: absolute; inset: 0; border-radius: 999px; background: radial-gradient(circle, rgb(233 169 43 / .45), transparent 70%); pointer-events: none; }
+.an-eyebrow { font-size: .76rem; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; color: #8A6A2A; }
+.an-h { margin-top: .35rem; font-family: var(--font-display), Syne, sans-serif; font-size: clamp(1.5rem, 4.6vw, 1.95rem); font-weight: 800; line-height: 1.15; letter-spacing: -.02em; }
+.an-for { margin-top: .4rem; font-size: .95rem; font-weight: 600; color: #2F5D84; }
+.an-p { margin-top: .8rem; font-size: 1rem; line-height: 1.62; color: #27405A; }
+.an-steps { display: grid; gap: .55rem; margin: 1.2rem 0 0; padding: 0; list-style: none; }
+.an-step { display: flex; align-items: flex-start; gap: .65rem; font-size: .95rem; line-height: 1.5; color: #27405A; }
+.an-dot { display: grid; place-items: center; flex: none; width: 1.55rem; height: 1.55rem; border-radius: 999px;
+  font-size: .78rem; font-weight: 700; color: #03203D; background: rgb(233 169 43 / .3); box-shadow: inset 0 0 0 1px rgb(201 133 18 / .35); }
+.an-note { display: flex; align-items: flex-start; gap: .45rem; margin-top: 1.1rem; padding-top: 1rem;
+  border-top: 1px solid rgb(3 32 61 / .1); font-size: .87rem; line-height: 1.5; color: #5A6B7C; }
+.an-note svg { flex: none; margin-top: .1rem; color: #2E6B4F; }
+.an-acts { display: flex; flex-wrap: wrap; gap: .6rem; margin-top: 1.3rem; }
+.an-btn { display: inline-flex; align-items: center; justify-content: center; gap: .45rem; min-height: 3rem; padding: 0 1.35rem;
+  border-radius: 999px; font-size: .98rem; font-weight: 650; transition: transform .18s cubic-bezier(.22,1,.36,1), box-shadow .25s, background .25s; }
+.an-btn:active { transform: scale(.97); }
+.an-btn-main { flex: 1 1 auto; color: #FBF8F1; background: #03203D; box-shadow: 0 16px 30px -16px rgb(3 32 61 / .8); }
+.an-btn-main:hover { background: #0A3358; }
+.an-ghost { color: #03203D; background: rgb(255 255 255 / .6); box-shadow: inset 0 0 0 1px rgb(3 32 61 / .12); }
+.an-ghost:hover { background: #fff; }
+@media (max-width: 480px) {
+  .an-wrap { padding: .6rem; }
+  .an-card { padding: 1.6rem 1.25rem 1.3rem; border-radius: 26px; max-height: 94svh; }
+  .an-seal { width: 3.7rem; height: 3.7rem; }
+  .an-btn { min-height: 2.9rem; font-size: .94rem; }
+}
+@media (prefers-reduced-motion: reduce) { .an-glow { display: none; } }
+
+/* ───────── Jobseeker v5.9 (11 Dec 2026, the boss): the phone reads top to bottom.
+   Overview no longer slides sideways. The cards sit one under the other and the room
+   scrolls down and up, like a page. Each card shows all of its content, so nothing is cut.
+   The "Website" button now shows on a phone too, so the way back to the site is never lost.
+   The tab bar, the creamy glass and the desktop layout stay exactly as they are. ───────── */
+@media (max-width: 1023px) {
+  /* one vertical scroll for the whole overview: down and up, no sideways deck */
+  .pt-stage .pt-ov { overflow-y: auto; overflow-x: hidden; overscroll-behavior-y: contain;
+    -webkit-overflow-scrolling: touch; scroll-behavior: smooth; scrollbar-width: none; padding-bottom: .6rem; }
+  .pt-stage .pt-ov::-webkit-scrollbar { display: none; }
+  .pt-stage .pt-deck { display: grid; grid-template-columns: minmax(0, 1fr); gap: .8rem; height: auto; max-height: none;
+    margin-inline: 0; padding-inline: 0; overflow: visible; scroll-snap-type: none; }
+  .pt-stage .pt-deck > .pt-card { flex: none; width: 100%; height: auto; min-height: 0; overflow: visible; scroll-snap-align: none; }
+  /* a card taller than the screen is never clipped: the room scrolls, the card keeps its height */
+  .pt-stage .pt-ov .pt-card { overflow: visible; }
+  .pt-stage .pt-map { flex: none; min-height: 19rem; }
+  .pt-stage .pt-dots { display: none !important; }
+  .pt-stage .pt-a-hello .pt-tiles { display: grid; grid-template-columns: 1fr 1fr; }
+  /* the way back to the website belongs to the phone bar too */
+  .pt-stage .pt-back { display: inline-flex; flex: none; padding: 0 .85rem; gap: .3rem; font-size: .95rem; }
+  .pt-stage .pt-brand { padding: 0 .7rem; }
+  .pt-stage .pt-user { padding: 0 .3rem; }
+}
+@media (max-width: 420px) {
+  .pt-stage .pt-back { padding: 0 .6rem; font-size: .86rem; }
+  .pt-stage .pt-brand { padding: 0 .5rem; }
+  .pt-stage .pt-brand .text-\[9\.5px\] { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pt-stage .pt-ov, .pt-stage .pt-deck { scroll-behavior: auto; }
+}

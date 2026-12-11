@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
 import { supa } from "@/lib/supabase";
+import { seedJobs } from "@/content/jobs";
 
 export type Job = {
   id: string; title: string; employer: string; region: "rwanda" | "abroad"; country_code: string; city: string | null;
@@ -23,14 +24,20 @@ export function timeLeft(deadline: string, now = Date.now()) {
   return { open: ms > 0, soon: ms > 0 && ms < 3 * 864e5, text: ms > 0 ? span : span, ms };
 }
 
-/** Published jobs for one region, live from the database (staff post them). */
+/** Published jobs for one region: the jobs KIMO writes in the code, plus the rows staff add.
+ *  Rows named "SAMPLE · …" are preview rows from the first test, so they stay out of the list. */
 export function useJobs(region: "rwanda" | "abroad") {
   const [jobs, setJobs] = useState<Job[] | null>(null);
   const [error, setError] = useState(false);
   useEffect(() => {
     let live = true;
     supa().from("jobs").select("*").eq("region", region).order("deadline", { ascending: true }).limit(200)
-      .then(({ data, error: e }) => { if (!live) return; if (e) { setError(true); setJobs([]); } else setJobs((data as Job[]) ?? []); });
+      .then(({ data, error: e }) => {
+        if (!live) return;
+        setError(!!e);
+        const rows = ((data as Job[]) ?? []).filter((j) => !/^SAMPLE\s*·/i.test(j.title));
+        setJobs([...rows, ...seedJobs(region)]);
+      });
     return () => { live = false; };
   }, [region]);
   return { jobs, error };
