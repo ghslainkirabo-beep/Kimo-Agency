@@ -290,7 +290,10 @@ export function Nav() {
             <span ref={dropRef} className="m-theme-drop"><ThemeToggle /></span>
           </div>
         </nav>
-        <div id="m-sheet" ref={sheetRef} className="m-sheet lg:hidden" data-open={sheet || undefined} inert={!sheet}>
+      </header>
+      {/* The panel lives OUTSIDE the header on purpose: the header has a backdrop blur, and a blur makes
+          it the containing block for fixed children — the panel then opened at -696px, mostly off screen. */}
+      <div id="m-sheet" ref={sheetRef} className="m-sheet lg:hidden" data-open={sheet || undefined} inert={!sheet}>
           <div className="m-sheet-in">
             <div className="m-lv-head"><Logo /><p><T>{"Work, study, and live without borders."}</T></p></div>
             <nav className="m-lv-links" aria-label={tx("Mobile navigation")}>
@@ -331,7 +334,6 @@ export function Nav() {
             </div>
           </div>
         </div>
-      </header>
       {sheet && <button type="button" aria-label={tx("Close menu")} className="m-scrim lg:hidden" onClick={() => setSheet(false)} />}
 
       {/* Phones: thumb-reach tab bar */}
