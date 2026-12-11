@@ -2,7 +2,7 @@ import { languages } from "@/i18n/meta";
 import type { Metadata } from "next";
 import { Link, T } from "@/i18n/client";
 import { FareForm } from "@/components/FareForm";
-import { Skyscanner } from "@/components/Skyscanner";
+import { KimoTravel } from "@/components/KimoTravel";
 import { Icon } from "@/components/Icon";
 import { CtaBand, Feature, PageHero, Section } from "@/components/ui";
 import { rwandaTrips } from "@/content/site";
@@ -13,13 +13,13 @@ export const metadata: Metadata = {
 export default function Travel() {
   return (
     <>
-      <PageHero photo="plane-wing" icon="plane" eyebrow="Travel" title="Flights, stays and Rwanda — arranged." intro="Tell us the trip. We compare airlines and hotels and send you real options with the full price. Pay once you are happy.">
-        <Link href="#flights" className="btn btn-primary"><T>{"Request fares"}</T> <Icon name="arrow" size={18} /></Link>
+      <PageHero photo="plane-wing" icon="plane" eyebrow="KIMO Travel" title="Search flights, hotels and trips — with KIMO help." intro="The full shape of Skyscanner, polished by KIMO: search, compare and sort here. Then our team books it for you — real prices in writing, and you never leave this site to book.">
+        <Link href="#flights" className="btn btn-primary"><T>{"Search travel"}</T> <Icon name="arrow" size={18} /></Link>
         <Link href="#rwanda" className="btn btn-ghost"><T>{"Explore Rwanda"}</T></Link>
       </PageHero>
 
-      <Section id="flights" eyebrow="Flights" title="Where are you flying?" intro="One-way, return, multi-city or a whole group. An advisor sends you real fares, usually the same working day.">
-        <Skyscanner />
+      <Section id="flights" eyebrow="KIMO Travel" title="Where are you going?">
+        <KimoTravel />
         <div className="mt-8"><FareForm /></div>
         <p className="mt-3 text-sm text-ink-3"><T>{"Instant online booking is on our roadmap. Today a person checks every fare and rule for you."}</T></p>
       </Section>
