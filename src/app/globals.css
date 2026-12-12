@@ -5536,3 +5536,15 @@ html:not([data-theme="dark"]) {
   }
   .pt-stage .pt-map .pt-empty-map .pt-btn { justify-self: center; }
 }
+
+/* v21 — 12 Dec 2026: on the phone the words box was 6 px too tall and
+   touched the lowest note. A smaller box keeps a clear space between them. */
+@media (max-width: 1023px) {
+  .pt-stage .pt-map .pt-empty-map {
+    padding: .8rem .85rem; gap: .34rem;
+    bottom: 1rem;
+  }
+  .pt-stage .pt-map .pt-empty-map .text-lg { font-size: 1rem; line-height: 1.3; }
+  .pt-stage .pt-map .pt-empty-map p { font-size: .82rem; line-height: 1.35; }
+  .pt-stage .pt-map .pt-empty-map .pt-btn { min-height: 2.1rem; padding: 0 .9rem; font-size: .82rem; }
+}
