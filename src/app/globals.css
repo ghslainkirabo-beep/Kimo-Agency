@@ -5548,3 +5548,21 @@ html:not([data-theme="dark"]) {
   .pt-stage .pt-map .pt-empty-map p { font-size: .82rem; line-height: 1.35; }
   .pt-stage .pt-map .pt-empty-map .pt-btn { min-height: 2.1rem; padding: 0 .9rem; font-size: .82rem; }
 }
+
+/* ============================================================
+   v22 — 12 Dec 2026, the boss: on the phone the five cards under
+   the photo were squeezed into 51 px each, so their words ran into
+   each other. A wrong height rule did it. Now each card keeps its
+   own height, and the account scrolls as an app does.
+   The photo is a little shorter, so the notes and the words still
+   fit with a clear space between them.
+   ============================================================ */
+@media (max-width: 1023px) {
+  .pt-stage .pt-map { min-height: 26rem !important; }
+  .pt-stage .pt-deck {
+    display: grid; grid-template-columns: minmax(0, 1fr);
+    height: auto; max-height: none; overflow: visible;
+    align-content: start;
+  }
+  .pt-stage .pt-deck > .pt-card { height: auto; min-height: 0; }
+}
