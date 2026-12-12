@@ -5566,3 +5566,8 @@ html:not([data-theme="dark"]) {
   }
   .pt-stage .pt-deck > .pt-card { height: auto; min-height: 0; }
 }
+
+/* v23 — the words box touched the lowest note at 26rem. 28rem keeps a clear space. */
+@media (max-width: 1023px) {
+  .pt-stage .pt-map { min-height: 28rem !important; }
+}
