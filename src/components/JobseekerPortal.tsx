@@ -446,6 +446,7 @@ export function JobseekerPortal() {
                       </div>
                     </div>
                   )}
+                  <UrgentJobs jobs={rwJobs} now={now.getTime()} onOpen={() => go("jobs")} side />
                 </section>
 
                 <UrgentJobs jobs={rwJobs} now={now.getTime()} onOpen={() => go("jobs")} />
@@ -527,8 +528,6 @@ export function JobseekerPortal() {
                     {company.whatsapp && <a href={`https://wa.me/${company.whatsapp}`} target="_blank" rel="noopener" className="pt-btn pt-btn-ghost"><Icon name="chat" size={15} /><T>{"Talk to us"}</T></a>}
                   </div>
                 </div>
-
-                <UrgentJobs jobs={rwJobs} now={now.getTime()} onOpen={() => go("jobs")} side />
                 </div>
                 <div className="pt-dots" aria-hidden>{[0, 1, 2, 3, 4].map((i) => <i key={i} data-on={i === card || undefined} />)}</div>
               </div>

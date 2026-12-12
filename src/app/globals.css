@@ -5050,18 +5050,11 @@ html:not([data-theme="dark"]) {
 }
 
 @media (min-width: 1024px) {
-  /* the right column gets one more row: hello, next step, urgent, messages */
-  .pt-stage .pt-ov {
-    grid-template-rows: minmax(0, 1fr) auto clamp(142px, 20vh, 200px) clamp(152px, 22vh, 220px);
-    grid-template-areas:
-      "map map hello"
-      "map map next"
-      "map map urgent"
-      "map map msgs";
-  }
-
+  /* the urgent stack sits in the empty photo space under the place card,
+     on the left. The rest of the dashboard keeps its old structure. */
   .pt-stage .pt-urgent-side {
-    display: grid; grid-area: urgent; align-content: start; gap: .28rem;
+    display: grid; position: absolute; left: 0; bottom: 0; z-index: 6;
+    width: min(21rem, 70%); align-content: start; gap: .28rem;
     padding: .55rem .65rem .4rem; overflow: hidden;
     background:
       linear-gradient(150deg, rgb(16 52 166 / .24) 0%, rgb(16 52 166 / 0) 58%),
@@ -5122,4 +5115,157 @@ html:not([data-theme="dark"]) {
   .pt-stage .pt-urgent-side .pt-uedge-down { rotate: 90deg; }
   .pt-stage .pt-urgent-side .pt-uedge-n { font-size: 10px; font-weight: 650; color: #B4C7D9; margin-left: .1rem; }
   .pt-stage .pt-urgent-side .pt-uedge-hint { margin-left: auto; font-size: 8.5px; letter-spacing: .08em; text-transform: uppercase; color: #93A9BF; }
+}
+
+/* ============================================================
+   v16 — 12 Dec 2026, the boss: the navy was too loud. The account
+   goes back to a calm, warm, low colour look that people trust:
+   soft stone glass, dark words, one quiet blue for actions, and a
+   dark warm photo behind. Also: the side menu lost its words on a
+   white panel. It gets stone glass and dark words again.
+   ============================================================ */
+
+/* ---------- ink: dark words again ---------- */
+.pt-stage {
+  --pt-ink: #26262A;
+  --pt-ink-2: #4E4F55;
+  --pt-ink-3: #6E7078;
+  --pt-blue: #2F6A96;
+  --pt-blue-soft: #5E93B8;
+  color: #26262A;
+}
+.pt-stage .text-white { color: #26262A !important; }
+.pt-stage .text-white\/70, .pt-stage .text-white\/65, .pt-stage .text-white\/60,
+.pt-stage .text-white\/55, .pt-stage .text-white\/75, .pt-stage .text-white\/80 { color: #4E4F55 !important; }
+.pt-stage .text-white\/50, .pt-stage .text-white\/45 { color: #6E7078 !important; }
+.pt-stage .pt-h, .pt-stage .pt-big, .pt-stage .pt-bar-val, .pt-stage .pt-menu-head,
+.pt-stage .pt-photo-title, .pt-stage .pt-empty-h, .pt-stage .pt-roomh3,
+.pt-stage .pt-job-h, .pt-stage .pt-svc-h { color: #26262A; }
+.pt-stage .pt-sub, .pt-stage .pt-tl, .pt-stage .pt-bar-name { color: #6E7078; }
+.pt-stage .pt-f, .pt-stage .pt-tile .pt-tl { color: #3A3B40; }
+.pt-stage .pt-side-btn { color: #3A3B40; }
+.pt-stage .pt-side-btn[aria-current="page"] { color: #1F2126; }
+.pt-stage .pt-search, .pt-stage .pt-brand *, .pt-stage .pt-kbd { color: #3A3B40 !important; }
+.pt-stage .pt-photo-note { color: #6E7078; }
+.pt-stage .pt-menu-item, .pt-stage .pt-menu-label { color: #3A3B40; }
+.pt-stage .pt-menu-note, .pt-stage .pt-roomcount, .pt-stage .pt-roomnote { color: #6E7078; }
+.pt-stage .pt-job-sub, .pt-stage .pt-job-by, .pt-stage .pt-job-more p, .pt-stage .pt-svc-p { color: #6E7078; }
+.pt-stage .pt-job-sum, .pt-stage .pt-job-more, .pt-stage .pt-app-row { color: #4E4F55; }
+.pt-stage .pt-job-more summary, .pt-stage .pt-roommore, .pt-stage .pt-svc-m, .pt-stage .pt-link { color: #2F6A96; }
+.pt-stage .pt-job-time { color: #6E7078; }
+.pt-stage .pt-job-time[data-soon] { color: #B4562F; }
+.pt-stage .pt-done { color: #2E6B4F; }
+.pt-stage .pt-chip, .pt-stage .pt-pin-label, .pt-stage .pt-empty-map p:first-child { color: #26262A !important; }
+.pt-stage .pt-empty-map p:last-of-type { color: #4E4F55 !important; }
+.pt-stage .pt-empty, .pt-stage .pt-empty .pt-sub { color: #6E7078; }
+.pt-stage .pt-pick { color: #26262A; }
+
+/* ---------- soft stone glass, low colour ---------- */
+.pt-stage .pt-glass {
+  background: linear-gradient(150deg, rgb(247 245 238 / .9), rgb(236 233 224 / .88) 55%, rgb(228 225 215 / .86));
+  border-color: rgb(255 255 255 / .58);
+  -webkit-backdrop-filter: blur(18px) saturate(1.15);
+  backdrop-filter: blur(18px) saturate(1.15);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / .8), inset 0 0 0 1px rgb(40 38 30 / .05), 0 20px 44px -30px rgb(24 20 14 / .45);
+}
+.pt-stage .pt-card.pt-glass, .pt-stage .pt-menu {
+  background:
+    linear-gradient(180deg, rgb(255 255 255 / .24) 0%, rgb(255 255 255 / 0) 42%),
+    linear-gradient(150deg, rgb(245 243 235 / .94), rgb(234 231 222 / .93) 55%, rgb(226 223 213 / .92));
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / .82), inset 0 0 0 1px rgb(40 38 30 / .05), 0 22px 48px -32px rgb(24 20 14 / .42);
+}
+.pt-stage .pt-tile, .pt-stage .pt-step, .pt-stage .pt-subcard, .pt-stage .pt-empty, .pt-stage .pt-guide-row,
+.pt-stage .pt-country, .pt-stage .pt-stat, .pt-stage .pt-app-row, .pt-stage .pt-svc, .pt-stage .pt-photo-row {
+  background: linear-gradient(160deg, rgb(255 255 255 / .38), rgb(233 230 221 / .3));
+  border-color: rgb(255 255 255 / .5);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / .6), 0 8px 18px -16px rgb(24 20 14 / .3);
+}
+.pt-stage .pt-in, .pt-stage .pt-searchline {
+  background: rgb(255 255 255 / .62);
+  color: #26262A;
+  box-shadow: inset 0 0 0 1px rgb(40 38 30 / .1);
+}
+.pt-stage .pt-in:focus { background: rgb(255 255 255 / .85); box-shadow: inset 0 0 0 1px rgb(47 106 150 / .4); }
+.pt-stage .pt-in::placeholder { color: #8A8C93; }
+.pt-stage .pt-pick { background: rgb(255 255 255 / .5); box-shadow: inset 0 0 0 1px rgb(40 38 30 / .08); }
+.pt-stage .pt-pick[aria-pressed="true"] { background: #8DBBDD; color: #0B2436; }
+.pt-stage .pt-btn-ghost { background: rgb(255 255 255 / .42); color: #26262A; box-shadow: inset 0 0 0 1px rgb(40 38 30 / .1); }
+.pt-stage .pt-tabs, .pt-stage .pt-menu-lang, .pt-stage .pt-inside-tab { background: rgb(255 255 255 / .38); color: #4E4F55; box-shadow: inset 0 0 0 1px rgb(40 38 30 / .06); }
+.pt-stage .pt-tab { color: #5C5E65; }
+.pt-stage .pt-tab[aria-selected="true"] { color: #0B2436; }
+.pt-stage .pt-menu-lang-on, .pt-stage .pt-menu-lang[aria-current="true"] { background: #8DBBDD; color: #0B2436; }
+.pt-stage .pt-badge { background: rgb(47 106 150 / .1); color: #2F6A96; }
+.pt-stage .pt-roommore { background: rgb(255 255 255 / .5); box-shadow: inset 0 0 0 1px rgb(40 38 30 / .08); }
+.pt-stage .pt-roommore:hover { background: rgb(255 255 255 / .75); }
+.pt-stage .pt-chip, .pt-stage .pt-pin-label { background: rgb(255 255 255 / .66); border-color: rgb(255 255 255 / .6); }
+.pt-stage .pt-empty-map { background: rgb(255 255 255 / .42); border-color: rgb(255 255 255 / .5); }
+.pt-stage .pt-job-skel { background: linear-gradient(100deg, rgb(240 238 230 / .7), rgb(250 249 244 / .9), rgb(240 238 230 / .7)); background-size: 200% 100%; }
+.pt-stage .pt-photo-face, .pt-stage .pt-hello-face { background: rgb(255 255 255 / .55); color: #26262A; }
+.pt-stage .pt-menu-sep { background: rgb(40 38 30 / .1); }
+
+/* ---------- the side menu: stone glass, dark words, always ---------- */
+.pt-stage .pt-side,
+.pt-stage .pt-side:hover,
+.pt-stage .pt-side:focus-within {
+  background: linear-gradient(150deg, rgb(248 246 239 / .96), rgb(236 233 224 / .95)) !important;
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / .85), inset 0 0 0 1px rgb(40 38 30 / .06), 0 20px 44px -30px rgb(24 20 14 / .45) !important;
+  -webkit-backdrop-filter: blur(20px) saturate(1.1);
+  backdrop-filter: blur(20px) saturate(1.1);
+}
+.pt-stage .pt-side-btn, .pt-stage .pt-side .pt-side-btn span { color: #3A3B40 !important; }
+.pt-stage .pt-side-btn[aria-current="page"] {
+  color: #1F2126 !important;
+  background: rgb(255 255 255 / .8) !important;
+  box-shadow: inset 0 0 0 1px rgb(47 106 150 / .16) !important;
+}
+.pt-stage .pt-side-btn:hover { background: rgb(255 255 255 / .55) !important; }
+.pt-stage .pt-side-btn[aria-current="page"] svg { color: #2F6A96; }
+
+/* ---------- a warmer, softer photo behind ---------- */
+.pt-stage .pt-bg img { filter: saturate(.72) brightness(.52) contrast(1.1) sepia(.16); }
+.pt-stage .pt-bg::after {
+  background:
+    radial-gradient(80% 55% at 68% 18%, rgb(255 196 150 / .18), transparent 62%),
+    linear-gradient(180deg, rgb(26 14 18 / .52) 0%, rgb(28 16 20 / .24) 38%, rgb(20 11 15 / .5) 72%, rgb(14 8 11 / .86) 100%);
+}
+
+/* ---------- job cards: stone, calm, still medium ---------- */
+.pt-stage .pt-job {
+  background: linear-gradient(160deg, rgb(248 246 239 / .93), rgb(234 231 222 / .92));
+  border: 1px solid rgb(255 255 255 / .58);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / .75), 0 16px 32px -26px rgb(24 20 14 / .5);
+}
+.pt-stage .pt-job:hover { box-shadow: inset 0 1px 0 rgb(255 255 255 / .8), 0 22px 40px -26px rgb(24 20 14 / .55); }
+.pt-stage .pt-job[data-open] { box-shadow: inset 0 0 0 1px rgb(47 106 150 / .14), 0 16px 32px -26px rgb(24 20 14 / .5); }
+.pt-stage .pt-job-chip { color: #4E4F55; background: rgb(50 50 46 / .07); }
+.pt-stage .pt-job-chip-kind { color: #0B2436; background: rgb(141 187 221 / .85); }
+.pt-stage .pt-job-hot { color: #fff; background: #C4602F; }
+.pt-stage .pt-job-pay { color: #26262A; }
+
+/* ---------- urgent notes: cream cards, like a phone, not navy ---------- */
+.pt-stage .pt-unote { background: rgb(251 250 245 / .97); box-shadow: 0 10px 22px -12px rgb(24 20 14 / .45), inset 0 1px 0 #fff, inset 0 0 0 1px rgb(40 38 30 / .06); }
+.pt-stage .pt-unote-app { color: #7A7C84; }
+.pt-stage .pt-unote-h { color: #26262A; }
+.pt-stage .pt-unote-sub { color: #4E4F55; }
+.pt-stage .pt-unote-pay { color: #6E7078; }
+.pt-stage .pt-unote-when { color: #2F6A96; background: rgb(47 106 150 / .12); }
+.pt-stage .pt-unote-when[data-hot] { color: #8A3B1A; background: rgb(196 96 47 / .16); }
+.pt-stage .pt-unote-go { color: #fff; background: #2F6A96; }
+.pt-stage .pt-urgent { background: linear-gradient(160deg, rgb(248 246 239 / .97), rgb(233 230 221 / .96)) !important; }
+.pt-stage .pt-urgent-side { background: linear-gradient(160deg, rgb(248 246 239 / .97), rgb(233 230 221 / .96)) !important; }
+.pt-stage .pt-urgent .pt-h, .pt-stage .pt-urgent-side .pt-h { color: #26262A; }
+.pt-stage .pt-urgent-kicker { color: #8A4A2F; }
+.pt-stage .pt-urgent-sub, .pt-stage .pt-urgent-empty { color: #5C5E65; }
+.pt-stage .pt-urgent-all { color: #26262A; background: rgb(255 255 255 / .6); box-shadow: inset 0 0 0 1px rgb(40 38 30 / .08); }
+.pt-stage .pt-urgent-dot { background: #C4602F; }
+.pt-stage .pt-uedge-btn { color: #26262A; background: rgb(255 255 255 / .7); box-shadow: inset 0 0 0 1px rgb(40 38 30 / .09), 0 4px 10px -6px rgb(24 20 14 / .4); }
+.pt-stage .pt-uedge-n, .pt-stage .pt-uedge-hint { color: #6E7078; }
+
+/* The urgent card takes the empty lower left of the photo, so the Kigali
+   chip and its dot move to the lower right and stay clear of it. */
+@media (min-width: 1024px) {
+  .pt-stage .pt-chip-home { left: auto !important; right: .8rem; top: auto !important; bottom: .7rem; }
+  .pt-stage .pt-home { left: auto !important; right: 1.5rem; top: auto !important; bottom: 1.75rem; }
+  .pt-stage .pt-urgent-side { max-height: calc(100% - 1rem); }
+  .pt-stage .pt-empty-map { transform: translateY(-2.2rem); }
 }
