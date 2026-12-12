@@ -5031,3 +5031,8 @@ html:not([data-theme="dark"]) {
 }
 
 
+
+/* Phones: the same navy glass, but no live blur, so it stays fast under the finger. */
+@media (max-width: 1023px) {
+  .pt-stage .pt-glass { -webkit-backdrop-filter: none; backdrop-filter: none; }
+}
