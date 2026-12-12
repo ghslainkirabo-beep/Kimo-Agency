@@ -5377,10 +5377,11 @@ html:not([data-theme="dark"]) {
   .pt-stage .pt-urgent .pt-unote-sub { font-size: 11.5px; }
 }
 
-/* ---------- computer: one column, floating at the top right of the photo ---------- */
-@media (min-width: 1024px) {
+/* ---------- one column, floating at the top right of the photo ----------
+   v18: the same column on phones and on computers. It sits in the empty
+   photo gap under the account card, never in the page flow, never near the dock. */
   .pt-stage .pt-urgent-side {
-    display: flex; flex-direction: column; align-items: stretch;
+    display: flex !important; flex-direction: column; align-items: stretch;
     position: absolute; top: 0; right: 0; left: auto; bottom: auto;
     width: min(19rem, 46%);
     max-height: 100%;
@@ -5472,4 +5473,29 @@ html:not([data-theme="dark"]) {
   .pt-stage .pt-chip-home { left: .8rem !important; right: auto !important; top: auto !important; bottom: .7rem; }
   .pt-stage .pt-home { left: 1.5rem !important; right: auto !important; top: auto !important; bottom: 1.75rem; }
   .pt-stage .pt-empty-map { transform: none; }
+
+/* ============================================================
+   v18 — 12 Dec 2026, the boss: the same urgent column on phones.
+   The framed block leaves the page flow. The notes float in the
+   photo gap, under the account card, like app notifications.
+   ============================================================ */
+@media (max-width: 1023px) {
+  .pt-stage .pt-urgent { display: none !important; }
+  .pt-stage .pt-urgent-side {
+    top: .15rem; right: 0; left: auto; bottom: auto;
+    width: min(18rem, 74%);
+    max-height: calc(100% - .8rem);
+    gap: .3rem;
+  }
+  .pt-stage .pt-urgent-side .pt-ustack { height: 4.05rem; }
+  .pt-stage .pt-urgent-side .pt-unote {
+    grid-template-columns: 2.2rem minmax(0, 1fr); gap: .45rem;
+    padding: .46rem .52rem; border-radius: 14px;
+  }
+  .pt-stage .pt-urgent-side .pt-unote-ic { width: 2.2rem; height: 2.2rem; border-radius: 9px; }
+  .pt-stage .pt-urgent-side .pt-unote-h { font-size: .8rem; }
+  .pt-stage .pt-urgent-side .pt-unote-sub { font-size: .68rem; }
+  .pt-stage .pt-urgent-side .pt-uedge { height: 1.5rem; }
+  .pt-stage .pt-urgent-side .pt-uedge-btn { width: 1.5rem; height: 1.5rem; }
+  .pt-stage .pt-urgent-side .pt-uedge-hint { font-size: 8px; }
 }
