@@ -14,7 +14,7 @@ export function Photo({ name, className = "", sizes = "(min-width: 1024px) 50vw,
         // so suppressHydrationWarning tells React not to compare this element's attributes and not to warn.
         // eslint-disable-next-line @next/next/no-img-element -- static WebP files; no image service on Workers
         <img src={`/photos/${name}-800.webp`} srcSet={`/photos/${name}-800.webp 800w, /photos/${name}-1600.webp 1600w`} sizes={sizes}
-        data-photo alt={p.alt} width={1600} height={1067} loading={priority ? "eager" : "lazy"} decoding="async" fetchPriority={priority ? "high" : "auto"}
+        data-photo alt={p.alt} width={1600} height={1067} loading={priority ? "eager" : "lazy"} decoding="async" fetchPriority={"auto"}
         suppressHydrationWarning
         className={`object-cover ${className}`} />
       )}

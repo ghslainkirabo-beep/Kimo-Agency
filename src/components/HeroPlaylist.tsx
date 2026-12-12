@@ -25,7 +25,7 @@ export function HeroPlaylist({ className = "" }: { className?: string }) {
       {slides.map((s, k) => (
         // eslint-disable-next-line @next/next/no-img-element -- static WebP
         <img key={s.photo} src={`/photos/${s.photo}-800.webp`} srcSet={`/photos/${s.photo}-800.webp 800w, /photos/${s.photo}-1600.webp 1600w`} sizes="(min-width: 1024px) 70vw, 100vw"
-          alt={k === i ? tx(s.caption) : ""} aria-hidden={k !== i} width={1600} height={1067} decoding="async" fetchPriority={k === 0 ? "high" : "low"} loading={k === 0 ? "eager" : "lazy"}
+          alt={k === i ? tx(s.caption) : ""} aria-hidden={k !== i} width={1600} height={1067} decoding="async" fetchPriority={"auto"} loading={k === 0 ? "eager" : "lazy"}
           className={`hp-slide ${k === i ? "is-on" : ""}`} />
       ))}
       <div className="hp-bar">

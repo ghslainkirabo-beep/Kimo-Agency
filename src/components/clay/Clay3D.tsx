@@ -48,7 +48,7 @@ export function Clay3D({ kind, className = "", photo }: { kind: ClayKind; classN
     <div aria-hidden={!photo} className={`clay-photo ${className}`}>
       {photo && (
         // eslint-disable-next-line @next/next/no-img-element -- static WebP
-        <img src={`/photos/${photo}-800.webp`} srcSet={`/photos/${photo}-800.webp 800w, /photos/${photo}-1600.webp 1600w`} sizes="(min-width: 1024px) 70vw, 100vw" alt="" width={1600} height={1067} decoding="async" fetchPriority="high" />
+        <img src={`/photos/${photo}-800.webp`} srcSet={`/photos/${photo}-800.webp 800w, /photos/${photo}-1600.webp 1600w`} sizes="(min-width: 1024px) 70vw, 100vw" alt="" width={1600} height={1067} loading="lazy" decoding="async" fetchPriority="low" />
       )}
     </div>
   );
@@ -57,7 +57,7 @@ export function Clay3D({ kind, className = "", photo }: { kind: ClayKind; classN
       <picture className="clay-poster">
         {wide && <source media="(min-width: 1024px)" srcSet="/clay/home-wide.webp" />}
         {/* eslint-disable-next-line @next/next/no-img-element -- pre-drawn scene picture */}
-        <img src={`/clay/${kind}.webp`} alt="" decoding="async" fetchPriority="high" />
+        <img src={`/clay/${kind}.webp`} alt="" decoding="async" fetchPriority="low" />
       </picture>
     </div>
   );

@@ -21,10 +21,12 @@ export function T({ children, vars }: { children?: ReactNode; vars?: Record<stri
   return <>{children}</>;
 }
 
-/** next/link that keeps the visitor in their language. */
-export function Link({ href, ...rest }: ComponentProps<typeof NextLink>) {
+/** next/link that keeps the visitor in their language.
+ *  Prefetch is off by default: it preloads the styles and photos of pages the visitor may never open,
+ *  which fills the console with warnings and wasted requests. Links still navigate at once on click. */
+export function Link({ href, prefetch = false, ...rest }: ComponentProps<typeof NextLink>) {
   const { lang } = useContext(Ctx);
-  return <NextLink href={typeof href === "string" ? localePath(lang, href) : href} {...rest} />;
+  return <NextLink href={typeof href === "string" ? localePath(lang, href) : href} prefetch={prefetch} {...rest} />;
 }
 
 /** router.push that keeps the visitor in their language. */

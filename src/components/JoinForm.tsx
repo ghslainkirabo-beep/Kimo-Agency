@@ -142,7 +142,7 @@ export function JoinForm() {
 
             {/* the photo panel: glides to the other side when you switch, and the destination morphs */}
             <aside className="jv-photo" aria-live="polite">
-              <img key={pic} src={`/photos/${pic}-1600.webp`} alt="" className="jv-photo-img" decoding="async" fetchPriority="high" />
+              <img key={pic} src={`/photos/${pic}-1600.webp`} alt="" className="jv-photo-img" decoding="async" fetchPriority={"auto"} />
               <span aria-hidden className="jv-photo-shade" />
               <div className="jv-photo-body">
                 <span className="jv-badge"><Icon name={side ? "users" : "plane"} size={22} /></span>

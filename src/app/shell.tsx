@@ -24,9 +24,9 @@ import { DeskLight } from "@/components/DeskLight";
 import { Loader } from "@/components/Loader";
 import { SITE_URL } from "@/content/site";
 
-const geistSans = Geist({ variable: "--font-geist-sans", subsets: ["latin"] });
-const geistMono = Geist_Mono({ variable: "--font-geist-mono", subsets: ["latin"] });
-const inter = Inter({ variable: "--font-inter", subsets: ["latin"], display: "swap" });
+const geistSans = Geist({ variable: "--font-geist-sans", subsets: ["latin"], preload: true });
+const geistMono = Geist_Mono({ variable: "--font-geist-mono", subsets: ["latin"], preload: false });
+const inter = Inter({ variable: "--font-inter", subsets: ["latin"], display: "swap", preload: false });
 const dmSans = DM_Sans({ variable: "--font-dm", subsets: ["latin"], weight: ["400", "500", "600", "700"] });
 const syne = Syne({ variable: "--font-display", subsets: ["latin"], weight: ["600", "700", "800"] });
 
