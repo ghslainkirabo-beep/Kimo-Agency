@@ -5519,3 +5519,20 @@ html:not([data-theme="dark"]) {
   }
   .pt-stage .pt-map .pt-empty-map .pt-btn { justify-self: start; }
 }
+
+/* ============================================================
+   v20 — 12 Dec 2026, the boss: the notes and the words share the
+   photo. The notes keep the top right, under the account card.
+   The words go to the bottom of the photo, centred. The photo is
+   tall enough to hold both, so nothing covers anything.
+   ============================================================ */
+@media (max-width: 1023px) {
+  .pt-stage .pt-map { min-height: 28rem !important; }
+  .pt-stage .pt-map .pt-empty-map {
+    left: 50%; right: auto; top: auto; bottom: .9rem;
+    width: min(22rem, 94%);
+    justify-items: center; text-align: center;
+    transform: translateX(-50%);
+  }
+  .pt-stage .pt-map .pt-empty-map .pt-btn { justify-self: center; }
+}
