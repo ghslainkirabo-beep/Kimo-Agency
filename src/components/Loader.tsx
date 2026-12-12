@@ -31,6 +31,9 @@ export function Loader() {
   useEffect(() => {
     if (played.current) return;
     played.current = true;
+    // Seen once in this session (the boot script marks it before paint): no second wait.
+    if (document.documentElement.classList.contains("kimo-seen")) { setGone(true); return; }
+    try { window.sessionStorage.setItem("kimo-seen", "1"); } catch {}
     const el = root.current;
     if (!el) return;
 
@@ -44,30 +47,30 @@ export function Loader() {
 
     if (still) {
       obj.v = 100; render();
-      const t = window.setTimeout(() => setGone(true), 350);
+      const t = window.setTimeout(() => setGone(true), 120);
       return () => window.clearTimeout(t);
     }
 
     const ctx = gsap.context(() => {
-      gsap.fromTo("[data-load-mark]", { opacity: 0, y: 16, scale: 0.96 }, { opacity: 1, y: 0, scale: 1, duration: 0.65, ease: "power3.out" });
-      gsap.fromTo("[data-load-word]", { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 0.55, delay: 0.12, stagger: 0.09, ease: "power2.out" });
-      gsap.fromTo("[data-load-dots] i", { opacity: 0.25 }, { opacity: 1, duration: 0.4, stagger: 0.18, repeat: -1, yoyo: true, ease: "sine.inOut" });
-      gsap.fromTo("[data-load-plane]", { x: -8, y: 4, opacity: 0 }, { x: 0, y: 0, opacity: 1, duration: 0.6, delay: 0.3, ease: "power2.out" });
+      gsap.fromTo("[data-load-mark]", { opacity: 0, y: 10, scale: 0.97 }, { opacity: 1, y: 0, scale: 1, duration: 0.3, ease: "power3.out" });
+      gsap.fromTo("[data-load-word]", { opacity: 0, y: 8 }, { opacity: 1, y: 0, duration: 0.28, delay: 0.04, stagger: 0.04, ease: "power2.out" });
+      gsap.fromTo("[data-load-dots] i", { opacity: 0.25 }, { opacity: 1, duration: 0.3, stagger: 0.12, repeat: -1, yoyo: true, ease: "sine.inOut" });
+      gsap.fromTo("[data-load-plane]", { x: -8, y: 4, opacity: 0 }, { x: 0, y: 0, opacity: 1, duration: 0.3, delay: 0.1, ease: "power2.out" });
     }, el);
 
     const tween = gsap.to(obj, {
-      v: 100, duration: 1.55, ease: "power2.inOut", delay: 0.15,
+      v: 100, duration: 0.5, ease: "power2.out", delay: 0.02,
       onUpdate: render,
       onComplete: () => {
         gsap.to(el, {
-          yPercent: -100, duration: 0.65, ease: "power3.inOut", delay: 0.12,
+          yPercent: -100, duration: 0.34, ease: "power3.inOut",
           onComplete: () => setGone(true),
         });
       },
     });
 
     // Safety: never trap the person on this screen.
-    const kill = window.setTimeout(() => setGone(true), 4200);
+    const kill = window.setTimeout(() => setGone(true), 1600);
     document.body.style.overflow = "hidden";
     return () => {
       window.clearTimeout(kill);
@@ -95,7 +98,7 @@ export function Loader() {
     try { if (window.sessionStorage.getItem("kimo-in-account") === "1") return; } catch {}
     const t = window.setTimeout(() => {
       window.location.replace("/portal/jobseeker");
-    }, 2600);
+    }, 1100);
     return () => window.clearTimeout(t);
   }, [user, path]);
 

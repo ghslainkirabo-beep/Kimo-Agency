@@ -4519,3 +4519,138 @@ body:has(.sd-stage) .site-header, body:has(.sd-stage) nav[data-haze], body:has(.
 /* footer: GSAP rows rise in turn (see Footer.tsx); class is set by JS, removed after */
 .footer-row { will-change: transform, opacity; }
 
+
+/* ============================================================
+   v11 — 12 Dec 2026, the boss: "faster than ever", "reduce white
+   and light on the account", "cards fit their frame even if the
+   size must come down". Speed comes from three places: the
+   loader leaves sooner, the glass stops re-blurring the page on
+   every card, and motion is short. The account glass turns a
+   quieter stone white, not a bright white. Every size is tuned so
+   the words sit inside the card edge.
+   ============================================================ */
+
+/* ---------- 1. opening: no second wait in the same session ---------- */
+.kimo-seen .kimo-loader { display: none !important; }
+.kimo-loader-card { will-change: transform; }
+
+/* ---------- 2. speed: short motion, cheap glass ---------- */
+.pt-bg picture { display: block; width: 100%; height: 100%; }
+.pt-bg img { animation: pt-in .45s cubic-bezier(.22,.8,.2,1) both; }
+.pt-glass {
+  -webkit-backdrop-filter: blur(11px) saturate(1.15);
+  backdrop-filter: blur(11px) saturate(1.15);
+}
+.pt-card { animation: pt-rise .34s cubic-bezier(.22,.8,.2,1) both; }
+.pt-grid > *, .pt-ov > *, .pt-deck > * { animation: pt-rise .34s cubic-bezier(.22,.8,.2,1) both; }
+.pt-deck > :nth-child(2) { animation-delay: .03s; }
+.pt-deck > :nth-child(3) { animation-delay: .06s; }
+.pt-deck > :nth-child(4) { animation-delay: .09s; }
+.pt-deck > :nth-child(5) { animation-delay: .12s; }
+.pt-pin { animation: pt-drop .38s cubic-bezier(.3,1.4,.5,1) both; }
+.pt-menu { animation-duration: .2s; }
+.pt-side-btn, .pt-pick, .pt-mini, .pt-tab { transition-duration: .14s; }
+.pt-gauge { transition-duration: .7s; }
+
+/* the account is already open: the panel does not rise again on every view */
+@media (prefers-reduced-motion: reduce) {
+  .pt-bg img, .pt-card, .pt-ov > *, .pt-deck > *, .pt-pin { animation: none !important; }
+}
+
+/* ---------- 3. quieter light: stone white, not bright white ---------- */
+.pt-stage { background: #E2DCCE; }
+.pt-bg::after {
+  background:
+    linear-gradient(180deg, rgb(240 238 230 / .58) 0%, rgb(240 238 230 / .2) 36%, rgb(240 238 230 / .42) 70%, rgb(236 231 219 / .8) 100%),
+    radial-gradient(120% 90% at 50% 40%, transparent 44%, rgb(240 238 230 / .5) 100%);
+}
+.pt-stage .pt-glass {
+  background: linear-gradient(145deg, rgb(247 247 244 / .9), rgb(235 236 235 / .84) 55%, rgb(228 231 231 / .8));
+  border-color: rgb(255 255 255 / .55);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / .8), inset 0 0 0 1px rgb(3 32 61 / .05), 0 22px 50px -30px rgb(3 32 61 / .38);
+}
+/* the card face keeps the tiny blue tint, one step deeper than the frame */
+.pt-stage .pt-card.pt-glass {
+  background:
+    linear-gradient(180deg, rgb(141 187 221 / .06) 0%, rgb(141 187 221 / .06) 58%, rgb(9 32 54 / .05) 100%),
+    linear-gradient(145deg, rgb(244 245 243 / .94), rgb(232 234 234 / .9) 55%, rgb(223 227 228 / .88));
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / .85), inset 0 0 0 1px rgb(141 187 221 / .2), 0 22px 52px -30px rgb(3 32 61 / .34);
+}
+.pt-stage .pt-tile {
+  background: linear-gradient(160deg, rgb(255 255 255 / .58), rgb(233 236 236 / .42));
+  border-color: rgb(255 255 255 / .5);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / .7), 0 8px 20px -16px rgb(3 32 61 / .3);
+}
+.pt-stage .pt-in { background: rgb(252 252 250 / .82); box-shadow: inset 0 1px 0 #fff, inset 0 0 0 1px rgb(3 32 61 / .16); }
+.pt-stage .pt-pick { background: rgb(250 250 248 / .78); }
+.pt-stage .pt-btn-ghost { background: rgb(255 255 255 / .56); }
+.pt-stage .pt-tabs { background: rgb(255 255 255 / .42); }
+.pt-stage .pt-menu.pt-glass, .pt-stage .pt-bar .pt-menu.pt-glass {
+  background:
+    linear-gradient(180deg, rgb(141 187 221 / .05) 0%, rgb(141 187 221 / .05) 58%, rgb(9 32 54 / .05) 100%),
+    linear-gradient(145deg, rgb(246 247 244 / .97), rgb(234 236 235 / .95) 55%, rgb(226 230 230 / .93));
+}
+.pt-stage .pt-menu-lang { background: rgb(255 255 255 / .6); }
+
+/* ---------- 4. fit: every part sized to its frame ---------- */
+.pt-stage .pt-card.pt-glass, .pt-stage .pt-card { padding: 1rem 1.05rem; border-radius: 22px; }
+.pt-stage .pt-h { font-size: clamp(1.06rem, 1.25vw, 1.2rem); margin-bottom: .45rem; letter-spacing: -.018em; }
+.pt-stage .pt-sub { margin-bottom: .55rem; font-size: 12.5px; line-height: 1.4; }
+.pt-stage .pt-tl { font-size: .74rem; }
+.pt-stage .pt-big { font-size: 1.7rem; }
+.pt-stage .pt-tile { min-height: 0; padding: .6rem .7rem; gap: .25rem; border-radius: 15px; }
+.pt-stage .pt-a-hello .pt-tile { padding: .6rem .7rem; }
+.pt-stage .pt-a-hello .pt-tile svg { max-width: 82px; }
+.pt-stage .pt-badge { padding: .16rem .5rem; font-size: 11.5px; }
+.pt-stage .pt-btn { min-height: 2.5rem; padding: 0 1.05rem; font-size: .92rem; }
+.pt-stage .pt-in { min-height: 2.55rem; padding: .5rem .8rem; font-size: .96rem; border-radius: 13px; }
+.pt-stage .pt-f { font-size: .82rem; }
+.pt-stage .pt-pick { min-height: 2.35rem; padding: .4rem .75rem; font-size: .9rem; }
+.pt-stage .pt-side { padding: .4rem; border-radius: 20px; }
+.pt-stage .pt-side-btn { padding: .55rem .75rem; font-size: .9rem; gap: .5rem; border-radius: 14px; }
+.pt-stage .pt-ic { width: 1.95rem; height: 1.95rem; border-radius: 10px; }
+.pt-stage .pt-avatar-img { width: 2.2rem; height: 2.2rem; }
+.pt-stage .pt-avatar-fallback { width: 2.1rem; height: 2.1rem; font-size: .82rem; }
+.pt-stage .pt-search { height: 2.5rem; font-size: 13px; padding: 0 .95rem; }
+.pt-stage .pt-bar { gap: .5rem; }
+.pt-stage .pt-map { min-height: 25rem; }
+.pt-stage .pt-a-ring svg { width: clamp(5.6rem, 11vh, 7.2rem); }
+.pt-stage .pt-segs i { height: 1.8rem; border-radius: 9px; }
+.pt-stage .pt-chips, .pt-stage .pt-chip { font-size: 12px; }
+.pt-stage .pt-pin-label { font-size: 12px; padding: .32rem .65rem; }
+.pt-stage .pt-tabs { padding: .28rem; }
+.pt-stage .pt-tab { padding: .5rem .9rem; font-size: .9rem; }
+.pt-stage .pt-detail { width: min(15.5rem, calc(100% - 2rem)); padding: .65rem; }
+.pt-stage .pt-detail-img { height: 6.5rem; }
+
+@media (min-width: 1024px) {
+  .pt-grid { gap: .7rem; grid-template-columns: 186px minmax(0, 1fr) 330px; }
+  .pt-side { min-height: 18rem; top: 5.6rem; }
+  .pt-ov { gap: .7rem; }
+}
+
+/* ---------- 5. phones: no live blur (the big cost while scrolling), solid quiet glass ---------- */
+@media (max-width: 1023px) {
+  .pt-stage .pt-glass, .pt-stage .pt-card.pt-glass, .pt-stage .pt-menu.pt-glass,
+  .pt-stage .pt-bar .pt-glass, .pt-stage .pt-search, .pt-stage .pt-brand,
+  .pt-stage .pt-back, .pt-stage .pt-user, .pt-stage .pt-side, .pt-stage .pt-detail, .pt-stage .pt-chip, .pt-stage .pt-pin-label {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+  .pt-stage .pt-card.pt-glass {
+    background:
+      linear-gradient(180deg, rgb(141 187 221 / .06) 0%, rgb(141 187 221 / .06) 58%, rgb(9 32 54 / .05) 100%),
+      linear-gradient(160deg, rgb(238 240 239 / .95), rgb(226 230 231 / .95));
+  }
+  .pt-stage .pt-card { padding: .9rem .95rem; border-radius: 20px; }
+  .pt-stage .pt-deck { gap: .55rem; height: clamp(13.2rem, 33dvh, 17rem); }
+  .pt-stage .pt-ov { gap: .55rem; }
+  .pt-stage .pt-map { min-height: 15rem; }
+  .pt-stage .pt-a-hello .pt-big { font-size: 1.35rem; }
+  .pt-grid { gap: .55rem; }
+  .pt-stage .pt-side { padding: .3rem; gap: .1rem; }
+  .pt-stage .pt-side-btn { padding: .5rem .6rem; font-size: .86rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pt-stage .pt-card, .pt-stage .pt-ov > *, .pt-stage .pt-deck > * { animation: none !important; }
+}

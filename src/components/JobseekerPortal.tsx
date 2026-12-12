@@ -144,7 +144,7 @@ export function JobseekerPortal() {
     if (!el || firstView.current) { firstView.current = false; return; }
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const ctx = gsap.context(() => {
-      gsap.fromTo(el, { opacity: 0.55, y: 14 }, { opacity: 1, y: 0, duration: 0.38, ease: "power2.out", clearProps: "opacity,transform" });
+      gsap.fromTo(el, { opacity: 0.72, y: 8 }, { opacity: 1, y: 0, duration: 0.2, ease: "power2.out", clearProps: "opacity,transform" });
     }, el);
     return () => ctx.revert();
   }, [view]);
@@ -154,7 +154,7 @@ export function JobseekerPortal() {
     const el = planCardRef.current;
     if (!el || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const ctx = gsap.context(() => {
-      gsap.fromTo(el, { opacity: 0.6, y: 22, scale: 0.985 }, { opacity: 1, y: 0, scale: 1, duration: 0.42, ease: "power3.out", clearProps: "opacity,transform" });
+      gsap.fromTo(el, { opacity: 0.75, y: 12, scale: 0.99 }, { opacity: 1, y: 0, scale: 1, duration: 0.24, ease: "power3.out", clearProps: "opacity,transform" });
     }, el);
     return () => ctx.revert();
   }, [planFor, planDest]);
@@ -325,7 +325,10 @@ export function JobseekerPortal() {
     <div className="pt-stage">
       <div aria-hidden className="pt-bg">
         {/* eslint-disable-next-line @next/next/no-img-element -- decorative background */}
-        <img key={bg} src={`/photos/${bg}-1600.webp`} alt="" />
+        <picture key={bg}>
+          <source media="(max-width: 640px)" srcSet={`/photos/${bg}-800.webp`} />
+          <img src={`/photos/${bg}-1600.webp`} alt="" fetchPriority="low" decoding="async" />
+        </picture>
       </div>
 
       <div className="relative z-10 mx-auto max-w-[1400px] px-3 pb-24 pt-24 sm:px-5 lg:pt-28">
