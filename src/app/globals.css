@@ -5499,3 +5499,23 @@ html:not([data-theme="dark"]) {
   .pt-stage .pt-urgent-side .pt-uedge-btn { width: 1.5rem; height: 1.5rem; }
   .pt-stage .pt-urgent-side .pt-uedge-hint { font-size: 8px; }
 }
+
+/* ============================================================
+   v19 — 12 Dec 2026, the boss: the column must show on the phone.
+   Why it was invisible: the rule that hides the framed block
+   matches .pt-urgent, and the column carries that class too.
+   Why there was no gap: .pt-map was forced to 6 px on phones.
+   Both are fixed here. Nothing else changes.
+   ============================================================ */
+@media (max-width: 1023px) {
+  .pt-stage .pt-urgent { display: none !important; }
+  .pt-stage .pt-urgent.pt-urgent-side { display: flex !important; }
+  .pt-stage .pt-map { flex: none; min-height: 20rem !important; }
+  /* the words in the photo move to the left, so the notes keep the right side */
+  .pt-stage .pt-map .pt-empty-map {
+    left: .15rem; right: auto; width: 66%;
+    justify-items: start; text-align: left;
+    transform: translateY(-50%);
+  }
+  .pt-stage .pt-map .pt-empty-map .pt-btn { justify-self: start; }
+}
