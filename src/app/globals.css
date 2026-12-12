@@ -5585,3 +5585,10 @@ html:not([data-theme="dark"]) {
   .pt-stage .pt-map .pt-home { left: auto !important; right: 1.5rem !important; top: 1.6rem !important; bottom: auto !important; }
   .pt-stage .pt-map .pt-empty-map { left: 50% !important; right: auto !important; top: 50% !important; bottom: auto !important; translate: -50% -50% !important; }
 }
+
+/* v26 — 12 Dec 2026: on a computer the centred words box touched
+   the notes at the left. The words box now sits at the bottom
+   of the photo, centred, with a clear space under the notes. */
+@media (min-width: 1024px) {
+  .pt-stage .pt-map .pt-empty-map { top: auto !important; bottom: .9rem !important; translate: -50% 0 !important; }
+}
