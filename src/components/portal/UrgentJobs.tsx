@@ -14,7 +14,7 @@ const URGENT = 2 * 864e5;
  * Swipe up with two fingers on a touchpad, scroll with the mouse, or use the
  * two small buttons at the lower left. The stack shows on phones and tablets.
  */
-export function UrgentJobs({ jobs, now, onOpen }: { jobs: Job[] | null; now: number; onOpen: () => void }) {
+export function UrgentJobs({ jobs, now, onOpen, side = false }: { jobs: Job[] | null; now: number; onOpen: () => void; side?: boolean }) {
   const tx = useT();
   const [front, setFront] = useState(0);
   const lock = useRef(0);
@@ -54,7 +54,7 @@ export function UrgentJobs({ jobs, now, onOpen }: { jobs: Job[] | null; now: num
   }, [len]);
 
   return (
-    <section className="pt-glass pt-card pt-urgent" aria-label={tx("Urgent jobs in Rwanda")}>
+    <section className={`pt-glass pt-card pt-urgent${side ? " pt-urgent-side" : ""}`} aria-label={tx("Urgent jobs in Rwanda")}>
       <div className="pt-urgent-head">
         <p className="pt-urgent-kicker"><i className="pt-urgent-dot" aria-hidden /><T>{"Urgent in Rwanda"}</T></p>
         <h2 className="pt-h">{urgent.length ? <T>{"Open today and tomorrow"}</T> : <T>{"Open now in Rwanda"}</T>}</h2>

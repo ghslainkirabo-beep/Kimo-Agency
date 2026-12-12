@@ -5036,3 +5036,90 @@ html:not([data-theme="dark"]) {
 @media (max-width: 1023px) {
   .pt-stage .pt-glass { -webkit-backdrop-filter: none; backdrop-filter: none; }
 }
+
+/* ============================================================
+   v15 — 12 Dec 2026, the boss: the urgent Rwanda jobs also sit in
+   the right column of the dashboard, in the space under the hello
+   card. They are the same jobs as in the room. The stack moves up
+   and down with a two-finger swipe, the mouse wheel, or the two
+   small buttons at the lower left, on a computer too.
+   ============================================================ */
+
+@media (max-width: 1023px) {
+  .pt-stage .pt-urgent-side { display: none !important; }
+}
+
+@media (min-width: 1024px) {
+  /* the right column gets one more row: hello, next step, urgent, messages */
+  .pt-stage .pt-ov {
+    grid-template-rows: minmax(0, 1fr) auto clamp(142px, 20vh, 200px) clamp(152px, 22vh, 220px);
+    grid-template-areas:
+      "map map hello"
+      "map map next"
+      "map map urgent"
+      "map map msgs";
+  }
+
+  .pt-stage .pt-urgent-side {
+    display: grid; grid-area: urgent; align-content: start; gap: .28rem;
+    padding: .55rem .65rem .4rem; overflow: hidden;
+    background:
+      linear-gradient(150deg, rgb(16 52 166 / .24) 0%, rgb(16 52 166 / 0) 58%),
+      linear-gradient(145deg, rgb(32 70 114 / .84), rgb(18 46 84 / .88)) !important;
+  }
+  .pt-stage .pt-urgent-side .pt-urgent-head { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 0 .4rem; padding-right: 0; }
+  .pt-stage .pt-urgent-side .pt-urgent-kicker {
+    grid-column: 1 / -1; display: flex; align-items: center; gap: .3rem;
+    font-size: 9px; font-weight: 700; letter-spacing: .09em; text-transform: uppercase; color: #F3B08A;
+  }
+  .pt-stage .pt-urgent-side .pt-urgent-dot { width: 6px; height: 6px; border-radius: 999px; background: #F0A97F; animation: pt-urgent-pulse 2s ease-out infinite; }
+  .pt-stage .pt-urgent-side .pt-h { grid-column: 1; margin: 0; font-size: .92rem; color: #F1F6FB; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .pt-stage .pt-urgent-side .pt-urgent-sub { display: none; }
+  .pt-stage .pt-urgent-side .pt-urgent-all {
+    grid-column: 2; grid-row: 2; position: static; display: inline-flex; align-items: center; gap: .2rem;
+    padding: .18rem .5rem; border-radius: 999px; font-size: 10.5px; font-weight: 650;
+    color: #EAF2FA; background: rgb(163 200 234 / .16); box-shadow: inset 0 0 0 1px rgb(163 200 234 / .24);
+  }
+  .pt-stage .pt-urgent-side .pt-urgent-empty { font-size: 11px; color: #B4C7D9; }
+
+  /* the compact stack */
+  .pt-stage .pt-urgent-side .pt-ustack { position: relative; height: 3.85rem; touch-action: pan-y; -webkit-user-select: none; user-select: none; }
+  .pt-stage .pt-urgent-side .pt-unote {
+    position: absolute; inset: 0; display: grid; grid-template-columns: 2.05rem minmax(0, 1fr); gap: .42rem; align-items: start;
+    padding: .38rem .48rem; border-radius: 13px; overflow: hidden;
+    background: linear-gradient(155deg, rgb(46 86 132 / .96), rgb(20 48 84 / .97));
+    box-shadow: 0 .4rem .9rem -.5rem rgb(2 8 20 / .8), inset 0 1px 0 rgb(255 255 255 / .14), inset 0 0 0 1px rgb(163 200 234 / .18);
+    transform-origin: 50% 100%; will-change: transform, opacity;
+    transition: transform .44s cubic-bezier(.22,1,.36,1), opacity .34s ease;
+  }
+  .pt-stage .pt-urgent-side .pt-unote[data-pos="0"] { transform: none; opacity: 1; z-index: 3; }
+  .pt-stage .pt-urgent-side .pt-unote[data-pos="1"] { transform: translateY(6px) scale(.978); opacity: .6; z-index: 2; }
+  .pt-stage .pt-urgent-side .pt-unote[data-pos="2"] { transform: translateY(12px) scale(.956); opacity: .3; z-index: 1; }
+  .pt-stage .pt-urgent-side .pt-unote[data-pos="-1"] { transform: translateY(-118%) scale(.9); opacity: 0; z-index: 4; }
+  .pt-stage .pt-urgent-side .pt-unote:not([data-pos="0"]) { pointer-events: none; }
+  .pt-stage .pt-urgent-side .pt-unote-ic { width: 2.05rem; height: 2.05rem; border-radius: 9px; overflow: hidden; background: rgb(163 200 234 / .16); }
+  .pt-stage .pt-urgent-side .pt-unote-ic img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .pt-stage .pt-urgent-side .pt-unote-body { display: flex; flex-direction: column; gap: .02rem; min-width: 0; }
+  .pt-stage .pt-urgent-side .pt-unote-top { display: flex; align-items: center; justify-content: space-between; gap: .35rem; }
+  .pt-stage .pt-urgent-side .pt-unote-app { font-size: 8.5px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; color: #A6BACC; }
+  .pt-stage .pt-urgent-side .pt-unote-when { flex: none; font-size: 8.5px; font-weight: 700; padding: .06rem .32rem; border-radius: 999px; color: #CFE6F7; background: rgb(141 187 221 / .3); }
+  .pt-stage .pt-urgent-side .pt-unote-when[data-hot] { color: #2A1203; background: #F0A97F; }
+  .pt-stage .pt-urgent-side .pt-unote-h { font-size: .78rem; font-weight: 700; color: #F1F6FB; line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .pt-stage .pt-urgent-side .pt-unote-sub { font-size: .66rem; color: #C3D3E2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .pt-stage .pt-urgent-side .pt-unote-foot { display: none; }
+  .pt-stage .pt-urgent-side .pt-unote-go { display: none; }
+
+  /* the buttons move to the lower left of the card, the hint on the right */
+  .pt-stage .pt-urgent-side .pt-uedge { display: flex; align-items: center; gap: .28rem; padding-left: 0; height: 1.5rem; }
+  .pt-stage .pt-urgent-side .pt-uedge-btn {
+    width: 1.5rem; height: 1.5rem; display: grid; place-items: center; border-radius: 999px; color: #EAF2FA;
+    background: rgb(163 200 234 / .16); box-shadow: inset 0 0 0 1px rgb(163 200 234 / .24);
+    transition: transform .18s ease, opacity .2s;
+  }
+  .pt-stage .pt-urgent-side .pt-uedge-btn:active { transform: scale(.9); }
+  .pt-stage .pt-urgent-side .pt-uedge-btn:disabled { opacity: .35; }
+  .pt-stage .pt-urgent-side .pt-uedge-up { rotate: -90deg; }
+  .pt-stage .pt-urgent-side .pt-uedge-down { rotate: 90deg; }
+  .pt-stage .pt-urgent-side .pt-uedge-n { font-size: 10px; font-weight: 650; color: #B4C7D9; margin-left: .1rem; }
+  .pt-stage .pt-urgent-side .pt-uedge-hint { margin-left: auto; font-size: 8.5px; letter-spacing: .08em; text-transform: uppercase; color: #93A9BF; }
+}
