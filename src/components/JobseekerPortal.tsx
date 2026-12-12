@@ -19,6 +19,7 @@ import { JobsRoom } from "./portal/JobsRoom";
 import { ApplicationsRoom } from "./portal/ApplicationsRoom";
 import { InsidePlan } from "./portal/InsidePlan";
 import { InsideGuide } from "./portal/InsideGuide";
+import { UrgentJobs } from "./portal/UrgentJobs";
 
 type Profile = {
   full_name: string; phone: string; field: string; goals: string[]; countries: string[]; languages: string[];
@@ -446,6 +447,8 @@ export function JobseekerPortal() {
                     </div>
                   )}
                 </section>
+
+                <UrgentJobs jobs={rwJobs} now={now.getTime()} onOpen={() => go("jobs")} />
 
                 {/* the cards: on a computer they sit around the map; on a phone they are a deck you swipe */}
                 <div className="pt-deck" onScroll={(e) => { const el = e.currentTarget; const i = Math.round(el.scrollLeft / el.clientWidth); if (i !== card) { setCard(i); haptic("tick"); } }}>

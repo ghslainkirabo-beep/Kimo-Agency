@@ -8,6 +8,10 @@ import type { Job } from "@/lib/jobs";
 type Row = [string, string, string, string, string, string, number, string, string];
 
 const RWANDA: Row[] = [
+  // Jobs the employers need filled today or tomorrow (less than 2 days left).
+  ["Cleaner (start today)", "Office building, Nyarugenge", "Nyarugenge", "Cleaning", "job", "RWF 90,000 – 120,000 a month", 0.4, "Start this afternoon. Clean one office floor, five days a week. The office trains you on the first day.", "You can start today. Careful and on time. No diploma needed."],
+  ["Waiter (start tomorrow)", "Restaurant, Gikondo", "Gikondo", "Hotel & restaurant", "job", "RWF 110,000 – 150,000 a month", 1.1, "Serve lunch and dinner from tomorrow. Meals are included. The restaurant is near Sonatube.", "One year in service is welcome. Speak Kinyarwanda and a little English."],
+  ["Stock helper (2 days)", "Shop, Nyabugogo", "Nyabugogo", "Sales", "job", "RWF 120,000 – 160,000 a month", 1.6, "Count and arrange stock in a busy shop. You work with two others.", "Careful with numbers. You can read a list. No experience needed."],
   ["Waitress", "Family restaurant, Kimironko", "Kimironko", "Hotel & restaurant", "job", "RWF 100,000 – 120,000 a month", 26, "Serve guests in a small family restaurant. Meals are included. You start at once.", "Speak Kinyarwanda and a little English. One year of work in a restaurant or a hotel."],
   ["Waitress (night shift)", "Restaurant, Kagugu", "Kagugu", "Hotel & restaurant", "job", "RWF 70,000 – 100,000 a month", 19, "Night shift, 6 pm to 2 am, six days a week. The employer pays your transport home.", "You can work at night. Speak Kinyarwanda. Service experience is welcome."],
   ["Senior Developer", "AUCA (Adventist University of Central Africa)", "Kigali", "Software", "contract", "USD 2,000 – 3,200 a month", 30, "A one-year contract to build and keep the school's systems. Some days you can work from home.", "Five years or more with TypeScript, React and a database. Show one system you built."],

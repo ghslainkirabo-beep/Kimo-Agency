@@ -3,48 +3,61 @@ import { useMemo, useState } from "react";
 import { T, useT } from "@/i18n/client";
 import { Icon } from "@/components/Icon";
 import { timeLeft, sortJobs, type Job } from "@/lib/jobs";
+import { jobPhoto } from "@/content/jobs";
 
-/** One checked job, with the time left, what it needs and an Apply button that stays in the account. */
+/** One checked job: a medium card with a photo, the facts, the pay and Apply. */
 export function JobTile({ job, now, done, onApply }: { job: Job; now: number; done: boolean; onApply: (job: Job) => void }) {
   const tx = useT();
   const t = timeLeft(job.deadline, now);
+  const kind = job.kind === "internship" ? "Internship" : job.kind === "contract" ? "Gig" : job.kind === "volunteer" ? "Volunteer" : "Job";
   return (
     <article className="pt-job" data-open={t.open || undefined}>
-      <div className="pt-job-top">
+      <div className="pt-job-media">
+        {/* eslint-disable-next-line @next/next/no-img-element -- small job photo */}
+        <img src={`/jobs/job-${jobPhoto(job.title, job.category)}.webp`} alt="" loading="lazy" decoding="async" />
         <span className="pt-job-flag">
           <span className={`fi fi-${job.country_code} rounded-[2px]`} />
           {job.city ? `${job.city}` : job.country_code.toUpperCase()}
-          {job.kind !== "job" && <> · <T>{job.kind === "internship" ? "Internship" : job.kind === "contract" ? "Gig" : "Volunteer"}</T></>}
         </span>
-        <span className="pt-job-time" data-soon={(t.open && t.soon) || undefined}>
-          <Icon name="clock" size={13} />
-          {t.open ? <T vars={{ t: t.text }}>{"{t} left"}</T> : <T>{"Closed"}</T>}
-        </span>
+        {t.open && t.soon && <span className="pt-job-hot"><T>{"Urgent"}</T></span>}
       </div>
-      <h3 className="pt-job-h">{job.title}</h3>
-      <p className="pt-job-sub">{job.employer}{job.category ? ` · ${job.category}` : ""}</p>
-      {job.summary && <p className="pt-job-sum">{job.summary}</p>}
-      {job.requirements && (
-        <details className="pt-job-more">
-          <summary><T>{"What this job needs"}</T></summary>
-          <p>{job.requirements}</p>
-        </details>
-      )}
-      <div className="pt-job-foot">
-        <span>{job.salary_label || <T>{"Salary on request"}</T>}</span>
-        {done ? (
-          <span className="pt-done"><Icon name="check" size={14} /><T>{"Applied"}</T></span>
-        ) : t.open ? (
-          <button type="button" className="pt-btn pt-btn-sm" data-haptic onClick={() => onApply(job)}>
-            <T>{"Apply"}</T><Icon name="arrow" size={14} />
-          </button>
-        ) : (
-          <span className="pt-badge"><T>{"Closed"}</T></span>
+      <div className="pt-job-main">
+        <div className="pt-job-top">
+          <h3 className="pt-job-h">{job.title}</h3>
+          <span className="pt-job-time" data-soon={(t.open && t.soon) || undefined}>
+            <Icon name="clock" size={12} />
+            {t.open ? <T vars={{ t: t.text }}>{"{t} left"}</T> : <T>{"Closed"}</T>}
+          </span>
+        </div>
+        <p className="pt-job-sub">{job.employer}</p>
+        <div className="pt-job-chips">
+          <span className="pt-job-chip pt-job-chip-kind"><T>{kind}</T></span>
+          {job.category && <span className="pt-job-chip">{job.category}</span>}
+          {job.city && <span className="pt-job-chip">{job.city}</span>}
+        </div>
+        {job.summary && <p className="pt-job-sum">{job.summary}</p>}
+        {job.requirements && (
+          <details className="pt-job-more">
+            <summary><T>{"What this job needs"}</T></summary>
+            <p>{job.requirements}</p>
+          </details>
         )}
+        <div className="pt-job-foot">
+          <span className="pt-job-pay">{job.salary_label || <T>{"Salary on request"}</T>}</span>
+          {done ? (
+            <span className="pt-done"><Icon name="check" size={14} /><T>{"Applied"}</T></span>
+          ) : t.open ? (
+            <button type="button" className="pt-btn pt-btn-sm" data-haptic onClick={() => onApply(job)}>
+              <T>{"Apply"}</T><Icon name="arrow" size={14} />
+            </button>
+          ) : (
+            <span className="pt-badge"><T>{"Closed"}</T></span>
+          )}
+        </div>
+        <p className="pt-job-by"><Icon name="shield" size={12} />
+          {job.checked_by ? <T vars={{ n: job.checked_by }}>{"Checked by {n}"}</T> : <T vars={{ n: job.posted_by }}>{"Posted by {n}"}</T>}
+        </p>
       </div>
-      <p className="pt-job-by"><Icon name="shield" size={12} />
-        {job.checked_by ? <T vars={{ n: job.checked_by }}>{"Checked by {n}"}</T> : <T vars={{ n: job.posted_by }}>{"Posted by {n}"}</T>}
-      </p>
     </article>
   );
 }
