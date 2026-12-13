@@ -36,10 +36,24 @@ export function Reveal() {
 
     gsap.registerPlugin(ScrollTrigger);
     const triggers: ScrollTrigger[] = [];
-    els.forEach((el) => {
+    // Read every position first. Reading and writing in turn makes the browser redo the
+    // layout again for each element, which was one of the slow parts of the first view.
+    const limit = window.innerHeight * 0.92;
+    const near = els.map((el) => el.getBoundingClientRect().top < limit);
+    els.forEach((el, i) => {
       el.dataset.gsapSeen = "1";
       const isLine = el.classList.contains("line");
-      const st = ScrollTrigger.create({
+      // Already on screen (top of a fresh page): play at once instead of waiting.
+      if (near[i]) {
+        el.classList.add("in");
+        if (!isLine) {
+          gsap.fromTo(el,
+            { opacity: 0, y: 18, transition: "none" },
+            { opacity: 1, y: 0, duration: 0.7, ease: "power2.out", clearProps: "opacity,transform,transition" });
+        }
+        return;
+      }
+      triggers.push(ScrollTrigger.create({
         trigger: el,
         start: "top 92%",
         once: true,
@@ -50,18 +64,7 @@ export function Reveal() {
             { opacity: 0, y: 18, transition: "none" },
             { opacity: 1, y: 0, duration: 0.7, ease: "power2.out", clearProps: "opacity,transform,transition" });
         },
-      });
-      triggers.push(st);
-      // Already on screen (top of a fresh page): play at once instead of waiting.
-      if (el.getBoundingClientRect().top < window.innerHeight * 0.92) {
-        el.classList.add("in");
-        if (!isLine) {
-          gsap.fromTo(el,
-            { opacity: 0, y: 18, transition: "none" },
-            { opacity: 1, y: 0, duration: 0.7, ease: "power2.out", clearProps: "opacity,transform,transition" });
-        }
-        st.kill();
-      }
+      }));
     });
     const refresh = () => ScrollTrigger.refresh();
     window.addEventListener("load", refresh);

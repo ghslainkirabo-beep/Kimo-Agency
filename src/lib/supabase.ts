@@ -36,11 +36,6 @@ export function useAccount() {
 }
 
 // After signing out, Join still knows this phone/computer: it opens on "Sign in" with the email filled in.
-const LAST = "kimo-last-account";
-export function remember(u: User) {
-  try { localStorage.setItem(LAST, JSON.stringify({ email: u.email ?? "", name: String(u.user_metadata?.full_name ?? u.user_metadata?.name ?? "") })); } catch {}
-}
-export function lastAccount(): { email: string; name: string } | null {
-  try { return JSON.parse(localStorage.getItem(LAST) || "null"); } catch { return null; }
-}
-export function forget() { try { localStorage.removeItem(LAST); } catch {} }
+// The small helpers live in their own file, so the menu can read them without the sign-in library.
+import { remember } from "./lastAccount";
+export { remember, lastAccount, forget } from "./lastAccount";

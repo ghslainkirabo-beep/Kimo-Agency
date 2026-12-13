@@ -9,7 +9,7 @@ import { Icon } from "./Icon";
 import { useSaved } from "@/lib/saved";
 import { openSearch } from "./SearchPalette";
 import { haptic } from "@/lib/haptics";
-import { useAccount } from "@/lib/supabase";
+import { useAccount } from "@/lib/account";
 import gsap from "gsap";
 
 // Computers: every link visible, ordered by category (abroad → Rwanda → help), a hairline between

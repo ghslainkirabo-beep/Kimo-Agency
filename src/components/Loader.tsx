@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 import gsap from "gsap";
 import { LogoMark } from "./Logo";
-import { useAccount } from "@/lib/supabase";
+import { useAccount } from "@/lib/account";
 
 /**
  * Altuvera-style loading screen, made for KIMO: the logo, the words

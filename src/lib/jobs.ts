@@ -1,6 +1,5 @@
 "use client";
 import { useEffect, useState } from "react";
-import { supa } from "@/lib/supabase";
 import { seedJobs } from "@/content/jobs";
 
 export type Job = {
@@ -41,15 +40,30 @@ export function useJobs(region: "rwanda" | "abroad") {
     const kept = liveRows[region];
     setJobs(kept ? [...kept.rows, ...seedJobs(region)] : seedJobs(region));
     if (kept && Date.now() - kept.at < LIVE_FOR) return () => { live = false; };
-    supa().from("jobs").select("*").eq("region", region).order("deadline", { ascending: true }).limit(200)
-      .then(({ data, error: e }) => {
-        if (!live) return;
-        setError(!!e);
-        const rows = ((data as Job[]) ?? []).filter((j) => !/^SAMPLE\s*·/i.test(j.title));
-        liveRows[region] = { rows, at: Date.now() };
-        setJobs([...rows, ...seedJobs(region)]);
-      });
-    return () => { live = false; };
+    // The jobs in the code are already on screen. The database library is big, so it loads
+    // when the browser is free; the rows staff add join the list a moment later.
+    let timer: number | undefined;
+    const w = window as Window & {
+      requestIdleCallback?: (cb: () => void, o?: { timeout: number }) => number;
+      cancelIdleCallback?: (id: number) => void;
+    };
+    const start = () => {
+      import("@/lib/supabase").then(({ supa }) => supa().from("jobs").select("*").eq("region", region).order("deadline", { ascending: true }).limit(200))
+        .then(({ data, error: e }) => {
+          if (!live) return;
+          setError(!!e);
+          const rows = ((data as Job[]) ?? []).filter((j) => !/^SAMPLE\s*·/i.test(j.title));
+          liveRows[region] = { rows, at: Date.now() };
+          setJobs([...rows, ...seedJobs(region)]);
+        })
+        .catch(() => { if (live) setError(true); });
+    };
+    if (w.requestIdleCallback) timer = w.requestIdleCallback(start, { timeout: 2500 });
+    else timer = window.setTimeout(start, 900);
+    return () => {
+      live = false;
+      if (timer !== undefined) { if (w.cancelIdleCallback) w.cancelIdleCallback(timer); else window.clearTimeout(timer); }
+    };
   }, [region]);
   return { jobs, error };
 }

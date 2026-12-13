@@ -13,14 +13,8 @@ import { ChatButton } from "@/components/ChatButton";
 import { Reveal } from "@/components/Reveal";
 import { SearchPalette } from "@/components/SearchPalette";
 import { HapticsRoot } from "@/components/HapticsRoot";
-import { TiltRoot } from "@/components/TiltRoot";
 import { Island } from "@/components/Island";
-import { MotionRoot } from "@/components/MotionRoot";
-import { LiquidRoot } from "@/components/LiquidRoot";
-import { SlidesRoot } from "@/components/SlidesRoot";
-import { PhoneFeel } from "@/components/PhoneFeel";
-import { BackToTop } from "@/components/BackToTop";
-import { DeskLight } from "@/components/DeskLight";
+import { Effects } from "@/components/Effects";
 import { Loader } from "@/components/Loader";
 import { SITE_URL } from "@/content/site";
 
@@ -72,14 +66,8 @@ export function Shell({ lang, children }: { lang: Locale; children: ReactNode })
         <Reveal />
         <SearchPalette />
         <HapticsRoot />
-        <TiltRoot />
         <Island />
-        <MotionRoot />
-        <LiquidRoot />
-        <SlidesRoot />
-        <PhoneFeel />
-        <DeskLight />
-        <BackToTop />
+        <Effects />
         </LangProvider>
       </body>
     </html>
