@@ -21,6 +21,9 @@ export function T({ children, vars }: { children?: ReactNode; vars?: Record<stri
   return <>{children}</>;
 }
 
+/** Pages already fetched ahead of a tap, so a page is never asked for twice. */
+const warmed = new Set<string>();
+
 /** next/link that keeps the visitor in their language.
  *  Next's own prefetch stays off, so pages nobody opens are never downloaded.
  *  Instead the page is fetched the moment a finger or a pointer aims at the link,
@@ -32,7 +35,10 @@ export function Link({ href, prefetch = false, onMouseEnter, onFocus, onTouchSta
   const warm = useCallback(() => {
     if (prefetch || typeof url !== "string" || !url.startsWith("/")) return;
     const path = url.split("#")[0];
-    if (path) router.prefetch(path);
+    // One fetch for each page, however often the pointer crosses the link.
+    if (!path || warmed.has(path)) return;
+    warmed.add(path);
+    router.prefetch(path);
   }, [prefetch, url, router]);
   return (
     <NextLink
