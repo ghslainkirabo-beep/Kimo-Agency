@@ -5592,37 +5592,6 @@ html:not([data-theme="dark"]) {
 @media (min-width: 1024px) {
   .pt-stage .pt-map .pt-empty-map { top: auto !important; bottom: .9rem !important; translate: -50% 0 !important; }
 }
-/* ---------- Social marks (13 Dec 2026): the real brand icons, with a light sweep and a ring ---------- */
-.social-row { display: flex; flex-wrap: wrap; gap: .55rem; }
-.sb { position: relative; display: inline-flex; align-items: center; justify-content: center; gap: .5rem; height: 2.75rem;
-  border-radius: .95rem; isolation: isolate; overflow: hidden; color: #fff; background: var(--sb, #16181c);
-  box-shadow: 0 1px 0 rgb(255 255 255 / .22) inset, 0 10px 22px -15px rgb(3 24 46 / .7);
-  transition: background .3s, color .3s, box-shadow .3s; will-change: transform; }
-.sb.is-icon { width: 2.75rem; }
-.sb.is-label { padding: 0 1rem; background: var(--card); color: var(--ink); border: 1px solid var(--line); box-shadow: none; }
-.sb.is-label:hover, .sb.is-label:focus-visible { background: var(--sb, #16181c); color: #fff; border-color: transparent; }
-.sb[data-off] { cursor: default; opacity: .8; }
-.sb.is-label[data-off] { color: var(--ink-2); }
-.sb-mark { position: relative; display: grid; place-items: center; }
-.sb.is-label .sb-mark { color: var(--sb-ink, currentColor); transition: color .3s; }
-.sb.is-label:not([data-off]):hover .sb-mark, .sb.is-label:not([data-off]):focus-visible .sb-mark { color: #fff; }
-.sb-ghost { position: absolute; inset: 0; margin: auto; opacity: 0; pointer-events: none; mix-blend-mode: screen; }
-/* the light that runs across the tile */
-.sb::before { content: ""; position: absolute; inset: -20%; z-index: -1; pointer-events: none;
-  background: linear-gradient(115deg, transparent 38%, rgb(255 255 255 / .5) 50%, transparent 62%); translate: -140% 0; }
-.sb:not([data-off]):hover::before, .sb:not([data-off]):focus-visible::before { translate: 140% 0; transition: translate .75s cubic-bezier(.2, .8, .2, 1); }
-/* the ring that leaves the tile */
-.sb::after { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; opacity: 0; box-shadow: 0 0 0 0 rgb(255 255 255 / .55); }
-.sb:not([data-off]):hover::after { animation: sb-ring .9s ease-out; }
+
+/* ---------- Social marks: the ring that leaves the tile ---------- */
 @keyframes sb-ring { 0% { opacity: .6; box-shadow: 0 0 0 0 rgb(255 255 255 / .55); } 100% { opacity: 0; box-shadow: 0 0 0 14px rgb(255 255 255 / 0); } }
-/* brand colours */
-.sb-whatsapp { --sb: linear-gradient(150deg, #4be07f, #0f8a4a); --sb-ink: #25d366; }
-.sb-instagram { --sb: linear-gradient(48deg, #f9a03f, #e1306c 46%, #c13584 64%, #5851db 96%); --sb-ink: #e1306c; }
-.sb-tiktok { --sb: linear-gradient(150deg, #26262b, #0a0a0c); --sb-ink: #a7ecef; }
-.sb-linkedin { --sb: linear-gradient(150deg, #1b8ae5, #0a5cab); --sb-ink: #4ea3e8; }
-.sb-facebook { --sb: linear-gradient(150deg, #3b8bfd, #1663c7); --sb-ink: #3b8bfd; }
-.sb-x { --sb: linear-gradient(150deg, #2c2c32, #0a0a0c); --sb-ink: #f2f2f2; }
-.sb-instagram::before { background: linear-gradient(115deg, transparent 38%, rgb(255 255 255 / .55) 50%, transparent 62%); }
-@media (prefers-reduced-motion: reduce) {
-  .sb, .sb::before, .sb::after { transition: none !important; animation: none !important; }
-}

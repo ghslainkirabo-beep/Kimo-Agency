@@ -2,6 +2,7 @@
 import { useEffect, useRef } from "react";
 import gsap from "gsap";
 import { socials } from "@/content/site";
+import "./socials.css";
 
 // Real brand glyphs: WhatsApp, Instagram, TikTok, Facebook and X from Simple Icons (CC0), LinkedIn's "in" drawn here.
 export const glyph: Record<string, string> = {
