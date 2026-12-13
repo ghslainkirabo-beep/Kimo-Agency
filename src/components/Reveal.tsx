@@ -24,7 +24,7 @@ export function Reveal() {
     if (document.documentElement.dataset.lite === "1") return;
     const main = document.getElementById("main");
     if (!main) return;
-    const tween = gsap.fromTo(main, { opacity: 0.55, y: 10 }, { opacity: 1, y: 0, duration: 0.4, ease: "power2.out", clearProps: "opacity,transform" });
+    const tween = gsap.fromTo(main, { opacity: 0.82, y: 6 }, { opacity: 1, y: 0, duration: 0.22, ease: "power2.out", clearProps: "opacity,transform" });
     return () => { tween.kill(); gsap.set(main, { clearProps: "opacity,transform" }); };
   }, [path]);
 

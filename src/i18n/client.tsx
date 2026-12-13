@@ -22,11 +22,28 @@ export function T({ children, vars }: { children?: ReactNode; vars?: Record<stri
 }
 
 /** next/link that keeps the visitor in their language.
- *  Prefetch is off by default: it preloads the styles and photos of pages the visitor may never open,
- *  which fills the console with warnings and wasted requests. Links still navigate at once on click. */
-export function Link({ href, prefetch = false, ...rest }: ComponentProps<typeof NextLink>) {
+ *  Next's own prefetch stays off, so pages nobody opens are never downloaded.
+ *  Instead the page is fetched the moment a finger or a pointer aims at the link,
+ *  which makes the move feel instant and keeps the console quiet. */
+export function Link({ href, prefetch = false, onMouseEnter, onFocus, onTouchStart, ...rest }: ComponentProps<typeof NextLink>) {
   const { lang } = useContext(Ctx);
-  return <NextLink href={typeof href === "string" ? localePath(lang, href) : href} prefetch={prefetch} {...rest} />;
+  const router = useRouter();
+  const url = typeof href === "string" ? localePath(lang, href) : href;
+  const warm = useCallback(() => {
+    if (prefetch || typeof url !== "string" || !url.startsWith("/")) return;
+    const path = url.split("#")[0];
+    if (path) router.prefetch(path);
+  }, [prefetch, url, router]);
+  return (
+    <NextLink
+      href={url}
+      prefetch={prefetch}
+      onMouseEnter={(e) => { warm(); onMouseEnter?.(e); }}
+      onFocus={(e) => { warm(); onFocus?.(e); }}
+      onTouchStart={(e) => { warm(); onTouchStart?.(e); }}
+      {...rest}
+    />
+  );
 }
 
 /** router.push that keeps the visitor in their language. */

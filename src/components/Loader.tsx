@@ -59,18 +59,18 @@ export function Loader() {
     }, el);
 
     const tween = gsap.to(obj, {
-      v: 100, duration: 0.5, ease: "power2.out", delay: 0.02,
+      v: 100, duration: 0.28, ease: "power2.out", delay: 0.02,
       onUpdate: render,
       onComplete: () => {
         gsap.to(el, {
-          yPercent: -100, duration: 0.34, ease: "power3.inOut",
+          yPercent: -100, duration: 0.2, ease: "power3.inOut",
           onComplete: () => setGone(true),
         });
       },
     });
 
     // Safety: never trap the person on this screen.
-    const kill = window.setTimeout(() => setGone(true), 1600);
+    const kill = window.setTimeout(() => setGone(true), 900);
     document.body.style.overflow = "hidden";
     return () => {
       window.clearTimeout(kill);

@@ -24,18 +24,29 @@ export function timeLeft(deadline: string, now = Date.now()) {
   return { open: ms > 0, soon: ms > 0 && ms < 3 * 864e5, text: ms > 0 ? span : span, ms };
 }
 
+// The rows staff add are kept for a minute, so the account and the jobs page do not ask again
+// for the same list when someone moves between them.
+const liveRows: Partial<Record<"rwanda" | "abroad", { rows: Job[]; at: number }>> = {};
+const LIVE_FOR = 60_000;
+
 /** Published jobs for one region: the jobs KIMO writes in the code, plus the rows staff add.
- *  Rows named "SAMPLE · …" are preview rows from the first test, so they stay out of the list. */
+ *  Rows named "SAMPLE · …" are preview rows from the first test, so they stay out of the list.
+ *  The jobs in the code show at once; the rows from the database join them when they arrive. */
 export function useJobs(region: "rwanda" | "abroad") {
   const [jobs, setJobs] = useState<Job[] | null>(null);
   const [error, setError] = useState(false);
   useEffect(() => {
     let live = true;
+    // Show the jobs in the code at once — no wait for the network.
+    const kept = liveRows[region];
+    setJobs(kept ? [...kept.rows, ...seedJobs(region)] : seedJobs(region));
+    if (kept && Date.now() - kept.at < LIVE_FOR) return () => { live = false; };
     supa().from("jobs").select("*").eq("region", region).order("deadline", { ascending: true }).limit(200)
       .then(({ data, error: e }) => {
         if (!live) return;
         setError(!!e);
         const rows = ((data as Job[]) ?? []).filter((j) => !/^SAMPLE\s*·/i.test(j.title));
+        liveRows[region] = { rows, at: Date.now() };
         setJobs([...rows, ...seedJobs(region)]);
       });
     return () => { live = false; };

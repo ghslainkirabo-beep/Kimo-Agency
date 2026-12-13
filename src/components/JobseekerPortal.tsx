@@ -51,6 +51,16 @@ const EXP = ["No experience yet", "Less than 1 year", "1–3 years", "3–5 year
 // Where each chosen country sits on the night sky (decorative, spread so labels never touch).
 const SPOTS = [[18, 26], [62, 18], [76, 46], [30, 58], [54, 66]];
 
+// The last profile this device saw. It paints the account at once on the next visit,
+// then the copy from Supabase takes its place. Only the signed-in person's own row is kept.
+const PROFILE_CACHE = "kimo-profile-cache";
+function cachedProfile(uid: string): Profile | null {
+  try { const v = JSON.parse(localStorage.getItem(PROFILE_CACHE) || "null"); return v && v.id === uid && v.p ? (v.p as Profile) : null; } catch { return null; }
+}
+function keepProfile(uid: string, p: Profile) {
+  try { localStorage.setItem(PROFILE_CACHE, JSON.stringify({ id: uid, p })); } catch {}
+}
+
 const parts = (p: Profile, photo = "") => [
   { k: "Name", ok: !!p.full_name }, { k: "My goals", ok: p.goals.length > 0 }, { k: "Phone", ok: !!p.phone }, { k: "Work or studies", ok: !!p.field },
   { k: "Countries", ok: p.countries.length > 0 }, { k: "Languages", ok: p.languages.length > 0 },
@@ -175,12 +185,22 @@ export function JobseekerPortal() {
   useEffect(() => {
     if (!user) return;
     const meta = user.user_metadata ?? {};
+    // A profile this device already knows shows at once, with no wait for the network.
+    const kept = cachedProfile(user.id);
+    if (kept) { setP(kept); setLoaded(true); }
     supa().from("jobseeker_profiles").select("*").eq("user_id", user.id).maybeSingle().then(({ data }) => {
       setP(data ? { ...EMPTY, ...Object.fromEntries(Object.entries(data).map(([k, v]) => [k, v ?? (Array.isArray((EMPTY as Record<string, unknown>)[k]) ? [] : "")])) } as Profile
         : { ...EMPTY, full_name: String(meta.full_name ?? meta.name ?? ""), phone: String(meta.phone ?? ""), consent_at: (meta.consent_at as string) ?? null });
       setLoaded(true);
     });
   }, [user]);
+
+  // Keep the fast copy in step with every change the person makes.
+  useEffect(() => {
+    if (!user || !loaded) return;
+    const t = window.setTimeout(() => keepProfile(user.id, p), 300);
+    return () => window.clearTimeout(t);
+  }, [user, loaded, p]);
 
   const go = (v: View) => { setView(v); setPlanFor(null); setMenuOpen(false); setMenuView("main"); setConfirmDelete(false); haptic("tick"); history.replaceState(null, "", `#${v}`); };
   const goExplore = (tab?: string) => { setGuideTab(tab ?? "world"); setPlanFor(null); setView("explore"); haptic("tick"); history.replaceState(null, "", "#explore"); };
