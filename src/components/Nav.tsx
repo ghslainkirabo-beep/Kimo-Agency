@@ -10,7 +10,7 @@ import { useSaved } from "@/lib/saved";
 import { openSearch } from "./SearchPalette";
 import { haptic } from "@/lib/haptics";
 import { useAccount } from "@/lib/account";
-import gsap from "gsap";
+import { loadGsap } from "@/lib/gsap";
 
 // Computers: every link visible, ordered by category (abroad → Rwanda → help), a hairline between
 // categories. Nothing hidden in menus (1 Dec 2026).
@@ -41,7 +41,6 @@ const cats: { label: string; items: NavItem[] }[] = [
 // KIMO Travel (flights, hotels, stays — assisted travel), FAQs, About us. Plan keeps its button on the right.
 const top: NavItem[] = [
   { href: "/jobs", label: "Jobs / Gigs", group: [
-    { href: "/jobs", label: "Jobs in Rwanda", note: "Checked jobs with time left", icon: "work" },
     { href: "/jobs#gigs", label: "Gigs & short work", note: "Day work and short contracts", icon: "spark" },
     { href: "/jobs/abroad", label: "Jobs abroad", note: "Checked offers & work permits", icon: "globe" },
     { href: "/portal/jobseeker", label: "My jobseeker account", note: "Profile, applications, messages", icon: "users" },
@@ -49,7 +48,6 @@ const top: NavItem[] = [
   ] },
   { href: "/work", label: "Abroad", group: [
     { href: "/study", label: "Study abroad", note: "Universities & scholarships", icon: "study" },
-    { href: "/work", label: "Work abroad", note: "Permits & checked offers", icon: "work" },
     { href: "/relocate", label: "Live & relocate", note: "Move with the papers right", icon: "home" },
     { href: "/destinations", label: "Destinations", note: "Every country we cover", icon: "globe" },
     { href: "/documents", label: "Documents assistance", note: "Visa, passport, CV & every paper", icon: "doc" },
@@ -226,22 +224,33 @@ export function Nav() {
   // Reduced motion gets no GSAP and no inline styles are left behind.
   const sheetRef = useRef<HTMLDivElement>(null);
   const dropRef = useRef<HTMLSpanElement>(null);
+  // GSAP arrives in its own file, so it never takes time from the first view.
   useEffect(() => {
     if (!sheet) return;
     const root = sheetRef.current;
     if (!root || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const ctx = gsap.context(() => {
-      gsap.fromTo(".m-sheet-in > *", { opacity: 0, y: 22 }, { opacity: 1, y: 0, duration: 0.55, stagger: 0.05, ease: "power3.out", clearProps: "opacity,transform" });
-    }, root);
-    return () => ctx.revert();
+    let ctx: { revert: () => void } | undefined;
+    let dead = false;
+    loadGsap().then(({ gsap }) => {
+      if (dead) return;
+      ctx = gsap.context(() => {
+        gsap.fromTo(".m-sheet-in > *", { opacity: 0, y: 22 }, { opacity: 1, y: 0, duration: 0.55, stagger: 0.05, ease: "power3.out", clearProps: "opacity,transform" });
+      }, root);
+    });
+    return () => { dead = true; ctx?.revert(); };
   }, [sheet]);
   useEffect(() => {
     const el = dropRef.current;
     if (!el || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const ctx = gsap.context(() => {
-      gsap.fromTo(el, { opacity: 0, y: -14, scale: 0.9 }, { opacity: 1, y: 0, scale: 1, duration: 0.6, delay: 0.45, ease: "back.out(1.6)", clearProps: "opacity,transform" });
+    let ctx: { revert: () => void } | undefined;
+    let dead = false;
+    loadGsap().then(({ gsap }) => {
+      if (dead) return;
+      ctx = gsap.context(() => {
+        gsap.fromTo(el, { opacity: 0, y: -14, scale: 0.9 }, { opacity: 1, y: 0, scale: 1, duration: 0.6, delay: 0.45, ease: "back.out(1.6)", clearProps: "opacity,transform" });
+      });
     });
-    return () => ctx.revert();
+    return () => { dead = true; ctx?.revert(); };
   }, []);
 
   // The navbar stays fixed and visible at all times. `scrolled` only changes its look:
@@ -350,7 +359,6 @@ export function Nav() {
             <div className="m-groups">
               <section className="m-cat" aria-label={tx("Jobs / Gigs")}>
                 <p className="m-cat-h"><T>{"Jobs / Gigs"}</T></p>
-                <Link href="/jobs" className="m-link">Jobs in Rwanda<Icon name="arrow" size={16} /></Link>
                 <Link href="/jobs/abroad" className="m-link">Jobs abroad<Icon name="arrow" size={16} /></Link>
                 <Link href="/portal/jobseeker" className="m-link">Jobseekers portal<Icon name="arrow" size={16} /></Link>
                 <Link href="/portal/employer" className="m-link">For employers<Icon name="arrow" size={16} /></Link>
@@ -358,29 +366,15 @@ export function Nav() {
               <section className="m-cat" aria-label={tx("Go abroad")}>
                 <p className="m-cat-h"><T>{"Go abroad"}</T></p>
                 <Link href="/study" aria-current={path === "/study" ? "page" : undefined} className="m-link">Study abroad<Icon name="arrow" size={16} /></Link>
-                <Link href="/work" aria-current={path === "/work" ? "page" : undefined} className="m-link">Work abroad<Icon name="arrow" size={16} /></Link>
                 <Link href="/relocate" aria-current={path === "/relocate" ? "page" : undefined} className="m-link">Live & relocate<Icon name="arrow" size={16} /></Link>
                 <Link href="/destinations" aria-current={path === "/destinations" ? "page" : undefined} className="m-link">Destinations<Icon name="arrow" size={16} /></Link>
                 <Link href="/documents" aria-current={path === "/documents" ? "page" : undefined} className="m-link">Documents assistance<Icon name="arrow" size={16} /></Link>
               </section>
               <section className="m-cat" aria-label={tx("Assistance")}>
                 <p className="m-cat-h"><T>{"Assistance"}</T></p>
-                <Link href="/visas" aria-current={path === "/visas" ? "page" : undefined} className="m-link">Visa assistance<Icon name="arrow" size={16} /></Link>
-                <Link href="/travel" aria-current={path === "/travel" ? "page" : undefined} className="m-link">KIMO Travel<Icon name="arrow" size={16} /></Link>
                 <Link href="/travel#flights" className="m-link">Flights<Icon name="arrow" size={16} /></Link>
                 <Link href="/travel#stays" className="m-link">Hotels & stays<Icon name="arrow" size={16} /></Link>
-                <Link href="/tours" className="m-link">Tours & safaris<Icon name="arrow" size={16} /></Link>
-              </section>
-              <section className="m-cat" aria-label={tx("Help")}>
-                <p className="m-cat-h"><T>{"Help"}</T></p>
-                <Link href="/#faq" className="m-link">FAQs<Icon name="arrow" size={16} /></Link>
-                <Link href="/#team" className="m-link">About us<Icon name="arrow" size={16} /></Link>
-                <Link href="/safety" aria-current={path === "/safety" ? "page" : undefined} className="m-link">Safety<Icon name="arrow" size={16} /></Link>
-              </section>
-              <section className="m-cat" aria-label={tx("Rwanda & travel")}>
-                <p className="m-cat-h"><T>{"Rwanda & travel"}</T></p>
-                <Link href="/tours" aria-current={path === "/tours" ? "page" : undefined} className="m-link">Tours<Icon name="arrow" size={16} /></Link>
-                <Link href="/travel" aria-current={path === "/travel" ? "page" : undefined} className="m-link">Travel<Icon name="arrow" size={16} /></Link>
+                <Link href="/tours" aria-current={path === "/tours" ? "page" : undefined} className="m-link">Tours & safaris<Icon name="arrow" size={16} /></Link>
                 <Link href="/safety" aria-current={path === "/safety" ? "page" : undefined} className="m-link">Safety<Icon name="arrow" size={16} /></Link>
               </section>
             </div>

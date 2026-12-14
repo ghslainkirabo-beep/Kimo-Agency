@@ -3784,8 +3784,23 @@ body:has(.sd-stage) .site-header, body:has(.sd-stage) nav[data-haze], body:has(.
 .kimo-loader-bar { height: 100%; width: 100%; border-radius: inherit; background: linear-gradient(90deg, #C98512, #E9A92B, #FFD976); transform: scaleX(0); transform-origin: left center; }
 .kimo-loader-pct { margin-top: .7rem; font-size: 1.05rem; font-weight: 700; font-variant-numeric: tabular-nums; color: #42586e; }
 .kimo-loader-plane { margin-top: .4rem; color: #2F6A96; }
+/* 14 Dec 2026: this screen shows at the first paint, so its parts move on CSS alone —
+   no animation library and no timeline in the first view. */
+.kimo-loader { transition: transform .2s cubic-bezier(.6, 0, .35, 1); }
+.kimo-loader[data-out] { transform: translateY(-100%); }
+.kimo-loader-mark, .kimo-loader-name, .kimo-loader-tag, .kimo-loader-prep, .kimo-loader-plane { animation: kimo-loader-in .32s cubic-bezier(.22, .9, .2, 1) both; }
+.kimo-loader-name { animation-delay: .04s; }
+.kimo-loader-tag { animation-delay: .08s; }
+.kimo-loader-prep { animation-delay: .12s; }
+.kimo-loader-plane { animation-delay: .14s; }
+.kimo-loader-dots i { animation: kimo-loader-dot .9s ease-in-out infinite; }
+.kimo-loader-dots i:nth-child(2) { animation-delay: .14s; }
+.kimo-loader-dots i:nth-child(3) { animation-delay: .28s; }
+@keyframes kimo-loader-in { from { opacity: 0; translate: 0 8px; } }
+@keyframes kimo-loader-dot { 0%, 100% { opacity: .3; } 50% { opacity: 1; } }
 @media (prefers-reduced-motion: reduce) {
-  .kimo-loader-dots i { animation: none !important; opacity: 1 !important; }
+  .kimo-loader { transition: none; }
+  .kimo-loader-mark, .kimo-loader-name, .kimo-loader-tag, .kimo-loader-prep, .kimo-loader-plane, .kimo-loader-dots i { animation: none !important; opacity: 1 !important; translate: none !important; }
 }
 
 /* ───────── Navbar always fixed, menu button fixed in place (10 Dec 2026, the boss).

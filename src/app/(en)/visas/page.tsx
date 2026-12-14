@@ -33,7 +33,7 @@ export default function Visas() {
 
       <Section eyebrow="Visa types" title="Every kind of visa.">
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {types.map((x) => <Feature key={x.t} icon={x.icon} title={x.t} text={x.d} href="/plan?for=visit" />)}
+          {types.map((x) => <Feature key={x.t} icon={x.icon} title={x.t} text={x.d} />)}
         </div>
       </Section>
 

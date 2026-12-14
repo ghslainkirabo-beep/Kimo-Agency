@@ -2,8 +2,7 @@
 import { useEffect, useRef } from "react";
 import { T } from "@/i18n/client";
 import { Icon } from "@/components/Icon";
-import gsap from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { loadGsap } from "@/lib/gsap";
 
 /** "How it works" — one card slides sideways into the next as you scroll down the page.
  *  Mobile: the card pins and moves left; the page scrolls, the steps slide.
@@ -23,18 +22,20 @@ export function StepsRail() {
   useEffect(() => {
     const el = root.current;
     if (!el || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    gsap.registerPlugin(ScrollTrigger);
-    const mm = gsap.matchMedia();
-    const ctx = gsap.context(() => {
-      const track = gsap.utils.toArray<HTMLElement>("[data-steps-track]", el)[0];
-      const cards = gsap.utils.toArray<HTMLElement>("[data-step]", el);
-      const line = gsap.utils.toArray<HTMLElement>("[data-steps-line] i", el)[0];
-      const setActive = (idx: number) => cards.forEach((c, i) => c.toggleAttribute("data-on", i === idx));
+    let ctx: { revert: () => void } | undefined;
+    let dead = false;
+    // GSAP and ScrollTrigger arrive in their own file, after the first view.
+    loadGsap().then(({ gsap }) => {
+      if (dead) return;
+      ctx = gsap.context(() => {
+        const track = gsap.utils.toArray<HTMLElement>("[data-steps-track]", el)[0];
+        const cards = gsap.utils.toArray<HTMLElement>("[data-step]", el);
+        const line = gsap.utils.toArray<HTMLElement>("[data-steps-line] i", el)[0];
+        const setActive = (idx: number) => cards.forEach((c, i) => c.toggleAttribute("data-on", i === idx));
 
-      const slide = () => {
         const w = track.scrollWidth - track.clientWidth;
-        if (w <= 0) return null;
-        return gsap.to(track, {
+        if (w <= 0) return;
+        gsap.to(track, {
           x: -w, ease: "none",
           scrollTrigger: { trigger: el, start: "top 18%", end: "+=" + w, scrub: .6, pin: true, anticipatePin: 1, invalidateOnRefresh: true,
             onUpdate: (self) => {
@@ -43,12 +44,9 @@ export function StepsRail() {
               if (line) line.style.transform = `scaleX(${self.progress})`;
             } },
         });
-      };
-      slide();
-      // Desktop wide screens: keep the same slide; the track is wide enough to move.
-      return () => {};
-    }, el);
-    return () => { ctx.revert(); mm.revert(); };
+      }, el);
+    });
+    return () => { dead = true; ctx?.revert(); };
   }, []);
 
   return (

@@ -34,7 +34,7 @@ export default function Travel() {
 
       <Section id="rwanda" eyebrow="Explore Rwanda" title="The land of a thousand hills.">
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {rwandaTrips.map((t) => <Feature key={t.name} icon="leaf" photo={t.photo} title={t.name} text={<><span className="font-medium text-ink"><T>{t.place}</T> · <T>{t.days}</T></span><br /><T>{t.note}</T></>} href="/tours" />)}
+          {rwandaTrips.map((t) => <Feature key={t.name} icon="leaf" photo={t.photo} title={t.name} text={<><span className="font-medium text-ink"><T>{t.place}</T> · <T>{t.days}</T></span><br /><T>{t.note}</T></>} href={t.href} />)}
           <Feature tone="night" icon="spark" photo="advisor" title="Made for you" text="Mix them, add Kigali, or plan for a diaspora family visit. Tell us who is coming." href="/plan?for=travel" />
         </div>
       </Section>

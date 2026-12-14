@@ -58,7 +58,7 @@ export function HomeView({ lang }: { lang: Locale }) {
            the second one brands the abroad card that follows. HomeCards renders them in place. */
       }
       <HomeCards after={<div className="lv pt-2 sm:pt-4"><FeaturedSlider /></div>}
-        magic1={<MagicWords eyebrow="KIMO · Jobs & gigs in Rwanda" title="Open jobs in Rwanda, checked by our team." pre="Open jobs" highlight="in Rwanda," post="checked by our team." href="/jobs" cta="See every job" />}
+        magic1={<MagicWords eyebrow="KIMO · Jobs & gigs in Rwanda" title="Open jobs in Rwanda, checked by our team." pre="Open jobs" highlight="in Rwanda," post="checked by our team." />}
         magic2={<MagicWords eyebrow="KIMO · Go abroad" title="Work, live and study in East Africa and beyond." pre="Go abroad —" highlight="work, live & study" post="across East Africa and the world." href="/work" cta="Explore abroad" />} />
 
       <section className="lv py-16 sm:py-24">
@@ -84,7 +84,6 @@ export function HomeView({ lang }: { lang: Locale }) {
             </ul>
             <div className="mt-8 flex flex-wrap gap-3">
               <Link href="/contact" className="lv-btn px-6"><T>{"Talk to an advisor"}</T><Icon name="arrow" size={16} className="-rotate-45" /></Link>
-              <Link href="/safety" className="lv-btn-outline"><Icon name="shield" size={15} /><T>{"Check an offer"}</T></Link>
             </div>
           </div>
         </div>

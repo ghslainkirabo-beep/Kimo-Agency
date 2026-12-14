@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useRef } from "react";
-import gsap from "gsap";
+import { loadGsap } from "@/lib/gsap";
 import { socials } from "@/content/site";
 import "./socials.css";
 
@@ -44,52 +44,58 @@ export function Socials({ labels = false }: { labels?: boolean }) {
     const items = [...root.querySelectorAll<HTMLElement>("[data-social]")];
     if (still || !items.length) return;
 
+    // GSAP comes in its own file, the first time the row is close. Until then the
+    // tiles are plain icons: nothing waits for the library.
     const off: (() => void)[] = [];
-    items.forEach((el) => {
-      if (el.hasAttribute("data-off")) return;
-      const mark = el.querySelector<SVGElement>("[data-mark]");
-      const ghosts = el.querySelectorAll<SVGGElement>("[data-ghost]");
-      const brand = el.dataset.social;
-      const enter = () => {
-        gsap.to(el, { y: -3, scale: 1.035, duration: 0.26, ease: "power2.out" });
-        if (mark) gsap.to(mark, {
-          scale: brand === "instagram" ? 1.14 : 1.1,
-          rotate: brand === "instagram" ? -6 : 0,
-          duration: 0.42, ease: "back.out(2.4)",
-        });
-        // TikTok: the two colour copies jump apart for a moment, then settle.
-        if (ghosts.length) {
-          gsap.fromTo(ghosts, { x: 0, opacity: 0 }, {
-            opacity: 0.9, duration: 0.12,
-            x: (i: number) => (i === 0 ? -2.6 : 2.6),
-            yoyo: true, repeat: 3, ease: "none",
-            onComplete: () => gsap.set(ghosts, { opacity: 0, x: 0 }),
-          });
-        }
-      };
-      const leave = () => {
-        gsap.to(el, { y: 0, scale: 1, duration: 0.5, ease: "elastic.out(1, .55)" });
-        if (mark) gsap.to(mark, { scale: 1, rotate: 0, duration: 0.35, ease: "power2.out" });
-      };
-      el.addEventListener("pointerenter", enter);
-      el.addEventListener("pointerleave", leave);
-      off.push(() => { el.removeEventListener("pointerenter", enter); el.removeEventListener("pointerleave", leave); });
-    });
-
-    // They rise in turn the first time the row comes into view.
     let spare = 0;
+    let dead = false;
     const io = new IntersectionObserver(([e]) => {
       if (!e.isIntersecting) return;
       io.disconnect();
-      // A tab that is not on screen draws no frames: keep the tiles in place there.
-      if (document.visibilityState !== "visible") return;
-      gsap.fromTo(items, { opacity: 0, y: 16, scale: 0.86 }, { opacity: 1, y: 0, scale: 1, duration: 0.5, stagger: 0.07, ease: "power3.out", clearProps: "opacity,transform" });
-      // If the browser stops drawing (a tab in the background), the tiles must not stay hidden.
-      spare = window.setTimeout(() => gsap.set(items, { clearProps: "opacity,transform" }), 1600);
+      loadGsap().then(({ gsap }) => {
+        if (dead) return;
+        items.forEach((el) => {
+          if (el.hasAttribute("data-off")) return;
+          const mark = el.querySelector<SVGElement>("[data-mark]");
+          const ghosts = el.querySelectorAll<SVGGElement>("[data-ghost]");
+          const brand = el.dataset.social;
+          const enter = () => {
+            gsap.to(el, { y: -3, scale: 1.035, duration: 0.26, ease: "power2.out" });
+            if (mark) gsap.to(mark, {
+              scale: brand === "instagram" ? 1.14 : 1.1,
+              rotate: brand === "instagram" ? -6 : 0,
+              duration: 0.42, ease: "back.out(2.4)",
+            });
+            // TikTok: the two colour copies jump apart for a moment, then settle.
+            if (ghosts.length) {
+              gsap.fromTo(ghosts, { x: 0, opacity: 0 }, {
+                opacity: 0.9, duration: 0.12,
+                x: (i: number) => (i === 0 ? -2.6 : 2.6),
+                yoyo: true, repeat: 3, ease: "none",
+                onComplete: () => gsap.set(ghosts, { opacity: 0, x: 0 }),
+              });
+            }
+          };
+          const leave = () => {
+            gsap.to(el, { y: 0, scale: 1, duration: 0.5, ease: "elastic.out(1, .55)" });
+            if (mark) gsap.to(mark, { scale: 1, rotate: 0, duration: 0.35, ease: "power2.out" });
+          };
+          el.addEventListener("pointerenter", enter);
+          el.addEventListener("pointerleave", leave);
+          off.push(() => { el.removeEventListener("pointerenter", enter); el.removeEventListener("pointerleave", leave); });
+        });
+
+        // A tab that is not on screen draws no frames: keep the tiles in place there.
+        if (document.visibilityState !== "visible") return;
+        // They rise in turn the first time the row comes into view.
+        gsap.fromTo(items, { opacity: 0, y: 16, scale: 0.86 }, { opacity: 1, y: 0, scale: 1, duration: 0.5, stagger: 0.07, ease: "power3.out", clearProps: "opacity,transform" });
+        // If the browser stops drawing (a tab in the background), the tiles must not stay hidden.
+        spare = window.setTimeout(() => gsap.set(items, { clearProps: "opacity,transform" }), 1600);
+      });
     }, { rootMargin: "0px 0px -10% 0px" });
     io.observe(items[0]);
 
-    return () => { io.disconnect(); window.clearTimeout(spare); off.forEach((f) => f()); };
+    return () => { dead = true; io.disconnect(); window.clearTimeout(spare); off.forEach((f) => f()); };
   }, []);
 
   return (

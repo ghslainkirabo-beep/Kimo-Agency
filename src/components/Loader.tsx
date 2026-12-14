@@ -1,26 +1,29 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
-import gsap from "gsap";
 import { LogoMark } from "./Logo";
 import { useAccount } from "@/lib/account";
 
 /**
  * Altuvera-style loading screen, made for KIMO: the logo, the words
- * “From Rwanda to the world”, “Preparing your journey …” and a percent
+ * "From Rwanda to the world", "Preparing your journey …" and a percent
  * counter with a thin progress line. It plays only on a full open of the
  * site (not on page-to-page moves inside the site).
  *
  * Who is signed in goes to their account after it. Who is not signed in
  * stays on the page they opened. The account bar is the one exception the
  * boss asked for: it is the return path to the website.
+ *
+ * 14 Dec 2026: this screen shows at the first paint, so it carries no animation
+ * library and no timeline. The parts move with CSS, the number counts on one
+ * small frame loop, and the sheet lifts with a CSS transform.
  */
 export function Loader() {
   const path = usePathname();
   const user = useAccount();
-  const root = useRef<HTMLDivElement>(null);
-  const bar = useRef<HTMLDivElement>(null);
   const pct = useRef<HTMLSpanElement>(null);
+  const bar = useRef<HTMLDivElement>(null);
+  const [out, setOut] = useState(false);
   const [gone, setGone] = useState(false);
   const played = useRef(false);
 
@@ -34,48 +37,44 @@ export function Loader() {
     // Seen once in this session (the boot script marks it before paint): no second wait.
     if (document.documentElement.classList.contains("kimo-seen")) { setGone(true); return; }
     try { window.sessionStorage.setItem("kimo-seen", "1"); } catch {}
-    const el = root.current;
-    if (!el) return;
+    document.body.style.overflow = "hidden";
 
-    const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const obj = { v: 0 };
-    const render = () => {
-      if (pct.current) pct.current.textContent = `${Math.round(obj.v)}%`;
-      if (bar.current) bar.current.style.transform = `scaleX(${obj.v / 100})`;
+    let closed = false;
+    let frame = 0;
+    let lift = 0;
+    let kill = 0;
+    const leave = () => {
+      if (closed) return;
+      closed = true;
+      setOut(true);
+      lift = window.setTimeout(() => setGone(true), 200);
     };
-    render();
+    const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const paint = (v: number) => {
+      if (pct.current) pct.current.textContent = `${Math.round(v * 100)}%`;
+      if (bar.current) bar.current.style.transform = `scaleX(${v})`;
+    };
 
     if (still) {
-      obj.v = 100; render();
-      const t = window.setTimeout(() => setGone(true), 120);
-      return () => window.clearTimeout(t);
+      paint(1);
+      lift = window.setTimeout(leave, 120);
+    } else {
+      const t0 = performance.now();
+      const step = (now: number) => {
+        const v = Math.min(1, (now - t0) / 300);
+        paint(v);
+        if (v < 1 && !closed) frame = requestAnimationFrame(step);
+        else leave();
+      };
+      frame = requestAnimationFrame(step);
     }
 
-    const ctx = gsap.context(() => {
-      gsap.fromTo("[data-load-mark]", { opacity: 0, y: 10, scale: 0.97 }, { opacity: 1, y: 0, scale: 1, duration: 0.3, ease: "power3.out" });
-      gsap.fromTo("[data-load-word]", { opacity: 0, y: 8 }, { opacity: 1, y: 0, duration: 0.28, delay: 0.04, stagger: 0.04, ease: "power2.out" });
-      gsap.fromTo("[data-load-dots] i", { opacity: 0.25 }, { opacity: 1, duration: 0.3, stagger: 0.12, repeat: -1, yoyo: true, ease: "sine.inOut" });
-      gsap.fromTo("[data-load-plane]", { x: -8, y: 4, opacity: 0 }, { x: 0, y: 0, opacity: 1, duration: 0.3, delay: 0.1, ease: "power2.out" });
-    }, el);
-
-    const tween = gsap.to(obj, {
-      v: 100, duration: 0.28, ease: "power2.out", delay: 0.02,
-      onUpdate: render,
-      onComplete: () => {
-        gsap.to(el, {
-          yPercent: -100, duration: 0.2, ease: "power3.inOut",
-          onComplete: () => setGone(true),
-        });
-      },
-    });
-
     // Safety: never trap the person on this screen.
-    const kill = window.setTimeout(() => setGone(true), 900);
-    document.body.style.overflow = "hidden";
+    kill = window.setTimeout(() => setGone(true), 1400);
     return () => {
+      cancelAnimationFrame(frame);
+      window.clearTimeout(lift);
       window.clearTimeout(kill);
-      tween.kill();
-      ctx.revert();
       document.body.style.overflow = "";
     };
   }, []);
@@ -107,7 +106,7 @@ export function Loader() {
   const dots = [0, 1, 2].map((i) => <i key={i} aria-hidden />);
 
   return (
-    <div ref={root} className="kimo-loader" role="status" aria-label="KIMO Travel Agency — preparing your journey" aria-live="polite">
+    <div className="kimo-loader" role="status" aria-label="KIMO Travel Agency — preparing your journey" aria-live="polite" data-out={out || undefined}>
       <div className="kimo-loader-card">
         <span className="kimo-loader-mark" data-load-mark>
           <LogoMark size={72} />

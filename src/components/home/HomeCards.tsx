@@ -1,7 +1,6 @@
 "use client";
 import { useEffect, useMemo, useRef, type ReactNode } from "react";
-import gsap from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { loadGsap } from "@/lib/gsap";
 import { Link, T, useT } from "@/i18n/client";
 import { Icon } from "@/components/Icon";
 import { Shelf } from "@/components/Shelf";
@@ -50,21 +49,37 @@ export function HomeCards({ after, magic1, magic2 }: { after?: ReactNode; magic1
   const firstRef = useRef<HTMLElement>(null);
 
   // Plain GSAP move for the first card title, eyebrow and feature rows.
+  // A plain observer, not ScrollTrigger, and GSAP in its own file: the first card is
+  // right under the hero, so it must not wait for an animation library.
   useEffect(() => {
     const root = firstRef.current;
-    if (!root || matchMedia("(prefers-reduced-motion: reduce)").matches) { root?.classList.add("magic-done"); return; }
-    gsap.registerPlugin(ScrollTrigger);
-    const ctx = gsap.context(() => {
-      const tl = gsap.timeline({ scrollTrigger: { trigger: root, start: "top 75%", once: true } });
-      tl.fromTo(".kcf-eyebrow", { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: .45, ease: "power3.out" })
-        .fromTo(".kcf-title .magic-word", { opacity: 0, y: ".5em", rotateX: -30, filter: "blur(5px)" },
-          { opacity: 1, y: 0, rotateX: 0, filter: "blur(0px)", duration: .7, stagger: .07, ease: "back.out(1.35)", clearProps: "filter" }, "-=.15")
-        .fromTo(".kcf-intro", { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: .5, ease: "power3.out" }, "-=.4")
-        .fromTo(".kcf-feats li", { opacity: 0, x: -14 }, { opacity: 1, x: 0, duration: .4, stagger: .08, ease: "power3.out", clearProps: "transform,opacity" }, "-=.3")
-        .fromTo(".kcf-actions", { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: .5, ease: "power3.out", clearProps: "transform,opacity" }, "-=.25")
-        .add(() => root.classList.add("magic-done"));
-    }, root);
-    return () => ctx.revert();
+    if (!root) return;
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) { root.classList.add("magic-done"); return; }
+    let ctx: { revert: () => void } | undefined;
+    let dead = false;
+    let guard = 0;
+    const io = new IntersectionObserver((entries) => {
+      if (!entries.some((e) => e.isIntersecting)) return;
+      io.disconnect();
+      // If the library cannot come, the card title must still show.
+      guard = window.setTimeout(() => root.classList.add("magic-done"), 2500);
+      loadGsap().then(({ gsap }) => {
+        if (dead) return;
+        window.clearTimeout(guard);
+        ctx = gsap.context(() => {
+          const tl = gsap.timeline();
+          tl.fromTo(".kcf-eyebrow", { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: .45, ease: "power3.out" })
+            .fromTo(".kcf-title .magic-word", { opacity: 0, y: ".5em" },
+              { opacity: 1, y: 0, duration: .6, stagger: .06, ease: "back.out(1.35)" }, "-=.15")
+            .fromTo(".kcf-intro", { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: .5, ease: "power3.out" }, "-=.4")
+            .fromTo(".kcf-feats li", { opacity: 0, x: -14 }, { opacity: 1, x: 0, duration: .4, stagger: .08, ease: "power3.out", clearProps: "transform,opacity" }, "-=.3")
+            .fromTo(".kcf-actions", { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: .5, ease: "power3.out", clearProps: "transform,opacity" }, "-=.25")
+            .add(() => root.classList.add("magic-done"));
+        }, root);
+      });
+    }, { rootMargin: "0px 0px -25% 0px" });
+    io.observe(root);
+    return () => { dead = true; window.clearTimeout(guard); io.disconnect(); ctx?.revert(); };
   }, []);
 
   return (

@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useRef } from "react";
-import gsap from "gsap";
+import { loadGsap } from "@/lib/gsap";
 import { Link, T, useT } from "@/i18n/client";
 import { Icon } from "@/components/Icon";
 
@@ -10,7 +10,8 @@ export function ApplyNotice({ job, onClose }: { job: string; onClose: () => void
   const cardRef = useRef<HTMLDivElement>(null);
   const scrimRef = useRef<HTMLButtonElement>(null);
   const closeRef = useRef(onClose);
-  closeRef.current = onClose;
+  // Keep the newest close handler in the ref, but only outside of render.
+  useEffect(() => { closeRef.current = onClose; }, [onClose]);
 
   useEffect(() => {
     const card = cardRef.current, scrim = scrimRef.current;
@@ -18,28 +19,37 @@ export function ApplyNotice({ job, onClose }: { job: string; onClose: () => void
     const before = document.documentElement.style.overflow;
     document.documentElement.style.overflow = "hidden";
     const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const ctx = gsap.context(() => {
-      if (calm) return;
-      gsap.fromTo(scrim, { opacity: 0 }, { opacity: 1, duration: 0.32, ease: "power2.out" });
-      gsap.fromTo(card, { opacity: 0, y: 34, scale: 0.94 }, { opacity: 1, y: 0, scale: 1, duration: 0.62, ease: "power3.out", clearProps: "opacity,transform" });
-      gsap.fromTo(card.querySelectorAll("[data-step]"), { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.45, stagger: 0.07, delay: 0.18, ease: "power2.out", clearProps: "opacity,transform" });
-      gsap.to(card.querySelector("[data-seal]"), { rotate: 360, duration: 26, ease: "none", repeat: -1 });
-      gsap.fromTo(card.querySelector("[data-glow]"), { scale: 0.6, opacity: 0.85 }, { scale: 1.9, opacity: 0, duration: 2.4, ease: "power1.out", repeat: -1, repeatDelay: 0.5 });
-    }, card);
+    let ctx: { revert: () => void } | undefined;
+    let dead = false;
+    // GSAP comes in its own file: the page never waits for it.
+    loadGsap().then(({ gsap }) => {
+      if (dead || calm) return;
+      ctx = gsap.context(() => {
+        gsap.fromTo(scrim, { opacity: 0 }, { opacity: 1, duration: 0.32, ease: "power2.out" });
+        gsap.fromTo(card, { opacity: 0, y: 34, scale: 0.94 }, { opacity: 1, y: 0, scale: 1, duration: 0.62, ease: "power3.out", clearProps: "opacity,transform" });
+        gsap.fromTo(card.querySelectorAll("[data-step]"), { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.45, stagger: 0.07, delay: 0.18, ease: "power2.out", clearProps: "opacity,transform" });
+        gsap.to(card.querySelector("[data-seal]"), { rotate: 360, duration: 26, ease: "none", repeat: -1 });
+        gsap.fromTo(card.querySelector("[data-glow]"), { scale: 0.6, opacity: 0.85 }, { scale: 1.9, opacity: 0, duration: 2.4, ease: "power1.out", repeat: -1, repeatDelay: 0.5 });
+      }, card);
+    });
     const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") closeRef.current(); };
     window.addEventListener("keydown", onKey);
     return () => {
+      dead = true;
       window.removeEventListener("keydown", onKey);
       document.documentElement.style.overflow = before;
-      ctx.revert();
+      ctx?.revert();
     };
   }, []);
 
   const exit = (after: () => void) => {
     const card = cardRef.current;
     if (!card || window.matchMedia("(prefers-reduced-motion: reduce)").matches) { after(); return; }
-    gsap.to(card, { opacity: 0, y: 18, scale: 0.97, duration: 0.24, ease: "power2.in" });
-    gsap.to(scrimRef.current, { opacity: 0, duration: 0.24, onComplete: after });
+    loadGsap().then(({ gsap }) => {
+      gsap.to(card, { opacity: 0, y: 18, scale: 0.97, duration: 0.24, ease: "power2.in" });
+      if (scrimRef.current) gsap.to(scrimRef.current, { opacity: 0, duration: 0.24, onComplete: after });
+      else after();
+    });
   };
 
   return (
