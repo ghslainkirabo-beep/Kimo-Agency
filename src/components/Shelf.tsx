@@ -6,7 +6,9 @@ import { Icon } from "./Icon";
 
 // A shelf (2 Dec 2026): several home sections share one place. A glass segmented control picks the
 // panel; the new panel glides in from the side you moved toward, with a soft blur, and its cards sit
-// in one row you swipe left or right. Every panel stays in the page (hidden ones too) for search engines.
+// in one row you swipe left or right.
+// 15 Dec 2026: a panel is built the first time it opens. The first page stays light (about 700 fewer
+// nodes on the home page), and every panel still has its own link right below it for search engines.
 export type ShelfPanel = { id: string; label: string; icon: string; intro?: string; content: ReactNode };
 
 // 9 Dec 2026 (the boss): a card can drive the shelf from outside (its own segment bar and arrows),
@@ -15,12 +17,15 @@ export function Shelf({ panels, label, index, onIndex }: { panels: ShelfPanel[];
   const tx = useT();
   const [own, setOwn] = useState(0);
   const on = index ?? own;
+  const [built, setBuilt] = useState<number[]>([on]);
+  const builtNow = built.includes(on) ? built : [...built, on];
   const [dir, setDir] = useState<"l" | "r" | "">("");
   const tabs = useRef<HTMLDivElement>(null);
   const touch = useRef<number | null>(null);
   const go = (i: number) => {
     if (i === on || i < 0 || i >= panels.length) return;
     setDir(i > on ? "r" : "l"); setOwn(i); onIndex?.(i); haptic("tick");
+    setBuilt((b) => (b.includes(i) ? b : [...b, i]));
     tabs.current?.querySelectorAll<HTMLElement>("[role=tab]")[i]?.scrollIntoView({ block: "nearest", inline: "center", behavior: "smooth" });
   };
   return (
@@ -37,7 +42,7 @@ export function Shelf({ panels, label, index, onIndex }: { panels: ShelfPanel[];
         ))}
       </div>
       </div>
-      {panels.map((p, i) => (
+      {panels.map((p, i) => builtNow.includes(i) && (
         <div key={p.id} role="tabpanel" id={`panel-${p.id}`} aria-labelledby={`tab-${p.id}`} hidden={on !== i}
           className="shelf-panel" data-dir={dir || undefined}>
           {p.intro && <p className="shelf-intro"><T>{p.intro}</T></p>}

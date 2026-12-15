@@ -8,8 +8,7 @@
   height: 2.75rem; border-radius: .95rem; isolation: isolate; overflow: hidden;
   color: #fff; background: var(--sb, #16181c);
   box-shadow: 0 1px 0 rgb(255 255 255 / .22) inset, 0 10px 22px -15px rgb(3 24 46 / .7);
-  transition: background .3s, color .3s, box-shadow .3s;
-  will-change: transform;
+  transition: background .3s, color .3s, box-shadow .3s, transform .26s cubic-bezier(.2, .7, .2, 1);
 }
 .sb.is-icon { width: 2.75rem; }
 .sb.is-label { padding: 0 1rem; background: var(--card); color: var(--ink); border: 1px solid var(--line); box-shadow: none; }
@@ -17,7 +16,21 @@
 .sb[data-off] { cursor: default; opacity: .8; }
 .sb.is-label[data-off] { color: var(--ink-2); }
 
-.sb-mark { position: relative; display: grid; place-items: center; }
+.sb-mark { position: relative; display: grid; place-items: center; transition: transform .4s cubic-bezier(.2, .9, .2, 1); }
+
+/* Hover: the tile lifts and the mark grows a little (Instagram tilts, as its mark does). */
+.sb:not([data-off]):hover, .sb:not([data-off]):focus-visible { transform: translateY(-3px) scale(1.035); }
+.sb:not([data-off]):hover .sb-mark, .sb:not([data-off]):focus-visible .sb-mark { transform: scale(1.1); }
+.sb-instagram:not([data-off]):hover .sb-mark, .sb-instagram:not([data-off]):focus-visible .sb-mark { transform: scale(1.14) rotate(-6deg); }
+
+/* First rise: the row comes into view and the tiles step up one by one. */
+.social-armed:not(.social-in) .sb { opacity: 0; }
+.social-in .sb { animation: sb-in .5s cubic-bezier(.16, 1, .3, 1) both; animation-delay: calc(var(--i, 0) * 70ms); }
+@keyframes sb-in { from { opacity: 0; transform: translateY(16px) scale(.86); } to { opacity: 1; transform: none; } }
+
+/* TikTok: the two colour copies flash apart for a moment on hover. */
+.sb-tiktok:not([data-off]):hover .sb-ghost { animation: sb-ghost .48s linear; }
+@keyframes sb-ghost { 0%, 100% { opacity: 0; } 25%, 75% { opacity: .9; } 50% { opacity: 0; } }
 .sb.is-label .sb-mark { color: var(--sb-ink, currentColor); transition: color .3s; }
 .sb.is-label:not([data-off]):hover .sb-mark,
 .sb.is-label:not([data-off]):focus-visible .sb-mark { color: #fff; }
@@ -48,5 +61,5 @@
 .sb-x { --sb: linear-gradient(150deg, #2c2c32, #0a0a0c); --sb-ink: #f2f2f2; }
 
 @media (prefers-reduced-motion: reduce) {
-  .sb, .sb::before, .sb::after { transition: none !important; animation: none !important; }
+  .sb, .sb-mark, .sb::before, .sb::after { transition: none !important; animation: none !important; }
 }

@@ -10,7 +10,6 @@ import { useSaved } from "@/lib/saved";
 import { openSearch } from "./SearchPalette";
 import { haptic } from "@/lib/haptics";
 import { useAccount } from "@/lib/account";
-import { loadGsap } from "@/lib/gsap";
 
 // Computers: every link visible, ordered by category (abroad → Rwanda → help), a hairline between
 // categories. Nothing hidden in menus (1 Dec 2026).
@@ -219,39 +218,10 @@ export function Nav() {
     return () => { removeEventListener("keydown", k); html.classList.remove("m-locked"); };
   }, [sheet]);
 
-  // GSAP on the phone menu only: rows rise in turn when the menu opens,
-  // and the light/dark toggle drops in below the menu button on a full open.
-  // Reduced motion gets no GSAP and no inline styles are left behind.
+  // The phone menu rows rise in turn when the menu opens, and the light/dark toggle
+  // drops in below the menu button. Both moves are plain CSS (see globals.css).
   const sheetRef = useRef<HTMLDivElement>(null);
   const dropRef = useRef<HTMLSpanElement>(null);
-  // GSAP arrives in its own file, so it never takes time from the first view.
-  useEffect(() => {
-    if (!sheet) return;
-    const root = sheetRef.current;
-    if (!root || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    let ctx: { revert: () => void } | undefined;
-    let dead = false;
-    loadGsap().then(({ gsap }) => {
-      if (dead) return;
-      ctx = gsap.context(() => {
-        gsap.fromTo(".m-sheet-in > *", { opacity: 0, y: 22 }, { opacity: 1, y: 0, duration: 0.55, stagger: 0.05, ease: "power3.out", clearProps: "opacity,transform" });
-      }, root);
-    });
-    return () => { dead = true; ctx?.revert(); };
-  }, [sheet]);
-  useEffect(() => {
-    const el = dropRef.current;
-    if (!el || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    let ctx: { revert: () => void } | undefined;
-    let dead = false;
-    loadGsap().then(({ gsap }) => {
-      if (dead) return;
-      ctx = gsap.context(() => {
-        gsap.fromTo(el, { opacity: 0, y: -14, scale: 0.9 }, { opacity: 1, y: 0, scale: 1, duration: 0.6, delay: 0.45, ease: "back.out(1.6)", clearProps: "opacity,transform" });
-      });
-    });
-    return () => { dead = true; ctx?.revert(); };
-  }, []);
 
   // The navbar stays fixed and visible at all times. `scrolled` only changes its look:
   // clear over the home photo at the top, solid once the page has moved.

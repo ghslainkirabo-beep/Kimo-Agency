@@ -1,6 +1,5 @@
 "use client";
-import { useEffect, useMemo, useRef, type ReactNode } from "react";
-import { loadGsap } from "@/lib/gsap";
+import { useEffect, useMemo, useRef, type CSSProperties, type ReactNode } from "react";
 import { Link, T, useT } from "@/i18n/client";
 import { Icon } from "@/components/Icon";
 import { Shelf } from "@/components/Shelf";
@@ -48,38 +47,21 @@ export function HomeCards({ after, magic1, magic2 }: { after?: ReactNode; magic1
   const workCountries = destinations.filter((d) => d.for.includes("work"));
   const firstRef = useRef<HTMLElement>(null);
 
-  // Plain GSAP move for the first card title, eyebrow and feature rows.
-  // A plain observer, not ScrollTrigger, and GSAP in its own file: the first card is
-  // right under the hero, so it must not wait for an animation library.
+  // CSS entrance for the first card title, eyebrow and feature rows.
+  // One plain observer adds `magic-done`; globals.css plays the move. No library.
   useEffect(() => {
     const root = firstRef.current;
     if (!root) return;
-    if (matchMedia("(prefers-reduced-motion: reduce)").matches) { root.classList.add("magic-done"); return; }
-    let ctx: { revert: () => void } | undefined;
-    let dead = false;
-    let guard = 0;
+    const still = matchMedia("(prefers-reduced-motion: reduce)").matches || document.documentElement.dataset.lite === "1";
+    if (still || !("IntersectionObserver" in window)) { root.classList.add("magic-done"); return; }
+    root.classList.add("magic-armed");
     const io = new IntersectionObserver((entries) => {
       if (!entries.some((e) => e.isIntersecting)) return;
       io.disconnect();
-      // If the library cannot come, the card title must still show.
-      guard = window.setTimeout(() => root.classList.add("magic-done"), 2500);
-      loadGsap().then(({ gsap }) => {
-        if (dead) return;
-        window.clearTimeout(guard);
-        ctx = gsap.context(() => {
-          const tl = gsap.timeline();
-          tl.fromTo(".kcf-eyebrow", { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: .45, ease: "power3.out" })
-            .fromTo(".kcf-title .magic-word", { opacity: 0, y: ".5em" },
-              { opacity: 1, y: 0, duration: .6, stagger: .06, ease: "back.out(1.35)" }, "-=.15")
-            .fromTo(".kcf-intro", { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: .5, ease: "power3.out" }, "-=.4")
-            .fromTo(".kcf-feats li", { opacity: 0, x: -14 }, { opacity: 1, x: 0, duration: .4, stagger: .08, ease: "power3.out", clearProps: "transform,opacity" }, "-=.3")
-            .fromTo(".kcf-actions", { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: .5, ease: "power3.out", clearProps: "transform,opacity" }, "-=.25")
-            .add(() => root.classList.add("magic-done"));
-        }, root);
-      });
+      root.classList.add("magic-done");
     }, { rootMargin: "0px 0px -25% 0px" });
     io.observe(root);
-    return () => { dead = true; window.clearTimeout(guard); io.disconnect(); ctx?.revert(); };
+    return () => io.disconnect();
   }, []);
 
   return (
@@ -88,19 +70,19 @@ export function HomeCards({ after, magic1, magic2 }: { after?: ReactNode; magic1
       {magic1}
 
       {/* 1 · Jobs in Rwanda — the reference split card, first on the page (9 Dec 2026, the boss) */}
-      <section id="jobs-rwanda" ref={firstRef} className="kc reveal">
+      <section id="jobs-rwanda" ref={firstRef} className="kc kcf reveal">
         <div className="kc-panel kc-panel-feat">
           <div className="kcf-split">
             <div className="kcf-body">
               <p className="kcf-eyebrow"><T>{"Jobs \u00b7 Gigs \u00b7 in Rwanda"}</T></p>
-              <h2 className="kcf-title kcf-title-anim" aria-label={tx("Open jobs available in Rwanda.")}><span aria-hidden="true">{["Open", "jobs", "available", "in", "Rwanda."].map((w, i) => <span key={i} className={`magic-word${i === 4 ? " magic-word-hl" : ""}`}>{w}{i < 4 ? "\u00a0" : ""}</span>)}</span></h2>
+              <h2 className="kcf-title kcf-title-anim" aria-label={tx("Open jobs available in Rwanda.")}><span aria-hidden="true">{["Open", "jobs", "available", "in", "Rwanda."].map((w, i) => <span key={i} className={`magic-word${i === 4 ? " magic-word-hl" : ""}`} style={{ "--i": i } as CSSProperties}>{w}{i < 4 ? "\u00a0" : ""}</span>)}</span></h2>
               <p className="kcf-intro"><T>{"Jobs and short gigs across Kigali and Rwanda \u2014 every one is checked by our team before it is posted. Open first, with the time left to apply, pay and conditions in writing."}</T></p>
               <ul className="kcf-feats">
-                <li><Icon name="check" size={14} strokeWidth={2.6} /><T>{"Checked by our team before posting"}</T></li>
-                <li><Icon name="check" size={14} strokeWidth={2.6} /><T>{"Time left, pay and conditions shown"}</T></li>
-                <li><Icon name="check" size={14} strokeWidth={2.6} /><T>{"Apply in your account, step by step"}</T></li>
-                <li><Icon name="check" size={14} strokeWidth={2.6} /><T>{"Closed jobs stay listed, so you see the record"}</T></li>
-                <li><Icon name="shield" size={14} strokeWidth={2.6} /><T>{"Never pay to reserve a job — we check every offer"}</T></li>
+                <li style={{ "--i": 0 } as CSSProperties}><Icon name="check" size={14} strokeWidth={2.6} /><T>{"Checked by our team before posting"}</T></li>
+                <li style={{ "--i": 1 } as CSSProperties}><Icon name="check" size={14} strokeWidth={2.6} /><T>{"Time left, pay and conditions shown"}</T></li>
+                <li style={{ "--i": 2 } as CSSProperties}><Icon name="check" size={14} strokeWidth={2.6} /><T>{"Apply in your account, step by step"}</T></li>
+                <li style={{ "--i": 3 } as CSSProperties}><Icon name="check" size={14} strokeWidth={2.6} /><T>{"Closed jobs stay listed, so you see the record"}</T></li>
+                <li style={{ "--i": 4 } as CSSProperties}><Icon name="shield" size={14} strokeWidth={2.6} /><T>{"Never pay to reserve a job — we check every offer"}</T></li>
               </ul>
               <div className="kcf-actions">
                 <Link href="/jobs" className="kcf-btn kcf-btn-main"><T>{"See every job"}</T><Icon name="arrow" size={16} /></Link>

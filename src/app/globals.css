@@ -3823,8 +3823,11 @@ body:has(.sd-stage) .site-header, body:has(.sd-stage) nav[data-haze], body:has(.
   .m-theme-drop { position: absolute; top: calc(100% + 2cm); right: 0; z-index: 45; display: grid; place-items: center;
     width: 2.9rem; height: 2.9rem; border-radius: 999px; color: var(--ink);
     background: color-mix(in oklch, var(--bg) 88%, transparent); -webkit-backdrop-filter: blur(18px) saturate(1.3); backdrop-filter: blur(18px) saturate(1.3);
-    box-shadow: inset 0 0 0 1px color-mix(in oklch, var(--ink) 12%, transparent), 0 12px 28px -12px rgb(3 32 61 / .45); }
+    box-shadow: inset 0 0 0 1px color-mix(in oklch, var(--ink) 12%, transparent), 0 12px 28px -12px rgb(3 32 61 / .45);
+    transform-origin: top right; animation: m-drop .6s cubic-bezier(.2, 1.4, .4, 1) .45s both; }
   .m-theme-drop .theme-sw { width: 100%; height: 100%; }
+  @keyframes m-drop { from { opacity: 0; transform: translateY(-14px) scale(.9); } to { opacity: 1; transform: none; } }
+  @media (prefers-reduced-motion: reduce) { .m-theme-drop { animation: none; } }
   .m-groups { display: grid; gap: 1.1rem; }
   .m-lv-links a { min-height: 3.4rem; }
   /* phones: the panel starts just under the bar, so its grabber and first row are never hidden behind it */
@@ -4212,14 +4215,49 @@ body:has(.sd-stage) .site-header, body:has(.sd-stage) nav[data-haze], body:has(.
 .magic { position: relative; text-align: center; padding: 1.15rem 1rem .9rem; max-width: 52rem; margin-inline: auto; }
 .magic-eyebrow { font-size: .78rem; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; color: var(--gold-deep, #B07D2B); margin: 0 0 .55rem; }
 .magic-title { font-family: var(--font-display); font-size: clamp(1.65rem, 4.6vw, 2.9rem); line-height: 1.12; font-weight: 800; letter-spacing: -.02em; color: var(--ink); margin: 0; perspective: 700px; }
-.magic-word { display: inline-block; will-change: transform, opacity; }
+.magic-word { display: inline-block; }
 .magic-word-hl { color: var(--gold-deep, #B07D2B); }
 .magic-line { display: block; width: min(22rem, 70%); height: 3px; margin: .85rem auto 0; border-radius: 999px; background: color-mix(in oklch, var(--ink) 10%, transparent); overflow: hidden; }
 .magic-line i { display: block; height: 100%; border-radius: 999px; background: linear-gradient(90deg, var(--gold), var(--gold-deep, #B07D2B)); transform-origin: left center; }
 .magic-cta { display: inline-flex; align-items: center; gap: .45rem; margin-top: .8rem; font-size: .95rem; font-weight: 700; color: var(--ink); text-decoration: none; }
 .magic-cta:hover { text-decoration: underline; text-underline-offset: 3px; }
-.magic:not(.magic-done) .magic-eyebrow, .magic:not(.magic-done) .magic-word, .magic:not(.magic-done) .magic-line i, .magic:not(.magic-done) .magic-cta { opacity: 0; }
-@media (prefers-reduced-motion: reduce) { .magic:not(.magic-done) .magic-eyebrow, .magic:not(.magic-done) .magic-word, .magic:not(.magic-done) .magic-line i, .magic:not(.magic-done) .magic-cta { opacity: 1 !important; } }
+/* The script adds `magic-armed` on mount and `magic-done` when the strip comes into view.
+   Without script nothing is armed, so the text stays plain and visible. */
+.magic-armed:not(.magic-done) .magic-eyebrow,
+.magic-armed:not(.magic-done) .magic-word,
+.magic-armed:not(.magic-done) .magic-cta { opacity: 0; }
+.magic-armed:not(.magic-done) .magic-line i { transform: scaleX(0); }
+.magic-done .magic-eyebrow { animation: magic-up .5s cubic-bezier(.16, 1, .3, 1) both; }
+.magic-done .magic-word { animation: magic-word .7s cubic-bezier(.34, 1.56, .64, 1) both; animation-delay: calc(var(--i, 0) * 45ms + 120ms); }
+.magic-done .magic-line i { animation: magic-line .9s cubic-bezier(.65, 0, .35, 1) both; animation-delay: .35s; }
+.magic-done .magic-cta { animation: magic-up .5s cubic-bezier(.16, 1, .3, 1) both; animation-delay: .45s; }
+@keyframes magic-up { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+@keyframes magic-word { from { opacity: 0; transform: translateY(.55em); } to { opacity: 1; transform: none; } }
+@keyframes magic-line { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+@media (prefers-reduced-motion: reduce) {
+  .magic-armed:not(.magic-done) .magic-eyebrow, .magic-armed:not(.magic-done) .magic-word,
+  .magic-armed:not(.magic-done) .magic-line i, .magic-armed:not(.magic-done) .magic-cta { opacity: 1 !important; transform: none !important; }
+  .magic-done .magic-eyebrow, .magic-done .magic-word, .magic-done .magic-line i, .magic-done .magic-cta { animation: none !important; }
+}
+/* First home card (jobs in Rwanda): same CSS entrance, with a small stagger. */
+.kcf.magic-armed:not(.magic-done) .kcf-eyebrow,
+.kcf.magic-armed:not(.magic-done) .kcf-title .magic-word,
+.kcf.magic-armed:not(.magic-done) .kcf-intro,
+.kcf.magic-armed:not(.magic-done) .kcf-feats li,
+.kcf.magic-armed:not(.magic-done) .kcf-actions { opacity: 0; }
+.kcf.magic-done .kcf-eyebrow { animation: magic-up .45s cubic-bezier(.16, 1, .3, 1) both; }
+.kcf.magic-done .kcf-title .magic-word { animation: magic-word .6s cubic-bezier(.34, 1.56, .64, 1) both; animation-delay: calc(var(--i, 0) * 60ms + 100ms); }
+.kcf.magic-done .kcf-intro { animation: magic-up .5s cubic-bezier(.16, 1, .3, 1) both; animation-delay: .25s; }
+.kcf.magic-done .kcf-feats li { animation: magic-feat .4s cubic-bezier(.16, 1, .3, 1) both; animation-delay: calc(.35s + var(--i, 0) * 80ms); }
+.kcf.magic-done .kcf-actions { animation: magic-up .5s cubic-bezier(.16, 1, .3, 1) both; animation-delay: .7s; }
+@keyframes magic-feat { from { opacity: 0; transform: translateX(-14px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) {
+  .kcf.magic-armed:not(.magic-done) .kcf-eyebrow, .kcf.magic-armed:not(.magic-done) .kcf-title .magic-word,
+  .kcf.magic-armed:not(.magic-done) .kcf-intro, .kcf.magic-armed:not(.magic-done) .kcf-feats li,
+  .kcf.magic-armed:not(.magic-done) .kcf-actions { opacity: 1 !important; }
+  .kcf.magic-done .kcf-eyebrow, .kcf.magic-done .kcf-title .magic-word, .kcf.magic-done .kcf-intro,
+  .kcf.magic-done .kcf-feats li, .kcf.magic-done .kcf-actions { animation: none !important; }
+}
 
 /* ---------- how it works: slide sideways while you read down ---------- */
 /* The pin is CSS sticky; the script only moves the track and sets the root height. */
@@ -4337,6 +4375,16 @@ body:has(.sd-stage) .site-header, body:has(.sd-stage) nav[data-haze], body:has(.
 .kcf-feats svg { color: #A9CDE4; flex: none; }
 .footer-gsap { animation: footIn .7s cubic-bezier(.22,1,.36,1) both; }
 @keyframes footIn { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+/* Footer entrance: the footer script arms it, then adds `foot-in` when it comes into view. */
+.foot-armed:not(.foot-in) > div > div > * { opacity: 0; }
+.foot-in > div > div:first-of-type > * { animation: footIn .7s cubic-bezier(.22, 1, .36, 1) both; }
+.foot-in > div > div:first-of-type > :nth-child(2) { animation-delay: .09s; }
+.foot-in > div > div:first-of-type > :nth-child(3) { animation-delay: .18s; }
+.foot-in > div > div:last-child > * { animation: footIn .55s cubic-bezier(.22, 1, .36, 1) both; }
+.foot-in > div > div:last-child > :nth-child(2) { animation-delay: .07s; }
+@media (prefers-reduced-motion: reduce) {
+  .foot-in > div > div > * { animation: none !important; }
+}
 
 
 /* ---------- v8 KIMO Travel: Skyscanner shape, assisted by KIMO ---------- */
@@ -4521,7 +4569,6 @@ body:has(.sd-stage) .site-header, body:has(.sd-stage) nav[data-haze], body:has(.
 
 
 /* ---------- v10: plain GSAP title, strips in place, live footer, phone language ---------- */
-.kcf-title .magic-word { will-change: transform, opacity; }
 .kcf-title .magic-word-hl { color: var(--gold); }
 @media (max-width: 767px) {
   .kc-wrap { gap: .55rem !important; padding-block: .55rem .9rem !important; }

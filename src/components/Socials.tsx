@@ -1,6 +1,5 @@
 "use client";
-import { useEffect, useRef } from "react";
-import { loadGsap } from "@/lib/gsap";
+import { useEffect, useRef, type CSSProperties } from "react";
 import { socials } from "@/content/site";
 import "./socials.css";
 
@@ -37,70 +36,37 @@ const tone: Record<string, string> = {
 export function Socials({ labels = false }: { labels?: boolean }) {
   const row = useRef<HTMLUListElement>(null);
 
+  // CSS does the hover move and the first rise (see socials.css). The observer only
+  // sets two classes; no animation library is loaded.
   useEffect(() => {
     const root = row.current;
     if (!root) return;
-    const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const items = [...root.querySelectorAll<HTMLElement>("[data-social]")];
-    if (still || !items.length) return;
-
-    // GSAP comes in its own file, the first time the row is close. Until then the
-    // tiles are plain icons: nothing waits for the library.
-    const off: (() => void)[] = [];
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (document.documentElement.dataset.lite === "1") return;
+    const first = root.querySelector<HTMLElement>("[data-social]");
+    if (!first || !("IntersectionObserver" in window)) return;
+    root.classList.add("social-armed");
     let spare = 0;
-    let dead = false;
     const io = new IntersectionObserver(([e]) => {
       if (!e.isIntersecting) return;
       io.disconnect();
-      loadGsap().then(({ gsap }) => {
-        if (dead) return;
-        items.forEach((el) => {
-          if (el.hasAttribute("data-off")) return;
-          const mark = el.querySelector<SVGElement>("[data-mark]");
-          const ghosts = el.querySelectorAll<SVGGElement>("[data-ghost]");
-          const brand = el.dataset.social;
-          const enter = () => {
-            gsap.to(el, { y: -3, scale: 1.035, duration: 0.26, ease: "power2.out" });
-            if (mark) gsap.to(mark, {
-              scale: brand === "instagram" ? 1.14 : 1.1,
-              rotate: brand === "instagram" ? -6 : 0,
-              duration: 0.42, ease: "back.out(2.4)",
-            });
-            // TikTok: the two colour copies jump apart for a moment, then settle.
-            if (ghosts.length) {
-              gsap.fromTo(ghosts, { x: 0, opacity: 0 }, {
-                opacity: 0.9, duration: 0.12,
-                x: (i: number) => (i === 0 ? -2.6 : 2.6),
-                yoyo: true, repeat: 3, ease: "none",
-                onComplete: () => gsap.set(ghosts, { opacity: 0, x: 0 }),
-              });
-            }
-          };
-          const leave = () => {
-            gsap.to(el, { y: 0, scale: 1, duration: 0.5, ease: "elastic.out(1, .55)" });
-            if (mark) gsap.to(mark, { scale: 1, rotate: 0, duration: 0.35, ease: "power2.out" });
-          };
-          el.addEventListener("pointerenter", enter);
-          el.addEventListener("pointerleave", leave);
-          off.push(() => { el.removeEventListener("pointerenter", enter); el.removeEventListener("pointerleave", leave); });
-        });
-
-        // A tab that is not on screen draws no frames: keep the tiles in place there.
-        if (document.visibilityState !== "visible") return;
-        // They rise in turn the first time the row comes into view.
-        gsap.fromTo(items, { opacity: 0, y: 16, scale: 0.86 }, { opacity: 1, y: 0, scale: 1, duration: 0.5, stagger: 0.07, ease: "power3.out", clearProps: "opacity,transform" });
-        // If the browser stops drawing (a tab in the background), the tiles must not stay hidden.
-        spare = window.setTimeout(() => gsap.set(items, { clearProps: "opacity,transform" }), 1600);
-      });
+      // A tab that is not on screen draws no frames: keep the tiles in place there.
+      if (document.visibilityState !== "visible") { root.classList.remove("social-armed"); return; }
+      root.classList.add("social-in");
+      // The classes go once the rise is over, so the tiles keep the plain CSS state.
+      spare = window.setTimeout(() => root.classList.remove("social-armed", "social-in"), 1700);
     }, { rootMargin: "0px 0px -10% 0px" });
-    io.observe(items[0]);
-
-    return () => { dead = true; io.disconnect(); window.clearTimeout(spare); off.forEach((f) => f()); };
+    io.observe(first);
+    return () => {
+      io.disconnect();
+      window.clearTimeout(spare);
+      root.classList.remove("social-armed", "social-in");
+    };
   }, []);
 
   return (
     <ul ref={row} className="social-row">
-      {socials.map((s) => {
+      {socials.map((s, i) => {
         const inner = (
           <>
             <span className="sb-mark relative" data-mark>
@@ -117,7 +83,7 @@ export function Socials({ labels = false }: { labels?: boolean }) {
         );
         const base = `sb ${tone[s.id] ?? ""} ${labels ? "is-label" : "is-icon"}`;
         return (
-          <li key={s.label} className="social-cell">
+          <li key={s.label} className="social-cell" style={{ "--i": i } as CSSProperties}>
             {s.href ? (
               <a href={s.href} target="_blank" rel="noopener noreferrer" aria-label={s.label} title={s.label} data-social={s.id} className={base}>{inner}</a>
             ) : (
