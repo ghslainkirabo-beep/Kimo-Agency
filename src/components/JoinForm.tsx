@@ -81,6 +81,10 @@ export function JoinForm() {
     const f = new FormData(e.currentTarget);
     const email = String(f.get("email") || "").trim();
     const auth = supa().auth;
+    // Check the fields first, so an empty form never becomes a failed request in the console.
+    const at = email.indexOf("@");
+    if (at < 1 || email.indexOf(".", at) < at + 2 || /\s/.test(email)) return fail(tx("Enter your email address, like name@example.com."));
+    if (mode !== "forgot" && !pw) return fail(tx("Enter your password."));
     setBusy(true);
     try {
       if (mode === "forgot") {

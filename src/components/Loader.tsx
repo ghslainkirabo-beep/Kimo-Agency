@@ -79,6 +79,13 @@ export function Loader() {
     };
   }, []);
 
+  // Release the scroll lock as soon as the sheet is gone. This component stays
+  // mounted (it just renders nothing), so its cleanup never runs; without this
+  // the body kept `overflow: hidden` and broke every `position: sticky` on the site.
+  useEffect(() => {
+    if (gone) document.body.style.overflow = "";
+  }, [gone]);
+
   // Remember this session has been inside the account. The Website button
   // sets this on purpose, so it always works and never bounces back.
   useEffect(() => {
