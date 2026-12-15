@@ -5,7 +5,9 @@ import { Suspense } from "react";
 import { TourCompare } from "@/components/TourCompare";
 
 export const metadata: Metadata = {
-  alternates: { canonical: "/tours/compare", languages: languages("/tours/compare") }, title: "Compare tours" };
+  alternates: { canonical: "/tours/compare", languages: languages("/tours/compare") }, title: "Compare tours",
+  description: "Compare two or three KIMO trips side by side: days, countries, comfort, highlights, best time and the estimated price per person.",
+};
 
 export default function Compare() {
   return (

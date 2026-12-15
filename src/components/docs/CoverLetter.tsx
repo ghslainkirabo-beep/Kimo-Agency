@@ -34,7 +34,7 @@ export function CoverLetter() {
       <div className="db-preview">
         <div className="db-sheet-wrap doc-print" data-doc="cover">
           <div className="cv-sheet cl-sheet">
-            <header className="cl-head"><h1>{c.name || "Your Name"}</h1><p>{c.contact || "email · phone"}</p></header>
+            <header className="cl-head"><p className="cl-name">{c.name || "Your Name"}</p><p>{c.contact || "email · phone"}</p></header>
             <p className="cl-date" suppressHydrationWarning>{date}</p>
             <p>Dear Hiring Manager at {emp},</p>
             <p>I am applying for the position of {job}. {c.why || "Say in one or two sentences why this role and this organisation matter to you."}</p>

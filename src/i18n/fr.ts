@@ -1475,6 +1475,27 @@ const fr: Record<string, string> = {
   "Photo coming soon": "Photo bientôt",
   "Contacts coming soon": "Contacts bientôt",
   "Paris at sunset, your next stop": "Paris au coucher du soleil, votre prochaine étape",
+  // 15 Dec 2026: page titles and descriptions for search results (these stayed in English on /fr).
+  "Destinations from Rwanda": "Destinations depuis le Rwanda",
+  "Compare countries side by side": "Comparer les pays côte à côte",
+  "{country} from Rwanda — study, work and visit": "{country} depuis le Rwanda — étudier, travailler et visiter",
+  "Visa, passport, CV & documents": "Visa, passeport, CV et documents",
+  "Live & relocate abroad": "Vivre et s’installer à l’étranger",
+  "Scholarships & study abroad": "Bourses et études à l’étranger",
+  "Journey Compass — find your way abroad": "Boussole de voyage — trouvez votre chemin vers l’étranger",
+  "Open jobs in Rwanda posted by KIMO staff after the employer confirms them — with the time left before each one closes.": "Offres d’emploi au Rwanda publiées par l’équipe KIMO après confirmation de l’employeur — avec le temps restant avant la clôture.",
+  "Checked jobs abroad posted by KIMO staff, and the countries where we help with work permits.": "Offres d’emploi vérifiées à l’étranger, publiées par l’équipe KIMO, et les pays où nous aidons pour le permis de travail.",
+  "Every country we help with, region by region: live local time, money, language, the visa you need and a plan with a written price.": "Tous les pays où nous aidons, région par région : heure locale en direct, monnaie, langue, visa nécessaire et un plan avec un prix écrit.",
+  "Two or three countries in columns: time, money, language, what we help with, visa types and the official page.": "Deux ou trois pays en colonnes : heure, monnaie, langue, ce que nous faisons, types de visa et page officielle.",
+  "Going to {country} from Rwanda: local time, money and language, the visa you need with the official link, documents and a plan with a written price.": "Partir pour {country} depuis le Rwanda : heure locale, monnaie et langue, le visa nécessaire avec le lien officiel, les documents et un plan avec un prix écrit.",
+  "Visa and passport applications, police clearance, translations — plus a CV builder and a free cover-letter template.": "Demandes de visa et de passeport, casier judiciaire, traductions — plus un créateur de CV et un modèle de lettre de motivation gratuit.",
+  "Countries to live and settle in, what they offer, and the documents you will need — with each country's official immigration page.": "Des pays où vivre et s’installer, ce qu’ils offrent et les documents nécessaires — avec la page officielle d’immigration de chaque pays.",
+  "Full and partial scholarships around the world, each linked to its official page — and help preparing a strong application.": "Bourses complètes et partielles dans le monde entier, chacune liée à sa page officielle — et une aide pour préparer une bonne candidature.",
+  "Three taps: what you want to do, where and when. See the countries where we help, the usual steps and start a plan already filled in.": "Trois clics : ce que vous voulez faire, où et quand. Voyez les pays où nous aidons, les étapes habituelles et lancez un plan déjà rempli.",
+  "What data KIMO Travel Agency keeps, why, how long it stays, who can see it, and how to have it deleted.": "Quelles données KIMO Travel Agency conserve, pourquoi, combien de temps, qui peut les voir et comment les faire supprimer.",
+  "Compare two or three KIMO trips side by side: days, countries, comfort, highlights, best time and the estimated price per person.": "Comparez deux ou trois voyages KIMO côte à côte : jours, pays, confort, points forts, meilleure période et prix estimé par personne.",
+  "A place for schools, agencies and travel partners to share programmes and follow students. Tell us about your organisation.": "Un espace pour les écoles, agences et partenaires de voyage : partager des programmes et suivre les étudiants. Parlez-nous de votre organisation.",
+  "A place for employers to post checked jobs and follow candidates. Tell us what you need and we will call you when it opens.": "Un espace pour les employeurs : publier des offres vérifiées et suivre les candidats. Dites-nous ce qu’il vous faut et nous vous appellerons à l’ouverture.",
 };
 
 export default fr;

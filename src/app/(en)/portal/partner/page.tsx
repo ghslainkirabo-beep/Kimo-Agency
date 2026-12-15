@@ -6,7 +6,7 @@ import { Link, T } from "@/i18n/client";
 export const metadata: Metadata = {
   alternates: { canonical: "/portal/partner", languages: languages("/portal/partner") },
   title: "Partners portal — opening soon",
-  description: "A place for schools, agencies and travel partners to share programmes and follow students. We are building it now; tell us about your organisation and we will call you when it opens.",
+  description: "A place for schools, agencies and travel partners to share programmes and follow students. Tell us about your organisation.",
 };
 
 export default function Portal() {

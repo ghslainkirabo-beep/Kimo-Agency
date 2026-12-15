@@ -5,7 +5,9 @@ import { PageHero } from "@/components/ui";
 import { company } from "@/content/site";
 
 export const metadata: Metadata = {
-  alternates: { canonical: "/privacy", languages: languages("/privacy") }, title: "Privacy notice" };
+  alternates: { canonical: "/privacy", languages: languages("/privacy") }, title: "Privacy notice",
+  description: "What data KIMO Travel Agency keeps, why, how long it stays, who can see it, and how to have it deleted.",
+};
 
 const parts: [string, string][] = [
   ["Who we are", "KIMO Travel Agency, Kigali, Rwanda, is responsible for the personal data you give us on this website. We follow Rwanda's Law Nº 058/2021 on the protection of personal data and privacy."],

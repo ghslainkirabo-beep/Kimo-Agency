@@ -1477,6 +1477,27 @@ const rw: Record<string, string> = {
   "Photo coming soon": "Ifoto iraza vuba",
   "Contacts coming soon": "Aho bamubona haraza vuba",
   "Paris at sunset, your next stop": "Paris izuba rirenga, aho uzajya ubutaha",
+  // 15 Dec 2026: page titles and descriptions for search results (these stayed in English on /rw).
+  "Destinations from Rwanda": "Ahantu ho kujya uturutse mu Rwanda",
+  "Compare countries side by side": "Gereranya ibihugu ku ruhande",
+  "{country} from Rwanda — study, work and visit": "{country} uturutse mu Rwanda — kwiga, gukora no gusura",
+  "Visa, passport, CV & documents": "Viza, pasiporo, CV n’inyandiko",
+  "Live & relocate abroad": "Kubaho no kwimukira mu mahanga",
+  "Scholarships & study abroad": "Buruse no kwiga mu mahanga",
+  "Journey Compass — find your way abroad": "Icyerekezo cy’urugendo — shakira inzira yawe mu mahanga",
+  "Open jobs in Rwanda posted by KIMO staff after the employer confirms them — with the time left before each one closes.": "Akazi afunguye mu Rwanda yashyizweho n’abakozi ba KIMO nyuma y’uko umukoresha abyemeza — n’igihe gisigaye mbere y’uko buri kazi gifunga.",
+  "Checked jobs abroad posted by KIMO staff, and the countries where we help with work permits.": "Akazi mu mahanga yagenzuwe yashyizweho n’abakozi ba KIMO, n’ibihugu dufasha mu mpushya zo gukora.",
+  "Every country we help with, region by region: live local time, money, language, the visa you need and a plan with a written price.": "Ibihugu byose dufasha, ku karere: isaha y’aho ubu, amafaranga, ururimi, viza ukeneye n’umugambi n’igiciro cyanditse.",
+  "Two or three countries in columns: time, money, language, what we help with, visa types and the official page.": "Ibihugu bibiri cyangwa bitatu ku ruhande: isaha, amafaranga, ururimi, icyo dufasha, ubwoko bw’viza na paji yemewe.",
+  "Going to {country} from Rwanda: local time, money and language, the visa you need with the official link, documents and a plan with a written price.": "Gujya muri {country} uturutse mu Rwanda: isaha yaho, amafaranga n’ururimi, viza ukeneye n’umurongo wemewe, inyandiko n’umugambi n’igiciro cyanditse.",
+  "Visa and passport applications, police clearance, translations — plus a CV builder and a free cover-letter template.": "Gusaba viza na pasiporo, icyemezo cya polisi, ubusobanuro — n’igikoresho cyo gukora CV n’icyitegererezo cy’ibaruwa y’akazi ku buntu.",
+  "Countries to live and settle in, what they offer, and the documents you will need — with each country's official immigration page.": "Ibihugu byo kubaho no kwimukira, ibyo bitanga, n’inyandiko uzakenera — na paji yemewe y’ubwimukira ya buri gihugu.",
+  "Full and partial scholarships around the world, each linked to its official page — and help preparing a strong application.": "Buruse zuzuye n’igice ku isi yose, buri imwe ihujwe na paji yayo yemewe — n’ubufasha mu gutegura ubusabe bwiza.",
+  "Three taps: what you want to do, where and when. See the countries where we help, the usual steps and start a plan already filled in.": "Utudemyo dutatu: icyo ushaka gukora, hehe n’ryari. Reba ibihugu dufasha, intambwe zisanzwe, utangire umugambi usanzwe uzuzuzwamo.",
+  "What data KIMO Travel Agency keeps, why, how long it stays, who can see it, and how to have it deleted.": "KIMO Travel Agency ibika ayahe makuru, kuyagira impamvu, igihe agumaho, uwashobora kuyareba n’ukuyasiba.",
+  "Compare two or three KIMO trips side by side: days, countries, comfort, highlights, best time and the estimated price per person.": "Gereranya ingendo ebyiri cyangwa eshatu za KIMO ku ruhande: iminsi, ibihugu, urugero rw’ubuzima, ibyiza, igihe cyiza n’igiciro giteganyijwe kuri buri muntu.",
+  "A place for schools, agencies and travel partners to share programmes and follow students. Tell us about your organisation.": "Ahantu h’amashuri, ibigo n’abafatanyabikorwa b’ingendo bo gusangiza gahunda no gukurikirana abanyeshuri. Tubwire iby’umuryango wawe.",
+  "A place for employers to post checked jobs and follow candidates. Tell us what you need and we will call you when it opens.": "Ahantu h’abakoresha bo gushyiraho akazi kagenzuwe no gukurikira abasaba. Tubwire icyo ukeneye kandi tuzaguhamagara igihe hazafunguka.",
 };
 
 export default rw;

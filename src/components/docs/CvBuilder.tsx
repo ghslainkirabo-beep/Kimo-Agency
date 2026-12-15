@@ -31,7 +31,7 @@ export function CvSheet({ cv, tpl, locked }: { cv: Cv; tpl: Tpl; locked: boolean
   return (
     <div className={`cv-sheet cv-${tpl}`} data-locked={locked || undefined}>
       <header className="cv-head">
-        <div><h1>{name}</h1><p className="cv-role">{role}</p></div>
+        <div><p className="cv-name">{name}</p><p className="cv-role">{role}</p></div>
         <p className="cv-contact">{contact || "email · phone · city"}</p>
       </header>
       <div className="cv-body">
