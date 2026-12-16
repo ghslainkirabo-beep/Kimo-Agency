@@ -6,7 +6,9 @@
     "dev": "next dev",
     "build": "opennextjs-cloudflare build",
     "start": "next start",
-    "lint": "eslint",
+    "lint": "eslint src next.config.ts eslint.config.mjs open-next.config.ts",
+    "typecheck": "tsc --noEmit",
+    "check": "npm run typecheck && npm run lint && npm run build:next",
     "preview": "opennextjs-cloudflare build && opennextjs-cloudflare preview",
     "deploy": "opennextjs-cloudflare build && opennextjs-cloudflare deploy",
     "upload": "opennextjs-cloudflare build && opennextjs-cloudflare upload",
@@ -14,7 +16,6 @@
   },
   "dependencies": {
     "@haptics/core": "^2.1.0",
-    "@opennextjs/cloudflare": "^1.20.19",
     "@supabase/supabase-js": "^2.120.0",
     "flag-icons": "^7.6.0",
     "gsap": "^3.15.1",
@@ -24,6 +25,7 @@
     "three": "^0.187.0"
   },
   "devDependencies": {
+    "@opennextjs/cloudflare": "1.20.12",
     "@tailwindcss/turbopack": "4.3.3",
     "@types/node": "^20",
     "@types/react": "^19",
@@ -31,8 +33,9 @@
     "@types/three": "^0.187.0",
     "eslint": "^9",
     "eslint-config-next": "16.4.6",
+    "playwright": "^1.66.0",
     "tailwindcss": "4.3.3",
     "typescript": "^5",
-    "wrangler": "^4.168.0"
+    "wrangler": "4.148.0"
   }
 }

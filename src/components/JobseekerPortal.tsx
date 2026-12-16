@@ -25,6 +25,34 @@ type Profile = {
   full_name: string; phone: string; field: string; goals: string[]; countries: string[]; languages: string[];
   education: string; experience: string; available: string; about: string; consent_at: string | null; avatar_url: string;
 };
+
+type DocItem = { id: string; kind: string; name: string; addedAt: string };
+type RefItem = { id: string; name: string; email: string; job: string; phone: string; whatsapp: boolean };
+type ExtraProfile = {
+  skills: string[]; whatsapp: string; contactMethod: string; bestTime: string;
+  emergencyName: string; emergencyPhone: string; idNumber: string; nationality: string;
+  dateOfBirth: string; currentJob: string; currentEmployer: string; noticePeriod: string;
+  willingToRelocate: boolean; shiftPref: string; salaryExpect: string;
+  linkedin: string; portfolio: string; bio: string; city: string; prefLang: string;
+};
+type EduRecord = { id: string; institution: string; degree: string; field: string; yearFrom: string; yearTo: string; grade: string };
+type WorkRecord = { id: string; employer: string; title: string; from: string; to: string; description: string; current: boolean };
+type TravelInfo = { passportNumber: string; passportCountry: string; passportExpiry: string; visaHistory: string; travelExperience: string; countriesVisited: string; hasPassport: boolean };
+type HealthInfo = { vaccinations: string; medicalConditions: string; allergies: string; bloodGroup: string; insurance: string; disability: string };
+type FamilyInfo = { maritalStatus: string; children: string; dependents: string; guarantorName: string; guarantorPhone: string; guarantorEmail: string; guarantorRelation: string; sponsor: string };
+type VerifyInfo = { idVerified: boolean; photoVerified: boolean; refsVerified: boolean; backgroundConsent: boolean; termsAccepted: boolean; dataConsent: boolean; interviewReady: boolean };
+type AvailInfo = { startDate: string; flexible: boolean; timezone: string; interviewSlots: string; preferredDays: string; preferredTime: string };
+const EMPTY_EXTRA: ExtraProfile = {
+  skills: [], whatsapp: "", contactMethod: "", bestTime: "", emergencyName: "", emergencyPhone: "",
+  idNumber: "", nationality: "", dateOfBirth: "", currentJob: "", currentEmployer: "",
+  noticePeriod: "", willingToRelocate: false, shiftPref: "", salaryExpect: "",
+  linkedin: "", portfolio: "", bio: "", city: "", prefLang: "",
+};
+const EMPTY_TRAVEL: TravelInfo = { passportNumber: "", passportCountry: "", passportExpiry: "", visaHistory: "", travelExperience: "", countriesVisited: "", hasPassport: false };
+const EMPTY_HEALTH: HealthInfo = { vaccinations: "", medicalConditions: "", allergies: "", bloodGroup: "", insurance: "", disability: "" };
+const EMPTY_FAMILY: FamilyInfo = { maritalStatus: "", children: "", dependents: "", guarantorName: "", guarantorPhone: "", guarantorEmail: "", guarantorRelation: "", sponsor: "" };
+const EMPTY_VERIFY: VerifyInfo = { idVerified: false, photoVerified: false, refsVerified: false, backgroundConsent: false, termsAccepted: false, dataConsent: false, interviewReady: false };
+const EMPTY_AVAIL: AvailInfo = { startDate: "", flexible: false, timezone: "", interviewSlots: "", preferredDays: "", preferredTime: "" };
 const EMPTY: Profile = { full_name: "", phone: "", field: "", goals: [], countries: [], languages: [], education: "", experience: "", available: "", about: "", consent_at: null, avatar_url: "" };
 const PURPOSE: Record<string, string> = { "job-rw": "Job in Rwanda", study: "Study", work: "Work", visit: "Visit", travel: "Travel", live: "Live", flight: "Flight", contact: "General question", plan: "Journey plan", review: "Review", "safety-report": "Safety report" };
 const when = (iso: string) => new Intl.DateTimeFormat(undefined, { day: "numeric", month: "short", year: "numeric" }).format(new Date(iso));
@@ -75,6 +103,7 @@ const GOALS = [
 const LANGS = ["English", "French", "Kinyarwanda", "Swahili", "German", "Arabic"];
 const EDU = ["Secondary school", "Diploma (A1)", "Bachelor's degree", "Master's degree", "Doctorate"];
 const EXP = ["No experience yet", "Less than 1 year", "1–3 years", "3–5 years", "More than 5 years"];
+const LANGFTS = ["fluent", "intermediate", "beginner", "conversational"];
 
 // The last profile this device saw. It paints the account at once on the next visit,
 // then the copy from Supabase takes its place. Only the signed-in person's own row is kept.
@@ -86,10 +115,57 @@ function keepProfile(uid: string, p: Profile) {
   try { localStorage.setItem(PROFILE_CACHE, JSON.stringify({ id: uid, p })); } catch {}
 }
 
-const parts = (p: Profile, photo = "") => [
+const parts = (p: Profile, photo = "", docs: DocItem[] = [], refs: RefItem[] = [], extra: ExtraProfile = EMPTY_EXTRA,
+  edu: EduRecord[] = [], work: WorkRecord[] = [], travel: TravelInfo = EMPTY_TRAVEL,
+  health: HealthInfo = EMPTY_HEALTH, family: FamilyInfo = EMPTY_FAMILY,
+  verify: VerifyInfo = EMPTY_VERIFY, avail: AvailInfo = EMPTY_AVAIL) => [
   { k: "Name", ok: !!p.full_name }, { k: "My goals", ok: p.goals.length > 0 }, { k: "Phone", ok: !!p.phone }, { k: "Work or studies", ok: !!p.field },
   { k: "Countries", ok: p.countries.length > 0 }, { k: "Languages", ok: p.languages.length > 0 },
   { k: "Education", ok: !!p.education }, { k: "Experience", ok: !!p.experience }, { k: "Available from", ok: !!p.available }, { k: "Profile photo", ok: !!(p.avatar_url || photo) },
+  { k: "CV", ok: docs.some((d) => d.kind === "CV") },
+  { k: "Certificate", ok: docs.some((d) => d.kind === "Certificate") },
+  { k: "Diploma", ok: docs.some((d) => d.kind === "Diploma") },
+  { k: "References (2+ required)", ok: refs.length >= 2 },
+  { k: "WhatsApp number", ok: !!extra.whatsapp },
+  { k: "Emergency contact", ok: !!extra.emergencyName && !!extra.emergencyPhone },
+  { k: "ID or passport number", ok: !!extra.idNumber },
+  { k: "Date of birth", ok: !!extra.dateOfBirth },
+  { k: "Nationality", ok: !!extra.nationality },
+  { k: "Current job", ok: !!extra.currentJob },
+  { k: "Skills", ok: extra.skills.length > 0 },
+  { k: "Preferred contact method", ok: !!extra.contactMethod },
+  { k: "Willing to relocate", ok: extra.willingToRelocate !== undefined },
+  { k: "LinkedIn or portfolio", ok: !!extra.linkedin || !!extra.portfolio },
+  { k: "City or district", ok: !!extra.city },
+  { k: "Preferred language", ok: !!extra.prefLang },
+  { k: "Shift preference", ok: !!extra.shiftPref },
+  { k: "Salary expectation", ok: !!extra.salaryExpect },
+  { k: "Notice period", ok: !!extra.noticePeriod },
+  { k: "About me", ok: !!p.about },
+  { k: "Consent given", ok: !!p.consent_at },
+  { k: "Education history (1+ record)", ok: edu.length > 0 },
+  { k: "Work experience (1+ record)", ok: work.length > 0 },
+  { k: "Passport details", ok: !!travel.passportNumber || travel.hasPassport === false },
+  { k: "Visa history", ok: !!travel.visaHistory },
+  { k: "Travel experience", ok: !!travel.travelExperience },
+  { k: "Vaccinations", ok: !!health.vaccinations },
+  { k: "Medical conditions", ok: !!health.medicalConditions.trim() },
+  { k: "Health insurance", ok: !!health.insurance },
+  { k: "Marital status", ok: !!family.maritalStatus },
+  { k: "Dependents", ok: !!family.dependents },
+  { k: "Guarantor", ok: !!family.guarantorName && !!family.guarantorPhone },
+  { k: "Sponsor", ok: !!family.sponsor },
+  { k: "ID verified", ok: verify.idVerified },
+  { k: "Photo verified", ok: verify.photoVerified },
+  { k: "References verified", ok: verify.refsVerified },
+  { k: "Background check consent", ok: verify.backgroundConsent },
+  { k: "Terms accepted", ok: verify.termsAccepted },
+  { k: "Data consent", ok: verify.dataConsent },
+  { k: "Interview ready", ok: verify.interviewReady },
+  { k: "Start date", ok: !!avail.startDate },
+  { k: "Interview slots", ok: !!avail.interviewSlots },
+  { k: "Timezone", ok: !!avail.timezone },
+  { k: "Preferred interview days", ok: !!avail.preferredDays },
 ];
 
 /** One application line in the dashboard look. */
@@ -159,6 +235,24 @@ export function JobseekerPortal() {
   const [photo, setPhoto] = useState("");
   const [photoBusy, setPhotoBusy] = useState(false);
   const [photoMsg, setPhotoMsg] = useState("");
+  const [docs, setDocs] = useState<DocItem[]>([]);
+  const [refs, setRefs] = useState<RefItem[]>([]);
+  const [extra, setExtra] = useState<ExtraProfile>(EMPTY_EXTRA);
+  const [eduRecords, setEduRecords] = useState<EduRecord[]>([]);
+  const [workRecords, setWorkRecords] = useState<WorkRecord[]>([]);
+  const [travel, setTravel] = useState<TravelInfo>(EMPTY_TRAVEL);
+  const [health, setHealth] = useState<HealthInfo>(EMPTY_HEALTH);
+  const [family, setFamily] = useState<FamilyInfo>(EMPTY_FAMILY);
+  const [verify, setVerify] = useState<VerifyInfo>(EMPTY_VERIFY);
+  const [avail, setAvail] = useState<AvailInfo>(EMPTY_AVAIL);
+  const [newDocKind, setNewDocKind] = useState("CV");
+  const [newEdu, setNewEdu] = useState<EduRecord>({ id: "", institution: "", degree: "", field: "", yearFrom: "", yearTo: "", grade: "" });
+  const [newWork, setNewWork] = useState<WorkRecord>({ id: "", employer: "", title: "", from: "", to: "", description: "", current: false });
+  const [showAddEdu, setShowAddEdu] = useState(false);
+  const [showAddWork, setShowAddWork] = useState(false);
+  const [newDocName, setNewDocName] = useState("");
+  const [newRef, setNewRef] = useState<RefItem>({ id: "", name: "", email: "", job: "", phone: "", whatsapp: false });
+  const [showAddRef, setShowAddRef] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const [menuView, setMenuView] = useState<"main" | "privacy">("main");
   const [confirmDelete, setConfirmDelete] = useState(false);
@@ -221,6 +315,29 @@ export function JobseekerPortal() {
         : { ...EMPTY, full_name: String(meta.full_name ?? meta.name ?? ""), phone: String(meta.phone ?? ""), consent_at: (meta.consent_at as string) ?? null });
       setLoaded(true);
     });
+    // Load documents, references and extra profile from local storage (DB has no columns for them).
+    try {
+      const d = JSON.parse(localStorage.getItem(`kimo-profile-docs-${user.id}`) || "[]");
+      if (Array.isArray(d)) setDocs(d);
+      const r = JSON.parse(localStorage.getItem(`kimo-profile-refs-${user.id}`) || "[]");
+      if (Array.isArray(r)) setRefs(r);
+      const e = JSON.parse(localStorage.getItem(`kimo-profile-extra-${user.id}`) || "null");
+      if (e) setExtra({ ...EMPTY_EXTRA, ...e });
+      const ed = JSON.parse(localStorage.getItem(`kimo-profile-edu-${user.id}`) || "[]");
+      if (Array.isArray(ed)) setEduRecords(ed);
+      const w = JSON.parse(localStorage.getItem(`kimo-profile-work-${user.id}`) || "[]");
+      if (Array.isArray(w)) setWorkRecords(w);
+      const t = JSON.parse(localStorage.getItem(`kimo-profile-travel-${user.id}`) || "null");
+      if (t) setTravel({ ...EMPTY_TRAVEL, ...t });
+      const h = JSON.parse(localStorage.getItem(`kimo-profile-health-${user.id}`) || "null");
+      if (h) setHealth({ ...EMPTY_HEALTH, ...h });
+      const f = JSON.parse(localStorage.getItem(`kimo-profile-family-${user.id}`) || "null");
+      if (f) setFamily({ ...EMPTY_FAMILY, ...f });
+      const v = JSON.parse(localStorage.getItem(`kimo-profile-verify-${user.id}`) || "null");
+      if (v) setVerify({ ...EMPTY_VERIFY, ...v });
+      const a = JSON.parse(localStorage.getItem(`kimo-profile-avail-${user.id}`) || "null");
+      if (a) setAvail({ ...EMPTY_AVAIL, ...a });
+    } catch {}
   }, [user]);
 
   // Requests sent from this account: progress steps and KIMO's replies.
@@ -292,7 +409,7 @@ export function JobseekerPortal() {
     setPhoto(""); setPhotoBusy(false); setPhotoMsg(tx("Photo removed")); haptic("tick");
     setTimeout(() => setPhotoMsg(""), 2200);
   };
-  const list = parts(p, photo);
+  const list = parts(p, photo, docs, refs, extra, eduRecords, workRecords, travel, health, family, verify, avail);
   const pct = Math.round((list.filter((x) => x.ok).length / list.length) * 100);
   const chosen = useMemo(() => p.countries.map((c) => destinations.find((d) => d.code === c)).filter(Boolean) as typeof destinations, [p.countries]);
   const steps = [
@@ -321,10 +438,49 @@ export function JobseekerPortal() {
       available: String(f.get("available") || ""), about: String(f.get("about") || "").trim().slice(0, 1200),
       goals: p.goals.slice(0, 6), countries: p.countries.slice(0, 5), languages: p.languages.slice(0, 8), avatar_url: p.avatar_url || null,
     };
+    // Read extra fields from the form.
+    const extraFromForm: ExtraProfile = {
+      skills: String(f.get("extra-skills") || "").split(",").map((s) => s.trim()).filter(Boolean),
+      whatsapp: String(f.get("extra-whatsapp") || "").trim().slice(0, 40),
+      contactMethod: String(f.get("extra-contact-method") || ""),
+      bestTime: String(f.get("extra-best-time") || "").trim().slice(0, 60),
+      emergencyName: String(f.get("extra-emergency-name") || "").trim().slice(0, 120),
+      emergencyPhone: String(f.get("extra-emergency-phone") || "").trim().slice(0, 40),
+      idNumber: String(f.get("extra-id-number") || "").trim().slice(0, 60),
+      nationality: String(f.get("extra-nationality") || "").trim().slice(0, 60),
+      dateOfBirth: String(f.get("extra-date-of-birth") || ""),
+      currentJob: String(f.get("extra-current-job") || "").trim().slice(0, 120),
+      currentEmployer: String(f.get("extra-current-employer") || "").trim().slice(0, 120),
+      noticePeriod: String(f.get("extra-notice-period") || "").trim().slice(0, 60),
+      willingToRelocate: f.get("extra-willing-to-relocate") === "on",
+      shiftPref: String(f.get("extra-shift") || ""),
+      salaryExpect: String(f.get("extra-salary") || "").trim().slice(0, 60),
+      linkedin: String(f.get("extra-linkedin") || "").trim().slice(0, 200),
+      portfolio: String(f.get("extra-portfolio") || "").trim().slice(0, 200),
+      bio: extra.bio,
+      city: String(f.get("extra-city") || "").trim().slice(0, 80),
+      prefLang: String(f.get("extra-pref-lang") || "").trim().slice(0, 30),
+    };
+    // Build the extra fields object for localStorage.
+    const extraSave: ExtraProfile = extraFromForm;
+    const docsToSave = docs.map((d) => ({ id: d.id, kind: d.kind, name: d.name, addedAt: d.addedAt }));
+    const refsToSave = refs.map((r) => ({ id: r.id, name: r.name, email: r.email, job: r.job, phone: r.phone, whatsapp: r.whatsapp }));
     setBusy(true);
     const { error } = await supa().from("jobseeker_profiles").upsert(row);
     setBusy(false);
     if (error) { setMsg(tx("Could not save. Check your connection and try again.")); haptic("error"); return; }
+    // Save docs, refs, extra to localStorage.
+    try { localStorage.setItem(`kimo-profile-docs-${user.id}`, JSON.stringify(docsToSave)); } catch {}
+    try { localStorage.setItem(`kimo-profile-refs-${user.id}`, JSON.stringify(refsToSave)); } catch {}
+    try { localStorage.setItem(`kimo-profile-extra-${user.id}`, JSON.stringify(extraSave)); } catch {}
+    try { localStorage.setItem(`kimo-profile-edu-${user.id}`, JSON.stringify(eduRecords)); } catch {}
+    try { localStorage.setItem(`kimo-profile-work-${user.id}`, JSON.stringify(workRecords)); } catch {}
+    try { localStorage.setItem(`kimo-profile-travel-${user.id}`, JSON.stringify(travel)); } catch {}
+    try { localStorage.setItem(`kimo-profile-health-${user.id}`, JSON.stringify(health)); } catch {}
+    try { localStorage.setItem(`kimo-profile-family-${user.id}`, JSON.stringify(family)); } catch {}
+    try { localStorage.setItem(`kimo-profile-verify-${user.id}`, JSON.stringify(verify)); } catch {}
+    try { localStorage.setItem(`kimo-profile-avail-${user.id}`, JSON.stringify(avail)); } catch {}
+    setExtra(extraSave);
     setP({ ...p, ...row, avatar_url: row.avatar_url ?? "" }); setMsg(tx("Saved")); haptic("success");
     setTimeout(() => setMsg(""), 2200);
   };
@@ -471,7 +627,7 @@ export function JobseekerPortal() {
             </div>
             <input ref={photoInput} type="file" accept="image/jpeg,image/png,image/webp" className="sr-only" onChange={readPhoto} aria-label={tx("Choose a photo")} />
           </div>
-          <div className="pt-tabs" role="tablist">{["Basics", "What I want", "Countries", "Languages & me"].map((l, i) => (
+          <div className="pt-tabs" role="tablist">{["Basics", "Goals & countries", "Languages", "Documents", "References", "Contact & identity", "Skills & work", "About", "Education & work", "Travel & passport", "Health & family", "Verification & consent", "Availability"].map((l, i) => (
             <button type="button" role="tab" key={l} aria-selected={ptab === i} onClick={() => { setPtab(i); haptic("tick"); }} className="pt-tab"><T>{l}</T></button>
           ))}</div>
           <div className="pt-pane">
@@ -492,19 +648,229 @@ export function JobseekerPortal() {
                   ))}
                 </div>
               ))}
-            </fieldset>
-            <fieldset hidden={ptab !== 2}><legend className="pt-tl mb-2"><T vars={{ n: p.countries.length }}>{"Countries (up to 5) · {n} chosen"}</T></legend>
+              <legend className="pt-tl mb-2 mt-3"><T vars={{ n: p.countries.length }}>{"Countries (up to 5) · {n} chosen"}</T></legend>
               <div className="flex flex-wrap gap-2">{destinations.map((d) => (
                 <button type="button" key={d.code} aria-pressed={p.countries.includes(d.code)} onClick={() => toggle("countries", d.code, 5)} className="pt-pick"><span className={`fi fi-${d.code} rounded-[2px]`} /> <T>{d.country}</T></button>
               ))}</div>
             </fieldset>
-            <div hidden={ptab !== 3}>
+            <div hidden={ptab !== 2}>
               <fieldset><legend className="pt-tl mb-2"><T>{"Languages I speak"}</T></legend>
                 <div className="flex flex-wrap gap-2">{LANGS.map((l) => (
                   <button type="button" key={l} aria-pressed={p.languages.includes(l)} onClick={() => toggle("languages", l, 8)} className="pt-pick"><T>{l}</T></button>
                 ))}</div>
               </fieldset>
-              <label className="pt-f mt-4"><span><T>{"About me (optional)"}</T></span><textarea name="about" defaultValue={p.about} maxLength={1200} rows={3} className="pt-in" /></label>
+              <div className="mt-4 flex flex-wrap gap-2">
+                <p className="text-[12px] text-white/55 mb-2 w-full"><T>{"Set your level for each language"}</T></p>
+                {LANGS.map((l) => (
+                  <div key={`${l}-levels`} className="flex items-center gap-1 text-[12px]">
+                    <span className="text-white/75 font-semibold w-20"><T>{l}</T></span>
+                    {LANGFTS.map((f) => (
+                      <button type="button" key={`${l}-${f}`} onClick={() => {
+                        const others = p.languages.filter((x) => !x.includes(l + " "));
+                        setP({ ...p, languages: [...others, `${l} ${f}`] });
+                        haptic("tick");
+                      }} className={`pt-pick px-1.5 py-0.5 text-[11px] ${p.languages.includes(`${l} ${f}`) ? "pt-pick-on" : ""}`}><T>{f}</T></button>
+                    ))}
+                  </div>
+                ))}
+              </div>
+            </div>
+            <div hidden={ptab !== 3}>
+                <fieldset><legend className="pt-tl mb-2"><T>{"Documents"}</T></legend>
+                <p className="text-[12px] text-white/55 mb-2"><T>{"Add your CV, certificates, diplomas and any other document. KIMO uses them for your applications."}</T></p>
+                <div className="flex flex-wrap gap-2 mb-3">
+                  {["CV", "Certificate", "Diploma", "Other"].map((kind) => (
+                    <button key={kind} type="button" className="pt-pick" onClick={() => {
+                      const newDoc: DocItem = { id: Date.now().toString(), kind, name: "", addedAt: new Date().toISOString() };
+                      setDocs([...docs, newDoc]);
+                      haptic("tick");
+                    }}><T>{kind}</T></button>
+                  ))}
+                </div>
+                {docs.length === 0 && <p className="text-[12px] text-white/55"><T>{"No documents yet. Tap a type above to add one."}</T></p>}
+                {docs.map((doc) => (
+                  <div key={doc.id} className="flex flex-wrap items-center gap-2 mb-2 text-[12px]">
+                    <span className="pt-pick pt-pick-on px-2 py-0.5 text-[11px]">{doc.kind}</span>
+                    <input type="text" defaultValue={doc.name} placeholder={"Document name"} className="pt-in flex-1" onChange={(e) => {
+                      setDocs(docs.map((d) => d.id === doc.id ? { ...d, name: e.target.value } : d));
+                    }} />
+                    <button type="button" className="pt-btn-ghost pt-btn-xs" onClick={() => {
+                      setDocs(docs.filter((d) => d.id !== doc.id));
+                      haptic("tick");
+                    }}>×</button>
+                  </div>
+                ))}
+              </fieldset>
+            </div>
+            <div hidden={ptab !== 4}>
+                <fieldset><legend className="pt-tl mb-2"><T>{"References (2 or more required)"}</T></legend>
+                <p className="text-[12px] text-white/55 mb-2"><T>{"Add people who can vouch for you. KIMO may contact them by email, phone or WhatsApp."}</T></p>
+                {refs.length === 0 && <p className="text-[12px] text-white/55 mb-2"><T>{"No references yet. Add at least 2."}</T></p>}
+                {refs.map((r, i) => (
+                  <div key={r.id} className="mb-3 p-2 rounded-lg border border-white/10">
+                    <p className="text-[12px] text-white/75 font-semibold mb-1"><T vars={{ n: i + 1 }}>{"Person {n}"}</T></p>
+                    <div className="grid gap-2 sm:grid-cols-2">
+                      <input type="text" value={r.name} placeholder={"Name"} className="pt-in" onChange={(e) => setRefs(refs.map((x) => x.id === r.id ? { ...x, name: e.target.value } : x))} />
+                      <input type="email" value={r.email} placeholder={"Email"} className="pt-in" onChange={(e) => setRefs(refs.map((x) => x.id === r.id ? { ...x, email: e.target.value } : x))} />
+                      <input type="text" value={r.job} placeholder={"Job title"} className="pt-in" onChange={(e) => setRefs(refs.map((x) => x.id === r.id ? { ...x, job: e.target.value } : x))} />
+                      <input type="tel" value={r.phone} placeholder={"Phone"} className="pt-in" onChange={(e) => setRefs(refs.map((x) => x.id === r.id ? { ...x, phone: e.target.value } : x))} />
+                      <label className="flex items-center gap-2 text-[12px] text-white/75"><input type="checkbox" checked={r.whatsapp} onChange={(e) => setRefs(refs.map((x) => x.id === r.id ? { ...x, whatsapp: e.target.checked } : x))} /><T>{"Can reach on WhatsApp"}</T></label>
+                    </div>
+                    <button type="button" className="pt-btn-ghost pt-btn-xs mt-1" onClick={() => { setRefs(refs.filter((x) => x.id !== r.id)); haptic("tick"); }}>×</button>
+                  </div>
+                ))}
+                <button type="button" className="pt-btn pt-btn-sm" data-haptic onClick={() => { setRefs([...refs, { id: Date.now().toString(), name: "", email: "", job: "", phone: "", whatsapp: false }]); haptic("tick"); }}><T>{"Add reference"}</T></button>
+              </fieldset>
+            </div>
+            <div hidden={ptab !== 5}>
+                <fieldset><legend className="pt-tl mb-2"><T>{"Contact & identity"}</T></legend>
+                <div className="grid gap-3 sm:grid-cols-2">
+                  <label className="pt-f"><span><T>{"WhatsApp number"}</T></span><input name="extra-whatsapp" defaultValue={extra.whatsapp} type="tel" className="pt-in" /></label>
+                  <label className="pt-f"><span><T>{"Emergency name"}</T></span><input name="extra-emergency-name" defaultValue={extra.emergencyName} className="pt-in" /></label>
+                  <label className="pt-f"><span><T>{"Emergency phone"}</T></span><input name="extra-emergency-phone" defaultValue={extra.emergencyPhone} className="pt-in" /></label>
+                  <label className="pt-f"><span><T>{"ID or passport"}</T></span><input name="extra-id-number" defaultValue={extra.idNumber} className="pt-in" /></label>
+                  <label className="pt-f"><span><T>{"Date of birth"}</T></span><input name="extra-date-of-birth" defaultValue={extra.dateOfBirth} type="date" className="pt-in" /></label>
+                  <label className="pt-f"><span><T>{"Nationality"}</T></span><input name="extra-nationality" defaultValue={extra.nationality} className="pt-in" /></label>
+                  <label className="pt-f"><span><T>{"City or district"}</T></span><input name="extra-city" defaultValue={extra.city || ""} className="pt-in" /></label>
+                  <label className="pt-f"><span><T>{"Preferred language"}</T></span><select name="extra-pref-lang" defaultValue={extra.prefLang || ""} className="pt-in"><option value="">—</option>{LANGS.map((l) => <option key={l} value={l}>{l}</option>)}</select></label>
+                </div>
+              </fieldset>
+            </div>
+            <div hidden={ptab !== 6}>
+                <fieldset><legend className="pt-tl mb-2"><T>{"Skills & work"}</T></legend>
+                <div className="grid gap-3 sm:grid-cols-2">
+                  <label className="pt-f"><span><T>{"Current job"}</T></span><input name="extra-current-job" defaultValue={extra.currentJob} className="pt-in" /></label>
+                  <label className="pt-f"><span><T>{"Current employer"}</T></span><input name="extra-current-employer" defaultValue={extra.currentEmployer} className="pt-in" /></label>
+                  <label className="pt-f"><span><T>{"Notice period"}</T></span><input name="extra-notice-period" defaultValue={extra.noticePeriod} className="pt-in" placeholder={"e.g. 1 month"} /></label>
+                  <label className="pt-f"><span><T>{"Shift preference"}</T></span><select name="extra-shift" defaultValue={extra.shiftPref} className="pt-in"><option value="">—</option><option value="morning">Morning</option><option value="afternoon">Afternoon</option><option value="evening">Evening</option><option value="night">Night</option></select></label>
+                  <label className="pt-f"><span><T>{"Salary expectation"}</T></span><input name="extra-salary" defaultValue={extra.salaryExpect} className="pt-in" /></label>
+                  <label className="pt-f"><span><T>{"LinkedIn"}</T></span><input name="extra-linkedin" defaultValue={extra.linkedin} className="pt-in" /></label>
+                  <label className="pt-f"><span><T>{"Portfolio"}</T></span><input name="extra-portfolio" defaultValue={extra.portfolio} className="pt-in" /></label>
+                  <label className="pt-f"><span><T>{"Skills (comma separated)"}</T></span><input name="extra-skills" defaultValue={extra.skills.join(", ")} className="pt-in" placeholder={"e.g. Excel, Nursing, Driving"} /></label>
+                  <label className="pt-f"><span><T>{"Best time to call"}</T></span><input name="extra-best-time" defaultValue={extra.bestTime} className="pt-in" placeholder={"e.g. Morning"} /></label>
+                  <label className="pt-f"><span><T>{"Contact method"}</T></span><select name="extra-contact-method" defaultValue={extra.contactMethod} className="pt-in"><option value="">—</option><option value="whatsapp">WhatsApp</option><option value="phone">Phone call</option><option value="email">Email</option></select></label>
+                  <label className="pt-f flex items-center gap-2"><input type="checkbox" name="extra-willing-to-relocate" defaultChecked={extra.willingToRelocate} className="pt-chk" /><span><T>{"Willing to relocate"}</T></span></label>
+                </div>
+              </fieldset>
+            </div>
+            <div hidden={ptab !== 7}>
+                <label className="pt-f mt-4"><span><T>{"About me (optional)"}</T></span><textarea name="about" defaultValue={p.about} maxLength={1200} rows={3} className="pt-in" /></label>
+              </div>
+            <div hidden={ptab !== 8}>
+                <fieldset><legend className="pt-tl mb-2"><T>{"Education history"}</T></legend>
+                <p className="text-[12px] text-white/55 mb-2"><T>{"Add each school or university you attended. KIMO uses this for study and work plans."}</T></p>
+                {eduRecords.map((ed, i) => (
+                  <div key={ed.id} className="mb-2 p-2 rounded-lg border border-white/10 text-[12px]">
+                    <div className="flex items-center justify-between mb-1"><span className="text-white/75 font-semibold"><T vars={{ n: i + 1 }}>{"Record {n}"}</T></span><button type="button" className="pt-btn-ghost pt-btn-xs" onClick={() => { setEduRecords(eduRecords.filter((x) => x.id !== ed.id)); haptic("tick"); }}>×</button></div>
+                    <p className="text-white/60">{ed.institution} · {ed.degree} · {ed.field} · {ed.yearFrom}–{ed.yearTo} {ed.grade && `· ${ed.grade}`}</p>
+                  </div>
+                ))}
+                {!showAddEdu ? (
+                  <button type="button" className="pt-btn pt-btn-sm" data-haptic onClick={() => { setShowAddEdu(true); setNewEdu({ id: Date.now().toString(), institution: "", degree: "", field: "", yearFrom: "", yearTo: "", grade: "" }); haptic("tick"); }}><T>{"Add education"}</T></button>
+                ) : (
+                  <div className="grid gap-2 sm:grid-cols-2 mt-2">
+                    <input type="text" placeholder={"Institution"} className="pt-in" value={newEdu.institution} onChange={(e) => setNewEdu({ ...newEdu, institution: e.target.value })} />
+                    <input type="text" placeholder={"Degree"} className="pt-in" value={newEdu.degree} onChange={(e) => setNewEdu({ ...newEdu, degree: e.target.value })} />
+                    <input type="text" placeholder={"Field of study"} className="pt-in" value={newEdu.field} onChange={(e) => setNewEdu({ ...newEdu, field: e.target.value })} />
+                    <input type="text" placeholder={"From year"} className="pt-in" value={newEdu.yearFrom} onChange={(e) => setNewEdu({ ...newEdu, yearFrom: e.target.value })} />
+                    <input type="text" placeholder={"To year"} className="pt-in" value={newEdu.yearTo} onChange={(e) => setNewEdu({ ...newEdu, yearTo: e.target.value })} />
+                    <input type="text" placeholder={"Grade / GPA"} className="pt-in" value={newEdu.grade} onChange={(e) => setNewEdu({ ...newEdu, grade: e.target.value })} />
+                    <div className="flex gap-2 sm:col-span-2">
+                      <button type="button" className="pt-btn pt-btn-sm" data-haptic onClick={() => { if (newEdu.institution) { setEduRecords([...eduRecords, newEdu]); setShowAddEdu(false); haptic("success"); } }}><T>{"Save record"}</T></button>
+                      <button type="button" className="pt-btn pt-btn-ghost pt-btn-sm" data-haptic onClick={() => setShowAddEdu(false)}><T>{"Cancel"}</T></button>
+                    </div>
+                  </div>
+                )}
+              </fieldset>
+              <fieldset className="mt-4"><legend className="pt-tl mb-2"><T>{"Work experience"}</T></legend>
+                <p className="text-[12px] text-white/55 mb-2"><T>{"Add each job you have held. KIMO uses this to match you to roles."}</T></p>
+                {workRecords.map((w, i) => (
+                  <div key={w.id} className="mb-2 p-2 rounded-lg border border-white/10 text-[12px]">
+                    <div className="flex items-center justify-between mb-1"><span className="text-white/75 font-semibold"><T vars={{ n: i + 1 }}>{"Job {n}"}</T></span><button type="button" className="pt-btn-ghost pt-btn-xs" onClick={() => { setWorkRecords(workRecords.filter((x) => x.id !== w.id)); haptic("tick"); }}>×</button></div>
+                    <p className="text-white/60">{w.title} at {w.employer} · {w.from}–{w.current ? "present" : w.to}</p>
+                    {w.description && <p className="text-white/40 mt-1">{w.description}</p>}
+                  </div>
+                ))}
+                {!showAddWork ? (
+                  <button type="button" className="pt-btn pt-btn-sm" data-haptic onClick={() => { setShowAddWork(true); setNewWork({ id: Date.now().toString(), employer: "", title: "", from: "", to: "", description: "", current: false }); haptic("tick"); }}><T>{"Add work"}</T></button>
+                ) : (
+                  <div className="grid gap-2 sm:grid-cols-2 mt-2">
+                    <input type="text" placeholder={"Job title"} className="pt-in" value={newWork.title} onChange={(e) => setNewWork({ ...newWork, title: e.target.value })} />
+                    <input type="text" placeholder={"Employer"} className="pt-in" value={newWork.employer} onChange={(e) => setNewWork({ ...newWork, employer: e.target.value })} />
+                    <input type="text" placeholder={"From"} className="pt-in" value={newWork.from} onChange={(e) => setNewWork({ ...newWork, from: e.target.value })} />
+                    <input type="text" placeholder={"To"} className="pt-in" value={newWork.to} disabled={newWork.current} onChange={(e) => setNewWork({ ...newWork, to: e.target.value })} />
+                    <label className="flex items-center gap-2 text-[12px] text-white/75 sm:col-span-2"><input type="checkbox" checked={newWork.current} onChange={(e) => setNewWork({ ...newWork, current: e.target.checked })} /><T>{"I still work here"}</T></label>
+                    <textarea placeholder={"Description"} className="pt-in sm:col-span-2" rows={2} value={newWork.description} onChange={(e) => setNewWork({ ...newWork, description: e.target.value })} />
+                    <div className="flex gap-2 sm:col-span-2">
+                      <button type="button" className="pt-btn pt-btn-sm" data-haptic onClick={() => { if (newWork.title && newWork.employer) { setWorkRecords([...workRecords, newWork]); setShowAddWork(false); haptic("success"); } }}><T>{"Save record"}</T></button>
+                      <button type="button" className="pt-btn pt-btn-ghost pt-btn-sm" data-haptic onClick={() => setShowAddWork(false)}><T>{"Cancel"}</T></button>
+                    </div>
+                  </div>
+                )}
+              </fieldset>
+            </div>
+            <div hidden={ptab !== 9}>
+                <fieldset><legend className="pt-tl mb-2"><T>{"Travel & passport"}</T></legend>
+                <div className="grid gap-3 sm:grid-cols-2">
+                  <label className="pt-f flex items-center gap-2"><input type="checkbox" checked={travel.hasPassport} onChange={(e) => setTravel({ ...travel, hasPassport: e.target.checked })} className="pt-chk" /><span><T>{"I have a passport"}</T></span></label>
+                  <label className="pt-f"><span><T>{"Passport number"}</T></span><input className="pt-in" value={travel.passportNumber} onChange={(e) => setTravel({ ...travel, passportNumber: e.target.value })} /></label>
+                  <label className="pt-f"><span><T>{"Passport country"}</T></span><input className="pt-in" value={travel.passportCountry} onChange={(e) => setTravel({ ...travel, passportCountry: e.target.value })} /></label>
+                  <label className="pt-f"><span><T>{"Passport expiry"}</T></span><input type="date" className="pt-in" value={travel.passportExpiry} onChange={(e) => setTravel({ ...travel, passportExpiry: e.target.value })} /></label>
+                  <label className="pt-f"><span><T>{"Visa history"}</T></span><textarea className="pt-in" rows={2} value={travel.visaHistory} onChange={(e) => setTravel({ ...travel, visaHistory: e.target.value })} placeholder={"List visas you have held"} /></label>
+                  <label className="pt-f"><span><T>{"Travel experience"}</T></span><select className="pt-in" value={travel.travelExperience} onChange={(e) => setTravel({ ...travel, travelExperience: e.target.value })}><option value="">—</option><option value="none">Never travelled abroad</option><option value="some">Travelled 1–2 times</option><option value="frequent">Travelled often</option></select></label>
+                  <label className="pt-f sm:col-span-2"><span><T>{"Countries visited"}</T></span><input className="pt-in" value={travel.countriesVisited} onChange={(e) => setTravel({ ...travel, countriesVisited: e.target.value })} placeholder={"e.g. Kenya, Uganda, UAE"} /></label>
+                </div>
+              </fieldset>
+            </div>
+            <div hidden={ptab !== 10}>
+                <fieldset><legend className="pt-tl mb-2"><T>{"Health & family"}</T></legend>
+                <div className="grid gap-3 sm:grid-cols-2">
+                  <label className="pt-f"><span><T>{"Vaccinations"}</T></span><textarea className="pt-in" rows={2} value={health.vaccinations} onChange={(e) => setHealth({ ...health, vaccinations: e.target.value })} placeholder={"e.g. Yellow fever, COVID-19, Hepatitis B"} /></label>
+                  <label className="pt-f"><span><T>{"Medical conditions"}</T></span><textarea className="pt-in" rows={2} value={health.medicalConditions} onChange={(e) => setHealth({ ...health, medicalConditions: e.target.value })} placeholder={"None, or list them"} /></label>
+                  <label className="pt-f"><span><T>{"Allergies"}</T></span><input className="pt-in" value={health.allergies} onChange={(e) => setHealth({ ...health, allergies: e.target.value })} /></label>
+                  <label className="pt-f"><span><T>{"Blood group"}</T></span><select className="pt-in" value={health.bloodGroup} onChange={(e) => setHealth({ ...health, bloodGroup: e.target.value })}><option value="">—</option><option>A+</option><option>A-</option><option>B+</option><option>B-</option><option>AB+</option><option>AB-</option><option>O+</option><option>O-</option></select></label>
+                  <label className="pt-f"><span><T>{"Health insurance"}</T></span><input className="pt-in" value={health.insurance} onChange={(e) => setHealth({ ...health, insurance: e.target.value })} placeholder={"Provider or none"} /></label>
+                  <label className="pt-f"><span><T>{"Disability or special needs"}</T></span><input className="pt-in" value={health.disability} onChange={(e) => setHealth({ ...health, disability: e.target.value })} placeholder={"None, or describe"} /></label>
+                </div>
+              </fieldset>
+              <fieldset className="mt-4"><legend className="pt-tl mb-2"><T>{"Family & guarantor"}</T></legend>
+                <div className="grid gap-3 sm:grid-cols-2">
+                  <label className="pt-f"><span><T>{"Marital status"}</T></span><select className="pt-in" value={family.maritalStatus} onChange={(e) => setFamily({ ...family, maritalStatus: e.target.value })}><option value="">—</option><option>Single</option><option>Married</option><option>Divorced</option><option>Widowed</option></select></label>
+                  <label className="pt-f"><span><T>{"Children"}</T></span><input className="pt-in" value={family.children} onChange={(e) => setFamily({ ...family, children: e.target.value })} placeholder={"Number"} /></label>
+                  <label className="pt-f"><span><T>{"Dependents"}</T></span><input className="pt-in" value={family.dependents} onChange={(e) => setFamily({ ...family, dependents: e.target.value })} placeholder={"Number"} /></label>
+                  <label className="pt-f"><span><T>{"Sponsor"}</T></span><input className="pt-in" value={family.sponsor} onChange={(e) => setFamily({ ...family, sponsor: e.target.value })} placeholder={"Who funds your trip"} /></label>
+                  <label className="pt-f"><span><T>{"Guarantor name"}</T></span><input className="pt-in" value={family.guarantorName} onChange={(e) => setFamily({ ...family, guarantorName: e.target.value })} /></label>
+                  <label className="pt-f"><span><T>{"Guarantor phone"}</T></span><input className="pt-in" value={family.guarantorPhone} onChange={(e) => setFamily({ ...family, guarantorPhone: e.target.value })} /></label>
+                  <label className="pt-f"><span><T>{"Guarantor email"}</T></span><input className="pt-in" value={family.guarantorEmail} onChange={(e) => setFamily({ ...family, guarantorEmail: e.target.value })} /></label>
+                  <label className="pt-f"><span><T>{"Guarantor relation"}</T></span><input className="pt-in" value={family.guarantorRelation} onChange={(e) => setFamily({ ...family, guarantorRelation: e.target.value })} placeholder={"e.g. Parent, Employer"} /></label>
+                </div>
+              </fieldset>
+            </div>
+            <div hidden={ptab !== 11}>
+                <fieldset><legend className="pt-tl mb-2"><T>{"Verification & consent"}</T></legend>
+                <div className="grid gap-2 text-[13px] text-white/80">
+                  <label className="flex items-center gap-2"><input type="checkbox" checked={verify.idVerified} onChange={(e) => setVerify({ ...verify, idVerified: e.target.checked })} className="pt-chk" /><span><T>{"My ID or passport is verified by KIMO"}</T></span></label>
+                  <label className="flex items-center gap-2"><input type="checkbox" checked={verify.photoVerified} onChange={(e) => setVerify({ ...verify, photoVerified: e.target.checked })} className="pt-chk" /><span><T>{"My profile photo is verified"}</T></span></label>
+                  <label className="flex items-center gap-2"><input type="checkbox" checked={verify.refsVerified} onChange={(e) => setVerify({ ...verify, refsVerified: e.target.checked })} className="pt-chk" /><span><T>{"My references are verified"}</T></span></label>
+                  <label className="flex items-center gap-2"><input type="checkbox" checked={verify.backgroundConsent} onChange={(e) => setVerify({ ...verify, backgroundConsent: e.target.checked })} className="pt-chk" /><span><T>{"I consent to a background check"}</T></span></label>
+                  <label className="flex items-center gap-2"><input type="checkbox" checked={verify.termsAccepted} onChange={(e) => setVerify({ ...verify, termsAccepted: e.target.checked })} className="pt-chk" /><span><T>{"I accept the terms and conditions"}</T></span></label>
+                  <label className="flex items-center gap-2"><input type="checkbox" checked={verify.dataConsent} onChange={(e) => setVerify({ ...verify, dataConsent: e.target.checked })} className="pt-chk" /><span><T>{"I consent to data processing (Rwanda law 058/2021)"}</T></span></label>
+                  <label className="flex items-center gap-2"><input type="checkbox" checked={verify.interviewReady} onChange={(e) => setVerify({ ...verify, interviewReady: e.target.checked })} className="pt-chk" /><span><T>{"I am ready for interviews at short notice"}</T></span></label>
+                </div>
+                <p className="text-[11px] text-white/40 mt-2"><T>{"Tick a box only after KIMO confirms it. These build your trust score."}</T></p>
+              </fieldset>
+            </div>
+            <div hidden={ptab !== 12}>
+                <fieldset><legend className="pt-tl mb-2"><T>{"Availability"}</T></legend>
+                <div className="grid gap-3 sm:grid-cols-2">
+                  <label className="pt-f"><span><T>{"Start date"}</T></span><input type="date" className="pt-in" value={avail.startDate} onChange={(e) => setAvail({ ...avail, startDate: e.target.value })} /></label>
+                  <label className="pt-f"><span><T>{"Timezone"}</T></span><input className="pt-in" value={avail.timezone} onChange={(e) => setAvail({ ...avail, timezone: e.target.value })} placeholder={"e.g. Africa/Kigali"} /></label>
+                  <label className="pt-f"><span><T>{"Preferred interview days"}</T></span><input className="pt-in" value={avail.preferredDays} onChange={(e) => setAvail({ ...avail, preferredDays: e.target.value })} placeholder={"e.g. Mon–Fri"} /></label>
+                  <label className="pt-f"><span><T>{"Preferred interview time"}</T></span><input className="pt-in" value={avail.preferredTime} onChange={(e) => setAvail({ ...avail, preferredTime: e.target.value })} placeholder={"e.g. Morning"} /></label>
+                  <label className="pt-f sm:col-span-2"><span><T>{"Interview slots"}</T></span><textarea className="pt-in" rows={2} value={avail.interviewSlots} onChange={(e) => setAvail({ ...avail, interviewSlots: e.target.value })} placeholder={"e.g. Mon 9–12, Wed 14–17"} /></label>
+                  <label className="flex items-center gap-2 text-[12px] text-white/75 sm:col-span-2"><input type="checkbox" checked={avail.flexible} onChange={(e) => setAvail({ ...avail, flexible: e.target.checked })} className="pt-chk" /><span><T>{"I am flexible with dates"}</T></span></label>
+                </div>
+              </fieldset>
             </div>
           </div>
           {!p.consent_at && (

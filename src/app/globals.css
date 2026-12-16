@@ -5790,6 +5790,9 @@ html:has(.al-root), body:has(.al-root) { background: #081422; }
 .al-btn-ok:hover { background: #0b6a52; }
 .al-btn-no { background: #fff; color: #42566d; border: 1px solid var(--al-line); }
 .al-card { background: #fff; border-radius: 18px; padding: .95rem 1.05rem; border: 1px solid var(--al-line); box-shadow: 0 8px 22px rgb(16 42 77 / .06); min-width: 0; }
+/* ~25% of cards carry a colour so the portal does not look all white. KIMO blue and a creamy chocolate tone, alternating. */
+.al-card:nth-child(4n) { background: linear-gradient(135deg, #eaf1fa 0%, #f4f8fd 100%); border-color: rgb(11 59 112 / .14); }
+.al-card:nth-child(4n+2) { background: linear-gradient(135deg, #f6efe5 0%, #faf7f1 100%); border-color: rgb(160 120 70 / .16); }
 .al-ct { font-size: 14px; font-weight: 700; color: var(--al-ink); margin: 0; }
 .al-sub { font-size: 12px; color: var(--al-mut); margin: .15rem 0 0; }
 .al-kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .85rem; }
@@ -5911,6 +5914,8 @@ html:has(.al-root), body:has(.al-root) { background: #081422; }
 .al-ph-hero-btn span { font-weight: 600; color: #5f7389; font-size: 11px; }
 .al-ph-tiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .6rem; }
 .al-ph-tile { display: flex; align-items: center; gap: .6rem; padding: .7rem .75rem; border-radius: 16px; background: #fff; border: 1px solid var(--al-line); box-shadow: 0 4px 12px rgb(16 42 77 / .04); }
+.al-ph-tiles > .al-ph-tile:nth-child(4n) { background: linear-gradient(135deg, #eaf1fa, #f4f8fd); border-color: rgb(11 59 112 / .14); }
+.al-ph-tiles > .al-ph-tile:nth-child(4n+2) { background: linear-gradient(135deg, #f6efe5, #faf7f1); border-color: rgb(160 120 70 / .16); }
 .al-ph-tile .al-ki { width: 34px; height: 34px; border-radius: 11px; }
 .al-ph-tile b { display: block; font-size: 19px; line-height: 1.05; color: var(--al-ink); }
 .al-ph-tile small { display: block; font-size: 11px; color: var(--al-mut); font-weight: 600; margin-top: .1rem; }
@@ -5920,12 +5925,16 @@ html:has(.al-root), body:has(.al-root) { background: #081422; }
 .al-ph-live { display: flex; gap: .6rem; overflow-x: auto; scroll-snap-type: x mandatory; margin: 0 -.15rem; padding: .1rem .15rem .35rem; scrollbar-width: none; }
 .al-ph-live::-webkit-scrollbar { display: none; }
 .al-ph-lcard { flex: 0 0 84%; scroll-snap-align: center; padding: .8rem; border-radius: 18px; background: #fff; border: 1px solid var(--al-line); box-shadow: 0 6px 16px rgb(16 42 77 / .06); }
+.al-ph-live > .al-ph-lcard:nth-child(2n) { background: linear-gradient(135deg, #eaf1fa, #f4f8fd); border-color: rgb(11 59 112 / .14); }
+.al-ph-live > .al-ph-lcard:nth-child(3n) { background: linear-gradient(135deg, #f6efe5, #faf7f1); border-color: rgb(160 120 70 / .16); }
 .al-ph-lcard .al-pill { margin-bottom: .45rem; }
 .al-ph-lcard strong { display: block; font-size: 13px; color: var(--al-ink); }
 .al-ph-lcard p { margin: .2rem 0 0; font-size: 11.5px; color: var(--al-mut); line-height: 1.45; }
 .al-ph-card { background: #fff; border-radius: 18px; border: 1px solid var(--al-line); padding: .2rem .85rem; box-shadow: 0 6px 16px rgb(16 42 77 / .05); }
+.al-ph-card:nth-child(2n) { background: linear-gradient(135deg, #f6efe5, #faf7f1); border-color: rgb(160 120 70 / .16); }
 .al-ph-help { display: grid; gap: .55rem; }
 .al-ph-hrow { display: flex; align-items: center; gap: .65rem; padding: .65rem .75rem; border-radius: 16px; background: #fff; border: 1px solid var(--al-line); box-shadow: 0 4px 12px rgb(16 42 77 / .04); }
+.al-ph-help > .al-ph-hrow:nth-child(2n) { background: linear-gradient(135deg, #eaf1fa, #f4f8fd); border-color: rgb(11 59 112 / .14); }
 .al-ph-hrow .al-ric { width: 34px; height: 34px; border-radius: 11px; }
 .al-ph-hrow .al-rmid strong { font-size: 12.5px; }
 .al-ph-hrow .al-rmid span { font-size: 11px; white-space: normal; line-height: 1.35; }

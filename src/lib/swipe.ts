@@ -8,7 +8,8 @@ import { haptic } from "./haptics";
 export function useSwipeClose<T extends HTMLElement>(onClose: () => void) {
   const ref = useRef<T>(null);
   const close = useRef(onClose);
-  close.current = onClose;
+  // Keep the newest close handler in the ref, but only outside of render.
+  useEffect(() => { close.current = onClose; }, [onClose]);
   useEffect(() => {
     const el = ref.current;
     if (!el) return;

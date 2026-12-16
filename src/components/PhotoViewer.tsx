@@ -12,18 +12,18 @@ type V = { s: number; x: number; y: number };
 export function PhotoViewer({ name }: { name: PhotoName }) {
   const tx = useT();
   const [open, setOpen] = useState(false);
-  const from = useRef<DOMRect | null>(null);
+  const [from, setFrom] = useState<DOMRect | null>(null);
   const btn = useRef<HTMLButtonElement>(null);
   return (
     <>
       <button ref={btn} type="button" aria-label={tx("View photo full screen")}
-        onClick={(e) => { from.current = e.currentTarget.getBoundingClientRect(); haptic("tap"); setOpen(true); }}
+        onClick={(e) => { setFrom(e.currentTarget.getBoundingClientRect()); haptic("tap"); setOpen(true); }}
         className="group absolute inset-0 z-[1] cursor-zoom-in">
         <span className="glass absolute bottom-36 right-4 grid size-11 place-items-center rounded-full text-ink opacity-90 transition group-hover:scale-110 group-active:scale-90 sm:bottom-40 sm:right-6">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7" /></svg>
         </span>
       </button>
-      {open && createPortal(<Viewer name={name} from={from.current} onClose={() => { setOpen(false); btn.current?.focus(); }} label={tx(photos[name].alt)} />, document.body)}
+      {open && createPortal(<Viewer name={name} from={from} onClose={() => { setOpen(false); btn.current?.focus(); }} label={tx(photos[name].alt)} />, document.body)}
     </>
   );
 }
@@ -37,7 +37,8 @@ function Viewer({ name, from, onClose, label }: { name: PhotoName; from: DOMRect
   const [drag, setDrag] = useState(0); // swipe-down distance at scale 1
   const [anim, setAnim] = useState(true);
   const [leaving, setLeaving] = useState(false);
-  const view = useRef(v); view.current = v;
+  const view = useRef(v);
+  useEffect(() => { view.current = v; }, [v]);
   const pts = useRef(new Map<number, { x: number; y: number }>());
   const g = useRef<{ d: number; s: number; cx: number; cy: number; x: number; y: number; y0: number; t0: number } | null>(null);
   const lastTap = useRef(0);

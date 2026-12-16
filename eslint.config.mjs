@@ -14,9 +14,15 @@ const eslintConfig = defineConfig([
   globalIgnores([
     // Default ignores of eslint-config-next:
     ".next/**",
+    ".open-next/**",
     "out/**",
     "build/**",
+    "coverage/**",
+    "freebuff-sites-build/**",
+    "tmp-rail/**",
+    "incoming/**",
     "next-env.d.ts",
+    "worker-configuration.d.ts",
   ]),
 ]);
 
