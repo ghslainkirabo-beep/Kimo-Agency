@@ -46,6 +46,19 @@ const REQ_STEPS = ["Received", "Contacted", "In progress", "Closed"] as const;
 const REQ_STEP = (s: string) => (s === "new" ? 0 : s === "contacted" ? 1 : s === "in-progress" ? 2 : 3);
 const REQ_TEXT: Record<string, string> = { new: "In review", contacted: "Contacted", "in-progress": "In progress", closed: "Closed" };
 const REQ_TONE: Record<string, string> = { new: "need", contacted: "work", "in-progress": "work", closed: "good" };
+
+// Application progress: the same four nodes as the request tracker, so a job application is easy to follow.
+const APP_STEPS = ["Submitted", "In review", "Offered", "Served"] as const;
+const APP_STEP = (s: string) => (s === "submitted" ? 0 : s === "contacted" || s === "in_progress" ? 1 : s === "offer" || s === "rejected" ? 2 : 3);
+// Node labels change based on the final outcome so a rejected application shows "Not selected" then "Not served".
+const APP_NODE_LABEL = (s: string, n: number) => {
+  if (n === 0) return "Submitted";
+  if (n === 1) return "In review";
+  if (n === 2) return s === "offer" ? "Offered" : s === "rejected" ? "Not selected" : "Withdrawn";
+  return s === "offer" ? "Served" : "Not served";
+};
+const APP_STEP_TEXT: Record<string, string> = { submitted: "Submitted", contacted: "In review", in_progress: "In review", offer: "Offered", rejected: "Not selected", withdrawn: "Withdrawn" };
+const APP_STEP_TONE: Record<string, string> = { submitted: "idle", contacted: "work", in_progress: "work", offer: "good", rejected: "need", withdrawn: "idle" };
 const APP_PCT: Record<AppStatus, number> = { submitted: 25, contacted: 50, in_progress: 65, offer: 100, rejected: 100, withdrawn: 0 };
 const APP_TONE: Record<AppStatus, string> = { submitted: "idle", contacted: "work", in_progress: "work", offer: "good", rejected: "need", withdrawn: "idle" };
 const APP_LOOK: Record<AppKind, { icon: string; color: string }> = {
@@ -82,16 +95,22 @@ const parts = (p: Profile, photo = "") => [
 /** One application line in the dashboard look. */
 function AppRow({ app, label }: { app: Application; label: string }) {
   const look = APP_LOOK[app.kind] ?? { icon: "work", color: "blue" };
-  const tone = APP_TONE[app.status] ?? "idle";
+  const tone = APP_STEP_TONE[app.status] ?? "idle";
+  const step = APP_STEP(app.status);
+  const stepLabel = APP_STEP_TEXT[app.status] ?? app.status;
   return (
     <div className="al-row">
       <span className={`al-ric al-ric-${look.color}`}><Icon name={look.icon} size={18} /></span>
       <div className="al-rmid">
         <strong>{app.title}</strong>
         <span>{[app.employer, app.city].filter(Boolean).join(" · ") || "KIMO"}</span>
-        <div className={`al-prog${tone === "good" ? " al-prog-green" : tone === "need" ? " al-prog-gold" : ""}`}><i style={{ width: `${APP_PCT[app.status] ?? 25}%` }} /></div>
+        <div className="al-appprog">
+          {APP_STEPS.map((s, n) => (
+            <span key={s} data-on={n <= step || undefined} data-now={n === step || undefined}><i /><T>{APP_NODE_LABEL(app.status, n)}</T></span>
+          ))}
+        </div>
       </div>
-      <span className={`al-pill al-pill-${tone}`}>{label}</span>
+      <span className={`al-pill al-pill-${tone}`}>{stepLabel}</span>
     </div>
   );
 }

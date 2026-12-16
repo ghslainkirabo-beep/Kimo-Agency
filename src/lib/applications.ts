@@ -10,6 +10,16 @@ import { supa, useAccount } from "@/lib/supabase";
 export type AppKind = "job-rw" | "job-abroad" | "study-abroad" | "live-abroad";
 export type AppStatus = "submitted" | "contacted" | "in_progress" | "offer" | "rejected" | "withdrawn";
 
+/** The stages a job application goes through. Each stage has a label, a color, and a progress percentage. */
+export const APP_STATUS: { id: string; label: string; dot: string; color: string }[] = [
+  { id: "submitted", label: "Submitted", dot: "new", color: "blue" },
+  { id: "contacted", label: "Contacted", dot: "contacted", color: "teal" },
+  { id: "in_progress", label: "In progress", dot: "in-progress", color: "violet" },
+  { id: "offer", label: "Offer sent", dot: "contacted", color: "green" },
+  { id: "rejected", label: "Closed", dot: "closed", color: "gray" },
+  { id: "withdrawn", label: "Withdrawn by the person", dot: "closed", color: "gray" },
+];
+
 /** Staff move an application forward; the person sees the same words in "My applications". */
 export const APP_STATUS_TEXT: Record<AppStatus, string> = {
   submitted: "Submitted", contacted: "KIMO contacted you", in_progress: "In progress", offer: "Offer sent", rejected: "Closed", withdrawn: "Withdrawn",

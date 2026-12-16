@@ -5849,6 +5849,13 @@ html:has(.al-root), body:has(.al-root) { background: #081422; }
 .al-req:first-of-type { border-top: 0; padding-top: .3rem; }
 .al-reqhead { display: flex; align-items: center; justify-content: space-between; gap: .5rem; }
 .al-reqhead strong { font-size: 12.5px; color: var(--al-ink); }
+.al-appprog { display: grid; grid-template-columns: repeat(4, 1fr); gap: .3rem; margin-top: .5rem; }
+.al-appprog span { display: block; font-size: 10px; font-weight: 600; color: #8fa0b3; }
+.al-appprog i { display: block; height: 4px; border-radius: 999px; background: #e6ecf4; margin-bottom: .3rem; }
+.al-appprog [data-on] { color: #33485f; }
+.al-appprog [data-on] i { background: #2b6cb8; }
+.al-appprog [data-now] { color: var(--al-navy); font-weight: 700; }
+.al-appprog [data-now] i { background: var(--al-gold); }
 .al-reqtrack { display: grid; grid-template-columns: repeat(4, 1fr); gap: .3rem; margin-top: .5rem; }
 .al-reqtrack span { display: block; font-size: 10px; font-weight: 600; color: #8fa0b3; }
 .al-reqtrack i { display: block; height: 4px; border-radius: 999px; background: #e6ecf4; margin-bottom: .3rem; }
