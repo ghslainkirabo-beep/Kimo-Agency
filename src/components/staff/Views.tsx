@@ -7,11 +7,12 @@ import { supa } from "@/lib/supabase";
 import { destinations } from "@/content/site";
 import { timeLeft, type Job } from "@/lib/jobs";
 import { svc } from "./lifecycle";
-import { PURPOSE, STATUS, ago, type Enquiry, type StaffData } from "./data";
+import { APP_STATUS, PURPOSE, STATUS, ago, type Enquiry, type StaffData } from "./data";
 
 const COUNTRIES = [{ code: "rw", country: "Rwanda" }, ...destinations.map((d) => ({ code: d.code, country: d.country }))];
 
 const PURPOSE_CASE: Record<string, string> = { study: "study", work: "work", visit: "visit", live: "live", travel: "flight", flight: "flight", tour: "tour", fare: "flight" };
+const RIGHT_LABEL: Record<string, string> = { overview: "Overview", radar: "Radar", clients: "Clients", cases: "Cases", followups: "Follow-ups", enquiries: "Enquiries", applications: "Applications", jobs: "Jobs", jobseekers: "Jobseekers", reviews: "Reviews", tools: "Tools", data: "Data", activity: "Activity", team: "Team", pins: "Device PINs" };
 
 export function Enquiries({ d, focus, reload, open }: { d: StaffData; focus?: number; reload: () => void; open: (view: string, id?: number) => void }) {
   const tx = useT();
@@ -53,6 +54,7 @@ export function Enquiries({ d, focus, reload, open }: { d: StaffData; focus?: nu
             <header className="sd-card-h"><h2>{e.name}</h2><span className="sd-chip">{e.ref ?? `#${e.id}`}</span></header>
             <dl className="sd-dl">
               <div><dt><T>{"Wants"}</T></dt><dd>{PURPOSE[e.purpose ?? e.kind] ?? e.kind}{e.destination ? ` · ${e.destination}` : ""}{e.travel_month ? ` · ${e.travel_month}` : ""}</dd></div>
+              <div><dt><T>{"Came from"}</T></dt><dd><T>{e.source === "account" ? "Jobseeker account" : "Website form"}</T></dd></div>
               <div><dt><T>{"Received"}</T></dt><dd>{new Date(e.created_at).toLocaleString()}</dd></div>
               {e.message && <div><dt><T>{"Message"}</T></dt><dd className="whitespace-pre-wrap">{e.message}</dd></div>}
               {e.details && Object.keys(e.details).length > 0 && <div><dt><T>{"Details"}</T></dt><dd>{Object.entries(e.details).map(([k, v]) => <span key={k} className="block">{k}: {String(v)}</span>)}</dd></div>}
@@ -68,8 +70,8 @@ export function Enquiries({ d, focus, reload, open }: { d: StaffData; focus?: nu
                 ? <button className="sd-btn mt-3" onClick={() => open("clients", linked.id)}><Icon name="users" size={15} /><T>{"Open client card"}</T></button>
                 : <button className="sd-btn sd-btn-blue mt-3" disabled={busy} onClick={async () => {
                     setBusy(true);
-                    const { data: c, error } = await supa().from("clients").insert({ kind: "customer", name: e.name, phone: e.phone, email: e.email, region: "rwanda", country_code: "rw",
-                      owner: e.assigned_to ?? d.me?.full_name ?? null, consent_at: e.created_at, consent_source: "website form", enquiry_id: e.id, note: e.message }).select("id").single();
+                    const { data: c, error } = await supa().from("clients").insert({ kind: "customer", name: e.name, phone: e.phone, email: e.email, region: "rwanda", country_code: "rw", user_id: e.user_id ?? null,
+                      owner: e.assigned_to ?? d.me?.full_name ?? null, consent_at: e.created_at, consent_source: e.source === "account" ? "jobseeker account" : "website form", enquiry_id: e.id, note: e.message }).select("id").single();
                     if (!error && c) {
                       const service = PURPOSE_CASE[e.purpose ?? e.kind];
                       if (service) {
@@ -88,9 +90,87 @@ export function Enquiries({ d, focus, reload, open }: { d: StaffData; focus?: nu
                 <select disabled={busy} value={e.assigned_to ?? ""} onChange={(ev) => save({ assigned_to: ev.target.value || null })}><option value="">—</option>{d.team.filter((m) => m.active).map((m) => <option key={m.user_id} value={m.full_name}>{m.full_name}</option>)}</select></label>
             </div>
             <form className="mt-3" onSubmit={(ev: FormEvent<HTMLFormElement>) => { ev.preventDefault(); save({ note: String(new FormData(ev.currentTarget).get("note") || "") || null }); }}>
-              <label className="sd-f"><span><T>{"Note for the team"}</T></span><textarea name="note" rows={3} defaultValue={e.note ?? ""} key={e.id} /></label>
-              <button className="sd-btn sd-btn-blue mt-2" disabled={busy}><T>{"Save note"}</T></button>
+              <label className="sd-f"><span><T>{"Note for the team (only staff see this)"}</T></span><textarea name="note" rows={2} defaultValue={e.note ?? ""} key={e.id} /></label>
+              <button className="sd-btn mt-2" disabled={busy}><T>{"Save note"}</T></button>
             </form>
+            <form className="mt-4" onSubmit={(ev: FormEvent<HTMLFormElement>) => { ev.preventDefault(); const reply = String(new FormData(ev.currentTarget).get("reply") || "").trim(); save({ reply: reply || null, replied_at: reply ? new Date().toISOString() : null, replied_by: reply ? d.me?.full_name ?? null : null, ...(reply && e.status === "new" ? { status: "contacted" as const } : {}) }); }}>
+              <label className="sd-f"><span><T>{"Reply to the client (shows in their account)"}</T></span><textarea name="reply" rows={3} defaultValue={e.reply ?? ""} key={`${e.id}-reply`} /></label>
+              <button className="sd-btn sd-btn-blue mt-2" disabled={busy}><Icon name="chat" size={15} /><T>{"Send reply"}</T></button>
+            </form>
+          </>
+        )}
+      </section>
+    </div>
+  );
+}
+
+export function Applications({ d, reload }: { d: StaffData; reload: () => void }) {
+  const tx = useT();
+  const [filter, setFilter] = useState<"all" | "new" | "open" | "closed">("all");
+  const [sel, setSel] = useState<string | undefined>();
+  const [busy, setBusy] = useState(false);
+  const group = (s: string) => (s === "submitted" ? "new" : s === "contacted" || s === "in_progress" || s === "offer" ? "open" : "closed");
+  const list = d.applications.filter((a) => filter === "all" || group(a.status) === filter);
+  const a = d.applications.find((x) => x.id === sel);
+  const prof = a ? d.profiles.find((p) => p.user_id === a.user_id) : undefined;
+  const st = (id: string) => APP_STATUS.find((x) => x.id === id) ?? APP_STATUS[0];
+  const save = async (status: string) => {
+    if (!a) return; setBusy(true);
+    const { error } = await supa().from("applications").update({ status }).eq("id", a.id);
+    setBusy(false); haptic(error ? "error" : "success"); if (!error) reload();
+  };
+  return (
+    <div className="sd-split">
+      <section className="sd-card sd-list">
+        <div className="sd-seg" role="tablist">
+          {((["all", "new", "open", "closed"] as const).map((f) => (
+            <button key={f} role="tab" aria-selected={filter === f} onClick={() => setFilter(f)}>
+              <T>{f === "all" ? "All" : f === "new" ? "New" : f === "open" ? "In progress" : "Closed"}</T> <span className="tnum">{f === "all" ? d.applications.length : d.applications.filter((x) => group(x.status) === f).length}</span>
+            </button>
+          )))}
+        </div>
+        {list.length === 0 ? <p className="sd-empty"><T>{"No application here yet."}</T></p> : (
+          <ul className="sd-rows">
+            {list.map((x) => {
+              const p = d.profiles.find((q) => q.user_id === x.user_id);
+              const s = st(x.status);
+              return (
+                <li key={x.id}><button aria-current={x.id === sel || undefined} onClick={() => { setSel(x.id); haptic("tick"); if (innerWidth < 1024) setTimeout(() => document.querySelector(".sd-detail")?.scrollIntoView({ behavior: "smooth", block: "start" }), 60); }}>
+                  <span className="sd-dot" data-s={s.dot} />
+                  <span className="min-w-0 flex-1"><b>{x.title}</b><small>{x.employer}{p?.full_name ? ` · ${p.full_name}` : ""} · {tx(s.label)}</small></span>
+                  <span className="sd-when tnum">{ago(x.applied_at)}</span>
+                </button></li>
+              );
+            })}
+          </ul>
+        )}
+      </section>
+      <section className="sd-card sd-detail">
+        {!a ? <p className="sd-empty"><T>{"Choose an application to see it here."}</T></p> : (
+          <>
+            <header className="sd-card-h"><h2>{a.title}</h2><span className="sd-chip"><T>{st(a.status).label}</T></span></header>
+            <dl className="sd-dl">
+              <div><dt><T>{"Employer"}</T></dt><dd>{a.employer}</dd></div>
+              <div><dt><T>{"Where"}</T></dt><dd>{a.city ? `${a.city}, ` : ""}{a.country_code.toUpperCase()}{a.kind ? ` · ${a.kind}` : ""}</dd></div>
+              <div><dt><T>{"Applicant"}</T></dt><dd>{prof?.full_name ?? "—"}{prof?.phone ? ` · ${prof.phone}` : ""}{prof?.field ? ` · ${prof.field}` : ""}</dd></div>
+              <div><dt><T>{"Applied"}</T></dt><dd>{new Date(a.applied_at).toLocaleString()}</dd></div>
+              {a.salary && <div><dt><T>{"Salary"}</T></dt><dd>{a.salary}</dd></div>}
+              {a.deadline && <div><dt><T>{"Deadline"}</T></dt><dd>{new Date(a.deadline).toLocaleString()}</dd></div>}
+              {a.cover_letter && <div><dt><T>{"Cover letter"}</T></dt><dd className="whitespace-pre-wrap">{a.cover_letter}</dd></div>}
+            </dl>
+            <div className="mt-4 flex flex-wrap gap-2">
+              {prof?.phone && <a className="sd-btn" href={`tel:${prof.phone}`}><Icon name="phone" size={15} />{prof.phone}</a>}
+              {prof?.phone && <a className="sd-btn" href={`https://wa.me/${prof.phone.replace(/\D/g, "")}`} target="_blank" rel="noopener"><Icon name="chat" size={15} />WhatsApp</a>}
+              {a.url && <a className="sd-btn" href={a.url} target="_blank" rel="noopener"><Icon name="arrow" size={15} /><T>{"Open the job page"}</T></a>}
+            </div>
+            <div className="mt-5 grid gap-3 sm:grid-cols-2">
+              <label className="sd-f"><span><T>{"Status"}</T></span>
+                <select disabled={busy || a.status === "withdrawn"} value={a.status} onChange={(ev) => save(ev.target.value)}>
+                  {a.status === "withdrawn" && <option value="withdrawn">{tx("Withdrawn by the person")}</option>}
+                  {APP_STATUS.filter((s) => s.id !== "withdrawn").map((s) => <option key={s.id} value={s.id}>{tx(s.label)}</option>)}
+                </select></label>
+            </div>
+            <p className="mt-3 text-[12.5px] text-[var(--sd-mute)]"><T>{"The applicant sees this status in their account. Contact them by phone or WhatsApp, then move the status forward."}</T></p>
           </>
         )}
       </section>
@@ -218,14 +298,116 @@ export function ActivityLog({ d }: { d: StaffData }) {
   );
 }
 
-export function Team({ d }: { d: StaffData }) {
+export function Team({ d, reload }: { d: StaffData; reload: () => void }) {
+  const tx = useT();
+  const [msg, setMsg] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [showPw, setShowPw] = useState<Record<string, boolean>>({});
+  const [editId, setEditId] = useState<string | null>(null);
+  const isAdmin = d.isAdmin;
+  const now = Date.now(); // eslint-disable-line react-hooks/purity
+  const dormant = (m: { status?: string | null; active: boolean; password_expires_at?: string | null; role: string }) =>
+    m.status === "suspended" || !m.active || (m.role !== "admin" && !!m.password_expires_at && +new Date(m.password_expires_at) < now);
+  const call = async (fn: string, args: Record<string, unknown>, okMsg: string) => {
+    setBusy(true); setMsg("");
+    const { error } = await supa().rpc(fn, args);
+    setBusy(false);
+    if (error) { setMsg(tx("Could not do it: ") + error.message); haptic("error"); return false; }
+    haptic("success"); setMsg(tx(okMsg)); reload(); return true;
+  };
+  const add = async (e: FormEvent<HTMLFormElement>) => {
+    e.preventDefault(); const f = new FormData(e.currentTarget);
+    setBusy(true); setMsg("");
+    const { data: created, error } = await supa().rpc("create_staff_member", { p_name: String(f.get("name") || "").trim(), p_email: String(f.get("email") || "").trim(), p_gender: String(f.get("gender") || ""), p_position: String(f.get("position") || "sales_officer") });
+    setBusy(false);
+    if (error) { setMsg(tx("Could not add: ") + error.message); haptic("error"); return; }
+    haptic("success");
+    const pw = (created as { password?: string } | null)?.password ?? "";
+    setMsg(pw ? tx("Staff member created. Automatic password: ") + pw : tx("Staff member created."));
+    (e.target as HTMLFormElement).reset(); reload();
+  };
+  const saveEdit = async (e: FormEvent<HTMLFormElement>, id: string) => {
+    e.preventDefault(); const f = new FormData(e.currentTarget);
+    const ok = await call("update_staff_member", { p_id: id, p_name: String(f.get("name") || "").trim(), p_email: String(f.get("email") || "").trim(), p_gender: String(f.get("gender") || "") }, "Updated.");
+    const pos = String(f.get("position") || "");
+    if (ok && pos) await call("staff_set_positions", { uid: id, p_positions: [pos] }, "Updated.");
+    if (ok) setEditId(null);
+  };
   return (
-    <section className="sd-card">
-      <header className="sd-card-h"><h2><T>{"Team"}</T> <span className="sd-chip tnum">{d.team.length}</span></h2></header>
-      <ul className="sd-rows">{d.team.map((m) => (
-        <li key={m.user_id}><div className="sd-jobrow"><span className="sd-av">{m.full_name.split(/\s+/).map((s) => s[0]).join("").slice(0, 2).toUpperCase()}</span><span className="flex-1"><b>{m.full_name}</b><small><T>{m.role}</T>{m.active ? "" : " · inactive"}</small></span></div></li>
-      ))}</ul>
-      <p className="mt-3 text-[13px] text-[var(--sd-mute)]"><T>{"New staff are added by an admin in Supabase (table staff). Nobody can add themselves."}</T></p>
-    </section>
+    <div className="grid gap-4">
+      {isAdmin && (
+        <section className="sd-card">
+          <header className="sd-card-h"><h2><T>{"Add a staff member"}</T></h2></header>
+          <p className="mb-3 text-[13px] text-[var(--sd-mute)]"><T>{"Name, email and sex. The system creates the account and an automatic password, and lists the person below."}</T></p>
+          <form onSubmit={add} className="sd-form">
+            <label className="sd-f"><span><T>{"Full name"}</T> *</span><input name="name" required minLength={2} maxLength={120} autoComplete="off" /></label>
+            <label className="sd-f"><span><T>{"Email"}</T> *</span><input name="email" type="email" required maxLength={160} autoComplete="off" /></label>
+            <label className="sd-f"><span><T>{"Sex"}</T> *</span><select name="gender" defaultValue="female"><option value="female">{tx("Female")}</option><option value="male">{tx("Male")}</option></select></label>
+            <label className="sd-f"><span><T>{"Position"}</T> *</span><select name="position" defaultValue="sales_officer">{d.positionList.map((p) => <option key={p.id} value={p.id}>{tx(p.label)}</option>)}</select></label>
+            <div><button className="sd-btn sd-btn-blue" disabled={busy}><Icon name="users" size={15} />{busy ? <T>{"Creating…"}</T> : <T>{"Add staff"}</T>}</button></div>
+          </form>
+        </section>
+      )}
+      {msg && <p role="status" className="sd-note">{msg}</p>}
+      <section className="sd-card">
+        <header className="sd-card-h"><h2><T>{"Tools for each position"}</T> <span className="sd-chip tnum">{d.positionList.length}</span></h2></header>
+        <p className="mb-3 text-[13px] text-[var(--sd-mute)]"><T>{"Each position sees only its own tools in the menu. A person with more than one position gets the tools of all of them."}</T></p>
+        <div className="sd-tablewrap"><table className="sd-table">
+          <thead><tr><th><T>{"Position"}</T></th><th><T>{"Tools"}</T></th></tr></thead>
+          <tbody>{d.positionList.map((p) => (
+            <tr key={p.id}><td><b>{tx(p.label)}</b></td><td>{p.rights?.length ? p.rights.map((r) => tx(RIGHT_LABEL[r] ?? r)).join(", ") : "—"}</td></tr>
+          ))}</tbody>
+        </table></div>
+      </section>
+      <section className="sd-card">
+        <header className="sd-card-h"><h2><T>{"Staff member list"}</T> <span className="sd-chip tnum">{d.members.length}</span></h2></header>
+        <p className="mb-3 text-[13px] text-[var(--sd-mute)]"><T>{"Everyone registered to work in the KIMO system. An automatic password pauses after 24 hours; only the admin can show it or bring it back."}</T></p>
+        {d.members.length === 0 ? <p className="sd-empty"><T>{"No staff yet."}</T></p> : (
+          <ul className="sd-rows">{d.members.map((m) => {
+            const isMe = m.user_id === d.me?.user_id;
+            const isDormant = dormant(m);
+            const sex = m.gender ? tx(m.gender === "female" ? "Female" : "Male") : "";
+            const posLabels = (m.positions ?? []).map((p) => d.positionList.find((x) => x.id === p)?.label ?? p).join(", ");
+            return (
+              <li key={m.user_id}>
+                <div className="sd-jobrow sd-member">
+                  <span className="sd-av">{m.full_name.split(/\s+/).map((s) => s[0]).join("").slice(0, 2).toUpperCase()}</span>
+                  <span className="min-w-0 flex-1">
+                    <b>{m.full_name}</b>
+                    <small>{m.email ?? "—"}{sex ? " · " + sex : ""} · <T>{posLabels || m.role}</T>{isMe ? " · " + tx("You") : ""}</small>
+                    <small>{isDormant ? <T>{"Dormant / paused"}</T> : <T>{"Active"}</T>}{m.password_expires_at && m.role !== "admin" ? " · " + tx("Password pauses") + ": " + new Date(m.password_expires_at).toLocaleString() : ""}</small>
+                    {isAdmin && m.password && (
+                      <span className="sd-pwrow">
+                        <code>{showPw[m.user_id] ? m.password : "••••••••••"}</code>
+                        <button type="button" className="sd-btn" aria-label={tx(showPw[m.user_id] ? "Hide password" : "Show password")} onClick={() => setShowPw((s) => ({ ...s, [m.user_id]: !s[m.user_id] }))}><Icon name="eye" size={15} /></button>
+                      </span>
+                    )}
+                  </span>
+                  {isAdmin && !isMe && (
+                    <span className="sd-member-acts">
+                      {isDormant
+                        ? <button className="sd-btn sd-btn-blue" disabled={busy} onClick={() => void call("activate_staff_member", { p_id: m.user_id }, "Activated. The password works again for 24 hours.")}><T>{"Activate"}</T></button>
+                        : <button className="sd-btn" disabled={busy} onClick={() => void call("suspend_staff_member", { p_id: m.user_id }, "Suspended.")}><T>{"Suspend"}</T></button>}
+                      <button className="sd-btn" disabled={busy} onClick={() => setEditId(editId === m.user_id ? null : m.user_id)}><Icon name="pencil" size={14} /><T>{"Update"}</T></button>
+                      <button className="sd-btn sd-btn-red" disabled={busy} onClick={() => { if (confirm(tx("Delete this staff member from the system and from this device?"))) void call("delete_staff_member", { p_id: m.user_id }, "Deleted."); }}><Icon name="trash" size={14} /><T>{"Delete"}</T></button>
+                    </span>
+                  )}
+                </div>
+                {isAdmin && editId === m.user_id && (
+                  <form onSubmit={(e) => void saveEdit(e, m.user_id)} className="sd-form sd-editform">
+                    <label className="sd-f"><span><T>{"Full name"}</T></span><input name="name" required defaultValue={m.full_name} /></label>
+                    <label className="sd-f"><span><T>{"Email"}</T></span><input name="email" type="email" required defaultValue={m.email ?? ""} /></label>
+                    <label className="sd-f"><span><T>{"Sex"}</T></span><select name="gender" defaultValue={m.gender ?? "female"}><option value="female">{tx("Female")}</option><option value="male">{tx("Male")}</option></select></label>
+                    <label className="sd-f"><span><T>{"Position"}</T></span><select name="position" defaultValue={m.positions?.[0] ?? "sales_officer"}>{d.positionList.map((p) => <option key={p.id} value={p.id}>{tx(p.label)}</option>)}</select></label>
+                    <div className="flex gap-2"><button className="sd-btn sd-btn-blue" disabled={busy}><T>{"Save"}</T></button><button type="button" className="sd-btn" onClick={() => setEditId(null)}><T>{"Cancel"}</T></button></div>
+                  </form>
+                )}
+              </li>
+            );
+          })}</ul>
+        )}
+        {!isAdmin && <p className="mt-3 text-[13px] text-[var(--sd-mute)]"><T>{"Only the default admin (ERIC) can add, activate, suspend, update or delete staff."}</T></p>}
+      </section>
+    </div>
   );
 }

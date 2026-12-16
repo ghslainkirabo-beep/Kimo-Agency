@@ -6,11 +6,16 @@ import { timeLeft, type Job } from "@/lib/jobs";
 import { jobPhoto } from "@/content/jobs";
 import { haptic } from "@/lib/haptics";
 import { ApplyNotice } from "./ApplyNotice";
+import { useApplications } from "@/lib/applications";
+import { useAccount } from "@/lib/supabase";
 
 /** One job: a photo of that work at the top edge, then the facts and the Apply button. */
 export function JobCard({ job, now, compact = false }: { job: Job; now: number; compact?: boolean }) {
   const tx = useT();
   const [notice, setNotice] = useState(false);
+  const apps = useApplications();
+  const user = useAccount();
+  const applied = apps.has(job.id);
   const t = timeLeft(job.deadline, now);
   const photo = jobPhoto(job.title, job.category);
   return (
@@ -31,12 +36,12 @@ export function JobCard({ job, now, compact = false }: { job: Job; now: number; 
         {!compact && job.summary && <p className="jb-sum">{job.summary}</p>}
         <div className="jb-foot">
           <span className="jb-pay">{job.salary_label ? <b>{job.salary_label}</b> : <T>{"Salary on request"}</T>}</span>
-          {t.open ? <button type="button" onClick={() => { haptic("tap"); setNotice(true); }} className="jb-apply"><span><T>{"Apply"}</T></span><Icon name="arrow" size={14} className="-rotate-45" /></button>
+          {t.open && applied ? <span className="jb-applied"><Icon name="check" size={14} strokeWidth={2.6} /><T>{"Applied"}</T></span> : t.open ? <button type="button" onClick={() => { haptic("tap"); setNotice(true); }} className="jb-apply"><span><T>{"Apply"}</T></span><Icon name="arrow" size={14} className="-rotate-45" /></button>
             : <span className="jb-closed-tag"><T>{"Closed"}</T></span>}
         </div>
         <p className="jb-by"><Icon name="shield" size={12} /><T vars={{ n: job.posted_by }}>{"Posted by {n}, KIMO staff"}</T>{job.checked_by ? <> · <T vars={{ n: job.checked_by }}>{"checked by {n}"}</T></> : null}</p>
       </div>
-      {notice && <ApplyNotice job={job.title} onClose={() => setNotice(false)} />}
+      {notice && <ApplyNotice job={job} onClose={() => setNotice(false)} onApply={() => apps.add({ kind: job.region === "rwanda" ? "job-rw" : "job-abroad", ref: job.id, title: job.title, employer: job.employer, countryCode: job.country_code, city: job.city, salary: job.salary_label, deadline: job.deadline, url: job.apply_url })} signedIn={!!user} />}
     </article>
   );
 }

@@ -7,10 +7,13 @@ export type Enquiry = {
   id: number; ref: string | null; kind: string; purpose: string | null; destination: string | null; travel_month: string | null;
   name: string; phone: string | null; email: string | null; contact_via: string | null; message: string | null; details: Record<string, unknown> | null;
   status: "new" | "contacted" | "in-progress" | "closed"; created_at: string; assigned_to: string | null; note: string | null; updated_at: string | null;
+  user_id?: string | null; source?: string | null; reply?: string | null; replied_at?: string | null; replied_by?: string | null;
 };
 export type Review = { id: number; name: string; country: string | null; service: string; rating: number; body: string; status: "pending" | "approved" | "rejected"; created_at: string; topic: string | null };
 export type Profile = { user_id: string; full_name: string | null; phone: string | null; field: string | null; goals: string[] | null; countries: string[] | null; languages: string[] | null; education: string | null; experience: string | null; available: string | null; created_at: string };
-export type Staff = { user_id: string; full_name: string; role: string; active: boolean };
+export type Staff = { user_id: string; full_name: string; role: string; active: boolean; email?: string | null; gender?: string | null; status?: string | null };
+export type Member = { user_id: string; full_name: string; email: string | null; gender: string | null; role: string; active: boolean; status: string | null; password: string | null; password_expires_at: string | null; created_at: string; positions?: string[] };
+export type StaffApplication = { id: string; user_id: string; kind: string; ref: string; title: string; employer: string; country_code: string; city: string | null; salary: string | null; deadline: string | null; url: string | null; cover_letter: string | null; status: string; applied_at: string; updated_at: string | null };
 export type Activity = { id: number; at: string; actor: string | null; action: string; target: string | null; detail: string | null };
 
 export type Client = {
@@ -33,7 +36,7 @@ export type StaffData = {
   me: Staff | null; enquiries: Enquiry[]; jobs: Job[]; reviews: Review[]; profiles: Profile[]; team: Staff[]; activity: Activity[];
   clients: Client[]; cases: Case[]; notes: Note[]; docs: Doc[]; tasks: Task[]; requests: DataRequest[];
   /** false until the client-care tables exist in the database */
-  crm: boolean;
+  crm: boolean; members: Member[]; isAdmin: boolean; applications: StaffApplication[]; rights: string[]; adminPos: boolean; positions: string[]; positionList: { id: string; label: string; rights?: string[] }[];
 };
 
 /** Everything the dashboard shows, read with the signed-in staff member's own rights (row-level security decides). */
@@ -47,7 +50,7 @@ export function useStaffData(userId: string | undefined) {
     if (error) { setState("error"); return; }
     if (!ok) { setState("not-staff"); return; }
     const [team, enq, jobs, rev, prof, act] = await Promise.all([
-      db.from("staff").select("user_id, full_name, role, active").order("full_name"),
+      db.from("staff").select("user_id, full_name, role, active, email, gender, status").order("full_name"),
       db.from("enquiries").select("*").order("created_at", { ascending: false }).limit(1000),
       db.from("jobs").select("*").order("created_at", { ascending: false }).limit(500),
       db.from("reviews").select("id, name, country, service, rating, body, status, created_at, topic").order("created_at", { ascending: false }).limit(300),
@@ -63,8 +66,23 @@ export function useStaffData(userId: string | undefined) {
       db.from("data_requests").select("*").order("received_at", { ascending: false }).limit(500),
     ]);
     const teamRows = (team.data as Staff[]) ?? [];
+    let members: Member[] = []; let isAdmin = false;
+    try { const { data: ml } = await db.rpc("staff_member_list"); if (Array.isArray(ml)) { members = ml as Member[]; isAdmin = teamRows.find((x) => x.user_id === userId)?.role === "admin" || members.some((m) => m.user_id === userId && m.role === "admin"); } } catch {}
+    if (!members.length) members = teamRows.map((t) => ({ user_id: t.user_id, full_name: t.full_name, email: t.email ?? null, gender: t.gender ?? null, role: t.role, active: t.active, status: t.status ?? null, password: null, password_expires_at: null, created_at: "" }));
+    const [appRows, rightsRes, posRes, teamRes] = await Promise.all([
+      db.from("applications").select("*").order("applied_at", { ascending: false }).limit(1000),
+      db.rpc("my_rights"),
+      db.rpc("staff_positions_open"),
+      db.rpc("staff_team"),
+    ]);
+    const rightsObj = (rightsRes.data ?? {}) as { ok?: boolean; rights?: string[]; admin?: boolean; positions?: string[] };
+    const positionList = Array.isArray(posRes.data) ? (posRes.data as { id: string; label: string; rights?: string[] }[]) : [];
+    const teamMembers = ((teamRes.data as { members?: { user_id: string; positions?: string[] }[] } | null)?.members) ?? [];
+    const posMap = new Map(teamMembers.map((m) => [m.user_id, m.positions ?? []]));
+    members = members.map((m) => ({ ...m, positions: posMap.get(m.user_id) ?? [] }));
     setData({
-      me: teamRows.find((s) => s.user_id === userId) ?? null, team: teamRows,
+      me: teamRows.find((s) => s.user_id === userId) ?? null, team: teamRows, members, isAdmin: rightsObj.admin || isAdmin,
+      applications: (appRows.data as StaffApplication[]) ?? [], rights: rightsObj.rights ?? [], adminPos: !!rightsObj.admin, positions: rightsObj.positions ?? [], positionList,
       enquiries: (enq.data as Enquiry[]) ?? [], jobs: (jobs.data as Job[]) ?? [], reviews: (rev.data as Review[]) ?? [],
       profiles: (prof.data as Profile[]) ?? [], activity: (act.data as Activity[]) ?? [],
       clients: (cl.data as Client[]) ?? [], cases: (cs.data as Case[]) ?? [], notes: (nt.data as Note[]) ?? [],
@@ -82,7 +100,12 @@ export const ago = (iso: string, now = Date.now()) => {
   const m = Math.max(0, Math.round((now - +new Date(iso)) / 6e4));
   if (m < 60) return `${m} min`; const h = Math.round(m / 60); if (h < 48) return `${h} h`; return `${Math.round(h / 24)} days`;
 };
-export const PURPOSE: Record<string, string> = { study: "Study", work: "Work", visit: "Visit", travel: "Travel", live: "Live", flight: "Flight", contact: "General question", plan: "Journey plan", review: "Review", fare: "Flight fare", tour: "Rwanda trip" };
+export const APP_STATUS: { id: string; label: string; dot: string }[] = [
+  { id: "submitted", label: "New", dot: "new" }, { id: "contacted", label: "Contacted", dot: "contacted" },
+  { id: "in_progress", label: "In progress", dot: "in-progress" }, { id: "offer", label: "Offer sent", dot: "contacted" },
+  { id: "rejected", label: "Closed", dot: "closed" }, { id: "withdrawn", label: "Withdrawn by the person", dot: "closed" },
+];
+export const PURPOSE: Record<string, string> = {"job-rw": "Job in Rwanda",  study: "Study", work: "Work", visit: "Visit", travel: "Travel", live: "Live", flight: "Flight", contact: "General question", plan: "Journey plan", review: "Review", fare: "Flight fare", tour: "Rwanda trip" };
 export const STATUS: { id: Enquiry["status"]; label: string }[] = [
   { id: "new", label: "New" }, { id: "contacted", label: "Contacted" }, { id: "in-progress", label: "In progress" }, { id: "closed", label: "Closed" },
 ];

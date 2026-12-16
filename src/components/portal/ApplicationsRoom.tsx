@@ -3,7 +3,7 @@ import { useState } from "react";
 import { T } from "@/i18n/client";
 import { Icon } from "@/components/Icon";
 import { relocateDocs } from "@/content/pathways";
-import type { Application, AppKind } from "@/lib/applications";
+import { APP_OPEN, APP_STATUS_TEXT, type Application, type AppKind } from "@/lib/applications";
 
 const NEED: Record<AppKind, string[]> = {
   "job-rw": ["CV and a cover letter", "National ID", "Diplomas or certificates the employer asks for", "A phone number the employer can reach"],
@@ -33,16 +33,17 @@ function Row({ app, onWithdraw, onRestore, onRemove }: {
         <p className="pt-app-sub">
           {app.employer}{app.city ? ` · ${app.city}` : ""} · <T>{"Applied"}</T> {day(app.appliedAt)}
         </p>
-        <span className="pt-status mt-1" data-s={app.status}>
-          <Icon name={app.status === "submitted" ? "check" : "clock"} size={11} />
-          <T>{app.status === "submitted" ? "Submitted" : "Withdrawn"}</T>
+        <span className="pt-status mt-1" data-s={APP_OPEN.includes(app.status) ? "submitted" : "withdrawn"}>
+          <Icon name={app.status === "submitted" ? "check" : app.status === "withdrawn" || app.status === "rejected" ? "x" : "clock"} size={11} />
+          <T>{APP_STATUS_TEXT[app.status] ?? app.status}</T>
         </span>
       </div>
       <div className="pt-app-acts">
         {app.url && <a href={app.url} target="_blank" rel="noopener" className="pt-mini"><T>{"Posting"}</T></a>}
-        {app.status === "submitted"
+                {APP_OPEN.includes(app.status)
           ? <button type="button" className="pt-mini" data-haptic onClick={() => onWithdraw(app.id)}><T>{"Withdraw"}</T></button>
-          : <button type="button" className="pt-mini" data-haptic onClick={() => onRestore(app.id)}><T>{"Submit again"}</T></button>}
+          : <button type="button" className="pt-mini" data-haptic onClick={() => onRestore(app.id)}><T>{"Submit again"}</T></button>
+        }
         <button type="button" className="pt-mini pt-mini-danger" data-haptic onClick={() => onRemove(app.id)}><T>{"Delete"}</T></button>
       </div>
     </li>
@@ -64,7 +65,7 @@ export function ApplicationsRoom({ apps, onWithdraw, onRestore, onRemove, onBrow
   const rw = apps.filter((a) => a.kind === "job-rw");
   const abroad = apps.filter((a) => a.kind !== "job-rw");
   const shown = apps.filter((a) => a.kind === tab);
-  const live = apps.filter((a) => a.status === "submitted").length;
+  const live = apps.filter((a) => APP_OPEN.includes(a.status)).length;
 
   const tabs: AppKind[] = ["job-abroad", "study-abroad", "live-abroad"];
 

@@ -12,7 +12,6 @@ import { FeaturedSlider } from "@/components/FeaturedSlider";
 import { HeroSearch } from "@/components/home/HeroSearch";
 import { HomeCards } from "@/components/home/HomeCards";
 import { StepsRail } from "@/components/home/StepsRail";
-import { MagicWords } from "@/components/MagicWords";
 import { company } from "@/content/site";
 
 
@@ -57,9 +56,7 @@ export function HomeView({ lang }: { lang: Locale }) {
         /* 11 Dec 2026: the brand strip sits between the hero search card and the first jobs card;
            the second one brands the abroad card that follows. HomeCards renders them in place. */
       }
-      <HomeCards after={<div className="lv pt-2 sm:pt-4"><FeaturedSlider /></div>}
-        magic1={<MagicWords eyebrow="KIMO · Jobs & gigs in Rwanda" title="Open jobs in Rwanda, checked by our team." pre="Open jobs" highlight="in Rwanda," post="checked by our team." />}
-        magic2={<MagicWords eyebrow="KIMO · Go abroad" title="Work, live and study in East Africa and beyond." pre="Go abroad —" highlight="work, live & study" post="across East Africa and the world." href="/work" cta="Explore abroad" />} />
+      <HomeCards />
 
       <section className="lv py-16 sm:py-24">
         <div className="mx-auto grid max-w-7xl items-center gap-12 px-4 sm:px-6 lg:grid-cols-2 lg:gap-20 lg:px-8">
@@ -101,6 +98,8 @@ export function HomeView({ lang }: { lang: Locale }) {
           <StepsRail />
         </div>
       </section>
+
+      <div className="lv pt-2 sm:pt-4 pb-2"><FeaturedSlider /></div>
 
       {/* KIMO adds: services, Scam shield, team, reviews and questions — in the same fonts */}
       <div className="lv lv-kimo">

@@ -5,7 +5,7 @@ import { Link, T, useT } from "@/i18n/client";
 import { Icon } from "@/components/Icon";
 
 /** The note a person sees when they press Apply: soft glass, gold seal, GSAP motion. */
-export function ApplyNotice({ job, onClose }: { job: string; onClose: () => void }) {
+export function ApplyNotice({ job, onClose, onApply, signedIn = false }: { job: { title: string }; onClose: () => void; onApply?: () => void; signedIn?: boolean }) {
   const tx = useT();
   const cardRef = useRef<HTMLDivElement>(null);
   const scrimRef = useRef<HTMLButtonElement>(null);
@@ -66,7 +66,7 @@ export function ApplyNotice({ job, onClose }: { job: string; onClose: () => void
 
         <p className="an-eyebrow" data-step><T>{"KIMO · Client applications"}</T></p>
         <h2 className="an-h" data-step><T>{"Dear KIMO customer,"}</T></h2>
-        <p className="an-for" data-step><T vars={{ j: job }}>{"You asked about: {j}"}</T></p>
+        <p className="an-for" data-step><T vars={{ j: job.title }}>{"You asked about: {j}"}</T></p>
 
         <p className="an-p" data-step>
           <T>{"Thank you for your patience. We are sorry to keep you waiting."}</T>
@@ -76,7 +76,7 @@ export function ApplyNotice({ job, onClose }: { job: string; onClose: () => void
         </p>
 
         <ol className="an-steps">
-          <li className="an-step" data-step><span className="an-dot">1</span><span><T>{"Now — you send your application."}</T></span></li>
+          <li className="an-step" data-step><span className="an-dot">1</span><span><T>{"Now — you press Send my application."}</T></span></li>
           <li className="an-step" data-step><span className="an-dot">2</span><span><T>{"December — our staff read it and check the job."}</T></span></li>
           <li className="an-step" data-step><span className="an-dot">3</span><span><T>{"After the review — we answer you in your account Messages."}</T></span></li>
         </ol>
@@ -86,12 +86,7 @@ export function ApplyNotice({ job, onClose }: { job: string; onClose: () => void
           <T>{"Your application is safe and nothing is lost. You pay nothing to wait."}</T>
         </p>
 
-        <div className="an-acts" data-step>
-          <Link href="/plan?for=work" className="an-btn an-btn-main" onClick={() => exit(() => {})}>
-            <T>{"Send my plan"}</T><Icon name="arrow" size={16} />
-          </Link>
-          <button type="button" className="an-btn an-ghost" onClick={() => exit(onClose)}><T>{"Close"}</T></button>
-        </div>
+        <div className="an-acts" data-step>{signedIn ? <button type="button" className="an-btn an-btn-main" onClick={() => { onApply?.(); exit(onClose); }}><T>{"Send my application"}</T><Icon name="arrow" size={16} /></button> : <Link href="/plan?for=work" className="an-btn an-btn-main" onClick={() => exit(() => {})}><T>{"Send my plan"}</T><Icon name="arrow" size={16} /></Link>}<button type="button" className="an-btn an-ghost" onClick={() => exit(onClose)}><T>{"Close"}</T></button></div>
       </div>
     </div>
   );

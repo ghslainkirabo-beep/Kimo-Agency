@@ -26,6 +26,16 @@ export async function POST(req: Request) {
     return Response.json({ error: "Online sending is not switched on yet — please call or message us." }, { status: 503 });
   }
 
+  // Signed-in person: link the request to their account, so it shows in "My requests" with its progress.
+  const auth = req.headers.get("authorization") ?? "";
+  let userId: string | undefined;
+  if (auth.startsWith("Bearer ")) {
+    try {
+      const ur = await fetch(`${url}/auth/v1/user`, { headers: { apikey: key, authorization: auth } });
+      if (ur.ok) { const u = (await ur.json()) as { id?: string }; if (u?.id) userId = u.id; }
+    } catch {}
+  }
+
   const row = {
     ref: ref(),
     kind: body.kind,
@@ -38,12 +48,15 @@ export async function POST(req: Request) {
     message: clean(body.message, 2000),
     details: body.details && typeof body.details === "object" ? body.details : null,
     consent_at: new Date().toISOString(),
+    source: "website",
+    user_id: userId,
   };
 
-  // Insert-only: the public key can add a row but never read any back (see supabase/migrations).
+  // Insert-only. A visitor (anon key) can add a row but never read any back; a signed-in person can add
+  // only rows tied to their own account (row-level security).
   const r = await fetch(`${url}/rest/v1/enquiries`, {
     method: "POST",
-    headers: { apikey: key, authorization: `Bearer ${key}`, "content-type": "application/json", prefer: "return=minimal" },
+    headers: { apikey: key, authorization: userId ? auth : `Bearer ${key}`, "content-type": "application/json", prefer: "return=minimal" },
     body: JSON.stringify(row),
   });
   if (!r.ok) return Response.json({ error: "We could not save your request. Please try again or message us." }, { status: 502 });

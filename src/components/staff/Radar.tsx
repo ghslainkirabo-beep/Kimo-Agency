@@ -177,7 +177,7 @@ export function CommandBar({ d, go, openState }: { d: StaffData; go: (view: stri
   useEffect(() => { if (open) { setQ(""); setI(0); setTimeout(() => input.current?.focus(), 20); } }, [open]); // eslint-disable-line react-hooks/set-state-in-effect
   const items = useMemo(() => {
     const s = q.trim().toLowerCase();
-    const views = [["overview", "Overview"], ["radar", "Radar"], ["clients", "Clients"], ["cases", "Cases"], ["tasks", "Follow-ups"], ["tools", "Tools"], ["enquiries", "Enquiries"], ["jobs", "Jobs"], ["data", "Data"], ["activity", "Activity"]].map(([v, l]) => ({ k: "Go to", label: tx(l), run: () => go(v) }));
+    const views = [["overview", "Overview"], ["radar", "Radar"], ["clients", "Clients"], ["cases", "Cases"], ["tasks", "Follow-ups"], ["tools", "Tools"], ["enquiries", "Enquiries"], ["applications", "Applications"], ["jobs", "Jobs"], ["data", "Data"], ["activity", "Activity"]].map(([v, l]) => ({ k: "Go to", label: tx(l), run: () => go(v) }));
     if (!s) return views;
     const hit = (...v: (string | null | undefined)[]) => v.some((x) => x?.toLowerCase().includes(s));
     return [

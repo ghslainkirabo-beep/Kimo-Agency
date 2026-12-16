@@ -7,8 +7,8 @@ import { haptic } from "@/lib/haptics";
 import { tidyPhone } from "@/components/forms";
 
 /** Send a plan from inside the account. The form lives here, so the person never leaves the account. */
-export function InsidePlan({ userId, email, profileName, purpose = "work", destination = "", onDone, onPrivacy }: {
-  userId: string; email?: string; profileName?: string; purpose?: string; destination?: string; onDone?: () => void; onPrivacy?: () => void;
+export function InsidePlan({ userId, email, profileName, purpose = "work", destination = "", onDone, onSent, onPrivacy }: {
+  userId: string; email?: string; profileName?: string; purpose?: string; destination?: string; onDone?: () => void; onSent?: () => void; onPrivacy?: () => void;
 }) {
   const tx = useT();
   const [state, setState] = useState<"idle" | "sending" | "done" | "error">("idle");
@@ -28,14 +28,15 @@ export function InsidePlan({ userId, email, profileName, purpose = "work", desti
     setState("sending"); setError("");
     const ref = `KIMO-${Math.random().toString(36).slice(2, 6).toUpperCase()}`;
     const { error: err } = await supa().from("enquiries").insert({
-      ref, name: name.slice(0, 120), email: email || null, phone: phone.slice(0, 40),
+      ref, user_id: userId, source: "account", name: name.slice(0, 120), email: email || null, phone: phone.slice(0, 40),
       kind: "plan", purpose, destination: String(f.get("destination") || "").slice(0, 80) || null,
       travel_month: String(f.get("when") || "").slice(0, 7) || null,
-      message: `From my account (${userId}). ${message}`.slice(0, 2000), source: "account",
+      message: message.slice(0, 2000), consent_at: new Date().toISOString(),
     });
     if (err) { setState("error"); setError(tx("Could not send. Check your connection and try again.")); haptic("error"); return; }
     setRefCode(ref); setState("done"); haptic("success");
     try { localStorage.setItem("kimo-me", JSON.stringify({ name, phone, email: email ?? "" })); } catch {}
+    onSent?.();
   };
 
   if (state === "done") {

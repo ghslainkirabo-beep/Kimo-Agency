@@ -7,7 +7,7 @@ import { haptic } from "@/lib/haptics";
 import { supa, useAccount } from "@/lib/supabase";
 import { DAY, toCsv, useStaffData } from "./data";
 import { Overview } from "./Overview";
-import { ActivityLog, Clients as Jobseekers, Enquiries, Jobs, Reviews, Team } from "./Views";
+import { ActivityLog, Applications, Clients as Jobseekers, Enquiries, Jobs, Reviews, Team } from "./Views";
 import { Clients } from "./Clients";
 import { DataCenter, Pipeline, Tasks } from "./Pipeline";
 import { CommandBar, Radar, Tools } from "./Radar";
@@ -23,6 +23,7 @@ const NAV = [
   { id: "cases", label: "Cases", icon: "map" },
   { id: "tasks", label: "Follow-ups", icon: "check" },
   { id: "enquiries", label: "Enquiries", icon: "chat" },
+  { id: "applications", label: "Applications", icon: "doc" },
   { id: "jobs", label: "Jobs", icon: "work" },
   { id: "jobseekers", label: "Jobseekers", icon: "study" },
   { id: "reviews", label: "Reviews", icon: "heart" },
@@ -53,18 +54,22 @@ export function StaffDashboard() {
   const hour = new Date().getHours();
   const hello = hour < 12 ? "Good morning, {n}" : hour < 18 ? "Good afternoon, {n}" : "Good evening, {n}";
   const first = (d.me?.full_name ?? "").split(/\s+/)[0] || "";
+  const can = (id: string) => d.rights.length === 0 || d.rights.includes(id === "tasks" ? "followups" : id);
+  const nav = NAV.filter((n) => can(n.id));
+  const man = MANAGE.filter((n) => can(n.id));
+  const items = [...nav, ...man];
   const waiting = d.enquiries.filter((e) => e.status === "new").length;
   const t0 = Date.now(); // eslint-disable-line react-hooks/purity -- the dashboard reads the clock on each render
   const closing = d.jobs.filter((j) => j.published && +new Date(j.deadline) > t0 && +new Date(j.deadline) - t0 < 7 * DAY).length;
   const radarN = d.docs.filter((x) => x.expires_on && x.status !== "not-needed" && +new Date(x.expires_on) - t0 < 30 * DAY).length + d.cases.filter((k) => k.status === "open" && k.due_on && +new Date(k.due_on) < t0).length;
-  const badge: Record<string, number> = { radar: radarN, tasks: d.tasks.filter((x) => !x.done_at && +new Date(x.due_at) < t0 && x.assigned_to === d.me?.full_name).length, data: d.requests.filter((r) => r.status === "open").length, enquiries: waiting, jobs: d.jobs.filter((j) => !j.published).length, reviews: d.reviews.filter((r) => r.status === "pending").length };
+  const badge: Record<string, number> = { radar: radarN, tasks: d.tasks.filter((x) => !x.done_at && +new Date(x.due_at) < t0 && x.assigned_to === d.me?.full_name).length, data: d.requests.filter((r) => r.status === "open").length, enquiries: waiting, applications: d.applications.filter((a) => a.status === "submitted").length, jobs: d.jobs.filter((j) => !j.published).length, reviews: d.reviews.filter((r) => r.status === "pending").length };
   const exportCsv = () => {
     const from = Date.now() - days * DAY;
     const rows = d.enquiries.filter((e) => +new Date(e.created_at) >= from).map(({ details, ...r }) => ({ ...r, details }));
     const url = URL.createObjectURL(new Blob([toCsv(rows)], { type: "text/csv" }));
     const a = Object.assign(document.createElement("a"), { href: url, download: `kimo-enquiries-${days}d.csv` }); a.click(); URL.revokeObjectURL(url); haptic("success");
   };
-  const title = [...NAV, ...MANAGE].find((n) => n.id === view)?.label ?? "Overview";
+  const title = items.find((n) => n.id === view)?.label ?? "Overview";
 
   return (
     <div className="sd-stage">
@@ -72,12 +77,12 @@ export function StaffDashboard() {
         <div className="sd-brand"><LogoMark size={26} /><span><b>KIMO SAFARIS</b><small><T>{"Staff workspace"}</T></small></span></div>
         <button className="sd-search" onClick={() => cmd[1](true)}><Icon name="search" size={15} /><span><T>{"Search"}</T></span><kbd>⌘K</kbd></button>
         <p className="sd-sec"><T>{"Workspace"}</T></p>
-        <nav className="sd-nav">{NAV.map((n) => <button key={n.id} aria-current={view === n.id ? "page" : undefined} onClick={() => go(n.id)}><Icon name={n.icon} size={17} /><span><T>{n.label}</T></span>{badge[n.id] ? <em className="tnum">{badge[n.id]}</em> : null}</button>)}</nav>
+        <nav className="sd-nav">{nav.map((n) => <button key={n.id} aria-current={view === n.id ? "page" : undefined} onClick={() => go(n.id)}><Icon name={n.icon} size={17} /><span><T>{n.label}</T></span>{badge[n.id] ? <em className="tnum">{badge[n.id]}</em> : null}</button>)}</nav>
         <p className="sd-sec"><T>{"Manage"}</T></p>
-        <nav className="sd-nav">{MANAGE.map((n) => <button key={n.id} aria-current={view === n.id ? "page" : undefined} onClick={() => go(n.id)}><Icon name={n.icon} size={17} /><span><T>{n.label}</T></span>{badge[n.id] ? <em className="tnum">{badge[n.id]}</em> : null}</button>)}</nav>
+        <nav className="sd-nav">{man.map((n) => <button key={n.id} aria-current={view === n.id ? "page" : undefined} onClick={() => go(n.id)}><Icon name={n.icon} size={17} /><span><T>{n.label}</T></span>{badge[n.id] ? <em className="tnum">{badge[n.id]}</em> : null}</button>)}</nav>
         <div className="sd-me">
           <span className="sd-av">{(d.me?.full_name ?? "?").split(/\s+/).map((s) => s[0]).join("").slice(0, 2).toUpperCase()}</span>
-          <span className="min-w-0 flex-1"><b>{d.me?.full_name}</b><small><T>{d.me?.role ?? ""}</T></small></span>
+          <span className="min-w-0 flex-1"><b>{d.me?.full_name}</b><small><T>{d.positions.length ? d.positions.join(" · ") : d.me?.role ?? ""}</T></small></span>
           <button aria-label={tx("Sign out")} onClick={async () => { await supa().auth.signOut(); location.href = "/"; }}><Icon name="arrow" size={15} className="rotate-180" /></button>
         </div>
       </aside>
@@ -98,7 +103,7 @@ export function StaffDashboard() {
             {view !== "jobs" && <button className="sd-btn sd-btn-dark" onClick={() => go("jobs")}><Icon name="spark" size={14} /><T>{"Post a job"}</T></button>}
           </div>
         </header>
-        <div className="sd-pills" role="tablist">{[...NAV, ...MANAGE].map((n) => <button key={n.id} role="tab" aria-selected={view === n.id} onClick={() => go(n.id)}><T>{n.label}</T>{"badge" in n ? null : null}</button>)}</div>
+        <div className="sd-pills" role="tablist">{items.map((n) => <button key={n.id} role="tab" aria-selected={view === n.id} onClick={() => go(n.id)}><T>{n.label}</T>{"badge" in n ? null : null}</button>)}</div>
 
         <div key={view} className="sd-view">
           {view === "overview" && <Overview d={d} days={days} open={go} />}
@@ -109,11 +114,12 @@ export function StaffDashboard() {
           {view === "tasks" && <Tasks d={d} reload={reload} />}
           {view === "data" && <DataCenter d={d} reload={reload} />}
           {view === "enquiries" && <Enquiries d={d} focus={focus} reload={reload} open={go} />}
+          {view === "applications" && <Applications d={d} reload={reload} />}
           {view === "jobs" && <Jobs d={d} reload={reload} />}
           {view === "jobseekers" && <Jobseekers d={d} />}
           {view === "reviews" && <Reviews d={d} reload={reload} />}
           {view === "activity" && <ActivityLog d={d} />}
-          {view === "team" && <Team d={d} />}
+          {view === "team" && <Team d={d} reload={reload} />}
         </div>
       </main>
     </div>

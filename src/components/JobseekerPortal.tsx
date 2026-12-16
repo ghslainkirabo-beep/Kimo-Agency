@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useMemo, useRef, useState, type ChangeEvent, type FormEvent } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type ChangeEvent, type FormEvent } from "react";
 import gsap from "gsap";
 import { Link, T, useLang, useLocaleRouter, useT } from "@/i18n/client";
 import { usePathname } from "next/navigation";
@@ -7,37 +7,51 @@ import { basePath, localePath, locales } from "@/i18n/config";
 import { supa, useAccount, forget } from "@/lib/supabase";
 import { useSaved } from "@/lib/saved";
 import { haptic } from "@/lib/haptics";
-import { destinations, destPhoto, company } from "@/content/site";
+import { destinations, company } from "@/content/site";
 import { tours } from "@/content/tours";
 import { useJobs, type Job } from "@/lib/jobs";
-import { useApplications, type AppKind } from "@/lib/applications";
+import { APP_STATUS_TEXT, useApplications, type AppKind, type AppStatus, type Application } from "@/lib/applications";
 import { Icon } from "./Icon";
 import { ThemeToggle } from "./ThemeToggle";
-import { Logo } from "./Logo";
+import { BadgeLogo } from "./Logo";
 import { AbroadRoom } from "./portal/AbroadRoom";
 import { JobsRoom } from "./portal/JobsRoom";
 import { ApplicationsRoom } from "./portal/ApplicationsRoom";
+import { MyRequests, type MyRequest } from "./portal/MyRequests";
 import { InsidePlan } from "./portal/InsidePlan";
 import { InsideGuide } from "./portal/InsideGuide";
-import { UrgentJobs } from "./portal/UrgentJobs";
 
 type Profile = {
   full_name: string; phone: string; field: string; goals: string[]; countries: string[]; languages: string[];
   education: string; experience: string; available: string; about: string; consent_at: string | null; avatar_url: string;
 };
 const EMPTY: Profile = { full_name: "", phone: "", field: "", goals: [], countries: [], languages: [], education: "", experience: "", available: "", about: "", consent_at: null, avatar_url: "" };
+const PURPOSE: Record<string, string> = { "job-rw": "Job in Rwanda", study: "Study", work: "Work", visit: "Visit", travel: "Travel", live: "Live", flight: "Flight", contact: "General question", plan: "Journey plan", review: "Review", "safety-report": "Safety report" };
+const when = (iso: string) => new Intl.DateTimeFormat(undefined, { day: "numeric", month: "short", year: "numeric" }).format(new Date(iso));
 const VIEWS = [
   { id: "overview", label: "Overview", icon: "home" },
   { id: "profile", label: "My profile", icon: "users" },
   { id: "abroad", label: "Abroad", icon: "plane" },
   { id: "jobs", label: "Jobs & gigs", icon: "work" },
   { id: "applications", label: "My applications", icon: "doc" },
+  { id: "requests", label: "My requests", icon: "clock" },
   { id: "explore", label: "Explore", icon: "globe" },
   { id: "saved", label: "Saved", icon: "heart" },
   { id: "messages", label: "Messages", icon: "chat" },
 ] as const;
-// Privacy lives in the profile card menu at the top, not in the dock (11 Dec 2026).
 type View = (typeof VIEWS)[number]["id"] | "privacy";
+
+// Request progress (same four steps as "My requests") and application progress, for the dashboard.
+const REQ_STEPS = ["Received", "Contacted", "In progress", "Closed"] as const;
+const REQ_STEP = (s: string) => (s === "new" ? 0 : s === "contacted" ? 1 : s === "in-progress" ? 2 : 3);
+const REQ_TEXT: Record<string, string> = { new: "In review", contacted: "Contacted", "in-progress": "In progress", closed: "Closed" };
+const REQ_TONE: Record<string, string> = { new: "need", contacted: "work", "in-progress": "work", closed: "good" };
+const APP_PCT: Record<AppStatus, number> = { submitted: 25, contacted: 50, in_progress: 65, offer: 100, rejected: 100, withdrawn: 0 };
+const APP_TONE: Record<AppStatus, string> = { submitted: "idle", contacted: "work", in_progress: "work", offer: "good", rejected: "need", withdrawn: "idle" };
+const APP_LOOK: Record<AppKind, { icon: string; color: string }> = {
+  "job-rw": { icon: "work", color: "blue" }, "job-abroad": { icon: "plane", color: "teal" },
+  "study-abroad": { icon: "doc", color: "violet" }, "live-abroad": { icon: "globe", color: "gold" },
+};
 // Who this portal is for: anyone looking for a job in Rwanda, or to study, live or work abroad or in Rwanda.
 const GOALS = [
   { id: "job-rw", label: "A job in Rwanda", where: "Rwanda" }, { id: "work-rw", label: "Work in Rwanda", where: "Rwanda" },
@@ -48,8 +62,6 @@ const GOALS = [
 const LANGS = ["English", "French", "Kinyarwanda", "Swahili", "German", "Arabic"];
 const EDU = ["Secondary school", "Diploma (A1)", "Bachelor's degree", "Master's degree", "Doctorate"];
 const EXP = ["No experience yet", "Less than 1 year", "1–3 years", "3–5 years", "More than 5 years"];
-// Where each chosen country sits on the night sky (decorative, spread so labels never touch).
-const SPOTS = [[18, 26], [62, 18], [76, 46], [30, 58], [54, 66]];
 
 // The last profile this device saw. It paints the account at once on the next visit,
 // then the copy from Supabase takes its place. Only the signed-in person's own row is kept.
@@ -64,45 +76,42 @@ function keepProfile(uid: string, p: Profile) {
 const parts = (p: Profile, photo = "") => [
   { k: "Name", ok: !!p.full_name }, { k: "My goals", ok: p.goals.length > 0 }, { k: "Phone", ok: !!p.phone }, { k: "Work or studies", ok: !!p.field },
   { k: "Countries", ok: p.countries.length > 0 }, { k: "Languages", ok: p.languages.length > 0 },
-  { k: "Education", ok: !!p.education }, { k: "Experience", ok: !!p.experience },     { k: "Available from", ok: !!p.available }, { k: "Profile photo", ok: !!(p.avatar_url || photo) },
+  { k: "Education", ok: !!p.education }, { k: "Experience", ok: !!p.experience }, { k: "Available from", ok: !!p.available }, { k: "Profile photo", ok: !!(p.avatar_url || photo) },
 ];
 
-
-// Hours between a country's time zone and Kigali (UTC+2), from the browser's own time-zone data.
-function hoursFromKigali(tz: string, now = new Date()) {
-  const part = new Intl.DateTimeFormat("en-US", { timeZone: tz, timeZoneName: "shortOffset" }).formatToParts(now).find((x) => x.type === "timeZoneName")?.value ?? "GMT";
-  const m = part.match(/GMT([+-])(\d{1,2})(?::(\d{2}))?/);
-  const off = m ? (m[1] === "-" ? -1 : 1) * (Number(m[2]) + Number(m[3] ?? 0) / 60) : 0;
-  return off - 2;
-}
-
-/** Segmented ring: one segment per profile part, filled when done (Pinea's ring, with honest data). */
-function PartsRing({ parts, pct }: { parts: { k: string; ok: boolean }[]; pct: number }) {
-  const n = parts.length, r = 44, C = 2 * Math.PI * r, gap = 3.2, seg = C / n - gap;
+/** One application line in the dashboard look. */
+function AppRow({ app, label }: { app: Application; label: string }) {
+  const look = APP_LOOK[app.kind] ?? { icon: "work", color: "blue" };
+  const tone = APP_TONE[app.status] ?? "idle";
   return (
-    <svg viewBox="0 0 120 120" className="size-36 shrink-0" role="img" aria-label={`${pct}%`}>
-      <defs><linearGradient id="pr" x1="0" x2="1" y1="0" y2="1"><stop offset="0" stopColor="#8DBBDD" /><stop offset="1" stopColor="#639CC5" /></linearGradient></defs>
-      {parts.map((s, i) => (
-        <circle key={s.k} cx="60" cy="60" r={r} fill="none" strokeWidth="11" strokeLinecap="round" stroke={s.ok ? "url(#pr)" : "rgb(255 255 255 / .1)"}
-          strokeDasharray={`${seg} ${C - seg}`} strokeDashoffset={-(i * (C / n)) + C / 4} className="pt-ring-seg" style={{ ["--i" as string]: i }} />
-      ))}
-      <circle cx="60" cy="60" r="31" fill="rgb(3 24 46 / .55)" />
-      <text x="60" y="61" textAnchor="middle" fill="#F8F6EE" fontSize="22" fontWeight="650" className="tnum">{pct}%</text>
-      <text x="60" y="76" textAnchor="middle" fill="rgb(248 246 238 / .55)" fontSize="8.5" letterSpacing=".6">COMPLETE</text>
-    </svg>
+    <div className="al-row">
+      <span className={`al-ric al-ric-${look.color}`}><Icon name={look.icon} size={18} /></span>
+      <div className="al-rmid">
+        <strong>{app.title}</strong>
+        <span>{[app.employer, app.city].filter(Boolean).join(" · ") || "KIMO"}</span>
+        <div className={`al-prog${tone === "good" ? " al-prog-green" : tone === "need" ? " al-prog-gold" : ""}`}><i style={{ width: `${APP_PCT[app.status] ?? 25}%` }} /></div>
+      </div>
+      <span className={`al-pill al-pill-${tone}`}>{label}</span>
+    </div>
   );
 }
 
-function Gauge({ pct, label }: { pct: number; label: string }) {
-  const r = 46, c = Math.PI * r; // half circle
+/** One request line with its four-step progress track. */
+function ReqBlock({ r }: { r: MyRequest }) {
+  const i = REQ_STEP(r.status);
   return (
-    <svg viewBox="0 0 120 70" className="w-full max-w-[150px]" role="img" aria-label={`${pct}% ${label}`}>
-      <path d="M14 62a46 46 0 0 1 92 0" fill="none" stroke="rgb(255 255 255 / .12)" strokeWidth="10" strokeLinecap="round" />
-      <path d="M14 62a46 46 0 0 1 92 0" fill="none" stroke="url(#pg)" strokeWidth="10" strokeLinecap="round"
-        strokeDasharray={c} strokeDashoffset={c * (1 - pct / 100)} className="pt-gauge" />
-      <defs><linearGradient id="pg" x1="0" x2="1"><stop offset="0" stopColor="#639CC5" /><stop offset="1" stopColor="#D9C9B2" /></linearGradient></defs>
-      <text x="60" y="56" textAnchor="middle" className="tnum" fill="#F8F6EE" fontSize="22" fontWeight="600">{pct}%</text>
-    </svg>
+    <div className="al-req">
+      <div className="al-reqhead">
+        <strong>{r.ref ?? `#${r.id}`} · <T>{PURPOSE[r.purpose ?? r.kind] ?? r.kind}</T>{r.destination ? <> · {r.destination}</> : null}</strong>
+        <span className={`al-pill al-pill-${REQ_TONE[r.status] ?? "idle"}`}><T>{REQ_TEXT[r.status] ?? r.status}</T></span>
+      </div>
+      <div className="al-reqtrack">
+        {REQ_STEPS.map((s, n) => (
+          <span key={s} data-on={n <= i || undefined} data-now={n === i || undefined}><i /><T>{s}</T></span>
+        ))}
+      </div>
+      {r.reply && <p className="al-reqmsg">{r.reply}</p>}
+    </div>
   );
 }
 
@@ -116,6 +125,7 @@ export function JobseekerPortal() {
   const { jobs: rwJobs } = useJobs("rwanda");
   const { jobs: abroadJobs } = useJobs("abroad");
   const apps = useApplications();
+  const [mine, setMine] = useState<MyRequest[]>([]);
   const [view, setView] = useState<View>("overview");
   const [planFor, setPlanFor] = useState<string | null>(null);
   const [planDest, setPlanDest] = useState("");
@@ -124,10 +134,8 @@ export function JobseekerPortal() {
   const [loaded, setLoaded] = useState(false);
   const [msg, setMsg] = useState("");
   const [busy, setBusy] = useState(false);
-  const [pin, setPin] = useState<string | null>(null);
   const [recover, setRecover] = useState(false);
   const [now, setNow] = useState(() => new Date());
-  const [card, setCard] = useState(0);
   const [ptab, setPtab] = useState(0);
   const [photo, setPhoto] = useState("");
   const [photoBusy, setPhotoBusy] = useState(false);
@@ -135,29 +143,30 @@ export function JobseekerPortal() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [menuView, setMenuView] = useState<"main" | "privacy">("main");
   const [confirmDelete, setConfirmDelete] = useState(false);
+  const [isPhone, setIsPhone] = useState(false);
   const userMenuRef = useRef<HTMLDivElement>(null);
   const photoInput = useRef<HTMLInputElement>(null);
-  const gridRef = useRef<HTMLDivElement>(null);
+  const scrollRef = useRef<HTMLDivElement>(null);
   const planCardRef = useRef<HTMLDivElement>(null);
-  const firstView = useRef(true);
   useEffect(() => { const id = setInterval(() => setNow(new Date()), 30000); return () => clearInterval(id); }, []);
 
-  // GSAP: a soft movement when a room or the plan sheet opens. It changes nothing visual
-  // except motion. It respects the person's reduced-motion choice and removes its own styles after.
+  // Phone = the app look (below 900px). Computer = the dashboard look.
+  useEffect(() => {
+    const mq = window.matchMedia("(max-width: 899px)");
+    const set = () => setIsPhone(mq.matches);
+    set();
+    mq.addEventListener("change", set);
+    window.addEventListener("resize", set);
+    window.addEventListener("orientationchange", set);
+    return () => { mq.removeEventListener("change", set); window.removeEventListener("resize", set); window.removeEventListener("orientationchange", set); };
+  }, []);
+
   // Every room opens at its first line, so the top of the room is never cut.
   useEffect(() => {
-    gridRef.current?.querySelectorAll<HTMLElement>(".pt-rooms, .pt-ov, .pt-pane, form.pt-card")
-      .forEach((el) => { el.scrollTop = 0; });
-  }, [view]);
-
-  useEffect(() => {
-    const el = gridRef.current;
-    if (!el || firstView.current) { firstView.current = false; return; }
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const ctx = gsap.context(() => {
-      gsap.fromTo(el, { opacity: 0.72, y: 8 }, { opacity: 1, y: 0, duration: 0.2, ease: "power2.out", clearProps: "opacity,transform" });
-    }, el);
-    return () => ctx.revert();
+    const el = scrollRef.current;
+    if (!el) return;
+    el.scrollTop = 0;
+    el.querySelectorAll<HTMLElement>(".pt-rooms, .pt-pane").forEach((r) => { r.scrollTop = 0; });
   }, [view]);
 
   useEffect(() => {
@@ -195,6 +204,17 @@ export function JobseekerPortal() {
     });
   }, [user]);
 
+  // Requests sent from this account: progress steps and KIMO's replies.
+  const loadMine = useCallback(async () => {
+    if (!user) return;
+    const { data } = await supa().from("enquiries")
+      .select("id, ref, kind, purpose, destination, travel_month, message, status, reply, replied_at, replied_by, created_at, source")
+      .eq("user_id", user.id).order("created_at", { ascending: false }).limit(200);
+    if (data) setMine(data as MyRequest[]);
+  }, [user]);
+  useEffect(() => { if (user && (view === "overview" || view === "requests" || view === "messages")) void loadMine(); }, [user, view, loadMine]);
+  const replies = mine.filter((r) => r.reply);
+
   // Keep the fast copy in step with every change the person makes.
   useEffect(() => {
     if (!user || !loaded) return;
@@ -205,6 +225,8 @@ export function JobseekerPortal() {
   const go = (v: View) => { setView(v); setPlanFor(null); setMenuOpen(false); setMenuView("main"); setConfirmDelete(false); haptic("tick"); history.replaceState(null, "", `#${v}`); };
   const goExplore = (tab?: string) => { setGuideTab(tab ?? "world"); setPlanFor(null); setView("explore"); haptic("tick"); history.replaceState(null, "", "#explore"); };
   const openPlan = (forWhat = "work", destination = "") => { setPlanFor(forWhat); setPlanDest(destination); haptic("tick"); };
+  const toggleMenu = () => { setMenuOpen((o) => !o); setMenuView("main"); setConfirmDelete(false); haptic("tick"); };
+
   // Cadre the face in the middle and shrink the file, so the photo stays light and sharp.
   const readPhoto = (e: ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -259,15 +281,13 @@ export function JobseekerPortal() {
     { k: "Complete your profile", ok: pct >= 75 },
     { k: "Say what you want: Rwanda or abroad", ok: p.goals.length > 0 },
     { k: "Choose up to 5 countries", ok: chosen.length > 0 || (p.goals.length > 0 && p.goals.every((g) => g.endsWith("-rw"))) },
-    { k: "Send your plan for a written price", ok: false },
+    { k: "Send your plan for a written price", ok: mine.length > 0 },
   ];
   const stepsDone = steps.filter((s) => s.ok).length;
   const next = steps.find((s) => !s.ok);
-  const bg = (chosen[0] && destPhoto[chosen[0].code]) || "lake-kivu";
   const first = (p.full_name || user?.email || "").split(/[\s@]/)[0];
   const initials = (p.full_name || user?.email || "?").split(/\s+/).map((s) => s[0]).join("").slice(0, 2).toUpperCase();
   const savedPhoto = photo || p.avatar_url;
-  const active = pin ? chosen.find((d) => d.code === pin) : null;
 
   const save = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -342,383 +362,636 @@ export function JobseekerPortal() {
     return <div className="pt-stage grid min-h-[100svh] place-items-center"><div className="pt-loader" aria-label={tx("Loading your account")} /></div>;
   }
 
-  return (
-    <div className="pt-stage">
-      <div aria-hidden className="pt-bg">
-        {/* eslint-disable-next-line @next/next/no-img-element -- decorative background */}
-        <picture key={bg}>
-          <source media="(max-width: 640px)" srcSet={`/photos/${bg}-800.webp`} />
-          <img src={`/photos/${bg}-1600.webp`} alt="" fetchPriority="low" decoding="async" />
-        </picture>
-      </div>
+  // Live figures for the dashboard and the app.
+  const openCount = apps.items.filter((a) => a.status !== "withdrawn" && a.status !== "rejected").length;
+  const offerCount = apps.items.filter((a) => a.status === "offer").length;
+  const waiting = mine.filter((r) => r.status !== "closed" && !r.reply).length;
+  const countriesSaved = saved.filter((x) => x.kind === "place").length;
+  const tripsSaved = saved.filter((x) => x.kind === "tour").length;
+  const hasNews = replies.length > 0 || apps.items.some((a) => a.status !== "submitted" && a.status !== "withdrawn");
+  const greet = now.getHours() < 12 ? "Good morning" : now.getHours() < 17 ? "Good afternoon" : "Good evening";
+  const dateLine = new Intl.DateTimeFormat(undefined, { weekday: "long", day: "numeric", month: "long" }).format(now);
+  const needYou = (next && next.k.startsWith("Send") ? 1 : 0) + waiting + offerCount;
 
-      <div className="relative z-10 mx-auto max-w-[1400px] px-3 pb-24 pt-24 sm:px-5 lg:pt-28">
-        {/* the portal's own bar: focus mode, the website menu steps aside */}
-        <div className="pt-bar">
-          <button type="button" onClick={() => go("overview")} className="pt-glass pt-brand" aria-label={tx("Account home")}><Logo /></button>
-          <button onClick={() => goExplore("world")} className="pt-glass pt-search" data-haptic>
-            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden><circle cx="11" cy="11" r="6.5" /><path d="m20 20-4.2-4.2" /></svg>
-            <span><T>{"Search countries, trips, scholarships…"}</T></span>
-          </button>
-          <Link href="/" className="pt-glass pt-back" onClick={() => { try { window.sessionStorage.setItem("kimo-in-account", "1"); } catch {} }}><Icon name="arrow" size={15} className="rotate-180" /><span><T>{"Website"}</T></span></Link>
-          <div className="pt-user-menu" ref={userMenuRef}>
-            <button type="button" className="pt-glass pt-user" data-haptic aria-haspopup="menu" aria-expanded={menuOpen} onClick={() => { setMenuOpen((o) => !o); setMenuView("main"); setConfirmDelete(false); haptic("tick"); }} aria-label={tx("Account menu")}>
-              {savedPhoto ? (<img src={savedPhoto} alt="" className="pt-avatar-img" />) : <span className="pt-avatar-fallback">{initials}</span>}
-              <span className="hidden leading-tight sm:block"><span className="block text-[14px] font-bold text-white">{p.full_name || user.email}</span><span className="block text-[12px] font-bold text-white/60"><T>{"Jobseeker"}</T></span></span>
-              <Icon name="chevron" size={16} className={`pt-user-chev${menuOpen ? " pt-user-chev-open" : ""}`} />
-            </button>
-            {menuOpen && (
-              <div className="pt-glass pt-menu" role="menu" aria-label={tx("Account menu")}>
-                {menuView === "privacy" ? (
-                  <>
-                    <button type="button" role="menuitem" className="pt-menu-item" data-haptic onClick={() => { setMenuView("main"); haptic("tick"); }}><Icon name="arrow" size={18} className="rotate-180" /><span><T>{"Back"}</T></span></button>
-                    <p className="pt-menu-head"><Icon name="shield" size={18} /><T>{"Privacy"}</T></p>
-                    <p className="pt-menu-note"><T>{"Your data is yours. See it, take it, or delete it — Rwanda's data law (058/2021)."}</T></p>
-                    <button type="button" role="menuitem" className="pt-menu-item" data-haptic onClick={() => { download(); }}><Icon name="download" size={18} /><span><T>{"Download my data"}</T></span></button>
-                    <button type="button" role="menuitem" className="pt-menu-item" data-haptic onClick={() => { void signOut(); }}><Icon name="arrow" size={18} /><span><T>{"Sign out"}</T></span></button>
-                    {!confirmDelete ? (
-                      <button type="button" role="menuitem" className="pt-menu-item pt-menu-danger" data-haptic onClick={() => { setConfirmDelete(true); haptic("tick"); }}><Icon name="x" size={18} /><span><T>{"Delete my account"}</T></span></button>
-                    ) : (
-                      <form onSubmit={del} className="pt-menu-del">
-                        <p><T>{"This removes your account and profile for good. Type DELETE to confirm."}</T></p>
-                        <div className="flex flex-wrap gap-2"><input name="confirm" className="pt-in flex-1" autoComplete="off" aria-label={tx("Type DELETE to confirm")} /><button className="pt-btn pt-danger" type="submit"><T>{"Delete for good"}</T></button></div>
-                        {msg && <span role="status" className="pt-menu-note">{msg}</span>}
-                      </form>
-                    )}
-                  </>
-                ) : (
-                  <>
-                    <button type="button" role="menuitem" className="pt-menu-item" data-haptic onClick={() => { setMenuView("privacy"); haptic("tick"); }}><Icon name="shield" size={18} /><span><T>{"Privacy"}</T></span><Icon name="chevron" size={16} className="pt-menu-go" /></button>
-                    <div className="pt-menu-sep" aria-hidden />
-                    <p className="pt-menu-head pt-menu-head-sm"><T>{"Language"}</T></p>
-                    <div className="pt-menu-langs" role="group" aria-label={tx("Language")}>
-                      {locales.map((l) => (
-                        <a key={l} href={`${localePath(l, basePath(pathname || "/"))}${typeof window !== "undefined" ? window.location.hash : ""}`} hrefLang={l} lang={l} aria-current={l === lang ? "true" : undefined} role="menuitemradio" aria-checked={l === lang} data-haptic
-                          onClick={() => { try { localStorage.setItem("kimo-lang", l); sessionStorage.setItem("kimo-ripple", "1"); } catch {} }}
-                          className={`pt-menu-lang${l === lang ? " pt-menu-lang-on" : ""}`}>{l === "en" ? "EN" : l === "fr" ? "FR" : "KIN"}</a>
-                      ))}
-                    </div>
-                    <div className="pt-menu-sep" aria-hidden />
-                    <div className="pt-menu-row">
-                      <span className="pt-menu-label"><T>{"Look"}</T></span>
-                      <ThemeToggle />
-                    </div>
-                  </>
-                )}
-              </div>
-            )}
-          </div>
-        </div>
+  // Real shortcuts for the "KIMO helpers" cards: every one opens a real screen or chat.
+  const helpers: { id: string; icon: string; color: string; title: string; desc: string; act?: () => void; href?: string }[] = [
+    { id: "plan", icon: "doc", color: "blue", title: "Send a plan", desc: "Tell KIMO what you want and get a written price.", act: () => openPlan("work") },
+    { id: "req", icon: "clock", color: "teal", title: "Track my requests", desc: "See every step and KIMO's reply.", act: () => go("requests") },
+    { id: "apps", icon: "work", color: "violet", title: "My applications", desc: "Follow every job you applied to.", act: () => go("applications") },
+  ];
+  if (company.whatsapp) helpers.push({ id: "wa", icon: "chat", color: "gold", title: "Talk to KIMO", desc: "Ask a question on WhatsApp.", href: `https://wa.me/${company.whatsapp}` });
 
-        <div className="pt-grid" ref={gridRef}>
-          {/* side menu */}
-          <nav aria-label={tx("Portal")} className="pt-glass pt-side">
-            {VIEWS.map((v) => (
-              <button key={v.id} onClick={() => go(v.id)} aria-current={view === v.id ? "page" : undefined} className="pt-side-btn" data-haptic>
-                <Icon name={v.icon} size={18} /><span><T>{v.label}</T></span>
-              </button>
-            ))}
-          </nav>
-
-          {recover && (
-            <form onSubmit={newPw} className="pt-glass pt-card lg:col-span-2">
-              <h2 className="pt-h"><T>{"Choose your new password"}</T></h2>
-              <div className="flex flex-wrap gap-2"><input name="pw" type="password" autoComplete="new-password" minLength={8} className="pt-in flex-1" placeholder={tx("8 characters or more")} /><button className="pt-btn"><T>{"Save password"}</T></button></div>
+  const menuDrop = menuOpen ? (
+    <div className="pt-glass pt-menu" role="menu" aria-label={tx("Account menu")}>
+      {menuView === "privacy" ? (
+        <>
+          <button type="button" role="menuitem" className="pt-menu-item" data-haptic onClick={() => { setMenuView("main"); haptic("tick"); }}><Icon name="arrow" size={18} className="rotate-180" /><span><T>{"Back"}</T></span></button>
+          <p className="pt-menu-head"><Icon name="shield" size={18} /><T>{"Privacy"}</T></p>
+          <p className="pt-menu-note"><T>{"Your data is yours. See it, take it, or delete it — Rwanda's data law (058/2021)."}</T></p>
+          <button type="button" role="menuitem" className="pt-menu-item" data-haptic onClick={() => { download(); }}><Icon name="download" size={18} /><span><T>{"Download my data"}</T></span></button>
+          <button type="button" role="menuitem" className="pt-menu-item" data-haptic onClick={() => { void signOut(); }}><Icon name="arrow" size={18} /><span><T>{"Sign out"}</T></span></button>
+          {!confirmDelete ? (
+            <button type="button" role="menuitem" className="pt-menu-item pt-menu-danger" data-haptic onClick={() => { setConfirmDelete(true); haptic("tick"); }}><Icon name="x" size={18} /><span><T>{"Delete my account"}</T></span></button>
+          ) : (
+            <form onSubmit={del} className="pt-menu-del">
+              <p><T>{"This removes your account and profile for good. Type DELETE to confirm."}</T></p>
+              <div className="flex flex-wrap gap-2"><input name="confirm" className="pt-in flex-1" autoComplete="off" aria-label={tx("Type DELETE to confirm")} /><button className="pt-btn pt-danger" type="submit"><T>{"Delete for good"}</T></button></div>
+              {msg && <span role="status" className="pt-menu-note">{msg}</span>}
             </form>
           )}
+        </>
+      ) : (
+        <>
+          <a role="menuitem" className="pt-menu-item" href={localePath(lang, "/")} onClick={() => { try { window.sessionStorage.setItem("kimo-in-account", "1"); } catch {} setMenuOpen(false); }}><Icon name="arrow" size={18} className="rotate-180" /><span><T>{"Website"}</T></span></a>
+          <button type="button" role="menuitem" className="pt-menu-item" data-haptic onClick={() => { setMenuView("privacy"); haptic("tick"); }}><Icon name="shield" size={18} /><span><T>{"Privacy"}</T></span><Icon name="chevron" size={16} className="pt-menu-go" /></button>
+          <div className="pt-menu-sep" aria-hidden />
+          <p className="pt-menu-head pt-menu-head-sm"><T>{"Language"}</T></p>
+          <div className="pt-menu-langs" role="group" aria-label={tx("Language")}>
+            {locales.map((l) => (
+              <a key={l} href={`${localePath(l, basePath(pathname || "/"))}${typeof window !== "undefined" ? window.location.hash : ""}`} hrefLang={l} lang={l} aria-current={l === lang ? "true" : undefined} role="menuitemradio" aria-checked={l === lang} data-haptic
+                onClick={() => { try { localStorage.setItem("kimo-lang", l); sessionStorage.setItem("kimo-ripple", "1"); } catch {} }}
+                className={`pt-menu-lang${l === lang ? " pt-menu-lang-on" : ""}`}>{l === "en" ? "EN" : l === "fr" ? "FR" : "KIN"}</a>
+            ))}
+          </div>
+          <div className="pt-menu-sep" aria-hidden />
+          <div className="pt-menu-row">
+            <span className="pt-menu-label"><T>{"Look"}</T></span>
+            <ThemeToggle />
+          </div>
+        </>
+      )}
+    </div>
+  ) : null;
 
-          {view === "overview" && (
-            <>
-              <div className="pt-ov">
-                {/* the sky: Kigali and the countries you chose, joined by flight paths */}
-                <section className="pt-map" aria-label={tx("Your countries")}>
-                  <svg className="pt-arcs" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden>
-                    {chosen.map((d, i) => {
-                      const [x, y] = SPOTS[i], hx = 9, hy = 88, cx = (hx + x) / 2, cy = Math.min(hy, y) - 22;
-                      return <path key={d.code} d={`M${hx} ${hy} Q${cx} ${cy} ${x} ${y}`} className="pt-arc" data-on={pin === d.code || undefined} style={{ ["--i" as string]: i }} />;
-                    })}
-                  </svg>
-                  <span className="pt-home" style={{ left: "9%", top: "88%" }} aria-hidden />
-                  <span className="pt-chip pt-chip-home"><span className="pt-pulse" /><T>{"Kigali"}</T> · <T>{"You are here"}</T></span>
-                  {chosen.length === 0 && (
-                    <div className="pt-empty-map">
-                      <p className="text-lg font-semibold text-white"><T>{"Where do you want to go?"}</T></p>
-                      <p className="text-white/70"><T>{"Choose up to 5 countries in your profile. They appear here."}</T></p>
-                      <button className="pt-btn" onClick={() => go("profile")}><T>{"Choose countries"}</T></button>
-                    </div>
-                  )}
-                  {chosen.map((d, i) => (
-                    <button key={d.code} className="pt-pin" style={{ left: `${SPOTS[i][0]}%`, top: `${SPOTS[i][1]}%`, ["--d" as string]: `${300 + i * 110}ms` }}
-                      aria-pressed={pin === d.code} onClick={() => { setPin(pin === d.code ? null : d.code); haptic("tick"); }}>
-                      <span className="pt-pin-label">{pin === d.code ? <Icon name="plane" size={14} /> : <span className={`fi fi-${d.code} rounded-[3px]`} />} <T>{d.country}</T>
-                        <em>· {new Intl.DateTimeFormat(undefined, { hour: "2-digit", minute: "2-digit", timeZone: d.tz }).format(now)}</em></span>
-                      <span className="pt-pin-stem" /><span className="pt-pin-dot" />
-                    </button>
+  const room = (
+    <>
+      {recover && (
+        <form onSubmit={newPw} className="pt-glass pt-card">
+          <h2 className="pt-h"><T>{"Choose your new password"}</T></h2>
+          <div className="flex flex-wrap gap-2"><input name="pw" type="password" autoComplete="new-password" minLength={8} className="pt-in flex-1" placeholder={tx("8 characters or more")} /><button className="pt-btn"><T>{"Save password"}</T></button></div>
+        </form>
+      )}
+
+      {view === "profile" && (
+        <form onSubmit={save} className="pt-glass pt-card">
+          <h2 className="pt-h"><T>{"My profile"}</T></h2>
+          <p className="mb-3 text-[14px] text-white/75"><T>{"Filled once, used for every plan you send."}</T></p>
+          <div className="pt-photo-row">
+            <button type="button" className="pt-photo-face" data-haptic onClick={() => { photoInput.current?.click(); }} aria-label={tx(savedPhoto ? "Change photo" : "Add photo")}>
+              {savedPhoto ? (/* eslint-disable-next-line @next/next/no-img-element -- the person's own profile photo */ <img src={savedPhoto} alt="" />) : <span className="pt-photo-initials">{initials}</span>}
+              <span className="pt-photo-cam" aria-hidden><Icon name="users" size={14} /></span>
+            </button>
+            <div className="min-w-0">
+              <p className="pt-photo-title"><T>{savedPhoto ? "Profile photo" : "Add your photo"}</T></p>
+              <p className="pt-photo-note"><T>{"JPG, PNG or WebP. It shows on your profile."}</T></p>
+              <div className="mt-2 flex flex-wrap gap-2">
+                <button type="button" className="pt-btn pt-photo-btn" disabled={photoBusy} onClick={() => { photoInput.current?.click(); }}><Icon name="users" size={15} /><T>{photoBusy ? "Uploading…" : savedPhoto ? "Change photo" : "Add photo"}</T></button>
+                {savedPhoto && <button type="button" className="pt-btn pt-btn-ghost pt-remove-btn" disabled={photoBusy} onClick={() => { void removePhoto(); }}><T>{"Remove"}</T></button>}
+              </div>
+              {photoMsg && <p role="status" className="pt-photo-msg">{photoMsg}</p>}
+            </div>
+            <input ref={photoInput} type="file" accept="image/jpeg,image/png,image/webp" className="sr-only" onChange={readPhoto} aria-label={tx("Choose a photo")} />
+          </div>
+          <div className="pt-tabs" role="tablist">{["Basics", "What I want", "Countries", "Languages & me"].map((l, i) => (
+            <button type="button" role="tab" key={l} aria-selected={ptab === i} onClick={() => { setPtab(i); haptic("tick"); }} className="pt-tab"><T>{l}</T></button>
+          ))}</div>
+          <div className="pt-pane">
+            <div hidden={ptab !== 0} className="grid gap-3 sm:grid-cols-2">
+              <label className="pt-f"><span><T>{"Full name"}</T></span><input name="full_name" defaultValue={p.full_name} maxLength={120} className="pt-in" autoComplete="name" /></label>
+              <label className="pt-f"><span><T>{"Phone (WhatsApp)"}</T></span><input name="phone" defaultValue={p.phone} maxLength={40} className="pt-in" type="tel" autoComplete="tel" /></label>
+              <label className="pt-f"><span><T>{"Work or studies you want"}</T></span><input name="field" defaultValue={p.field} maxLength={80} className="pt-in" placeholder={tx("e.g. Nursing, IT, Hotel work")} /></label>
+              <label className="pt-f"><span><T>{"Available from"}</T></span><input name="available" defaultValue={p.available} type="month" className="pt-in" /></label>
+              <label className="pt-f"><span><T>{"Education"}</T></span><select name="education" defaultValue={p.education} className="pt-in"><option value="">—</option>{EDU.map((x) => <option key={x} value={x}>{tx(x)}</option>)}</select></label>
+              <label className="pt-f"><span><T>{"Experience"}</T></span><select name="experience" defaultValue={p.experience} className="pt-in"><option value="">—</option>{EXP.map((x) => <option key={x} value={x}>{tx(x)}</option>)}</select></label>
+            </div>
+            <fieldset hidden={ptab !== 1}><legend className="pt-tl mb-2"><T>{"What I want (choose all that fit)"}</T></legend>
+              {(["Rwanda", "Abroad"] as const).map((w) => (
+                <div key={w} className="mb-2 flex flex-wrap items-center gap-2">
+                  <span className="w-20 text-[13px] font-semibold text-white/55"><T>{w === "Rwanda" ? "In Rwanda" : "Abroad"}</T></span>
+                  {GOALS.filter((g) => g.where === w).map((g) => (
+                    <button type="button" key={g.id} aria-pressed={p.goals.includes(g.id)} onClick={() => toggle("goals", g.id, 6)} className="pt-pick"><T>{g.label}</T></button>
                   ))}
-                  {active && (
-                    <div className="pt-glass pt-detail" role="dialog" aria-label={tx(active.country)}>
-                      {destPhoto[active.code] && (/* eslint-disable-next-line @next/next/no-img-element */ <img src={`/photos/${destPhoto[active.code]}-800.webp`} alt="" className="pt-detail-img" />)}
-                      <p className="text-[15px] font-semibold text-white"><T>{active.country}</T> · <T>{active.city}</T></p>
-                      <p className="text-[13px] text-white/65">{active.currency} · <T>{active.language}</T> · {new Intl.DateTimeFormat(undefined, { hour: "2-digit", minute: "2-digit", timeZone: active.tz }).format(now)}</p>
-                      <div className="mt-2 flex flex-wrap gap-2">
-                        <button type="button" className="pt-btn flex-1 justify-center" data-haptic onClick={() => goExplore("world")}><T>{"Explore this country"}</T><Icon name="arrow" size={16} /></button>
-                        <button type="button" className="pt-btn pt-btn-ghost flex-1 justify-center" data-haptic onClick={() => openPlan("work", active.country)}><T>{"Plan for this country"}</T></button>
-                      </div>
-                    </div>
-                  )}
-                  <UrgentJobs jobs={rwJobs} now={now.getTime()} onOpen={() => go("jobs")} side />
-                </section>
-
-                <UrgentJobs jobs={rwJobs} now={now.getTime()} onOpen={() => go("jobs")} />
-
-                {/* the cards: on a computer they sit around the map; on a phone they are a deck you swipe */}
-                <div className="pt-deck" onScroll={(e) => { const el = e.currentTarget; const i = Math.round(el.scrollLeft / el.clientWidth); if (i !== card) { setCard(i); haptic("tick"); } }}>
-                  <section className="pt-glass pt-card pt-a-ring">
-                    <h2 className="pt-h"><T>{"Profile mix"}</T></h2>
-                    <p className="pt-sub"><T>{"Each part of your profile, filled or still open"}</T></p>
-                    <div className="flex items-center gap-5">
-                      <PartsRing parts={list} pct={pct} />
-                      <ul className="grid min-w-0 gap-2 text-[14px]">
-                        <li className="flex items-center gap-2 text-white"><i className="pt-key bg-[#8DBBDD]" /><T vars={{ n: list.filter((x) => x.ok).length }}>{"{n} parts done"}</T></li>
-                        <li className="flex items-center gap-2 text-white/70"><i className="pt-key bg-white/15" /><T vars={{ n: list.filter((x) => !x.ok).length }}>{"{n} still open"}</T></li>
-                        {list.filter((x) => !x.ok).slice(0, 3).map((x) => (
-                          <li key={x.k}><button onClick={() => go("profile")} className="pt-badge"><T>{x.k}</T> →</button></li>
-                        ))}
-                      </ul>
-                    </div>
-                  </section>
-                  <section className="pt-glass pt-card pt-a-time">
-                    <div className="flex items-baseline justify-between gap-2"><h2 className="pt-h"><T>{"Time from Kigali"}</T></h2><span className="pt-sub tnum">{new Intl.DateTimeFormat(undefined, { hour: "2-digit", minute: "2-digit", timeZone: "Africa/Kigali" }).format(now)} · Kigali</span></div>
-                    <p className="pt-sub"><T>{"Hours ahead or behind, for the countries you chose — live"}</T></p>
-                    {chosen.length === 0 ? <p className="mt-4 text-[14px] text-white/60"><T>{"Choose countries to see them here."}</T></p> : (
-                      <div className="pt-bars" role="list">
-                        {chosen.map((d, i) => {
-                          const h = hoursFromKigali(d.tz, now), hgt = Math.min(Math.abs(h), 12) / 12 * 100;
-                          return (
-                            <div key={d.code} role="listitem" className="pt-bar-col" aria-label={`${d.country}: ${h >= 0 ? "+" : "−"}${Math.abs(h)} h`}>
-                              <span className="pt-bar-val tnum">{h === 0 ? "0 h" : `${h > 0 ? "+" : "−"}${Math.abs(h)} h`}</span>
-                              <div className="pt-bar-track">
-                                <span className="pt-bar-zero" />
-                                <span className="pt-bar-fill" data-neg={h < 0 || undefined} style={{ height: `${Math.max(hgt / 2, h === 0 ? 1.5 : 4)}%`, ["--i" as string]: i }} />
-                              </div>
-                              <span className={`fi fi-${d.code} rounded-[3px]`} />
-                              <span className="pt-bar-name"><T>{d.country}</T></span>
-                            </div>
-                          );
-                        })}
-                      </div>
-                    )}
-                  </section>
-
-                <div className="pt-glass pt-card pt-a-hello">
-                  <div className="flex items-center gap-3">
-                    <button type="button" className="pt-hello-face" onClick={() => { go("profile"); setPtab(0); }} aria-label={tx("Open my profile")}>
-                      {savedPhoto ? (/* eslint-disable-next-line @next/next/no-img-element -- the person's own profile photo */ <img src={savedPhoto} alt="" />) : <span>{initials}</span>}
-                    </button>
-                    <h2 className="pt-h mb-0 flex-1"><T vars={{ n: first }}>{"Hello, {n}"}</T></h2>
-                    <button className="pt-ic" aria-label={tx("Edit profile")} onClick={() => go("profile")}><Icon name="arrow" size={16} /></button>
-                  </div>
-                  {p.goals.length > 0 && (
-                    <div className="mb-3 flex flex-wrap gap-1.5">{p.goals.map((g) => <span key={g} className="pt-badge"><T>{GOALS.find((x) => x.id === g)?.label ?? g}</T></span>)}</div>
-                  )}
-                  <div className="pt-tiles">
-                    <div className="pt-tile"><span className="pt-tl"><T>{"Profile"}</T></span><Gauge pct={pct} label={tx("complete")} /></div>
-                    <div className="pt-tile">
-                      <span className="pt-tl"><T>{"Countries"}</T></span>
-                      <span className="pt-big tnum">{chosen.length}<small className="text-white/50"> / 5</small></span>
-                      <span className="pt-stems" aria-hidden>{[0, 1, 2, 3, 4].map((i) => <i key={i} data-on={i < chosen.length || undefined} />)}</span>
-                    </div>
-                    <div className="pt-tile"><span className="pt-tl"><T>{"Saved"}</T></span><span className="pt-big tnum">{saved.length}</span><button type="button" className="pt-badge" data-haptic onClick={() => go("saved")}><T>{"Dream Board"}</T></button></div>
-                    <div className="pt-tile"><span className="pt-tl"><T>{"Journey"}</T></span><span className="pt-big tnum">{stepsDone}<small className="text-white/50"> / {steps.length}</small></span><span className="pt-badge"><T>{"steps done"}</T></span></div>
-                  </div>
                 </div>
-
-                <div className="pt-glass pt-card pt-a-next">
-                  <p className="pt-tl"><T>{"Your next step"}</T></p>
-                  <p className="mb-3 text-[17px] font-semibold text-white">{next ? <T>{next.k}</T> : <T>{"All done — we'll be in touch"}</T>}</p>
-                  <div className="pt-segs" aria-hidden>{steps.map((s) => <i key={s.k} data-on={s.ok || undefined} />)}</div>
-                  <button type="button" className="pt-btn mt-3" data-haptic onClick={() => next?.k.startsWith("Send") ? openPlan("work") : go("profile")}><T>{"Start"}</T><Icon name="arrow" size={16} /></button>
-                </div>
-
-                <div className="pt-glass pt-card pt-a-msgs">
-                  <div className="flex items-center justify-between"><h2 className="pt-h"><T>{"Messages"}</T></h2><button className="text-[13px] text-white/60" onClick={() => go("messages")}><T>{"View all"}</T></button></div>
-                  <p className="text-[14px] text-white/65"><T>{"No messages yet. Our advisors write here after you send your plan."}</T></p>
-                  <div className="mt-3 flex flex-wrap gap-2">
-                    <button type="button" className="pt-btn" data-haptic onClick={() => openPlan("work")}><T>{"Send my plan"}</T></button>
-                    {company.whatsapp && <a href={`https://wa.me/${company.whatsapp}`} target="_blank" rel="noopener" className="pt-btn pt-btn-ghost"><Icon name="chat" size={15} /><T>{"Talk to us"}</T></a>}
-                  </div>
-                </div>
-                </div>
-                <div className="pt-dots" aria-hidden>{[0, 1, 2, 3, 4].map((i) => <i key={i} data-on={i === card || undefined} />)}</div>
-              </div>
-            </>
-          )}
-
-          {view === "profile" && (
-            <form onSubmit={save} className="pt-glass pt-card lg:col-span-2">
-              <h2 className="pt-h"><T>{"My profile"}</T></h2>
-              <p className="mb-3 text-[14px] text-white/75"><T>{"Filled once, used for every plan you send."}</T></p>
-              <div className="pt-photo-row">
-                <button type="button" className="pt-photo-face" data-haptic onClick={() => { photoInput.current?.click(); }} aria-label={tx(savedPhoto ? "Change photo" : "Add photo")}>
-                  {savedPhoto ? (/* eslint-disable-next-line @next/next/no-img-element -- the person's own profile photo */ <img src={savedPhoto} alt="" />) : <span className="pt-photo-initials">{initials}</span>}
-                  <span className="pt-photo-cam" aria-hidden><Icon name="users" size={14} /></span>
-                </button>
-                <div className="min-w-0">
-                  <p className="pt-photo-title"><T>{savedPhoto ? "Profile photo" : "Add your photo"}</T></p>
-                  <p className="pt-photo-note"><T>{"JPG, PNG or WebP. It shows on your profile."}</T></p>
-                  <div className="mt-2 flex flex-wrap gap-2">
-                    <button type="button" className="pt-btn pt-photo-btn" disabled={photoBusy} onClick={() => { photoInput.current?.click(); }}><Icon name="users" size={15} /><T>{photoBusy ? "Uploading…" : savedPhoto ? "Change photo" : "Add photo"}</T></button>
-                    {savedPhoto && <button type="button" className="pt-btn pt-btn-ghost pt-remove-btn" disabled={photoBusy} onClick={() => { void removePhoto(); }}><T>{"Remove"}</T></button>}
-                  </div>
-                  {photoMsg && <p role="status" className="pt-photo-msg">{photoMsg}</p>}
-                </div>
-                <input ref={photoInput} type="file" accept="image/jpeg,image/png,image/webp" className="sr-only" onChange={readPhoto} aria-label={tx("Choose a photo")} />
-              </div>
-              <div className="pt-tabs" role="tablist">{["Basics", "What I want", "Countries", "Languages & me"].map((l, i) => (
-                <button type="button" role="tab" key={l} aria-selected={ptab === i} onClick={() => { setPtab(i); haptic("tick"); }} className="pt-tab"><T>{l}</T></button>
+              ))}
+            </fieldset>
+            <fieldset hidden={ptab !== 2}><legend className="pt-tl mb-2"><T vars={{ n: p.countries.length }}>{"Countries (up to 5) · {n} chosen"}</T></legend>
+              <div className="flex flex-wrap gap-2">{destinations.map((d) => (
+                <button type="button" key={d.code} aria-pressed={p.countries.includes(d.code)} onClick={() => toggle("countries", d.code, 5)} className="pt-pick"><span className={`fi fi-${d.code} rounded-[2px]`} /> <T>{d.country}</T></button>
               ))}</div>
-              <div className="pt-pane">
-              <div hidden={ptab !== 0} className="grid gap-3 sm:grid-cols-2">
-                <label className="pt-f"><span><T>{"Full name"}</T></span><input name="full_name" defaultValue={p.full_name} maxLength={120} className="pt-in" autoComplete="name" /></label>
-                <label className="pt-f"><span><T>{"Phone (WhatsApp)"}</T></span><input name="phone" defaultValue={p.phone} maxLength={40} className="pt-in" type="tel" autoComplete="tel" /></label>
-                <label className="pt-f"><span><T>{"Work or studies you want"}</T></span><input name="field" defaultValue={p.field} maxLength={80} className="pt-in" placeholder={tx("e.g. Nursing, IT, Hotel work")} /></label>
-                <label className="pt-f"><span><T>{"Available from"}</T></span><input name="available" defaultValue={p.available} type="month" className="pt-in" /></label>
-                <label className="pt-f"><span><T>{"Education"}</T></span><select name="education" defaultValue={p.education} className="pt-in"><option value="">—</option>{EDU.map((x) => <option key={x} value={x}>{tx(x)}</option>)}</select></label>
-                <label className="pt-f"><span><T>{"Experience"}</T></span><select name="experience" defaultValue={p.experience} className="pt-in"><option value="">—</option>{EXP.map((x) => <option key={x} value={x}>{tx(x)}</option>)}</select></label>
-              </div>
-              <fieldset hidden={ptab !== 1}><legend className="pt-tl mb-2"><T>{"What I want (choose all that fit)"}</T></legend>
-                {(["Rwanda", "Abroad"] as const).map((w) => (
-                  <div key={w} className="mb-2 flex flex-wrap items-center gap-2">
-                    <span className="w-20 text-[13px] font-semibold text-white/55"><T>{w === "Rwanda" ? "In Rwanda" : "Abroad"}</T></span>
-                    {GOALS.filter((g) => g.where === w).map((g) => (
-                      <button type="button" key={g.id} aria-pressed={p.goals.includes(g.id)} onClick={() => toggle("goals", g.id, 6)} className="pt-pick"><T>{g.label}</T></button>
-                    ))}
-                  </div>
-                ))}
-              </fieldset>
-              <fieldset hidden={ptab !== 2}><legend className="pt-tl mb-2"><T vars={{ n: p.countries.length }}>{"Countries (up to 5) · {n} chosen"}</T></legend>
-                <div className="flex flex-wrap gap-2">{destinations.map((d) => (
-                  <button type="button" key={d.code} aria-pressed={p.countries.includes(d.code)} onClick={() => toggle("countries", d.code, 5)} className="pt-pick"><span className={`fi fi-${d.code} rounded-[2px]`} /> <T>{d.country}</T></button>
-                ))}</div>
-              </fieldset>
-              <div hidden={ptab !== 3}>
+            </fieldset>
+            <div hidden={ptab !== 3}>
               <fieldset><legend className="pt-tl mb-2"><T>{"Languages I speak"}</T></legend>
                 <div className="flex flex-wrap gap-2">{LANGS.map((l) => (
                   <button type="button" key={l} aria-pressed={p.languages.includes(l)} onClick={() => toggle("languages", l, 8)} className="pt-pick"><T>{l}</T></button>
                 ))}</div>
               </fieldset>
               <label className="pt-f mt-4"><span><T>{"About me (optional)"}</T></span><textarea name="about" defaultValue={p.about} maxLength={1200} rows={3} className="pt-in" /></label>
-              </div>
-              </div>
-              {!p.consent_at && (
-                <label className="mt-4 flex items-start gap-2 text-[14px] text-white/80"><input type="checkbox" name="consent" className="mt-1" />
-                  <span><T>{"I agree that KIMO keeps my details to help with my plans, as in the"}</T> <button type="button" className="underline" onClick={(e) => { e.preventDefault(); go("privacy"); }}><T>{"privacy notice"}</T></button>.</span></label>
-              )}
-              <div className="mt-5 flex items-center gap-3"><button className="pt-btn" disabled={busy}>{busy ? <T>{"Saving…"}</T> : <T>{"Save"}</T>}</button>{msg && <span role="status" className="text-[14px] text-[#D9C9B2]">{msg}</span>}</div>
-            </form>
+            </div>
+          </div>
+          {!p.consent_at && (
+            <label className="mt-4 flex items-start gap-2 text-[14px] text-white/80"><input type="checkbox" name="consent" className="mt-1" />
+              <span><T>{"I agree that KIMO keeps my details to help with my plans, as in the"}</T> <button type="button" className="underline" onClick={(e) => { e.preventDefault(); go("privacy"); }}><T>{"privacy notice"}</T></button>.</span></label>
           )}
+          <div className="mt-5 flex items-center gap-3"><button className="pt-btn" disabled={busy}>{busy ? <T>{"Saving…"}</T> : <T>{"Save"}</T>}</button>{msg && <span role="status" className="text-[14px] text-[#D9C9B2]">{msg}</span>}</div>
+        </form>
+      )}
 
-          {view === "abroad" && <AbroadRoom jobs={abroadJobs} now={now.getTime()} applied={apps.has} onApply={applyJob} onExplore={goExplore} onPlan={(f) => openPlan(f)} />}
-          {view === "jobs" && <JobsRoom jobs={rwJobs} now={now.getTime()} applied={apps.has} onApply={applyJob} onPlan={(f) => openPlan(f)} />}
-          {view === "applications" && (
-            <ApplicationsRoom apps={apps.items} onWithdraw={apps.withdraw} onRestore={apps.restore} onRemove={apps.remove}
-              onBrowse={() => go("jobs")} onAbroad={() => go("abroad")} onPlan={(f) => openPlan(f)} onExplore={goExplore} />
+      {view === "abroad" && <AbroadRoom jobs={abroadJobs} now={now.getTime()} applied={apps.has} onApply={applyJob} onExplore={goExplore} onPlan={(f) => openPlan(f)} />}
+      {view === "jobs" && <JobsRoom jobs={rwJobs} now={now.getTime()} applied={apps.has} onApply={applyJob} onPlan={(f) => openPlan(f)} />}
+      {view === "applications" && (
+        <ApplicationsRoom apps={apps.items} onWithdraw={apps.withdraw} onRestore={apps.restore} onRemove={apps.remove}
+          onBrowse={() => go("jobs")} onAbroad={() => go("abroad")} onPlan={(f) => openPlan(f)} onExplore={goExplore} />
+      )}
+      {view === "requests" && <MyRequests requests={mine} reload={() => void loadMine()} onPlan={() => openPlan("work")} />}
+      {view === "explore" && <InsideGuide key={guideTab ?? "world"} initialTab={guideTab} onPlan={(f, d) => openPlan(f, d ?? "")} />}
+      {view === "saved" && (
+        <section className="pt-glass pt-card pt-rooms">
+          <h2 className="pt-h"><T>{"Saved"}</T></h2>
+          <p className="pt-sub"><T vars={{ n: saved.length }}>{"{n} saved here in your account."}</T></p>
+          {saved.length === 0 ? (
+            <div className="pt-empty">
+              <Icon name="heart" size={26} />
+              <p className="pt-empty-h"><T>{"Nothing saved yet."}</T></p>
+              <p className="pt-sub"><T>{"Save a country or a trip while you explore. It stays here, in your account."}</T></p>
+              <button type="button" className="pt-btn mt-2" data-haptic onClick={() => goExplore("world")}><T>{"Explore countries"}</T><Icon name="arrow" size={16} /></button>
+            </div>
+          ) : (
+            <div className="pt-guide-list">
+              {destinations.filter((d) => saved.some((x) => x.kind === "place" && x.id === d.code)).map((d) => (
+                <article key={d.code} className="pt-guide-row">
+                  <div className="min-w-0">
+                    <p className="pt-guide-h"><span className={`fi fi-${d.code} rounded-[2px]`} /> <T>{d.country}</T></p>
+                    <p className="pt-guide-sub">{d.city} · {d.currency} · {d.language}</p>
+                  </div>
+                  <div className="pt-guide-acts">
+                    <button type="button" className="pt-mini" data-haptic onClick={() => openPlan("work", d.country)}><T>{"Plan for this country"}</T></button>
+                    <button type="button" className="pt-mini pt-mini-danger" data-haptic onClick={() => toggleSaved({ kind: "place", id: d.code })}><T>{"Remove"}</T></button>
+                  </div>
+                </article>
+              ))}
+              {tours.filter((t) => saved.some((x) => x.kind === "tour" && x.id === t.slug)).map((t) => (
+                <article key={t.slug} className="pt-guide-row">
+                  <div className="min-w-0">
+                    <p className="pt-guide-h"><T>{t.name}</T></p>
+                    <p className="pt-guide-sub">{t.start} → {t.end} · {t.days} <T>{"days"}</T></p>
+                    <p className="pt-guide-p">{t.summary}</p>
+                  </div>
+                  <div className="pt-guide-acts">
+                    <button type="button" className="pt-mini" data-haptic onClick={() => openPlan("travel", t.name)}><T>{"Plan this trip"}</T></button>
+                    <button type="button" className="pt-mini pt-mini-danger" data-haptic onClick={() => toggleSaved({ kind: "tour", id: t.slug })}><T>{"Remove"}</T></button>
+                  </div>
+                </article>
+              ))}
+            </div>
           )}
+        </section>
+      )}
 
-          {view === "explore" && <InsideGuide key={guideTab ?? "world"} initialTab={guideTab} onPlan={(f, d) => openPlan(f, d ?? "")} />}
-
-          {view === "saved" && (
-            <section className="pt-glass pt-card pt-rooms lg:col-span-2">
-              <h2 className="pt-h"><T>{"Saved"}</T></h2>
-              <p className="pt-sub"><T vars={{ n: saved.length }}>{"{n} saved here in your account."}</T></p>
-              {saved.length === 0 ? (
-                <div className="pt-empty">
-                  <Icon name="heart" size={26} />
-                  <p className="pt-empty-h"><T>{"Nothing saved yet."}</T></p>
-                  <p className="pt-sub"><T>{"Save a country or a trip while you explore. It stays here, in your account."}</T></p>
-                  <button type="button" className="pt-btn mt-2" data-haptic onClick={() => goExplore("world")}><T>{"Explore countries"}</T><Icon name="arrow" size={16} /></button>
-                </div>
-              ) : (
-                <div className="pt-guide-list">
-                  {destinations.filter((d) => saved.some((x) => x.kind === "place" && x.id === d.code)).map((d) => (
-                    <article key={d.code} className="pt-guide-row">
-                      <div className="min-w-0">
-                        <p className="pt-guide-h"><span className={`fi fi-${d.code} rounded-[2px]`} /> <T>{d.country}</T></p>
-                        <p className="pt-guide-sub">{d.city} · {d.currency} · {d.language}</p>
-                      </div>
-                      <div className="pt-guide-acts">
-                        <button type="button" className="pt-mini" data-haptic onClick={() => openPlan("work", d.country)}><T>{"Plan for this country"}</T></button>
-                        <button type="button" className="pt-mini pt-mini-danger" data-haptic onClick={() => toggleSaved({ kind: "place", id: d.code })}><T>{"Remove"}</T></button>
-                      </div>
-                    </article>
-                  ))}
-                  {tours.filter((t) => saved.some((x) => x.kind === "tour" && x.id === t.slug)).map((t) => (
-                    <article key={t.slug} className="pt-guide-row">
-                      <div className="min-w-0">
-                        <p className="pt-guide-h"><T>{t.name}</T></p>
-                        <p className="pt-guide-sub">{t.start} → {t.end} · {t.days} <T>{"days"}</T></p>
-                        <p className="pt-guide-p">{t.summary}</p>
-                      </div>
-                      <div className="pt-guide-acts">
-                        <button type="button" className="pt-mini" data-haptic onClick={() => openPlan("travel", t.name)}><T>{"Plan this trip"}</T></button>
-                        <button type="button" className="pt-mini pt-mini-danger" data-haptic onClick={() => toggleSaved({ kind: "tour", id: t.slug })}><T>{"Remove"}</T></button>
-                      </div>
-                    </article>
-                  ))}
-                </div>
-              )}
-            </section>
-          )}
-
-          {view === "messages" && (
-            <section className="pt-glass pt-card lg:col-span-2">
+      {view === "messages" && (
+        <section className="pt-glass pt-card pt-rooms">
+          <div className="pt-roomhead">
+            <span className="pt-roomic"><Icon name="chat" size={20} /></span>
+            <div className="min-w-0">
               <h2 className="pt-h"><T>{"Messages"}</T></h2>
-              <p className="text-white/70"><T>{"No messages yet. Our advisors write here after you send your plan."}</T></p>
-              <div className="mt-3 flex flex-wrap gap-2">
-                <button type="button" className="pt-btn" data-haptic onClick={() => openPlan("work")}><T>{"Send my plan"}</T></button>
-                {company.whatsapp && <a href={`https://wa.me/${company.whatsapp}`} target="_blank" rel="noopener" className="pt-btn pt-btn-ghost"><T>{"WhatsApp us"}</T></a>}
-              </div>
-            </section>
+              <p className="pt-sub"><T>{"Replies from KIMO and changes on your applications. Everything stays in your account."}</T></p>
+            </div>
+          </div>
+          {replies.length === 0 && apps.items.filter((a) => a.status !== "submitted" && a.status !== "withdrawn").length === 0 ? (
+            <p className="text-white/70"><T>{"No messages yet. Our advisors write here after you send your plan."}</T></p>
+          ) : (
+            <ul className="pt-reqs">
+              {replies.map((r) => (
+                <li key={`r${r.id}`} className="pt-reqreply">
+                  <p className="pt-tl"><Icon name="chat" size={13} /> <T>{"KIMO reply"}</T>{r.replied_by ? ` · ${r.replied_by}` : ""}{r.replied_at ? ` · ${when(r.replied_at)}` : ""}</p>
+                  <p className="whitespace-pre-wrap">{r.reply}</p>
+                  <p className="mt-1 text-[12px] text-white/55">{r.ref ?? `#${r.id}`} · {tx(PURPOSE[r.purpose ?? r.kind] ?? r.kind)}</p>
+                </li>
+              ))}
+              {apps.items.filter((a) => a.status !== "submitted" && a.status !== "withdrawn").map((a) => (
+                <li key={`a${a.id}`} className="pt-reqreply">
+                  <p className="pt-tl"><Icon name="doc" size={13} /> <T>{"Application update"}</T> · {when(a.appliedAt)}</p>
+                  <p>{a.title} · {a.employer}</p>
+                  <p className="mt-1 text-[13px] text-white/75"><T>{APP_STATUS_TEXT[a.status] ?? a.status}</T></p>
+                </li>
+              ))}
+            </ul>
           )}
+          <div className="mt-3 flex flex-wrap gap-2">
+            <button type="button" className="pt-btn" data-haptic onClick={() => openPlan("work")}><T>{"Send my plan"}</T></button>
+            {company.whatsapp && <a href={`https://wa.me/${company.whatsapp}`} target="_blank" rel="noopener" className="pt-btn pt-btn-ghost"><T>{"WhatsApp us"}</T></a>}
+          </div>
+        </section>
+      )}
 
-          {view === "privacy" && (
-            <section className="pt-glass pt-card lg:col-span-2">
-              <h2 className="pt-h"><T>{"Privacy"}</T></h2>
-              <p className="mb-4 text-white/70"><T>{"Your data is yours. See it, take it, or delete it — Rwanda's data law (058/2021)."}</T></p>
-              <div className="flex flex-wrap gap-2">
-                <button className="pt-btn" onClick={download}><T>{"Download my data"}</T></button>
-                <button className="pt-btn pt-btn-ghost" onClick={() => { void signOut(); }}><T>{"Sign out"}</T></button>
-                <button className="pt-btn pt-btn-ghost" onClick={() => { setMenuOpen(true); setMenuView("privacy"); setConfirmDelete(false); window.scrollTo({ top: 0, behavior: "smooth" }); }}><T>{"Account menu"}</T></button>
+      {view === "privacy" && (
+        <section className="pt-glass pt-card">
+          <h2 className="pt-h"><T>{"Privacy"}</T></h2>
+          <p className="mb-4 text-white/70"><T>{"Your data is yours. See it, take it, or delete it — Rwanda's data law (058/2021)."}</T></p>
+          <div className="flex flex-wrap gap-2">
+            <button className="pt-btn" onClick={download}><T>{"Download my data"}</T></button>
+            <button className="pt-btn pt-btn-ghost" onClick={() => { void signOut(); }}><T>{"Sign out"}</T></button>
+            <button className="pt-btn pt-btn-ghost" onClick={() => { setMenuOpen(true); setMenuView("privacy"); setConfirmDelete(false); window.scrollTo({ top: 0, behavior: "smooth" }); }}><T>{"Account menu"}</T></button>
+          </div>
+          <details className="mt-6"><summary className="cursor-pointer text-[#E9A58D]"><T>{"Delete my account"}</T></summary>
+            <form onSubmit={del} className="mt-3 grid gap-2">
+              <p className="text-[14px] text-white/70"><T>{"This removes your account and profile for good. Type DELETE to confirm."}</T></p>
+              <div className="flex flex-wrap gap-2"><input name="confirm" className="pt-in flex-1" autoComplete="off" /><button className="pt-btn pt-danger"><T>{"Delete for good"}</T></button></div>
+              {msg && <span role="status" className="text-[14px] text-[#E9A58D]">{msg}</span>}
+            </form>
+          </details>
+        </section>
+      )}
+    </>
+  );
+
+  const planSheet = planFor ? (
+    <div className="pt-plan-sheet" role="dialog" aria-modal="true" aria-label={tx("Send my plan")}>
+      <button type="button" className="pt-plan-backdrop" aria-label={tx("Close")} onClick={() => setPlanFor(null)} />
+      <div className="pt-glass pt-plan-card" ref={planCardRef}>
+        <div className="pt-plan-head">
+          <div className="min-w-0">
+            <h2 className="pt-h"><T>{"Send my plan"}</T></h2>
+            <p className="pt-sub"><T>{"You get a written price before you pay. An advisor replies in Messages."}</T></p>
+          </div>
+          <button type="button" className="pt-ic" aria-label={tx("Close")} data-haptic onClick={() => setPlanFor(null)}><Icon name="x" size={18} /></button>
+        </div>
+        <InsidePlan key={`${planFor}-${planDest}`} userId={user.id} email={user.email} profileName={p.full_name} purpose={planFor} destination={planDest}
+          onDone={() => setPlanFor(null)} onSent={() => { setView("requests"); void loadMine(); }} onPrivacy={() => go("privacy")} />
+      </div>
+    </div>
+  ) : null;
+
+  /* ───────────────────────── PHONE: native app look ───────────────────────── */
+  if (isPhone) {
+    const liveCards: { pill: string; tone: string; title: string; text: string; label: string; act: () => void }[] = [];
+    replies.slice(0, 1).forEach((r) => liveCards.push({
+      pill: tx("KIMO replied"), tone: "good",
+      title: `${r.ref ?? `#${r.id}`} · ${tx(PURPOSE[r.purpose ?? r.kind] ?? r.kind)}${r.destination ? ` · ${r.destination}` : ""}`,
+      text: r.reply ?? "", label: tx("Open message"), act: () => go("messages"),
+    }));
+    apps.items.filter((a) => a.status === "offer").slice(0, 1).forEach((a) => liveCards.push({
+      pill: tx("Offer sent"), tone: "good", title: `${a.title} · ${a.employer}`,
+      text: tx("KIMO sent your file to the employer. Read the offer in My applications."), label: tx("View all"), act: () => go("applications"),
+    }));
+    mine.filter((r) => !r.reply && r.status !== "closed").slice(0, 1).forEach((r) => liveCards.push({
+      pill: tx(REQ_TEXT[r.status] ?? r.status), tone: "need",
+      title: `${r.ref ?? `#${r.id}`} · ${tx(PURPOSE[r.purpose ?? r.kind] ?? r.kind)}${r.destination ? ` · ${r.destination}` : ""}`,
+      text: tx("An advisor is looking at your request. The reply will appear here."), label: tx("Track my requests"), act: () => go("requests"),
+    }));
+    if (liveCards.length === 0) liveCards.push({
+      pill: tx("Welcome"), tone: "idle", title: tx("Send your first plan"),
+      text: tx("Tell KIMO what you want. You get a written price before you pay."), label: tx("Send my plan"), act: () => openPlan("work"),
+    });
+
+    return (
+      <div className="pt-stage al-root al-portal" data-mode="phone" data-view={view}>
+        <div className="al-ph-app">
+          <div className="al-ph-scroll" ref={scrollRef}>
+            <div className="al-ph-head">
+              <div className="pt-user-menu" ref={userMenuRef}>
+                <button type="button" className="al-av" aria-haspopup="menu" aria-expanded={menuOpen} aria-label={tx("Account menu")} onClick={toggleMenu}>
+                  {savedPhoto ? (/* eslint-disable-next-line @next/next/no-img-element -- the person's own profile photo */ <img src={savedPhoto} alt="" />) : initials}
+                </button>
+                {menuDrop}
               </div>
-              <details className="mt-6"><summary className="cursor-pointer text-[#E9A58D]"><T>{"Delete my account"}</T></summary>
-                <form onSubmit={del} className="mt-3 grid gap-2">
-                  <p className="text-[14px] text-white/70"><T>{"This removes your account and profile for good. Type DELETE to confirm."}</T></p>
-                  <div className="flex flex-wrap gap-2"><input name="confirm" className="pt-in flex-1" autoComplete="off" /><button className="pt-btn pt-danger"><T>{"Delete for good"}</T></button></div>
-                  {msg && <span role="status" className="text-[14px] text-[#E9A58D]">{msg}</span>}
-                </form>
-              </details>
-            </section>
+              <div className="al-ph-head-txt">
+                <small><T>{greet}</T>,</small>
+                <strong>{p.full_name || user.email}</strong>
+              </div>
+              <button type="button" className={`al-ph-ic${hasNews ? "" : " al-nodot"}`} aria-label={tx("Messages")} onClick={() => go("messages")}><Icon name="chat" size={18} /></button>
+            </div>
+
+            {view === "overview" ? (
+              <>
+                <button type="button" className="al-ph-search" data-haptic onClick={() => goExplore("world")}>
+                  <Icon name="search" size={16} /><span><T>{"Search countries, trips, scholarships…"}</T></span>
+                </button>
+
+                <section className="al-ph-hero" aria-label={tx("Your journey")}>
+                  <div className="al-ph-hero-top">
+                    <span className="al-ph-ring" style={{ background: `conic-gradient(#D4AF37 0 ${pct}%, rgb(255 255 255 / .18) ${pct}% 100%)` }}><b className="tnum">{pct}%</b></span>
+                    <div>
+                      <small><T>{"Your journey"}</T></small>
+                      <strong><T vars={{ n: stepsDone, t: steps.length }}>{"{n} of {t} steps done"}</T></strong>
+                      <p>{next ? <T vars={{ k: next.k }}>{"Next: {k}"}</T> : <T>{"All done — we'll be in touch"}</T>}</p>
+                    </div>
+                  </div>
+                  {next && (
+                    <button type="button" className="al-ph-hero-btn" data-haptic onClick={() => next.k.startsWith("Send") ? openPlan("work") : go("profile")}>
+                      <span><T>{next.k.startsWith("Send") ? "Send my plan" : "Continue my profile"}</T></span><Icon name="arrow" size={16} />
+                    </button>
+                  )}
+                </section>
+
+                <div className="al-ph-tiles">
+                  <button type="button" className="al-ph-tile" data-haptic onClick={() => go("applications")}><span className="al-ki"><Icon name="doc" size={17} /></span><div><b className="tnum">{apps.items.length}</b><small><T>{"Applications"}</T></small></div></button>
+                  <button type="button" className="al-ph-tile" data-haptic onClick={() => go("requests")}><span className="al-ki"><Icon name="clock" size={17} /></span><div><b className="tnum">{mine.length}</b><small><T>{"My requests"}</T></small></div></button>
+                  <button type="button" className="al-ph-tile" data-haptic onClick={() => go("saved")}><span className="al-ki"><Icon name="heart" size={17} /></span><div><b className="tnum">{saved.length}</b><small><T>{"Saved"}</T></small></div></button>
+                  <button type="button" className="al-ph-tile" data-haptic onClick={() => go("profile")}><span className="al-ki"><Icon name="globe" size={17} /></span><div><b className="tnum">{chosen.length}</b><small><T>{"Countries"}</T></small></div></button>
+                </div>
+
+                <div>
+                  <div className="al-ph-sec"><h3><T>{"Live now"}</T></h3><button type="button" data-haptic onClick={() => go("messages")}><T>{"See all"}</T></button></div>
+                  <div className="al-ph-live">
+                    {liveCards.map((c, i) => (
+                      <article key={i} className="al-ph-lcard">
+                        <span className={`al-pill al-pill-${c.tone}`}>{c.pill}</span>
+                        <strong>{c.title}</strong>
+                        <p>{c.text.length > 130 ? `${c.text.slice(0, 130)}…` : c.text}</p>
+                        <button type="button" className="al-ph-lmore" data-haptic onClick={c.act}>{c.label}<Icon name="arrow" size={13} /></button>
+                      </article>
+                    ))}
+                  </div>
+                </div>
+
+                <div>
+                  <div className="al-ph-sec"><h3><T>{"KIMO helpers"}</T></h3></div>
+                  <div className="al-ph-help">
+                    {helpers.map((h) => {
+                      const inner = (
+                        <>
+                          <span className={`al-ric al-ric-${h.color}`}><Icon name={h.icon} size={17} /></span>
+                          <div className="al-rmid"><strong><T>{h.title}</T></strong><span><T>{h.desc}</T></span></div>
+                          <Icon name="arrow" size={15} className="al-hcar" />
+                        </>
+                      );
+                      return h.href
+                        ? <a key={h.id} className="al-ph-hrow" href={h.href} target="_blank" rel="noopener">{inner}</a>
+                        : <button key={h.id} type="button" className="al-ph-hrow" data-haptic onClick={h.act}>{inner}</button>;
+                    })}
+                  </div>
+                </div>
+
+                <div>
+                  <div className="al-ph-sec"><h3><T>{"My applications"}</T></h3><button type="button" data-haptic onClick={() => go("applications")}><T>{"View all"}</T></button></div>
+                  {apps.items.length === 0 ? (
+                    <div className="al-ph-card al-ph-empty">
+                      <p><T>{"No application yet. Open Jobs & gigs and apply in one tap."}</T></p>
+                      <button type="button" className="al-btn al-btn-sm" data-haptic onClick={() => go("jobs")}><T>{"Find a job"}</T></button>
+                    </div>
+                  ) : (
+                    <div className="al-ph-card">{apps.items.slice(0, 3).map((a) => <AppRow key={a.id} app={a} label={tx(APP_STATUS_TEXT[a.status] ?? a.status)} />)}</div>
+                  )}
+                </div>
+
+                <div>
+                  <div className="al-ph-sec"><h3><T>{"My requests"}</T></h3><button type="button" data-haptic onClick={() => go("requests")}><T>{"View all"}</T></button></div>
+                  {mine.length === 0 ? (
+                    <div className="al-ph-card al-ph-empty">
+                      <p><T>{"No request yet."}</T></p>
+                      <button type="button" className="al-btn al-btn-sm" data-haptic onClick={() => openPlan("work")}><T>{"Send my plan"}</T></button>
+                    </div>
+                  ) : (
+                    <div className="al-ph-card">{mine.slice(0, 2).map((r) => <ReqBlock key={r.id} r={r} />)}</div>
+                  )}
+                </div>
+              </>
+            ) : (
+              <div className="al-room" key={view}>{room}</div>
+            )}
+          </div>
+
+          <nav className="al-ph-nav" aria-label={tx("Portal")}>
+            <button type="button" className="al-ph-tab" aria-current={view === "overview" ? "page" : undefined} data-haptic onClick={() => go("overview")}><Icon name="home" size={22} /><span><T>{"Home"}</T></span></button>
+            <button type="button" className="al-ph-tab" aria-current={view === "jobs" ? "page" : undefined} data-haptic onClick={() => go("jobs")}><Icon name="work" size={22} /><span><T>{"Jobs"}</T></span></button>
+            <button type="button" className="al-ph-fab" aria-label={tx("Send my plan")} data-haptic onClick={() => openPlan("work")}><Icon name="doc" size={22} /></button>
+            <button type="button" className="al-ph-tab" aria-current={view === "requests" ? "page" : undefined} data-haptic onClick={() => go("requests")}><Icon name="clock" size={22} /><span><T>{"Requests"}</T></span></button>
+            <button type="button" className="al-ph-tab" aria-current={view === "profile" ? "page" : undefined} data-haptic onClick={() => go("profile")}><Icon name="users" size={22} /><span><T>{"Profile"}</T></span></button>
+          </nav>
+        </div>
+        {planSheet}
+      </div>
+    );
+  }
+
+  /* ───────────────────────── COMPUTER: office dashboard look ───────────────────────── */
+  const sideGroups: { group: string; items: { id: View; label: string; icon: string; badge?: number; hot?: boolean }[] }[] = [
+    { group: "Workspace", items: [
+      { id: "overview", label: "Overview", icon: "home" },
+      { id: "applications", label: "My applications", icon: "doc", badge: apps.items.length },
+      { id: "requests", label: "My requests", icon: "clock", badge: mine.length, hot: true },
+      { id: "messages", label: "Messages", icon: "chat", badge: replies.length },
+    ] },
+    { group: "Explore", items: [
+      { id: "jobs", label: "Jobs & gigs", icon: "work" },
+      { id: "abroad", label: "Abroad", icon: "plane" },
+      { id: "explore", label: "Explore", icon: "globe" },
+      { id: "saved", label: "Saved", icon: "heart", badge: saved.length },
+    ] },
+    { group: "My account", items: [
+      { id: "profile", label: "My profile", icon: "users" },
+      { id: "privacy", label: "Privacy", icon: "shield" },
+    ] },
+  ];
+
+  return (
+    <div className="pt-stage al-root al-portal" data-mode="computer" data-view={view}>
+      <div className="al-dash">
+        <aside className="al-side">
+          <div className="al-brand">
+            <BadgeLogo size={34} />
+            <div><strong>KIMO</strong><span><T>{"Account centre"}</T></span></div>
+          </div>
+          {sideGroups.map((g) => (
+            <div key={g.group} className="al-side-group">
+              <p className="al-sg"><T>{g.group}</T></p>
+              {g.items.map((it) => (
+                <button key={it.id} type="button" className="al-si" aria-current={view === it.id ? "page" : undefined} data-haptic onClick={() => go(it.id)}>
+                  <Icon name={it.icon} size={17} />
+                  <span><T>{it.label}</T></span>
+                  {it.badge ? <span className={`al-sib${it.hot && it.badge > 0 ? " al-sib-hot" : ""}`}>{it.badge}</span> : null}
+                </button>
+              ))}
+            </div>
+          ))}
+          <div className="al-side-group">
+            <p className="al-sg"><T>{"KIMO helpers"}</T></p>
+            <button type="button" className="al-si" data-haptic onClick={() => openPlan("work")}><Icon name="spark" size={17} /><span><T>{"Send a plan"}</T></span></button>
+            {company.whatsapp && <a className="al-si" href={`https://wa.me/${company.whatsapp}`} target="_blank" rel="noopener"><Icon name="chat" size={17} /><span><T>{"Talk to KIMO"}</T></span><span className="al-live"><T>{"Live"}</T></span></a>}
+          </div>
+          <div className="al-plan">
+            <strong><T>{"Journey plan"}</T></strong>
+            <T vars={{ p: pct }}>{"Profile {p}%"}</T> · <T vars={{ n: stepsDone, t: steps.length }}>{"{n} of {t} steps"}</T>
+            <div className="al-plan-bar"><i style={{ width: `${pct}%` }} /></div>
+            {next ? <T vars={{ k: next.k }}>{"Next: {k}"}</T> : <T>{"All done — we'll be in touch"}</T>}
+          </div>
+        </aside>
+
+        <div className="al-main" ref={scrollRef}>
+          <div className="al-top">
+            <button type="button" className="al-search" data-haptic onClick={() => goExplore("world")}>
+              <Icon name="search" size={16} /><span><T>{"Search countries, trips, scholarships…"}</T></span>
+            </button>
+            <Link href="/" className="al-btn al-btn-ghost al-btn-sm al-site" onClick={() => { try { window.sessionStorage.setItem("kimo-in-account", "1"); } catch {} }}>
+              <Icon name="arrow" size={13} className="rotate-180" /><span><T>{"Website"}</T></span>
+            </Link>
+            <div className="pt-user-menu" ref={userMenuRef}>
+              <button type="button" className="pt-glass pt-user" data-haptic aria-haspopup="menu" aria-expanded={menuOpen} onClick={toggleMenu} aria-label={tx("Account menu")}>
+                {savedPhoto ? (/* eslint-disable-next-line @next/next/no-img-element -- the person's own profile photo */ <img src={savedPhoto} alt="" className="pt-avatar-img" />) : <span className="pt-avatar-fallback">{initials}</span>}
+                <span className="hidden leading-tight sm:block"><span className="block text-[14px] font-bold text-white">{p.full_name || user.email}</span><span className="block text-[12px] font-bold text-white/60"><T>{"Jobseeker"}</T></span></span>
+                <Icon name="chevron" size={16} className={`pt-user-chev${menuOpen ? " pt-user-chev-open" : ""}`} />
+              </button>
+              {menuDrop}
+            </div>
+          </div>
+
+          {view === "overview" ? (
+            <>
+              <div className="al-hello">
+                <div>
+                  <small>{dateLine} · {needYou > 0 ? (needYou === 1 ? tx("1 thing needs your attention") : tx("{n} things need your attention", { n: needYou })) : tx("You are all caught up")}</small>
+                  <h1><T vars={{ n: first }}>{`${greet}, {n}`}</T></h1>
+                </div>
+                <div className="al-acts">
+                  <button type="button" className="al-btn al-btn-ghost" data-haptic onClick={() => go("jobs")}><T>{"Explore jobs"}</T></button>
+                  <button type="button" className="al-btn" data-haptic onClick={() => openPlan("work")}>+ <T>{"Send my plan"}</T></button>
+                </div>
+              </div>
+
+              <div className="al-kpis">
+                <div className="al-card al-kpi">
+                  <div className="al-kpi-top"><span className="al-kl"><T>{"Profile"}</T></span><span className="al-ring" style={{ background: `conic-gradient(#1f5fae 0 ${pct}%, #e4ebf4 ${pct}% 100%)` }} aria-hidden /></div>
+                  <span className="al-kv tnum">{pct}%</span>
+                  <span className={`al-kd${pct < 100 ? " al-kd-warn" : ""}`}>{next ? <T>{next.k}</T> : <T>{"Profile complete"}</T>}</span>
+                </div>
+                <div className="al-card al-kpi">
+                  <div className="al-kpi-top"><span className="al-kl"><T>{"Applications"}</T></span><span className="al-ki"><Icon name="doc" size={16} /></span></div>
+                  <span className="al-kv tnum">{apps.items.length}</span>
+                  <span className="al-kd">{apps.items.length === 0 ? <T>{"No application yet"}</T> : <T vars={{ o: openCount, f: offerCount }}>{"{o} open · {f} offer"}</T>}</span>
+                </div>
+                <div className="al-card al-kpi">
+                  <div className="al-kpi-top"><span className="al-kl"><T>{"My requests"}</T></span><span className="al-ki"><Icon name="clock" size={16} /></span></div>
+                  <span className="al-kv tnum">{mine.length}</span>
+                  <span className={`al-kd${waiting > 0 ? " al-kd-warn" : ""}`}>{waiting > 0 ? <T vars={{ n: waiting }}>{"{n} waiting for KIMO"}</T> : <T>{"Nothing waiting"}</T>}</span>
+                </div>
+                <div className="al-card al-kpi">
+                  <div className="al-kpi-top"><span className="al-kl"><T>{"Saved"}</T></span><span className="al-ki"><Icon name="heart" size={16} /></span></div>
+                  <span className="al-kv tnum">{saved.length} <small><T>{"items"}</T></small></span>
+                  <span className="al-kd"><T vars={{ c: countriesSaved, t: tripsSaved }}>{"{c} countries · {t} trips"}</T></span>
+                </div>
+              </div>
+
+              <div className="al-cols">
+                <section className="al-card">
+                  <div className="al-kpi-top">
+                    <div><h2 className="al-ct"><T>{"Your applications"}</T></h2><p className="al-sub"><T>{"Every job you applied to, and where it stands"}</T></p></div>
+                    <button type="button" className="al-btn al-btn-ghost al-btn-sm" data-haptic onClick={() => go("applications")}><T>{"View all"}</T> <Icon name="arrow" size={13} /></button>
+                  </div>
+                  {apps.items.length === 0 ? (
+                    <div className="al-blank">
+                      <p><T>{"No application yet."}</T></p>
+                      <button type="button" className="al-btn al-btn-sm" data-haptic onClick={() => go("jobs")}><T>{"Find a job"}</T></button>
+                    </div>
+                  ) : (
+                    <div style={{ marginTop: ".45rem" }}>{apps.items.slice(0, 3).map((a) => <AppRow key={a.id} app={a} label={tx(APP_STATUS_TEXT[a.status] ?? a.status)} />)}</div>
+                  )}
+                </section>
+
+                <section className="al-card">
+                  <div className="al-adv">
+                    <span className="al-adv-orb"><i><Icon name="spark" size={18} /></i></span>
+                    <div><strong><T>{"Your KIMO advisor"}</T></strong><span><T>{"Replies come in Messages and My requests"}</T></span></div>
+                  </div>
+                  <div className="al-advstats">
+                    <div><b className="tnum">{mine.length}</b><span><T>{"requests"}</T></span></div>
+                    <div><b className="tnum">{replies.length}</b><span><T>{"replies"}</T></span></div>
+                    <div><b className="tnum">{waiting}</b><span><T>{"waiting"}</T></span></div>
+                  </div>
+                  {replies[0] ? (
+                    <>
+                      <p className="al-ct" style={{ fontSize: ".78rem" }}><T>{"Latest reply"}</T></p>
+                      <div className="al-okrow">
+                        <span className="al-ric al-ric-gold"><Icon name="chat" size={16} /></span>
+                        <p>{replies[0].reply && replies[0].reply.length > 110 ? `${replies[0].reply.slice(0, 110)}…` : replies[0].reply}<small>{replies[0].ref ?? `#${replies[0].id}`}{replies[0].replied_by ? ` · ${replies[0].replied_by}` : ""}{replies[0].replied_at ? ` · ${when(replies[0].replied_at)}` : ""}</small></p>
+                        <button type="button" className="al-btn al-btn-sm" data-haptic onClick={() => go("requests")}><T>{"Open"}</T></button>
+                      </div>
+                    </>
+                  ) : mine[0] ? (
+                    <>
+                      <p className="al-ct" style={{ fontSize: ".78rem" }}><T>{"Latest request"}</T></p>
+                      <div className="al-okrow">
+                        <span className="al-ric al-ric-gold"><Icon name="clock" size={16} /></span>
+                        <p>{mine[0].ref ?? `#${mine[0].id}`} · {tx(PURPOSE[mine[0].purpose ?? mine[0].kind] ?? mine[0].kind)}<small>{tx(REQ_TEXT[mine[0].status] ?? mine[0].status)} · {when(mine[0].created_at)}</small></p>
+                        <button type="button" className="al-btn al-btn-sm" data-haptic onClick={() => go("requests")}><T>{"Open"}</T></button>
+                      </div>
+                    </>
+                  ) : (
+                    <>
+                      <p className="al-ct" style={{ fontSize: ".78rem" }}><T>{"Start here"}</T></p>
+                      <div className="al-okrow">
+                        <span className="al-ric al-ric-gold"><Icon name="doc" size={16} /></span>
+                        <p><T>{"Tell KIMO what you want. An advisor replies in Messages."}</T></p>
+                        <button type="button" className="al-btn al-btn-sm" data-haptic onClick={() => openPlan("work")}><T>{"Send my plan"}</T></button>
+                      </div>
+                    </>
+                  )}
+                </section>
+              </div>
+
+              <div className="al-cols al-cols-even">
+                <section className="al-card">
+                  <div className="al-kpi-top">
+                    <div><h2 className="al-ct"><T>{"Journey plan"}</T></h2><p className="al-sub"><T vars={{ n: stepsDone, t: steps.length }}>{"{n} of {t} steps done · one step at a time"}</T></p></div>
+                    <span className={`al-pill ${next ? "al-pill-work" : "al-pill-good"}`}><T>{next ? "On track" : "All done"}</T></span>
+                  </div>
+                  <div className="al-steps">
+                    {steps.map((s, i) => (
+                      <div key={s.k} className="al-step" data-done={s.ok || undefined} data-now={next?.k === s.k || undefined}>
+                        <i>{s.ok ? <Icon name="check" size={11} strokeWidth={2.6} /> : i + 1}</i>
+                        <span><T>{s.k}</T></span>
+                      </div>
+                    ))}
+                  </div>
+                  {next && (
+                    <button type="button" className="al-btn al-btn-sm" style={{ marginTop: ".75rem" }} data-haptic onClick={() => next.k.startsWith("Send") ? openPlan("work") : go("profile")}>
+                      <T>{"Continue"}</T> <Icon name="arrow" size={13} />
+                    </button>
+                  )}
+                </section>
+
+                <section className="al-card">
+                  <div className="al-kpi-top">
+                    <div><h2 className="al-ct"><T>{"My requests"}</T></h2><p className="al-sub"><T>{"Plans and questions you sent to KIMO"}</T></p></div>
+                    <button type="button" className="al-btn al-btn-ghost al-btn-sm" data-haptic onClick={() => go("requests")}><T>{"View all"}</T> <Icon name="arrow" size={13} /></button>
+                  </div>
+                  {mine.length === 0 ? (
+                    <div className="al-blank">
+                      <p><T>{"No request yet."}</T></p>
+                      <button type="button" className="al-btn al-btn-sm" data-haptic onClick={() => openPlan("work")}><T>{"Send my plan"}</T></button>
+                    </div>
+                  ) : mine.slice(0, 2).map((r) => <ReqBlock key={r.id} r={r} />)}
+                </section>
+              </div>
+
+              <section className="al-card">
+                <div className="al-kpi-top">
+                  <div><h2 className="al-ct"><T>{"KIMO helpers"}</T></h2><p className="al-sub"><T>{"Short links to the things you do most"}</T></p></div>
+                  <div className="al-acts">
+                    <button type="button" className="al-btn al-btn-sm" data-haptic onClick={() => openPlan("work")}><T>{"Send my plan"}</T></button>
+                  </div>
+                </div>
+                <div className="al-help">
+                  {helpers.map((h) => {
+                    const inner = (
+                      <>
+                        <span className={`al-ric al-ric-${h.color}`}><Icon name={h.icon} size={17} /></span>
+                        <div className="al-rmid"><strong><T>{h.title}</T></strong><span><T>{h.desc}</T></span></div>
+                        <Icon name="chevron" size={15} className="al-hcar" />
+                      </>
+                    );
+                    return h.href
+                      ? <a key={h.id} className="al-hcard" href={h.href} target="_blank" rel="noopener">{inner}</a>
+                      : <button key={h.id} type="button" className="al-hcard" data-haptic onClick={h.act}>{inner}</button>;
+                  })}
+                </div>
+              </section>
+            </>
+          ) : (
+            <div className="al-room" key={view}>{room}</div>
           )}
         </div>
       </div>
-
-      {planFor && (
-        <div className="pt-plan-sheet" role="dialog" aria-modal="true" aria-label={tx("Send my plan")}>
-          <button type="button" className="pt-plan-backdrop" aria-label={tx("Close")} onClick={() => setPlanFor(null)} />
-          <div className="pt-glass pt-plan-card" ref={planCardRef}>
-            <div className="pt-plan-head">
-              <div className="min-w-0">
-                <h2 className="pt-h"><T>{"Send my plan"}</T></h2>
-                <p className="pt-sub"><T>{"You get a written price before you pay. An advisor replies in Messages."}</T></p>
-              </div>
-              <button type="button" className="pt-ic" aria-label={tx("Close")} data-haptic onClick={() => setPlanFor(null)}><Icon name="x" size={18} /></button>
-            </div>
-            <InsidePlan key={`${planFor}-${planDest}`} userId={user.id} email={user.email} profileName={p.full_name} purpose={planFor} destination={planDest}
-              onDone={() => setPlanFor(null)} onPrivacy={() => go("privacy")} />
-          </div>
-        </div>
-      )}
+      {planSheet}
     </div>
   );
 }
-
