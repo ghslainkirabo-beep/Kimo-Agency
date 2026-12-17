@@ -297,11 +297,17 @@ export function JobseekerPortal() {
     if (user === null) router.push("/join");
   }, [user, router]);
 
-  // Staff (a row in public.staff) get a link to the staff workspace in the account menu.
+  // Staff (a row in public.staff) go to the staff workspace, also when they open this link directly.
   useEffect(() => {
     if (!user) { setIsStaff(false); return; }
-    supa().rpc("is_staff").then(({ data }) => setIsStaff(!!data));
-  }, [user]);
+    let alive = true;
+    supa().rpc("is_staff").then(({ data }) => {
+      if (!alive) return;
+      setIsStaff(!!data);
+      if (data) router.push("/portal/staff");
+    });
+    return () => { alive = false; };
+  }, [user, router]);
 
   useEffect(() => {
     const { data } = supa().auth.onAuthStateChange((e) => { if (e === "PASSWORD_RECOVERY") setRecover(true); });
