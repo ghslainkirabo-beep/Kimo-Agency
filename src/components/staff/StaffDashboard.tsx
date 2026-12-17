@@ -54,6 +54,7 @@ export function StaffDashboard() {
   const cmd = useState(false);
   useEffect(() => { const h = location.hash.slice(1); if (h) setView(h); else if (typeof window !== "undefined") { const ls = localStorage.getItem("kimo-staff-view"); if (ls) setView(ls); } }, []);
   useEffect(() => { if (typeof window !== "undefined") { localStorage.setItem("kimo-staff-view", String(view)); } }, [view]);
+  useEffect(() => { if (typeof window !== "undefined") { localStorage.setItem("kimo-staff-days", String(days)); setSavedDays(days); } }, [days]);
   const go = (v: string, id?: number) => { setView(v); setFocus(id); haptic("tick"); history.replaceState(null, "", `#${v}`); window.scrollTo({ top: 0 }); };
 
   if (user === undefined || (user && state === "loading")) return <div className="sd-stage grid min-h-[100svh] place-items-center"><span className="sd-spin" aria-label={tx("Loading")} /></div>;
@@ -73,7 +74,6 @@ export function StaffDashboard() {
   const closing = d.jobs.filter((j) => j.published && +new Date(j.deadline) > t0 && +new Date(j.deadline) - t0 < 7 * DAY).length;
   const radarN = d.docs.filter((x) => x.expires_on && x.status !== "not-needed" && +new Date(x.expires_on) - t0 < 30 * DAY).length + d.cases.filter((k) => k.status === "open" && k.due_on && +new Date(k.due_on) < t0).length;
   const badge: Record<string, number> = { radar: radarN, tasks: d.tasks.filter((x) => !x.done_at && +new Date(x.due_at) < t0 && x.assigned_to === d.me?.full_name).length, data: d.requests.filter((r) => r.status === "open").length, enquiries: waiting, applications: d.applications.filter((a) => a.status === "submitted").length, jobs: d.jobs.filter((j) => !j.published).length, reviews: d.reviews.filter((r) => r.status === "pending").length };
-  useEffect(() => { if (typeof window !== "undefined") { localStorage.setItem("kimo-staff-days", String(days)); setSavedDays(days); } }, [days]);
   const exportCsv = () => {
     const from = Date.now() - days * DAY;
     const rows = d.enquiries.filter((e) => +new Date(e.created_at) >= from).map(({ details, ...r }) => ({ ...r, details }));
