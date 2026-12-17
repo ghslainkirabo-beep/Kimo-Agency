@@ -84,7 +84,7 @@ export function StaffDashboard() {
 
   return (
     <div className="sd-stage">
-      <aside className="sd-side">
+      <aside className="sd-side" style={{ overflowY: "auto", overscrollBehavior: "contain" }}>
         <div className="sd-brand"><LogoMark size={26} /><span><b>KIMO SAFARIS</b><small><T>{"Staff workspace"}</T></small></span></div>
         <button className="sd-search" onClick={() => cmd[1](true)}><Icon name="search" size={15} /><span><T>{"Search"}</T></span><kbd>⌘K</kbd></button>
         <p className="sd-sec"><T>{"Workspace"}</T></p>
