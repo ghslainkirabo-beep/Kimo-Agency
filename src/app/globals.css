@@ -2458,6 +2458,7 @@ body:has(.sd-stage) .site-header, body:has(.sd-stage) nav[data-haze], body:has(.
 .sd-doc { display: flex; align-items: center; gap: .45rem; padding: .4rem .6rem; border-radius: 10px; background: rgb(255 255 255 / .06); border: 1px solid rgb(255 255 255 / .1); font-size: 12.5px; }
 .sd-doc-kind { font-weight: 700; color: var(--sd-ink, #F8F6EE); text-transform: capitalize; }
 .sd-doc-name { color: var(--sd-mute); word-break: break-all; }
+.sd-doc-open { margin-left: auto; color: var(--sd-ink, #F8F6EE); text-decoration: underline; font-weight: 600; }
 .sd-docnote { font-size: 11px; color: var(--sd-mute); margin: .3rem 0 0; font-style: italic; }
 .sd-raw { margin-top: .8rem; font-size: 12.5px; }
 .sd-raw summary { cursor: pointer; color: var(--sd-mute); }

@@ -7,7 +7,7 @@ import { haptic } from "@/lib/haptics";
 import { sendEnquiry } from "@/lib/enquiry";
 import { timeLeft } from "@/lib/jobs";
 import { useJobs, type Job } from "@/lib/jobs";
-import { useAccount } from "@/lib/supabase";
+import { useAccount, supa } from "@/lib/supabase";
 
 /** The job facts the apply sheet shows at the top. */
 export type ApplyJob = {
@@ -55,11 +55,13 @@ export function ApplyNotice({ job, onClose, onApply, signedIn = false }: {
   const [start, setStart] = useState<string>("");
   const [cv, setCv] = useState<string>("");
   const [cvFile, setCvFile] = useState("");
+  const [cvUrl, setCvUrl] = useState("");
   const [hasCv, setHasCv] = useState(false);
   const [hasDiploma, setHasDiploma] = useState(false);
   const [hasCertificate, setHasCertificate] = useState(false);
   const [hasId, setHasId] = useState(false);
   const [docFiles, setDocFiles] = useState<Record<string, string>>({});
+  const [docUrls, setDocUrls] = useState<Record<string, string>>({});
   const [consent, setConsent] = useState(false);
   const [phase, setPhase] = useState<"form" | "sending" | "done" | "error">("form");
   const [sendIdx, setSendIdx] = useState(0);
@@ -67,6 +69,20 @@ export function ApplyNotice({ job, onClose, onApply, signedIn = false }: {
   const [error, setError] = useState("");
   const [copied, setCopied] = useState(false);
   const t = timeLeft(job.deadline ?? "", Date.now());
+
+  // Upload a chosen file to Supabase Storage and return its public link.
+  const uploadFile = async (file: File): Promise<string | null> => {
+    try {
+      const safe = file.name.replace(/[^a-zA-Z0-9._-]/g, "_");
+      const path = `applications/${Date.now()}-${Math.random().toString(36).slice(2)}-${safe}`;
+      const { error } = await supa().storage.from("application-files").upload(path, file, { upsert: false, contentType: file.type || undefined });
+      if (error) return null;
+      const { data } = supa().storage.from("application-files").getPublicUrl(path);
+      return data?.publicUrl ?? null;
+    } catch {
+      return null;
+    }
+  };
 
   // Similar jobs for the aside panel.
   const region = (job.region === "abroad" ? "abroad" : "rwanda") as "rwanda" | "abroad";
@@ -228,9 +244,9 @@ export function ApplyNotice({ job, onClose, onApply, signedIn = false }: {
     const tick = window.setInterval(() => setSendIdx((i) => Math.min(i + 1, SEND_STEPS.length - 1)), 650);
     const started = Date.now();
     const docs = [hasCv && "CV", hasDiploma && "Diploma", hasCertificate && "Certificate", hasId && "ID/passport"].filter(Boolean).join(", ");
-    const fileNames = Object.entries(docFiles).map(([k, v]) => `${k}: ${v}`).join("; ");
+    const fileNames = Object.entries(docFiles).map(([k, v]) => `${k}: ${v}${docUrls[k] ? ` (${docUrls[k]})` : ""}`).join("; ");
     const note = [
-      `Start: ${start}. CV: ${cv}${cvFile ? ` (${cvFile})` : ""}.`,
+      `Start: ${start}. CV: ${cv}${cvFile ? ` (${cvFile}${cvUrl ? ` — ${cvUrl}` : ""})` : ""}.`,
       docs ? `Documents: ${docs}.` : "",
       fileNames ? `Attached files: ${fileNames}.` : "",
       skills.trim() ? `Skills: ${skills.trim()}.` : "",
@@ -261,7 +277,7 @@ export function ApplyNotice({ job, onClose, onApply, signedIn = false }: {
       email: email.trim() || undefined,
       contact_via: email.trim() ? "email" : "whatsapp",
       message: `Job application: ${job.title} at ${job.employer}${job.city ? `, ${job.city}` : ""}. ${note}`,
-      details: { job: job.title, employer: job.employer, start, cv, cvFile, docs, files: JSON.stringify(docFiles) },
+      details: { job: job.title, employer: job.employer, start, cv, cvFile, cvUrl, docs, files: JSON.stringify(docFiles), fileUrls: JSON.stringify(docUrls) },
       consent,
     });
     await new Promise((r2) => setTimeout(r2, Math.max(0, 1500 - (Date.now() - started))));
@@ -411,11 +427,12 @@ export function ApplyNotice({ job, onClose, onApply, signedIn = false }: {
                       {cv === "Yes, I can send it" && (
                         <div className="an-field an-upload" data-field>
                           <span className="an-label"><T>{"Attach your CV (required)"}</T></span>
-                          <input type="file" accept=".pdf,.doc,.docx" className="an-file" onChange={(e) => {
+                          <input type="file" accept=".pdf,.doc,.docx" className="an-file" onChange={async (e) => {
                             const f = e.target.files?.[0];
-                            if (f) { setCvFile(f.name); setHasCv(true); haptic("tick"); }
+                            if (f) { setCvFile(f.name); setHasCv(true); haptic("tick"); const u = await uploadFile(f); if (u) setCvUrl(u); }
                           }} />
-                          {cvFile && <p className="an-hint"><Icon name="check" size={13} />{cvFile}</p>}
+                          {cvFile && <p className="an-hint"><Icon name="check" size={13} />{cvFile}{cvUrl ? " · uploaded" : " · uploading…"}</p>}
+                          {cvUrl && <p className="an-hint"><a href={cvUrl} target="_blank" rel="noopener" className="underline">{tx("Open the file")}</a></p>}
                           {!cvFile && <p className="an-hint"><Icon name="shield" size={13} /><T>{"PDF or Word. Max a few MB."}</T></p>}
                         </div>
                       )}
@@ -452,12 +469,13 @@ export function ApplyNotice({ job, onClose, onApply, signedIn = false }: {
                                 {signedIn && d.on && <span className="an-doc-tag"><T>{"in your profile"}</T></span>}
                               </button>
                               {d.on && (
-                                <input type="file" className="an-file an-file-sm" onChange={(e) => {
+                                <input type="file" className="an-file an-file-sm" onChange={async (e) => {
                                   const f = e.target.files?.[0];
-                                  if (f) { setDocFiles((prev) => ({ ...prev, [d.key]: f.name })); haptic("tick"); }
+                                  if (f) { setDocFiles((prev) => ({ ...prev, [d.key]: f.name })); haptic("tick"); const u = await uploadFile(f); if (u) setDocUrls((prev) => ({ ...prev, [d.key]: u })); }
                                 }} />
                               )}
-                              {d.on && docFiles[d.key] && <p className="an-file-name">{docFiles[d.key]}</p>}
+                              {d.on && docFiles[d.key] && <p className="an-file-name">{docFiles[d.key]}{docUrls[d.key] ? " · uploaded" : ""}</p>}
+                              {d.on && docUrls[d.key] && <p className="an-file-name"><a href={docUrls[d.key]} target="_blank" rel="noopener" className="underline">{tx("Open the file")}</a></p>}
                             </div>
                           ))}
                         </div>
