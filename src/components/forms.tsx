@@ -128,6 +128,7 @@ export function Done({ refCode, title = "Request received.", children }: { refCo
       <p className="mt-2 text-ink-2"><T>{"Your reference"}</T></p>
       <p className="mt-1 flex items-center justify-center gap-1"><span className="tnum font-mono text-2xl font-semibold tracking-[0.12em]"><T>{refCode}</T></span><CopyButton text={refCode} label="Copy reference" /></p>
       <div className="mt-4 text-ink-2">{children ?? <T>{"An advisor will contact you, usually within one working day."}</T>}</div>
+      <p className="mt-4 text-sm"><Link href={`/track?ref=${encodeURIComponent(refCode)}`} className="font-semibold text-teal-ink underline underline-offset-2"><T>{"Track this request"}</T></Link></p>
     </div>
   );
 }
