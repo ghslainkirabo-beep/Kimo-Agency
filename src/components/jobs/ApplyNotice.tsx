@@ -152,7 +152,8 @@ export function ApplyNotice({ job, onClose, onApply, signedIn = false }: {
       gsap.fromTo(pane.querySelectorAll("[data-field]"), { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.35, stagger: 0.06, delay: 0.1, ease: "power2.out", clearProps: "opacity,transform" });
       const side = pane.querySelector(".an-fit-side");
       if (side) gsap.fromTo(side, { opacity: 0, x: 24, scale: 0.96 }, { opacity: 1, x: 0, scale: 1, duration: 0.5, delay: 0.18, ease: "back.out(1.4)", clearProps: "opacity,transform" });
-      gsap.fromTo(pane.querySelectorAll(".an-fit-tag"), { opacity: 0, scale: 0.6 }, { opacity: 1, scale: 1, duration: 0.3, stagger: 0.04, delay: 0.3, ease: "back.out(2)", clearProps: "opacity,transform" });
+      const tags = pane.querySelectorAll(".an-fit-tag");
+      if (tags.length) gsap.fromTo(tags, { opacity: 0, scale: 0.6 }, { opacity: 1, scale: 1, duration: 0.3, stagger: 0.04, delay: 0.3, ease: "back.out(2)", clearProps: "opacity,transform" });
     });
     return () => { dead = true; };
   }, [step]);
