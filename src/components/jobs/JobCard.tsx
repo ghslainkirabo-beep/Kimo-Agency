@@ -16,6 +16,7 @@ export function JobCard({ job, now, compact = false }: { job: Job; now: number; 
   const apps = useApplications();
   const user = useAccount();
   const applied = apps.has(job.id);
+  const mine = apps.items.find((a) => a.ref === job.id && a.status !== "withdrawn");
   const t = timeLeft(job.deadline, now);
   const photo = jobPhoto(job.title, job.category);
   return (
@@ -39,9 +40,17 @@ export function JobCard({ job, now, compact = false }: { job: Job; now: number; 
           {t.open && applied ? <span className="jb-applied"><Icon name="check" size={14} strokeWidth={2.6} /><T>{"Applied"}</T></span> : t.open ? <button type="button" onClick={() => { haptic("tap"); setNotice(true); }} className="jb-apply"><span><T>{"Apply"}</T></span><Icon name="arrow" size={14} className="-rotate-45" /></button>
             : <span className="jb-closed-tag"><T>{"Closed"}</T></span>}
         </div>
+        {t.open && applied && mine && (
+          <div className="jb-progress" aria-label={tx("Application progress")}>
+            {(["Submitted", "In review", "Offer sent"] as const).map((label, n) => {
+              const at = mine.status === "submitted" ? 0 : mine.status === "contacted" || mine.status === "in_progress" ? 1 : 2;
+              return <span key={label} data-on={n <= at || undefined} data-now={n === at || undefined}><i /><T>{label}</T></span>;
+            })}
+          </div>
+        )}
         <p className="jb-by"><Icon name="shield" size={12} /><T vars={{ n: job.posted_by }}>{"Posted by {n}, KIMO staff"}</T>{job.checked_by ? <> · <T vars={{ n: job.checked_by }}>{"checked by {n}"}</T></> : null}</p>
       </div>
-      {notice && <ApplyNotice job={job} onClose={() => setNotice(false)} onApply={() => apps.add({ kind: job.region === "rwanda" ? "job-rw" : "job-abroad", ref: job.id, title: job.title, employer: job.employer, countryCode: job.country_code, city: job.city, salary: job.salary_label, deadline: job.deadline, url: job.apply_url })} signedIn={!!user} />}
+      {notice && <ApplyNotice job={{ title: job.title, employer: job.employer, city: job.city, countryCode: job.country_code, salary: job.salary_label, deadline: job.deadline }} onClose={() => setNotice(false)} onApply={(extra) => apps.add({ kind: job.region === "rwanda" ? "job-rw" : "job-abroad", ref: job.id, title: job.title, employer: job.employer, countryCode: job.country_code, city: job.city, salary: job.salary_label, deadline: job.deadline, url: job.apply_url, coverLetter: extra.coverLetter ?? null })} signedIn={!!user} />}
     </article>
   );
 }

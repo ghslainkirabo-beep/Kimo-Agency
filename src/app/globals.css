@@ -3895,6 +3895,91 @@ body:has(.sd-stage) .site-header, body:has(.sd-stage) nav[data-haze], body:has(.
 .an-btn-main:hover { background: #0A3358; }
 .an-ghost { color: #03203D; background: rgb(255 255 255 / .6); box-shadow: inset 0 0 0 1px rgb(3 32 61 / .12); }
 .an-ghost:hover { background: #fff; }
+/* Apply flow v2 (17 Dec 2026): You → Fit → Review → Sent, with a live progress track. */
+.an-x { position: absolute; top: 1rem; right: 1rem; display: grid; place-items: center; width: 2.2rem; height: 2.2rem;
+  border-radius: 999px; color: #03203D; background: rgb(255 255 255 / .6); box-shadow: inset 0 0 0 1px rgb(3 32 61 / .1); cursor: pointer;
+  transition: background .2s, transform .18s; }
+.an-x:hover { background: #fff; }
+.an-x:active { transform: scale(.94); }
+.an-job { padding-right: 2.4rem; }
+.an-deadline { display: inline-flex; align-items: center; gap: .3rem; margin-top: .45rem; padding: .28rem .6rem; border-radius: 999px;
+  font-size: .78rem; font-weight: 650; color: #8A4A1F; background: rgb(201 111 79 / .14); }
+.an-prog { display: grid; grid-template-columns: repeat(3, 1fr); align-items: center; gap: .35rem; margin: 1.05rem 0 0; padding: 0; list-style: none; }
+.an-prog li { display: flex; align-items: center; gap: .4rem; font-size: .8rem; font-weight: 650; color: #8A93A0; }
+.an-prog li::after { content: ""; flex: 1; height: 2px; border-radius: 999px; background: rgb(3 32 61 / .12); }
+.an-prog li:last-child::after { display: none; }
+.an-prog li[data-on] { color: #03203D; }
+.an-prog li[data-on]::after { background: #C98512; }
+.an-prog-dot { display: grid; place-items: center; flex: none; width: 1.55rem; height: 1.55rem; border-radius: 999px;
+  font-size: .74rem; font-weight: 700; color: #6B7785; background: rgb(255 255 255 / .7); box-shadow: inset 0 0 0 1px rgb(3 32 61 / .14); transition: background .3s, color .3s; }
+.an-prog li[data-on] .an-prog-dot { color: #FBF8F1; background: #03203D; box-shadow: none; }
+.an-prog li[data-now] .an-prog-dot { color: #03203D; background: rgb(233 169 43 / .5); box-shadow: inset 0 0 0 1px rgb(201 133 18 / .5); }
+.an-count { margin-top: .55rem; font-size: .8rem; font-weight: 650; letter-spacing: .04em; color: #8A6A2A; }
+.an-pane { animation: an-pane-in .32s cubic-bezier(.22,1,.36,1) both; }
+@keyframes an-pane-in { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+.an-field { display: block; margin-top: .75rem; }
+.an-label { display: block; margin-bottom: .3rem; font-size: .86rem; font-weight: 600; color: #27405A; }
+.an-in { width: 100%; min-height: 2.85rem; padding: .55rem .85rem; border-radius: 14px; font-size: 1rem; color: #03203D;
+  background: rgb(255 255 255 / .78); border: 1px solid rgb(3 32 61 / .14); outline: none; transition: border-color .2s, box-shadow .2s; }
+.an-in::placeholder { color: #8A93A0; }
+.an-in:focus { border-color: #C98512; box-shadow: 0 0 0 3px rgb(201 133 18 / .18); }
+.an-area { resize: vertical; min-height: 5.2rem; line-height: 1.5; }
+.an-hint { display: flex; align-items: center; gap: .35rem; margin-top: .7rem; font-size: .84rem; color: #2E6B4F; }
+.an-chips { display: flex; flex-wrap: wrap; gap: .45rem; }
+.an-chip { min-height: 2.4rem; padding: 0 .9rem; border-radius: 999px; font-size: .88rem; font-weight: 600; color: #27405A;
+  background: rgb(255 255 255 / .66); box-shadow: inset 0 0 0 1px rgb(3 32 61 / .14); cursor: pointer; transition: background .2s, color .2s, transform .15s; }
+.an-chip:hover { background: #fff; }
+.an-chip:active { transform: scale(.96); }
+.an-chip[data-on] { color: #FBF8F1; background: #03203D; box-shadow: inset 0 0 0 1px #03203D; }
+.an-review { margin: .7rem 0 0; padding: .2rem .9rem; border-radius: 16px; background: rgb(255 255 255 / .55); box-shadow: inset 0 0 0 1px rgb(3 32 61 / .08); }
+.an-review > div { display: grid; grid-template-columns: 5.2rem 1fr; gap: .6rem; padding: .55rem 0; border-bottom: 1px solid rgb(3 32 61 / .07); font-size: .88rem; }
+.an-review > div:last-child { border-bottom: 0; }
+.an-review dt { font-weight: 650; color: #5A6B7C; }
+.an-review dd { color: #03203D; overflow-wrap: anywhere; }
+.an-checkline { display: flex; align-items: flex-start; gap: .55rem; margin-top: .9rem; font-size: .85rem; line-height: 1.5; color: #27405A; cursor: pointer; }
+.an-checkline input { margin-top: .18rem; width: 1.05rem; height: 1.05rem; flex: none; accent-color: #03203D; }
+.an-btn:disabled { opacity: .45; cursor: not-allowed; }
+.an-send { padding: 1.6rem 0 .4rem; text-align: center; }
+.an-spin { display: grid; place-items: center; width: 3.4rem; height: 3.4rem; margin: 0 auto .9rem; border-radius: 999px;
+  background: rgb(233 169 43 / .16); box-shadow: inset 0 0 0 1px rgb(201 133 18 / .25); }
+.an-spin span { width: 1.9rem; height: 1.9rem; border-radius: 999px; border: 3px solid rgb(201 133 18 / .25); border-top-color: #C98512; animation: an-rot .8s linear infinite; }
+@keyframes an-rot { to { transform: rotate(360deg); } }
+.an-send-h { font-family: var(--font-display), Syne, sans-serif; font-size: 1.25rem; font-weight: 750; color: #03203D; }
+.an-bar { height: .42rem; margin: 1rem auto 0; max-width: 22rem; border-radius: 999px; background: rgb(3 32 61 / .1); overflow: hidden; }
+.an-bar span { display: block; height: 100%; border-radius: 999px; background: linear-gradient(90deg, #C98512, #E9A92B); transition: width .5s cubic-bezier(.22,1,.36,1); }
+.an-send-list { display: grid; gap: .4rem; margin: 1.1rem auto 0; max-width: 20rem; padding: 0; list-style: none; text-align: left; }
+.an-send-list li { display: flex; align-items: center; gap: .55rem; font-size: .88rem; color: #8A93A0; transition: color .3s; }
+.an-send-list li span { display: grid; place-items: center; flex: none; width: 1.4rem; height: 1.4rem; border-radius: 999px; font-size: .7rem; font-weight: 700;
+  color: #8A93A0; background: rgb(3 32 61 / .07); }
+.an-send-list li[data-on] { color: #27405A; }
+.an-send-list li[data-on] span { color: #FBF8F1; background: #C98512; }
+.an-err { padding-top: 1.2rem; }
+.an-done .an-seal { margin-bottom: .8rem; }
+.an-ref { display: inline-flex; align-items: center; gap: .6rem; margin-top: .7rem; padding: .5rem .9rem; border-radius: 14px;
+  background: rgb(255 255 255 / .66); box-shadow: inset 0 0 0 1px rgb(201 133 18 / .3); font-size: .85rem; color: #5A6B7C; }
+.an-ref b { font-family: ui-monospace, monospace; font-size: 1.05rem; letter-spacing: .1em; color: #03203D; }
+.an-track { display: grid; gap: .65rem; margin: 1.15rem 0 0; padding: 0; list-style: none; text-align: left; }
+.an-track li { display: flex; align-items: flex-start; gap: .65rem; }
+.an-track-dot { position: relative; display: grid; place-items: center; flex: none; width: 1.65rem; height: 1.65rem; border-radius: 999px;
+  font-size: .74rem; font-weight: 700; color: #8A93A0; background: rgb(3 32 61 / .07); box-shadow: inset 0 0 0 1px rgb(3 32 61 / .1); }
+.an-track li[data-done] .an-track-dot { color: #FBF8F1; background: #2E6B4F; box-shadow: none; }
+.an-track li[data-now] .an-track-dot { color: #03203D; background: rgb(233 169 43 / .45); box-shadow: inset 0 0 0 1px rgb(201 133 18 / .5); }
+.an-track li b { display: block; font-size: .93rem; color: #03203D; }
+.an-track li:not([data-on]) b { color: #6B7785; }
+.an-track li p { margin-top: .1rem; font-size: .82rem; line-height: 1.45; color: #5A6B7C; }
+.an-pulse { width: .55rem; height: .55rem; border-radius: 999px; background: #C98512; animation: an-pulse 1.6s ease-out infinite; }
+@keyframes an-pulse { 0% { box-shadow: 0 0 0 0 rgb(201 133 18 / .5); } 70% { box-shadow: 0 0 0 8px rgb(201 133 18 / 0); } 100% { box-shadow: 0 0 0 0 rgb(201 133 18 / 0); } }
+/* A small progress line on the card once the person applied. */
+.jb-progress { display: flex; flex-wrap: wrap; gap: .3rem .75rem; margin-top: .15rem; }
+.jb-progress span { display: inline-flex; align-items: center; gap: .3rem; font-size: 10.5px; font-weight: 600; color: #8A93A0; }
+.jb-progress i { width: .5rem; height: .5rem; border-radius: 999px; background: #D8DEE4; }
+.jb-progress span[data-on] { color: #27405A; }
+.jb-progress span[data-on] i { background: #2E6B4F; }
+.jb-progress span[data-now] { color: #8A6A2A; }
+.jb-progress span[data-now] i { background: #C98512; }
+@media (prefers-reduced-motion: reduce) {
+  .an-pane, .an-spin span, .an-pulse { animation: none !important; }
+}
 @media (max-width: 480px) {
   .an-wrap { padding: .6rem; }
   .an-card { padding: 1.6rem 1.25rem 1.3rem; border-radius: 26px; max-height: 94svh; }
