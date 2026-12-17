@@ -4,9 +4,10 @@ import { T, useT } from "@/i18n/client";
 import { Icon } from "@/components/Icon";
 import { timeLeft, sortJobs, type Job } from "@/lib/jobs";
 import { jobPhoto } from "@/content/jobs";
+import { ApplyNotice } from "@/components/jobs/ApplyNotice";
 
 /** One checked job: a medium card with a photo, the facts, the pay and Apply. */
-export function JobTile({ job, now, done, onApply }: { job: Job; now: number; done: boolean; onApply: (job: Job) => void }) {
+export function JobTile({ job, now, done, onOpenApply }: { job: Job; now: number; done: boolean; onOpenApply: (job: Job) => void }) {
   const tx = useT();
   const t = timeLeft(job.deadline, now);
   const kind = job.kind === "internship" ? "Internship" : job.kind === "contract" ? "Gig" : job.kind === "volunteer" ? "Volunteer" : "Job";
@@ -47,7 +48,7 @@ export function JobTile({ job, now, done, onApply }: { job: Job; now: number; do
           {done ? (
             <span className="pt-done"><Icon name="check" size={14} /><T>{"Applied"}</T></span>
           ) : t.open ? (
-            <button type="button" className="pt-btn pt-btn-sm" data-haptic onClick={() => onApply(job)}>
+            <button type="button" className="pt-btn pt-btn-sm" data-haptic onClick={() => onOpenApply(job)}>
               <T>{"Apply"}</T><Icon name="arrow" size={14} />
             </button>
           ) : (
@@ -63,10 +64,11 @@ export function JobTile({ job, now, done, onApply }: { job: Job; now: number; do
 }
 
 /** Every open job and gig in Rwanda, inside the account. Apply here; track it in My applications. */
-export function JobsRoom({ jobs, now, applied, onApply, onPlan }: { jobs: Job[] | null; now: number; applied: (ref: string) => boolean; onApply: (job: Job) => void; onPlan: (forWhat: string) => void }) {
+export function JobsRoom({ jobs, now, applied, onApply, onPlan }: { jobs: Job[] | null; now: number; applied: (ref: string) => boolean; onApply: (job: Job, extra?: { coverLetter?: string }) => void; onPlan: (forWhat: string) => void }) {
   const tx = useT();
   const [q, setQ] = useState("");
   const [tab, setTab] = useState<"all" | "job" | "gig" | "internship">("all");
+  const [applying, setApplying] = useState<Job | null>(null);
 
   const found = useMemo(() => {
     const list = (jobs ?? []).filter((j) => {
@@ -104,6 +106,9 @@ export function JobsRoom({ jobs, now, applied, onApply, onPlan }: { jobs: Job[] 
         <p className="pt-roomcount"><b className="tnum">{open}</b> <T>{"open now"}</T> · <span className="tnum">{found.length - open}</span> <T>{"closed"}</T></p>
       </div>
 
+      {applying && (
+        <ApplyNotice job={{ title: applying.title, employer: applying.employer, city: applying.city, countryCode: applying.country_code, salary: applying.salary_label, deadline: applying.deadline, requirements: applying.requirements, kind: applying.kind, region: applying.region }} signedIn={true} onClose={() => setApplying(null)} onApply={(extra) => { onApply(applying, extra); setApplying(null); }} />
+      )}
       {jobs === null ? (
         <div className="pt-jobs">{[0, 1, 2, 3].map((i) => <div key={i} className="pt-job pt-job-skel" />)}</div>
       ) : found.length === 0 ? (
@@ -114,7 +119,7 @@ export function JobsRoom({ jobs, now, applied, onApply, onPlan }: { jobs: Job[] 
           <button type="button" className="pt-btn mt-2" data-haptic onClick={() => onPlan("job-rw")}><T>{"Tell us the work I want"}</T><Icon name="arrow" size={16} /></button>
         </div>
       ) : (
-        <div className="pt-jobs">{found.map((j) => <JobTile key={j.id} job={j} now={now} done={applied(j.id)} onApply={onApply} />)}</div>
+        <div className="pt-jobs">{found.map((j) => <JobTile key={j.id} job={j} now={now} done={applied(j.id)} onOpenApply={(job) => setApplying(job)} />)}</div>
       )}
     </section>
   );

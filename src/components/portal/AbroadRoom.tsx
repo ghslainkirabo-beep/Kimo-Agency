@@ -1,13 +1,17 @@
 "use client";
-import { T } from "@/i18n/client";
+import { useMemo, useState } from "react";
+import { T, useT } from "@/i18n/client";
 import { Icon } from "@/components/Icon";
 import { destinations } from "@/content/site";
 import { scholarships, relocate } from "@/content/pathways";
+import { sortJobs } from "@/lib/jobs";
 import type { Job } from "@/lib/jobs";
 import { JobTile } from "./JobsRoom";
+import { ApplyNotice } from "@/components/jobs/ApplyNotice";
 
 /** Abroad: every service that takes a person from Kigali to another country, with real numbers. Every card stays inside the account. */
-export function AbroadRoom({ jobs, now, applied, onApply, onExplore, onPlan }: { jobs: Job[] | null; now: number; applied: (ref: string) => boolean; onApply: (job: Job) => void; onExplore: (tab?: string) => void; onPlan: (forWhat: string) => void }) {
+export function AbroadRoom({ jobs, now, applied, onApply, onExplore, onPlan }: { jobs: Job[] | null; now: number; applied: (ref: string) => boolean; onApply: (job: Job, extra?: { coverLetter?: string }) => void; onExplore: (tab?: string) => void; onPlan: (forWhat: string) => void }) {
+  const [applying, setApplying] = useState<Job | null>(null);
   const workCountries = destinations.filter((d) => d.for.includes("work")).length;
   const studyCountries = destinations.filter((d) => d.for.includes("study")).length;
   const openAbroad = (jobs ?? []).filter((j) => +new Date(j.deadline) > now).length;
@@ -63,7 +67,10 @@ export function AbroadRoom({ jobs, now, applied, onApply, onExplore, onPlan }: {
           <button type="button" className="pt-btn mt-2" data-haptic onClick={() => onPlan("work")}><T>{"Start my work plan"}</T><Icon name="arrow" size={16} /></button>
         </div>
       ) : (
-        <div className="pt-jobs">{jobs.map((j) => <JobTile key={j.id} job={j} now={now} done={applied(j.id)} onApply={onApply} />)}</div>
+        <div className="pt-jobs">{jobs.map((j) => <JobTile key={j.id} job={j} now={now} done={applied(j.id)} onOpenApply={(job) => setApplying(job)} />)}</div>
+      )}
+      {applying && (
+        <ApplyNotice job={{ title: applying.title, employer: applying.employer, city: applying.city, countryCode: applying.country_code, salary: applying.salary_label, deadline: applying.deadline, requirements: applying.requirements, kind: applying.kind, region: applying.region }} signedIn={true} onClose={() => setApplying(null)} onApply={(extra) => { onApply(applying, extra); setApplying(null); }} />
       )}
     </section>
   );

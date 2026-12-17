@@ -518,10 +518,10 @@ export function JobseekerPortal() {
   }, [menuOpen]);
 
   // Apply inside the account: the job is saved with its status, so it shows in My applications.
-  const applyJob = (job: Job) => {
+  const applyJob = (job: Job, extra?: { coverLetter?: string }) => {
     const kind: AppKind = job.region === "rwanda" ? "job-rw" : "job-abroad";
     apps.add({ kind, ref: job.id, title: job.title, employer: job.employer, countryCode: job.country_code, city: job.city,
-      salary: job.salary_label, deadline: job.deadline, url: job.apply_url || (job.apply_email ? `mailto:${job.apply_email}` : null) });
+      salary: job.salary_label, deadline: job.deadline, url: job.apply_url || (job.apply_email ? `mailto:${job.apply_email}` : null), coverLetter: extra?.coverLetter ?? null });
     haptic("success");
   };
   const signOut = async () => { haptic("tap"); await supa().auth.signOut(); router.push("/join"); };
