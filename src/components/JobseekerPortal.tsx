@@ -75,20 +75,17 @@ const REQ_STEP = (s: string) => (s === "new" ? 0 : s === "contacted" ? 1 : s ===
 const REQ_TEXT: Record<string, string> = { new: "In review", contacted: "Contacted", "in-progress": "In progress", closed: "Closed" };
 const REQ_TONE: Record<string, string> = { new: "need", contacted: "work", "in-progress": "work", closed: "good" };
 
-// Application progress: the same four nodes as the request tracker, so a job application is easy to follow.
-const APP_STEPS = ["Submitted", "In review", "Offered", "Served"] as const;
-const APP_STEP = (s: string) => (s === "submitted" ? 0 : s === "contacted" || s === "in_progress" ? 1 : s === "offer" || s === "rejected" ? 2 : 3);
-// Node labels change based on the final outcome so a rejected application shows "Not selected" then "Not served".
-const APP_NODE_LABEL = (s: string, n: number) => {
-  if (n === 0) return "Submitted";
-  if (n === 1) return "In review";
-  if (n === 2) return s === "offer" ? "Offered" : s === "rejected" ? "Not selected" : "Withdrawn";
-  return s === "offer" ? "Served" : "Not served";
+// Application progress: path-aware stages. Rejected stops at "Not selected"; withdrawn stops at "Withdrawn".
+const appProgress = (s: string): { steps: string[]; current: number } => {
+  if (s === "withdrawn") return { steps: ["Submitted", "Withdrawn"], current: 1 };
+  if (s === "rejected") return { steps: ["Submitted", "In review", "Not selected"], current: 2 };
+  const cur = s === "submitted" ? 0 : s === "contacted" || s === "in_progress" ? 1 : s === "offer" ? 2 : s === "served" ? 3 : 0;
+  return { steps: ["Submitted", "In review", "Offered", "Served"], current: cur };
 };
-const APP_STEP_TEXT: Record<string, string> = { submitted: "Submitted", contacted: "In review", in_progress: "In review", offer: "Offered", rejected: "Not selected", withdrawn: "Withdrawn" };
-const APP_STEP_TONE: Record<string, string> = { submitted: "idle", contacted: "work", in_progress: "work", offer: "good", rejected: "need", withdrawn: "idle" };
-const APP_PCT: Record<AppStatus, number> = { submitted: 25, contacted: 50, in_progress: 65, offer: 100, rejected: 100, withdrawn: 0 };
-const APP_TONE: Record<AppStatus, string> = { submitted: "idle", contacted: "work", in_progress: "work", offer: "good", rejected: "need", withdrawn: "idle" };
+const APP_STEP_TEXT: Record<string, string> = { submitted: "Submitted", contacted: "In review", in_progress: "In review", offer: "Offered", served: "Served", rejected: "Not selected", withdrawn: "Withdrawn" };
+const APP_STEP_TONE: Record<string, string> = { submitted: "idle", contacted: "work", in_progress: "work", offer: "good", served: "good", rejected: "need", withdrawn: "idle" };
+const APP_PCT: Record<AppStatus, number> = { submitted: 25, contacted: 50, in_progress: 65, offer: 85, served: 100, rejected: 100, withdrawn: 0 };
+const APP_TONE: Record<AppStatus, string> = { submitted: "idle", contacted: "work", in_progress: "work", offer: "good", served: "good", rejected: "need", withdrawn: "idle" };
 const APP_LOOK: Record<AppKind, { icon: string; color: string }> = {
   "job-rw": { icon: "work", color: "blue" }, "job-abroad": { icon: "plane", color: "teal" },
   "study-abroad": { icon: "doc", color: "violet" }, "live-abroad": { icon: "globe", color: "gold" },
@@ -172,7 +169,7 @@ const parts = (p: Profile, photo = "", docs: DocItem[] = [], refs: RefItem[] = [
 function AppRow({ app, label }: { app: Application; label: string }) {
   const look = APP_LOOK[app.kind] ?? { icon: "work", color: "blue" };
   const tone = APP_STEP_TONE[app.status] ?? "idle";
-  const step = APP_STEP(app.status);
+  const prog = appProgress(app.status);
   const stepLabel = APP_STEP_TEXT[app.status] ?? app.status;
   return (
     <div className="al-row">
@@ -180,9 +177,9 @@ function AppRow({ app, label }: { app: Application; label: string }) {
       <div className="al-rmid">
         <strong>{app.title}</strong>
         <span>{[app.employer, app.city].filter(Boolean).join(" · ") || "KIMO"}</span>
-        <div className="al-appprog">
-          {APP_STEPS.map((s, n) => (
-            <span key={s} data-on={n <= step || undefined} data-now={n === step || undefined}><i /><T>{APP_NODE_LABEL(app.status, n)}</T></span>
+        <div className="al-appprog" style={{ gridTemplateColumns: `repeat(${prog.steps.length}, 1fr)` }}>
+          {prog.steps.map((s, n) => (
+            <span key={s} data-on={n <= prog.current || undefined} data-now={n === prog.current || undefined} data-terminal={n === prog.steps.length - 1 && (app.status === "rejected" || app.status === "withdrawn") || undefined}><i /><T>{s}</T></span>
           ))}
         </div>
       </div>

@@ -104,15 +104,53 @@ export function Enquiries({ d, focus, reload, open }: { d: StaffData; focus?: nu
   );
 }
 
+function parseApplicationNote(note: string | null): {
+  start?: string; cv?: string; cvFile?: string; docs: string[]; files: { kind: string; name: string }[];
+  skills?: string; experience?: string; extraSkills?: string; education?: string; languages?: string; relocate?: string; why?: string;
+} {
+  const out: { start?: string; cv?: string; cvFile?: string; docs: string[]; files: { kind: string; name: string }[]; skills?: string; experience?: string; extraSkills?: string; education?: string; languages?: string; relocate?: string; why?: string } = { docs: [], files: [] };
+  if (!note) return out;
+  const m = (re: RegExp) => note.match(re);
+  const startM = m(/Start: ([^.]*?)\./); if (startM) out.start = startM[1].trim();
+  const cvM = m(/CV: ([^.]*?)(?=\.)/); if (cvM) out.cv = cvM[1].trim();
+  const cvFileM = m(/CV: [^(]*\(([^)]+)\)/); if (cvFileM) out.cvFile = cvFileM[1].trim();
+  const docsM = m(/Documents: ([^.]*?)\./); if (docsM) out.docs = docsM[1].split(",").map((s) => s.trim()).filter(Boolean);
+  const filesM = m(/Attached files: ([^.]*?)\./); if (filesM) out.files = filesM[1].split(";").map((s) => s.trim()).filter(Boolean).map((s) => { const [k, ...r] = s.split(":"); return { kind: (k || "").trim(), name: r.join(":").trim() }; });
+  const skillsM = m(/Skills: ([^.]*?)\./); if (skillsM) out.skills = skillsM[1].trim();
+  const expM = m(/Experience: ([^.]*?)\./); if (expM) out.experience = expM[1].trim();
+  const extraM = m(/Additional skills: ([^.]*?)\./); if (extraM) out.extraSkills = extraM[1].trim();
+  const eduM = m(/Education: ([^.]*?)\./); if (eduM) out.education = eduM[1].trim();
+  const langM = m(/Languages: ([^.]*?)\./); if (langM) out.languages = langM[1].trim();
+  const relM = m(/Can relocate\/travel: ([^.]*?)\./); if (relM) out.relocate = relM[1].trim();
+  const whyM = note.match(/Why fits: (.*)$/); if (whyM) out.why = whyM[1].trim();
+  return out;
+}
+
 export function Applications({ d, reload }: { d: StaffData; reload: () => void }) {
   const tx = useT();
   const [filter, setFilter] = useState<"all" | "new" | "open" | "closed">("all");
+  const [dateFilter, setDateFilter] = useState<"all" | "today" | "yesterday" | "week" | "pick">("all");
+  const [pickDate, setPickDate] = useState<string>("");
+  const [jobFilter, setJobFilter] = useState<string>("all");
   const [sel, setSel] = useState<string | undefined>();
   const [busy, setBusy] = useState(false);
   const group = (s: string) => (s === "submitted" ? "new" : s === "contacted" || s === "in_progress" || s === "offer" ? "open" : "closed");
-  const list = d.applications.filter((a) => filter === "all" || group(a.status) === filter);
+  const isToday = (iso: string) => { const d2 = new Date(iso); const n = new Date(); return d2.toDateString() === n.toDateString(); };
+  const isYesterday = (iso: string) => { const d2 = new Date(iso); const n = new Date(); n.setDate(n.getDate() - 1); return d2.toDateString() === n.toDateString(); };
+  const isWeek = (iso: string) => (Date.now() - new Date(iso).getTime()) <= 7 * 24 * 60 * 60 * 1000;
+  const list = d.applications.filter((a) => {
+    if (filter !== "all" && group(a.status) !== filter) return false;
+    if (jobFilter !== "all" && a.title !== jobFilter && a.ref !== jobFilter) return false;
+    if (dateFilter === "today" && !isToday(a.applied_at)) return false;
+    if (dateFilter === "yesterday" && !isYesterday(a.applied_at)) return false;
+    if (dateFilter === "week" && !isWeek(a.applied_at)) return false;
+    if (dateFilter === "pick" && pickDate && new Date(a.applied_at).toDateString() !== new Date(pickDate).toDateString()) return false;
+    return true;
+  });
   const a = d.applications.find((x) => x.id === sel);
   const prof = a ? d.profiles.find((p) => p.user_id === a.user_id) : undefined;
+  const jobOptions = Array.from(new Set(d.applications.map((x) => x.title))).sort();
+  const note = a ? parseApplicationNote(a.cover_letter) : null;
   const st = (id: string) => APP_STATUS.find((x) => x.id === id) ?? APP_STATUS[0];
   const save = async (status: string) => {
     if (!a) return; setBusy(true);
@@ -129,6 +167,29 @@ export function Applications({ d, reload }: { d: StaffData; reload: () => void }
             </button>
           )))}
         </div>
+        <div className="sd-appfilters">
+          <label className="sd-f sd-appfilter"><span><T>{"Date"}</T></span>
+            <select value={dateFilter} onChange={(e) => setDateFilter(e.target.value as typeof dateFilter)}>
+              <option value="all">{tx("All dates")}</option>
+              <option value="today">{tx("Today")}</option>
+              <option value="yesterday">{tx("Yesterday")}</option>
+              <option value="week">{tx("Last 7 days")}</option>
+              <option value="pick">{tx("Pick a date")}</option>
+            </select>
+          </label>
+          {dateFilter === "pick" && (
+            <label className="sd-f sd-appfilter"><span><T>{"Day"}</T></span>
+              <input type="date" value={pickDate} onChange={(e) => setPickDate(e.target.value)} />
+            </label>
+          )}
+          <label className="sd-f sd-appfilter"><span><T>{"Job / position"}</T></span>
+            <select value={jobFilter} onChange={(e) => setJobFilter(e.target.value)}>
+              <option value="all">{tx("All jobs")}</option>
+              {jobOptions.map((j) => <option key={j} value={j}>{j}</option>)}
+            </select>
+          </label>
+        </div>
+        <p className="sd-appcount"><T vars={{ n: list.length }}>{"{n} applicants"}</T></p>
         {list.length === 0 ? <p className="sd-empty"><T>{"No application here yet."}</T></p> : (
           <ul className="sd-rows">
             {list.map((x) => {
@@ -156,8 +217,33 @@ export function Applications({ d, reload }: { d: StaffData; reload: () => void }
               <div><dt><T>{"Applied"}</T></dt><dd>{new Date(a.applied_at).toLocaleString()}</dd></div>
               {a.salary && <div><dt><T>{"Salary"}</T></dt><dd>{a.salary}</dd></div>}
               {a.deadline && <div><dt><T>{"Deadline"}</T></dt><dd>{new Date(a.deadline).toLocaleString()}</dd></div>}
+              {note?.start && <div><dt><T>{"Can start"}</T></dt><dd>{note.start}</dd></div>}
+              {note?.cv && <div><dt><T>{"CV"}</T></dt><dd>{note.cv}{note.cvFile ? ` — ${note.cvFile}` : ""}</dd></div>}
+              {note?.docs && note.docs.length > 0 && <div><dt><T>{"Documents"}</T></dt><dd>{note.docs.join(", ")}</dd></div>}
+              {note?.education && <div><dt><T>{"Education"}</T></dt><dd>{note.education}</dd></div>}
+              {note?.languages && <div><dt><T>{"Languages"}</T></dt><dd>{note.languages}</dd></div>}
+              {note?.relocate && <div><dt><T>{"Can relocate/travel"}</T></dt><dd>{note.relocate}</dd></div>}
+              {note?.skills && <div><dt><T>{"Skills"}</T></dt><dd>{note.skills}</dd></div>}
+              {note?.experience && <div><dt><T>{"Experience"}</T></dt><dd>{note.experience}</dd></div>}
+              {note?.extraSkills && <div><dt><T>{"Additional skills"}</T></dt><dd>{note.extraSkills}</dd></div>}
+              {note?.why && <div><dt><T>{"Why fits"}</T></dt><dd className="whitespace-pre-wrap">{note.why}</dd></div>}
+              {note?.files && note.files.length > 0 && (
+                <div><dt><T>{"Attached files"}</T></dt><dd>
+                  <ul className="sd-docs">
+                    {note.files.map((f, i) => (
+                      <li key={i} className="sd-doc">
+                        <Icon name="doc" size={13} />
+                        <span className="sd-doc-kind">{f.kind}</span>
+                        <span className="sd-doc-name">{f.name}</span>
+                      </li>
+                    ))}
+                  </ul>
+                  <p className="sd-docnote"><T>{"File names only — open the applicant's message or ask them to send the file by WhatsApp/email if you need the actual document."}</T></p>
+                </dd></div>
+              )}
               {a.cover_letter && <div><dt><T>{"Cover letter"}</T></dt><dd className="whitespace-pre-wrap">{a.cover_letter}</dd></div>}
             </dl>
+            {a.cover_letter && <details className="sd-raw"><summary><T>{"Full application text"}</T></summary><pre className="whitespace-pre-wrap">{a.cover_letter}</pre></details>}
             <div className="mt-4 flex flex-wrap gap-2">
               {prof?.phone && <a className="sd-btn" href={`tel:${prof.phone}`}><Icon name="phone" size={15} />{prof.phone}</a>}
               {prof?.phone && <a className="sd-btn" href={`https://wa.me/${prof.phone.replace(/\D/g, "")}`} target="_blank" rel="noopener"><Icon name="chat" size={15} />WhatsApp</a>}

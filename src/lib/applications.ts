@@ -8,7 +8,7 @@ import { supa, useAccount } from "@/lib/supabase";
 // who share a computer never see each other's applications. Work done without a connection is
 // sent to Supabase when the connection returns. Nobody can read another person's rows (row security).
 export type AppKind = "job-rw" | "job-abroad" | "study-abroad" | "live-abroad";
-export type AppStatus = "submitted" | "contacted" | "in_progress" | "offer" | "rejected" | "withdrawn";
+export type AppStatus = "submitted" | "contacted" | "in_progress" | "offer" | "served" | "rejected" | "withdrawn";
 
 /** The stages a job application goes through. Each stage has a label, a color, and a progress percentage. */
 export const APP_STATUS: { id: string; label: string; dot: string; color: string }[] = [
@@ -16,15 +16,16 @@ export const APP_STATUS: { id: string; label: string; dot: string; color: string
   { id: "contacted", label: "Contacted", dot: "contacted", color: "teal" },
   { id: "in_progress", label: "In progress", dot: "in-progress", color: "violet" },
   { id: "offer", label: "Offer sent", dot: "contacted", color: "green" },
+  { id: "served", label: "Served", dot: "contacted", color: "green" },
   { id: "rejected", label: "Closed", dot: "closed", color: "gray" },
   { id: "withdrawn", label: "Withdrawn by the person", dot: "closed", color: "gray" },
 ];
 
 /** Staff move an application forward; the person sees the same words in "My applications". */
 export const APP_STATUS_TEXT: Record<AppStatus, string> = {
-  submitted: "Submitted", contacted: "KIMO contacted you", in_progress: "In progress", offer: "Offer sent", rejected: "Closed", withdrawn: "Withdrawn",
+  submitted: "Submitted", contacted: "KIMO contacted you", in_progress: "In progress", offer: "Offer sent", served: "Served", rejected: "Closed", withdrawn: "Withdrawn",
 };
-export const APP_OPEN: AppStatus[] = ["submitted", "contacted", "in_progress", "offer"];
+export const APP_OPEN: AppStatus[] = ["submitted", "contacted", "in_progress", "offer", "served"];
 export type Application = {
   id: string;
   kind: AppKind;

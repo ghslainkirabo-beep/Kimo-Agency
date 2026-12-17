@@ -22,18 +22,16 @@ const KIND_LABEL: Record<AppKind, string> = {
 // One formatter for every row: making a new Intl formatter inside the row cost time on each redraw.
 const fmt = new Intl.DateTimeFormat(undefined, { day: "numeric", month: "short", year: "numeric" });
 const day = (iso: string) => fmt.format(new Date(iso));
-const APP_STEPS = ["Submitted", "In review", "Offered", "Served"] as const;
-const APP_NODE_LABEL = (s: string, n: number) => {
-  if (n === 0) return "Submitted";
-  if (n === 1) return "In review";
-  if (n === 2) return s === "offer" ? "Offered" : s === "rejected" ? "Not selected" : "Withdrawn";
-  return s === "offer" ? "Served" : "Not served";
+const appProgress = (s: string): { steps: string[]; current: number } => {
+  if (s === "withdrawn") return { steps: ["Submitted", "Withdrawn"], current: 1 };
+  if (s === "rejected") return { steps: ["Submitted", "In review", "Not selected"], current: 2 };
+  const cur = s === "submitted" ? 0 : s === "contacted" || s === "in_progress" ? 1 : s === "offer" ? 2 : s === "served" ? 3 : 0;
+  return { steps: ["Submitted", "In review", "Offered", "Served"], current: cur };
 };
 
 function Row({ app, onWithdraw, onRestore, onRemove }: {
   app: Application; onWithdraw: (id: string) => void; onRestore: (id: string) => void; onRemove: (id: string) => void;
 }) {
-  const step = app.status === "submitted" ? 0 : app.status === "contacted" || app.status === "in_progress" ? 1 : app.status === "offer" || app.status === "rejected" ? 2 : 3;
   return (
     <li className="pt-app-row">
       <div className="min-w-0">
@@ -45,10 +43,13 @@ function Row({ app, onWithdraw, onRestore, onRemove }: {
           <Icon name={app.status === "submitted" ? "check" : app.status === "withdrawn" || app.status === "rejected" ? "x" : "clock"} size={11} />
           <T>{APP_STATUS_TEXT[app.status] ?? app.status}</T>
         </span>
-        <div className="pt-appprog" style={{ marginTop: "0.5rem" }}>
-          {APP_STEPS.map((s, n) => (
-            <span key={s} data-on={n <= step || undefined} data-now={n === step || undefined}><i /><T>{APP_NODE_LABEL(app.status, n)}</T></span>
-          ))}
+        <div className="pt-appprog" style={{ marginTop: "0.5rem", gridTemplateColumns: `repeat(${appProgress(app.status).steps.length}, 1fr)` }}>
+          {appProgress(app.status).steps.map((s, n) => {
+            const prog = appProgress(app.status);
+            return (
+              <span key={s} data-on={n <= prog.current || undefined} data-now={n === prog.current || undefined} data-terminal={n === prog.steps.length - 1 && (app.status === "rejected" || app.status === "withdrawn") || undefined}><i /><T>{s}</T></span>
+            );
+          })}
         </div>
       </div>
       <div className="pt-app-acts">

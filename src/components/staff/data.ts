@@ -103,7 +103,7 @@ export const ago = (iso: string, now = Date.now()) => {
 export const APP_STATUS: { id: string; label: string; dot: string }[] = [
   { id: "submitted", label: "New", dot: "new" }, { id: "contacted", label: "Contacted", dot: "contacted" },
   { id: "in_progress", label: "In progress", dot: "in-progress" }, { id: "offer", label: "Offer sent", dot: "contacted" },
-  { id: "rejected", label: "Closed", dot: "closed" }, { id: "withdrawn", label: "Withdrawn by the person", dot: "closed" },
+  { id: "served", label: "Served", dot: "contacted" }, { id: "rejected", label: "Closed", dot: "closed" }, { id: "withdrawn", label: "Withdrawn by the person", dot: "closed" },
 ];
 export const PURPOSE: Record<string, string> = {"job-rw": "Job in Rwanda",  study: "Study", work: "Work", visit: "Visit", travel: "Travel", live: "Live", flight: "Flight", contact: "General question", plan: "Journey plan", review: "Review", fare: "Flight fare", tour: "Rwanda trip" };
 export const STATUS: { id: Enquiry["status"]; label: string }[] = [
