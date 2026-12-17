@@ -256,6 +256,7 @@ export function JobseekerPortal() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [menuView, setMenuView] = useState<"main" | "privacy">("main");
   const [confirmDelete, setConfirmDelete] = useState(false);
+  const [isStaff, setIsStaff] = useState(false);
   const [isPhone, setIsPhone] = useState(false);
   const userMenuRef = useRef<HTMLDivElement>(null);
   const photoInput = useRef<HTMLInputElement>(null);
@@ -295,6 +296,12 @@ export function JobseekerPortal() {
   useEffect(() => {
     if (user === null) router.push("/join");
   }, [user, router]);
+
+  // Staff (a row in public.staff) get a link to the staff workspace in the account menu.
+  useEffect(() => {
+    if (!user) { setIsStaff(false); return; }
+    supa().rpc("is_staff").then(({ data }) => setIsStaff(!!data));
+  }, [user]);
 
   useEffect(() => {
     const { data } = supa().auth.onAuthStateChange((e) => { if (e === "PASSWORD_RECOVERY") setRecover(true); });
@@ -577,6 +584,7 @@ export function JobseekerPortal() {
         </>
       ) : (
         <>
+          {isStaff && <Link role="menuitem" className="pt-menu-item" href="/portal/staff" onClick={() => setMenuOpen(false)}><Icon name="shield" size={18} /><span><T>{"Staff workspace"}</T></span><Icon name="chevron" size={16} className="pt-menu-go" /></Link>}
           <a role="menuitem" className="pt-menu-item" href={localePath(lang, "/")} onClick={() => { try { window.sessionStorage.setItem("kimo-in-account", "1"); } catch {} setMenuOpen(false); }}><Icon name="arrow" size={18} className="rotate-180" /><span><T>{"Website"}</T></span></a>
           <button type="button" role="menuitem" className="pt-menu-item" data-haptic onClick={() => { setMenuView("privacy"); haptic("tick"); }}><Icon name="shield" size={18} /><span><T>{"Privacy"}</T></span><Icon name="chevron" size={16} className="pt-menu-go" /></button>
           <div className="pt-menu-sep" aria-hidden />
@@ -1213,7 +1221,7 @@ export function JobseekerPortal() {
             <div className="pt-user-menu" ref={userMenuRef}>
               <button type="button" className="pt-glass pt-user" data-haptic aria-haspopup="menu" aria-expanded={menuOpen} onClick={toggleMenu} aria-label={tx("Account menu")}>
                 {savedPhoto ? (/* eslint-disable-next-line @next/next/no-img-element -- the person's own profile photo */ <img src={savedPhoto} alt="" className="pt-avatar-img" />) : <span className="pt-avatar-fallback">{initials}</span>}
-                <span className="hidden leading-tight sm:block"><span className="block text-[14px] font-bold text-white">{p.full_name || user.email}</span><span className="block text-[12px] font-bold text-white/60"><T>{"Jobseeker"}</T></span></span>
+                <span className="hidden leading-tight sm:block"><span className="block text-[14px] font-bold text-white">{p.full_name || user.email}</span><span className="block text-[12px] font-bold text-white/60"><T>{isStaff ? "Staff" : "Jobseeker"}</T></span></span>
                 <Icon name="chevron" size={16} className={`pt-user-chev${menuOpen ? " pt-user-chev-open" : ""}`} />
               </button>
               {menuDrop}

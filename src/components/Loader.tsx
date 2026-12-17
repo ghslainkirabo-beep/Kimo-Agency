@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 import { LogoMark } from "./Logo";
 import { useAccount } from "@/lib/account";
+import { supa } from "@/lib/supabase";
 
 /**
  * Altuvera-style loading screen, made for KIMO: the logo, the words
@@ -102,10 +103,12 @@ export function Loader() {
     if (user === undefined || user === null) return;
     if (!path || path !== "/") return;
     try { if (window.sessionStorage.getItem("kimo-in-account") === "1") return; } catch {}
-    const t = window.setTimeout(() => {
-      window.location.replace("/portal/jobseeker");
+    let alive = true;
+    const t = window.setTimeout(async () => {
+      const { data: staff } = await supa().rpc("is_staff");
+      if (alive) window.location.replace(staff ? "/portal/staff" : "/portal/jobseeker");
     }, 1100);
-    return () => window.clearTimeout(t);
+    return () => { alive = false; window.clearTimeout(t); };
   }, [user, path]);
 
   if (!show) return null;

@@ -45,9 +45,13 @@ export function JoinForm() {
   useEffect(() => { if (mode !== "in") setTouched(true); }, [mode]);
   const [last, setLast] = useState<{ email: string; name: string } | null>(null);
 
-  // Already signed in → straight to the portal.
+  // Already signed in → straight to the portal. Staff (a row in public.staff) go to the staff workspace.
   useEffect(() => {
-    supa().auth.getSession().then(({ data }) => { if (data.session) router.push("/portal/jobseeker"); });
+    supa().auth.getSession().then(async ({ data }) => {
+      if (!data.session) return;
+      const { data: staff } = await supa().rpc("is_staff");
+      router.push(staff ? "/portal/staff" : "/portal/jobseeker");
+    });
     const l = lastAccount();
     if (l?.email) { setLast(l); setMode("in"); }
     // Is Google switched on in Supabase? (public settings, no key needed beyond the publishable one)
@@ -96,7 +100,8 @@ export function JoinForm() {
         const { error } = await auth.signInWithPassword({ email, password: pw });
         if (error) return fail(/confirm/i.test(error.message) ? tx("Please open the link we emailed you first, then sign in.") : tx("Email or password is not right."));
         haptic("success"); setBurst((b) => b + 1);
-        setTimeout(() => router.push("/portal/jobseeker"), 650);
+        const { data: staff } = await supa().rpc("is_staff");
+        setTimeout(() => router.push(staff ? "/portal/staff" : "/portal/jobseeker"), 650);
         return;
       }
       // create account
