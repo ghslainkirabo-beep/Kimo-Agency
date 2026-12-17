@@ -5,6 +5,7 @@ import { isLocale, otherLocales } from "@/i18n/config";
 import { tr } from "@/i18n/books";
 
 export { viewport } from "../../shell";
+export const revalidate = 300;
 export const dynamicParams = false;
 export const generateStaticParams = () => otherLocales.map((lang) => ({ lang }));
 
