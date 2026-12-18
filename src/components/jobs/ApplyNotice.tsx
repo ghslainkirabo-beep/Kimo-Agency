@@ -460,6 +460,12 @@ export function ApplyNotice({ job, onClose, onApply, signedIn = false }: {
                         </div>
                       )}
 
+                      {job.requirements && info.requirements.length === 0 && info.responsibilities.length === 0 && info.skills.length === 0 && info.qualifications.length === 0 && info.tips.length === 0 && (
+                        <div className="an-reqbox" data-field>
+                          <p className="an-label"><T>{"Requirements"}</T></p>
+                          <p className="an-reqtext">{job.requirements}</p>
+                        </div>
+                      )}
                       {!job.requirements && (
                         <p className="an-hint"><Icon name="shield" size={13} /><T>{"No extra details were added for this job."}</T></p>
                       )}
