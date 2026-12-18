@@ -6243,3 +6243,4 @@ html:has(.al-root), body:has(.al-root) { background: #081422; }
 /* Posting Studio pill grow motion (Apple-style) */
 .sd-pillgrow button { transition: transform .25s cubic-bezier(.3,1.5,.5,1), background .2s, color .2s; }
 .sd-pillgrow button[aria-selected="true"] { transform: scaleX(1.06); background: var(--primary); color: var(--on-primary); }
+@media (max-width: 768px) { .sd-postgrid { grid-template-columns: 1fr !important; } }

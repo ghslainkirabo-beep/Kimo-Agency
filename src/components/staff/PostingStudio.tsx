@@ -1,5 +1,5 @@
 "use client";
-import { useState, type FormEvent, type ChangeEvent } from "react";
+import { useState, useEffect, useRef, type FormEvent, type ChangeEvent } from "react";
 import { T, useT } from "@/i18n/client";
 import { Icon } from "@/components/Icon";
 import { haptic } from "@/lib/haptics";
@@ -9,6 +9,8 @@ import { timeLeft, useNow, type Job } from "@/lib/jobs";
 import { JobCard } from "@/components/jobs/JobCard";
 import { seedJobs } from "@/content/jobs";
 import { type StaffData } from "./data";
+import { RWANDA_DISTRICTS, sectorsOf } from "@/lib/rwanda";
+import { loadGsap } from "@/lib/gsap";
 
 const MAIN = [
   { id: "jobs", label: "Jobs & gigs" },
@@ -18,11 +20,10 @@ const MAIN = [
 ] as const;
 
 const STATUS = [
-  { id: "published", label: "Published" },
-  { id: "pending", label: "Pending" },
-  { id: "closed", label: "Closed" },
-  { id: "open", label: "Open" },
   { id: "all", label: "All" },
+  { id: "open", label: "Open" },
+  { id: "urgent", label: "Urgent" },
+  { id: "closed", label: "Closed" },
 ] as const;
 
 const COUNTRIES = [{ code: "rw", country: "Rwanda" }, ...destinations.map((d) => ({ code: d.code, country: d.country }))];
@@ -46,9 +47,104 @@ const BENEFITS = ["Meals", "Uniform", "Transport", "Housing", "Medical insurance
 
 const EMP_TYPES = ["Full time", "Part time", "Contract", "Temporary", "Internship"];
 
-const REQ_OPTS = ["ID card", "CV", "Certificate", "Diploma", "Degree", "References", "Experience 1+ yr", "Experience 3+ yr", "Driver's licence", "Passport"];
+const EXPERIENCE = ["Under 1 year", "1 to 2 years", "3 years", "5 years", "More than 5 years"];
 
-const RESP_OPTS = ["Customer service", "Cleaning", "Cooking", "Driving", "Teaching", "Sales", "Administration", "IT support", "Security", "Warehouse work"];
+const GENDERS = ["Everyone", "Male only", "Female only"];
+
+const REQ_OPTS = ["ID card", "CV", "Certificate", "Diploma", "Degree", "References", "Experience 1+ yr", "Experience 3+ yr", "Driver's licence", "Passport", "Work permit", "Medical certificate"];
+
+const RESP_OPTS = ["Customer service", "Cleaning", "Cooking", "Driving", "Teaching", "Sales", "Administration", "IT support", "Security", "Warehouse work", "Caregiving", "Construction"];
+
+const SKILL_OPTS = ["Communication", "Teamwork", "Problem solving", "Time management", "Computer literacy", "Physical stamina", "Attention to detail", "Leadership", "Languages", "Driving"];
+
+type Tpl = { requirements: string[]; responsibilities: string[]; skills: string[]; about: string };
+
+const TPL: Record<string, Tpl> = {
+  Waiter: {
+    requirements: ["Customer service & communication", "Physical stamina & pace", "Hygiene & grooming", "Basic math & order handling", "Schedule & work eligibility"],
+    responsibilities: ["Guest Service", "Orders & Menu Knowledge", "Food & Drink Delivery", "Payments & Billing", "Dining Area Upkeep", "Problem Solving"],
+    skills: ["Friendly communication, active listening, and strong customer service instincts", "Ability to stay calm, organized, and fast-paced during busy rushes", "Comfort using POS ordering systems and handling basic math and cash transactions", "Physical stamina for standing and carrying trays over shifts", "Flexibility to work evenings, weekends, and holidays"],
+    about: "Greets guests, takes food and drink orders, and serves meals while keeping tables running smoothly.",
+  },
+  Waitress: {
+    requirements: ["Customer service & communication", "Physical stamina & pace", "Hygiene & grooming", "Basic math & order handling", "Schedule & work eligibility"],
+    responsibilities: ["Guest Service", "Orders & Menu Knowledge", "Food & Drink Delivery", "Payments & Billing", "Dining Area Upkeep", "Problem Solving"],
+    skills: ["Friendly communication, active listening, and strong customer service instincts", "Ability to stay calm, organized, and fast-paced during busy rushes", "Comfort using POS ordering systems and handling basic math and cash transactions", "Physical stamina for standing and carrying trays over shifts", "Flexibility to work evenings, weekends, and holidays"],
+    about: "Greets guests, takes food and drink orders, and serves meals while keeping tables running smoothly.",
+  },
+  Cook: {
+    requirements: ["Food safety & hygiene", "Menu preparation", "Kitchen stamina", "Time management", "Team coordination"],
+    responsibilities: ["Menu Preparation", "Food Safety & Hygiene", "Cooking & Plating", "Stock & Inventory", "Kitchen Cleaning", "Team Coordination"],
+    skills: ["Strong knowledge of food preparation, cooking techniques, and kitchen safety", "Ability to work under pressure and manage multiple orders", "Attention to hygiene, cleanliness, and food quality", "Physical stamina for long shifts on your feet", "Teamwork and clear communication in a busy kitchen"],
+    about: "Prepares meals, keeps the kitchen clean and safe, and delivers quality food on time.",
+  },
+  Cleaner: {
+    requirements: ["Attention to detail", "Physical stamina", "Hygiene standards", "Reliability", "Time management"],
+    responsibilities: ["Cleaning & Sanitising", "Restocking Supplies", "Waste Disposal", "Reporting Issues", "Following Schedules"],
+    skills: ["Thoroughness and attention to detail in cleaning tasks", "Physical stamina for bending, lifting, and standing", "Knowledge of cleaning products and safety", "Reliability and punctuality", "Ability to work independently with minimal supervision"],
+    about: "Keeps spaces clean, safe, and welcoming for staff and visitors.",
+  },
+  Driver: {
+    requirements: ["Valid driving licence", "Road safety awareness", "Vehicle care", "Punctuality", "Communication"],
+    responsibilities: ["Safe Driving", "Vehicle Maintenance", "Route Planning", "Passenger / Cargo Care", "Record Keeping"],
+    skills: ["Valid driving licence and clean driving record", "Knowledge of traffic rules and defensive driving", "Basic vehicle maintenance and inspection", "Punctuality and reliability", "Good communication and customer service"],
+    about: "Drives safely, keeps the vehicle in good condition, and transports people or goods on time.",
+  },
+  Nurse: {
+    requirements: ["Nursing qualification", "Patient care", "Medical knowledge", "Empathy", "Confidentiality"],
+    responsibilities: ["Patient Assessment", "Medication Administration", "Care Planning", "Health Education", "Record Keeping", "Emergency Response"],
+    skills: ["Qualified nursing credential and clinical knowledge", "Compassion and strong patient communication", "Attention to detail in medication and records", "Ability to work under pressure in emergencies", "Team collaboration with doctors and staff"],
+    about: "Provides patient care, supports treatment plans, and promotes health and recovery.",
+  },
+  Teacher: {
+    requirements: ["Teaching qualification", "Subject knowledge", "Classroom management", "Communication", "Patience"],
+    responsibilities: ["Lesson Planning", "Classroom Instruction", "Student Assessment", "Parent Communication", "Classroom Management"],
+    skills: ["Strong subject knowledge and teaching methods", "Clear and engaging communication", "Classroom management and student motivation", "Patience and adaptability", "Organisation and planning"],
+    about: "Plans lessons, teaches clearly, and supports students to learn and grow.",
+  },
+  "IT Technician": {
+    requirements: ["IT qualification", "Hardware & software support", "Troubleshooting", "Networking basics", "Customer service"],
+    responsibilities: ["Technical Support", "Hardware Maintenance", "Software Installation", "Network Troubleshooting", "User Training", "Documentation"],
+    skills: ["Hands-on experience with hardware, software, and networks", "Strong problem-solving and troubleshooting", "Clear communication with non-technical users", "Organisation and documentation", "Ability to prioritise and work under pressure"],
+    about: "Supports users, fixes technical issues, and keeps systems running reliably.",
+  },
+  Accountant: {
+    requirements: ["Accounting qualification", "Numeracy", "Attention to detail", "Software skills", "Confidentiality"],
+    responsibilities: ["Bookkeeping", "Financial Reporting", "Payroll", "Tax Compliance", "Budgeting", "Audit Support"],
+    skills: ["Strong numeracy and attention to detail", "Knowledge of accounting principles and software", "Organisation and time management", "Confidentiality and integrity", "Clear reporting and communication"],
+    about: "Manages financial records, reports, and compliance with accuracy.",
+  },
+  "Security guard": {
+    requirements: ["Security training", "Physical fitness", "Vigilance", "Communication", "Integrity"],
+    responsibilities: ["Patrol & Monitoring", "Access Control", "Incident Reporting", "Emergency Response", "Log Keeping"],
+    skills: ["Vigilance and attention to surroundings", "Physical fitness and stamina", "Clear communication and reporting", "Integrity and reliability", "Calm response in emergencies"],
+    about: "Protects people and property through vigilance and quick response.",
+  },
+  "Sales officer": {
+    requirements: ["Sales experience", "Communication", "Negotiation", "Target-driven", "Customer service"],
+    responsibilities: ["Lead Generation", "Client Meetings", "Product Presentation", "Closing Sales", "After-sales Support", "Reporting"],
+    skills: ["Strong communication and persuasion", "Negotiation and closing skills", "Customer-focused attitude", "Organisation and target management", "Resilience and motivation"],
+    about: "Finds customers, presents products, and closes sales to meet targets.",
+  },
+  "Warehouse worker": {
+    requirements: ["Physical stamina", "Attention to detail", "Teamwork", "Safety awareness", "Reliability"],
+    responsibilities: ["Loading & Unloading", "Stock Organisation", "Inventory Counts", "Safety Compliance", "Equipment Handling"],
+    skills: ["Physical stamina for lifting and moving goods", "Attention to detail in stock and labels", "Teamwork and communication", "Safety awareness and compliance", "Reliability and punctuality"],
+    about: "Handles goods, keeps stock organised, and maintains a safe warehouse.",
+  },
+  "Hotel staff": {
+    requirements: ["Hospitality training", "Customer service", "Communication", "Presentation", "Teamwork"],
+    responsibilities: ["Guest Welcome", "Room Service", "Housekeeping Support", "Complaint Handling", "Team Coordination"],
+    skills: ["Warm and professional guest interaction", "Attention to presentation and cleanliness", "Communication across languages where possible", "Teamwork and flexibility", "Problem solving and calm under pressure"],
+    about: "Welcomes guests and delivers friendly, reliable hotel service.",
+  },
+  "Construction worker": {
+    requirements: ["Physical fitness", "Safety awareness", "Tool handling", "Teamwork", "Reliability"],
+    responsibilities: ["Site Preparation", "Material Handling", "Tool Operation", "Safety Compliance", "Task Execution"],
+    skills: ["Physical strength and stamina", "Knowledge of construction tools and safety", "Teamwork and following instructions", "Reliability and punctuality", "Attention to safety and detail"],
+    about: "Supports construction work safely and efficiently on site.",
+  },
+};
 
 export function PostingStudio({ d, reload }: { d: StaffData; reload: () => void }) {
   const tx = useT();
@@ -58,29 +154,65 @@ export function PostingStudio({ d, reload }: { d: StaffData; reload: () => void 
   const [posting, setPosting] = useState(false);
   const [msg, setMsg] = useState("");
   const [busy, setBusy] = useState(false);
-  const [photos, setPhotos] = useState<string[]>([]);
-  const [photoUrls, setPhotoUrls] = useState<string[]>([]);
-  const [uploading, setUploading] = useState(false);
-  const [benefits, setBenefits] = useState<string[]>([]);
-  const [requirements, setRequirements] = useState<string[]>([]);
-  const [responsibilities, setResponsibilities] = useState<string[]>([]);
-  const [qualifications, setQualifications] = useState<string[]>([]);
-  const [documents, setDocuments] = useState<string[]>([]);
-  const [mandatoryDocs, setMandatoryDocs] = useState(false);
-  const [empTypes, setEmpTypes] = useState<string[]>([]);
-  const [fixedApplicants, setFixedApplicants] = useState("");
+  const [editingId, setEditingId] = useState<string | null>(null);
+
+  // form state
+  const [part, setPart] = useState(1);
   const [title, setTitle] = useState("");
   const [customTitle, setCustomTitle] = useState("");
   const [category, setCategory] = useState("");
+  const [empTypes, setEmpTypes] = useState<string[]>([]);
   const [salaryMin, setSalaryMin] = useState("");
   const [salaryMax, setSalaryMax] = useState("");
   const [currency, setCurrency] = useState("RWF");
   const [country, setCountry] = useState("rw");
+  const [district, setDistrict] = useState("");
+  const [sector, setSector] = useState("");
   const [city, setCity] = useState("");
+  const [fixedApplicants, setFixedApplicants] = useState("");
+  const [gender, setGender] = useState("Everyone");
   const [deadlineDate, setDeadlineDate] = useState("");
   const [deadlineHour, setDeadlineHour] = useState("17");
+  const [benefits, setBenefits] = useState<string[]>([]);
+  const [requirements, setRequirements] = useState<string[]>([]);
+  const [experience, setExperience] = useState("");
+  const [requestedTips, setRequestedTips] = useState<string[]>([]);
+  const [tipInput, setTipInput] = useState("");
+  const [responsibilities, setResponsibilities] = useState<string[]>([]);
+  const [qualifications, setQualifications] = useState<string[]>([]);
+  const [skills, setSkills] = useState<string[]>([]);
+  const [documents, setDocuments] = useState<string[]>([]);
+  const [mandatoryMap, setMandatoryMap] = useState<Record<string, boolean>>({});
+  const [photos, setPhotos] = useState<string[]>([]); // file names
+  const [photoUrls, setPhotoUrls] = useState<string[]>([]);
+  const [uploading, setUploading] = useState(false);
   const [about, setAbout] = useState("");
-  const [part, setPart] = useState(1);
+
+  // filters
+  const [search, setSearch] = useState("");
+  const [searchOpen, setSearchOpen] = useState(false);
+  const [dateFilter, setDateFilter] = useState("");
+  const [viewMode, setViewMode] = useState<"grid" | "list">("grid");
+
+  // photo carousel index for preview
+  const [photoIdx, setPhotoIdx] = useState(0);
+  useEffect(() => {
+    if (photoUrls.length <= 1) return;
+    const t = setInterval(() => setPhotoIdx((i) => (i + 1) % photoUrls.length), 3000);
+    return () => clearInterval(t);
+  }, [photoUrls.length]);
+
+  const jobTitle = (customTitle || title).trim();
+
+  // auto-fill templates when title changes
+  useEffect(() => {
+    const tpl = TPL[jobTitle];
+    if (!tpl) return;
+    setRequirements((prev) => (prev.length ? prev : [...tpl.requirements]));
+    setResponsibilities((prev) => (prev.length ? prev : [...tpl.responsibilities]));
+    setSkills((prev) => (prev.length ? prev : [...tpl.skills]));
+    setAbout((prev) => (prev.trim() ? prev : tpl.about));
+  }, [jobTitle]);
 
   const toggleArr = (arr: string[], set: (v: string[]) => void, v: string) => {
     set(arr.includes(v) ? arr.filter((x) => x !== v) : [...arr, v]);
@@ -111,26 +243,52 @@ export function PostingStudio({ d, reload }: { d: StaffData; reload: () => void 
       if (u) urls.push(u);
     }
     setPhotoUrls(urls);
+    setPhotoIdx(0);
     setUploading(false);
     haptic("tick");
   };
 
-  const dbJobs = d.jobs.filter((j) => !/^SAMPLE\s*·/i.test(j.title));
-  const filtered = dbJobs.filter((j) => {
-    const t = timeLeft(j.deadline, now);
-    if (status === "published") return !!j.published && t.open;
-    if (status === "pending") return !j.published;
-    if (status === "closed") return !!j.published && !t.open;
-    if (status === "open") return t.open;
-    return true;
-  });
+  const resetForm = () => {
+    setPart(1); setTitle(""); setCustomTitle(""); setCategory(""); setEmpTypes([]); setSalaryMin(""); setSalaryMax(""); setCurrency("RWF");
+    setCountry("rw"); setDistrict(""); setSector(""); setCity(""); setFixedApplicants(""); setGender("Everyone");
+    setDeadlineDate(""); setDeadlineHour("17"); setBenefits([]); setRequirements([]); setExperience("");
+    setRequestedTips([]); setTipInput(""); setResponsibilities([]); setQualifications([]); setSkills([]);
+    setDocuments([]); setMandatoryMap({}); setPhotos([]); setPhotoUrls([]); setAbout(""); setEditingId(null); setMsg("");
+  };
+
+  const openEdit = (j: Job) => {
+    // best-effort parse
+    setEditingId(j.id);
+    setTitle(j.title);
+    setCategory(j.category ?? "");
+    setCountry(j.country_code);
+    setCity(j.city ?? "");
+    setSalaryMin(""); setSalaryMax("");
+    if (j.salary_label) {
+      const m = j.salary_label.match(/(\w+)\s+([\d,]+)(?:\s*-\s*([\d,]+))?/);
+      if (m) { setCurrency(m[1]); setSalaryMin(m[2].replace(/,/g, "")); setSalaryMax(m[3] ? m[3].replace(/,/g, "") : ""); }
+    }
+    setDeadlineDate(j.deadline ? j.deadline.slice(0, 10) : "");
+    setDeadlineHour(j.deadline ? String(new Date(j.deadline).getHours()) : "17");
+    setAbout(j.summary ?? "");
+    setPosting(true);
+    haptic("tap");
+  };
+
+  const takedown = async (j: Job) => {
+    if (!confirm(tx("Take down this job permanently?"))) return;
+    const { error } = await supa().from("jobs").delete().eq("id", j.id);
+    if (error) { setMsg(tx("Could not take down: ") + error.message); haptic("error"); return; }
+    haptic("success"); reload();
+  };
 
   const submit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    const jobTitle = (customTitle || title).trim();
-    if (!jobTitle) { setMsg(tx("Job title is required.")); haptic("error"); return; }
+    const jt = jobTitle;
+    if (!jt) { setMsg(tx("Job title is required.")); haptic("error"); return; }
     if (!category) { setMsg(tx("Category is required.")); haptic("error"); return; }
     if (!deadlineDate) { setMsg(tx("Closing date is required.")); haptic("error"); return; }
+    if (photoUrls.length === 0) { setMsg(tx("Please upload at least one job photo.")); haptic("error"); return; }
     setBusy(true); setMsg("");
     const region = country === "rw" ? "rwanda" : "abroad";
     const deadline = new Date(`${deadlineDate}T${deadlineHour.padStart(2, "0")}:00:00`).toISOString();
@@ -140,25 +298,73 @@ export function PostingStudio({ d, reload }: { d: StaffData; reload: () => void 
     const reqText = [
       requirements.length ? `Requirements: ${requirements.join(", ")}.` : "",
       responsibilities.length ? `Responsibilities: ${responsibilities.join(", ")}.` : "",
+      skills.length ? `Skills: ${skills.join(", ")}.` : "",
       qualifications.length ? `Qualifications: ${qualifications.join(", ")}.` : "",
-      documents.length ? `Documents: ${documents.join(", ")}${mandatoryDocs ? " (mandatory)" : ""}.` : "",
+      documents.length ? `Documents: ${documents.join(", ")}${Object.keys(mandatoryMap).some((k) => mandatoryMap[k]) ? " (mandatory where marked)" : ""}.` : "",
+      mandatoryDocsList(),
       benefits.length ? `Benefits: ${benefits.join(", ")}.` : "",
       fixedApplicants ? `Fixed applicants: ${fixedApplicants}.` : "",
       empTypes.length ? `Employment: ${empTypes.join(", ")}.` : "",
+      experience ? `Experience: ${experience}.` : "",
+      requestedTips.length ? `Requested tips: ${requestedTips.join(", ")}.` : "",
+      gender !== "Everyone" ? `Gender: ${gender}.` : "",
+      district ? `District: ${district}.` : "",
+      sector ? `Sector: ${sector}.` : "",
       photoUrls.length ? `Photos: ${photoUrls.join("; ")}.` : "",
     ].filter(Boolean).join(" ");
+
     const row = {
-      title: jobTitle, employer: d.me?.full_name ?? "KIMO staff", region, country_code: country,
-      city: city || null, category, kind: main === "jobs" ? "job" : main, summary: about.trim() || null,
+      title: jt, employer: d.me?.full_name ?? "KIMO staff", region, country_code: country,
+      city: city || sector || district || null, category, kind: main === "jobs" ? "job" : main, summary: about.trim() || null,
       requirements: reqText || null, salary_label: salary, apply_url: null, apply_email: null,
       deadline, published: true, posted_by: d.me?.full_name ?? "staff", checked_by: d.me?.full_name ?? "staff",
     };
-    const { error } = await supa().from("jobs").insert(row);
+
+    let error: any = null;
+    if (editingId) {
+      const { error: e } = await supa().from("jobs").update(row).eq("id", editingId);
+      error = e;
+    } else {
+      const { error: e } = await supa().from("jobs").insert(row);
+      error = e;
+    }
     setBusy(false);
     if (error) { setMsg(tx("Could not save: ") + error.message); haptic("error"); return; }
-    haptic("success"); setMsg(tx("Published on the website."));
-    setPosting(false); reload();
+    haptic("success"); setMsg(tx(editingId ? "Updated on the website." : "Published on the website."));
+    resetForm(); setPosting(false); reload();
   };
+
+  function mandatoryDocsList() {
+    const m = documents.filter((doc) => mandatoryMap[doc]);
+    return m.length ? `Mandatory documents: ${m.join(", ")}.` : "";
+  }
+
+  const dbJobs = d.jobs.filter((j) => !/^SAMPLE\s*·/i.test(j.title));
+  const filtered = dbJobs.filter((j) => {
+    const t = timeLeft(j.deadline, now);
+    // status filter
+    if (status === "open") { if (!t.open) return false; }
+    else if (status === "closed") { if (t.open) return false; }
+    else if (status === "urgent") { if (!t.open || !t.soon) return false; }
+    // search
+    if (search.trim()) {
+      const q = search.toLowerCase();
+      if (!j.title.toLowerCase().includes(q) && !(j.city || "").toLowerCase().includes(q)) return false;
+    }
+    // date filter (created_at day)
+    if (dateFilter) {
+      const created = (j.created_at || "").slice(0, 10);
+      if (created !== dateFilter) return false;
+    }
+    return true;
+  }).sort((a, b) => +new Date(b.created_at) - +new Date(a.created_at));
+
+  const chipBtn = (label: string, on: boolean, onClick: () => void) => (
+    <button type="button" aria-pressed={on} onClick={onClick}
+      className="sd-btn" style={{ height: "2rem", padding: "0 .7rem", fontSize: ".8rem", background: on ? "var(--sd-blue, #1F6FA8)" : undefined, color: on ? "#fff" : undefined }}>
+      {on ? "✓ " : ""}{label}
+    </button>
+  );
 
   const parts = [
     { n: 1, label: "Basic info" },
@@ -170,192 +376,334 @@ export function PostingStudio({ d, reload }: { d: StaffData; reload: () => void 
     { n: 7, label: "About the job" },
   ];
 
-  const chipBtn = (label: string, on: boolean, onClick: () => void) => (
-    <button type="button" aria-pressed={on} onClick={onClick}
-      className="sd-btn" style={{ height: "2rem", padding: "0 .7rem", fontSize: ".8rem", background: on ? "var(--sd-blue, #1F6FA8)" : undefined, color: on ? "#fff" : undefined }}>
-      {on ? "✓ " : ""}{label}
-    </button>
-  );
-
   return (
     <div className="grid gap-4">
-      {/* Main pill switch */}
-      <div className="sd-seg sd-pillgrow" role="tablist" style={{ overflowX: "auto" }}>
-        {MAIN.map((c) => (
-          <button key={c.id} role="tab" aria-selected={main === c.id}
-            onClick={() => { setMain(c.id); haptic("tick"); }}
-            style={{ whiteSpace: "nowrap" }}>
-            <T>{c.label}</T>
-          </button>
-        ))}
-      </div>
-
-      {/* Status pill switch */}
-      <div className="sd-seg sd-pillgrow" role="tablist" style={{ overflowX: "auto" }}>
-        {STATUS.map((s) => (
-          <button key={s.id} role="tab" aria-selected={status === s.id}
-            onClick={() => { setStatus(s.id); haptic("tick"); }}
-            style={{ whiteSpace: "nowrap" }}>
-            <T>{s.label}</T>
-          </button>
-        ))}
-      </div>
-
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <p className="text-[13px] text-[var(--sd-mute)]"><T vars={{ n: filtered.length }}>{`{n} jobs in this view.`}</T></p>
-        <button className="sd-btn sd-btn-blue" onClick={() => { setPosting(!posting); haptic("tap"); }}>
+      {/* Top bar: main switch + post button */}
+      <div className="flex flex-wrap items-center gap-3">
+        <div className="sd-seg sd-pillgrow" role="tablist" style={{ flex: "1 1 auto", minWidth: 0, overflowX: "auto" }}>
+          {MAIN.map((c) => (
+            <button key={c.id} role="tab" aria-selected={main === c.id}
+              onClick={() => { setMain(c.id); haptic("tick"); }}
+              style={{ whiteSpace: "nowrap" }}>
+              <T>{c.label}</T>
+            </button>
+          ))}
+        </div>
+        <button className="sd-btn sd-btn-blue" onClick={() => { resetForm(); setPosting(!posting); haptic("tap"); }} style={{ whiteSpace: "nowrap" }}>
           <Icon name={posting ? "x" : "spark"} size={15} />{posting ? <T>{"Cancel"}</T> : <T>{"Post a job"}</T>}
         </button>
       </div>
 
+      {/* Status narrow cards row + view toggle */}
+      <div className="flex flex-wrap items-center gap-2">
+        <div className="sd-seg sd-pillgrow" role="tablist" style={{ overflowX: "auto" }}>
+          {STATUS.map((s) => (
+            <button key={s.id} role="tab" aria-selected={status === s.id}
+              onClick={() => { setStatus(s.id); haptic("tick"); }}
+              style={{ whiteSpace: "nowrap", fontSize: ".75rem", padding: "0 .6rem", height: "2rem" }}>
+              <T>{s.label}</T>
+            </button>
+          ))}
+        </div>
+        <div className="flex items-center gap-2 ml-auto">
+          <button type="button" className="sd-btn" onClick={() => setViewMode(viewMode === "grid" ? "list" : "grid")} style={{ height: "2rem", padding: "0 .6rem" }}>
+            <Icon name={viewMode === "grid" ? "doc" : "spark"} size={14} />
+          </button>
+        </div>
+      </div>
+
+      {/* Search dropdown + date filter */}
+      <div className="flex flex-wrap items-center gap-2">
+        <div style={{ position: "relative", flex: "1 1 260px", minWidth: 200 }}>
+          <input
+            value={search}
+            onChange={(e) => { setSearch(e.target.value); setSearchOpen(true); }}
+            onFocus={() => setSearchOpen(true)}
+            onBlur={() => setTimeout(() => setSearchOpen(false), 150)}
+            placeholder={tx("Search jobs…")}
+            style={{ width: "100%", height: "2.2rem", padding: "0 .7rem", borderRadius: ".5rem", border: "1px solid var(--sd-line, #ddd)", background: "var(--sd-card, #fff)" }}
+          />
+          {searchOpen && (
+            <div style={{ position: "absolute", top: "100%", left: 0, right: 0, zIndex: 20, maxHeight: 240, overflowY: "auto", background: "var(--sd-card, #fff)", border: "1px solid var(--sd-line, #ddd)", borderRadius: ".5rem", marginTop: 4, boxShadow: "0 8px 24px rgba(0,0,0,.12)" }}>
+              <button type="button" onClick={() => { setSearch(""); setSearchOpen(false); }} style={{ display: "block", width: "100%", textAlign: "left", padding: ".5rem .7rem", fontSize: ".85rem", border: "none", background: "transparent", cursor: "pointer" }}>
+                {tx("All jobs")}
+              </button>
+              {dbJobs.map((j) => (
+                <button key={j.id} type="button" onClick={() => { setSearch(j.title); setSearchOpen(false); }} style={{ display: "block", width: "100%", textAlign: "left", padding: ".5rem .7rem", fontSize: ".85rem", border: "none", background: "transparent", cursor: "pointer" }}>
+                  {j.title}{j.city ? ` · ${j.city}` : ""}
+                </button>
+              ))}
+            </div>
+          )}
+        </div>
+        <label style={{ display: "flex", alignItems: "center", gap: ".4rem" }}>
+          <Icon name="clock" size={16} />
+          <input type="date" value={dateFilter} onChange={(e) => setDateFilter(e.target.value)}
+            style={{ height: "2.2rem", padding: "0 .5rem", borderRadius: ".5rem", border: "1px solid var(--sd-line, #ddd)", background: "var(--sd-card, #fff)" }} />
+        </label>
+        {dateFilter && <button type="button" className="sd-btn" onClick={() => setDateFilter("")} style={{ height: "2.2rem" }}><Icon name="x" size={14} /></button>}
+      </div>
+
+      <p className="text-[13px] text-[var(--sd-mute)]"><T vars={{ n: filtered.length }}>{`{n} jobs in this view.`}</T></p>
+
       {msg && <p role="status" className="sd-note">{msg}</p>}
 
       {posting && (
-        <form onSubmit={submit} className="sd-card sd-form" style={{ display: "grid", gap: "1.25rem" }}>
-          {/* Part progress */}
-          <div className="sd-seg" style={{ overflowX: "auto" }}>
-            {parts.map((p) => (
-              <button key={p.n} type="button" aria-pressed={part === p.n}
-                onClick={() => { setPart(p.n); haptic("tick"); }}
-                style={{ whiteSpace: "nowrap", fontSize: ".75rem" }}>
-                {p.n}. <T>{p.label}</T>
-              </button>
-            ))}
+        <div style={{ display: "grid", gridTemplateColumns: "minmax(0,1.4fr) minmax(0,1fr)", gap: "1rem" }} className="sd-postgrid">
+          {/* Left: form with process bar */}
+          <form onSubmit={submit} className="sd-card sd-form" style={{ display: "grid", gap: "1rem", padding: "1rem" }}>
+            <div className="sd-seg" style={{ overflowX: "auto", flexWrap: "wrap" }}>
+              {parts.map((p) => (
+                <button key={p.n} type="button" aria-pressed={part === p.n}
+                  onClick={() => { setPart(p.n); haptic("tick"); }}
+                  style={{ whiteSpace: "nowrap", fontSize: ".75rem" }}>
+                  {p.n}. <T>{p.label}</T>
+                </button>
+              ))}
+            </div>
+
+            {part === 1 && (
+              <div style={{ display: "grid", gap: ".8rem" }}>
+                <h3 style={{ margin: 0, fontSize: "1rem", fontWeight: 600 }}><T>{"Basic info"}</T></h3>
+                <label className="sd-f"><span><T>{"Category"}</T> *</span>
+                  <select value={category} onChange={(e) => setCategory(e.target.value)} required>
+                    <option value="">{tx("Choose…")}</option>
+                    {CATEGORIES.map((c) => <option key={c} value={c}>{c}</option>)}
+                  </select>
+                </label>
+                <label className="sd-f"><span><T>{"Job title"}</T> *</span>
+                  <select value={title} onChange={(e) => { setTitle(e.target.value); setCustomTitle(""); }}>
+                    <option value="">{tx("Choose a title…")}</option>
+                    {Object.keys(TPL).map((t) => <option key={t} value={t}>{t}</option>)}
+                  </select>
+                </label>
+                <label className="sd-f"><span><T>{"Or type a custom title"}</T></span>
+                  <input value={customTitle} onChange={(e) => { setCustomTitle(e.target.value); setTitle(""); }} placeholder={tx("e.g. Senior Developer")} />
+                </label>
+              </div>
+            )}
+
+            {part === 2 && (
+              <div style={{ display: "grid", gap: ".8rem" }}>
+                <h3 style={{ margin: 0, fontSize: "1rem", fontWeight: 600 }}><T>{"Type & salary"}</T></h3>
+                <div className="sd-f">
+                  <span><T>{"Employment type (tick all that apply)"}</T></span>
+                  <div className="flex flex-wrap gap-2 mt-1">
+                    {EMP_TYPES.map((t) => chipBtn(t, empTypes.includes(t), () => toggleArr(empTypes, setEmpTypes, t)))}
+                  </div>
+                </div>
+                <label className="sd-f"><span><T>{"Salary min"}</T></span><input type="number" min={0} value={salaryMin} onChange={(e) => setSalaryMin(e.target.value)} /></label>
+                <label className="sd-f"><span><T>{"Salary max"}</T></span><input type="number" min={0} value={salaryMax} onChange={(e) => setSalaryMax(e.target.value)} /></label>
+                <label className="sd-f"><span><T>{"Currency"}</T></span>
+                  <select value={currency} onChange={(e) => setCurrency(e.target.value)}>{CURRENCIES.map((c) => <option key={c} value={c}>{c}</option>)}</select>
+                </label>
+              </div>
+            )}
+
+            {part === 3 && (
+              <div style={{ display: "grid", gap: ".8rem" }}>
+                <h3 style={{ margin: 0, fontSize: "1rem", fontWeight: 600 }}><T>{"Location & applicants"}</T></h3>
+                <label className="sd-f"><span><T>{"Country"}</T></span>
+                  <select value={country} onChange={(e) => { setCountry(e.target.value); setDistrict(""); setSector(""); }}>
+                    {COUNTRIES.map((c) => <option key={c.code} value={c.code}>{tx(c.country)}</option>)}
+                  </select>
+                </label>
+                {country === "rw" && (
+                  <>
+                    <label className="sd-f"><span><T>{"District"}</T></span>
+                      <select value={district} onChange={(e) => { setDistrict(e.target.value); setSector(""); }}>
+                        <option value="">{tx("Choose a district…")}</option>
+                        {RWANDA_DISTRICTS.map((d) => <option key={d.district} value={d.district}>{d.district}</option>)}
+                      </select>
+                    </label>
+                    <label className="sd-f"><span><T>{"Sector"}</T></span>
+                      <select value={sector} onChange={(e) => setSector(e.target.value)} disabled={!district}>
+                        <option value="">{tx("Choose a sector…")}</option>
+                        {sectorsOf(district).map((s) => <option key={s} value={s}>{s}</option>)}
+                      </select>
+                    </label>
+                  </>
+                )}
+                <label className="sd-f"><span><T>{"City / place"}</T></span><input value={city} onChange={(e) => setCity(e.target.value)} placeholder={tx("e.g. Remera")} /></label>
+                <label className="sd-f"><span><T>{"Fixed applicants (max)"}</T></span><input type="number" min={1} value={fixedApplicants} onChange={(e) => setFixedApplicants(e.target.value)} placeholder={tx("e.g. 20")} /></label>
+                <label className="sd-f"><span><T>{"Gender allowed to apply"}</T></span>
+                  <select value={gender} onChange={(e) => setGender(e.target.value)}>
+                    {GENDERS.map((g) => <option key={g} value={g}>{g}</option>)}
+                  </select>
+                </label>
+                <label className="sd-f"><span><T>{"Closing date"}</T> *</span><input type="date" value={deadlineDate} onChange={(e) => setDeadlineDate(e.target.value)} required /></label>
+                <label className="sd-f"><span><T>{"Closing hour"}</T></span>
+                  <select value={deadlineHour} onChange={(e) => setDeadlineHour(e.target.value)}>
+                    {Array.from({ length: 24 }, (_, i) => i).map((h) => <option key={h} value={String(h)}>{String(h).padStart(2, "0")}:00</option>)}
+                  </select>
+                </label>
+              </div>
+            )}
+
+            {part === 4 && (
+              <div style={{ display: "grid", gap: ".8rem" }}>
+                <h3 style={{ margin: 0, fontSize: "1rem", fontWeight: 600 }}><T>{"Benefits & requirements"}</T></h3>
+                <div className="sd-f">
+                  <span><T>{"Benefits (pick more than one)"}</T></span>
+                  <div className="flex flex-wrap gap-2 mt-1">
+                    {BENEFITS.map((b) => chipBtn(b, benefits.includes(b), () => toggleArr(benefits, setBenefits, b)))}
+                  </div>
+                </div>
+                <div className="sd-f">
+                  <span><T>{"Requirements (auto-filled by title, edit freely)"}</T></span>
+                  <div className="flex flex-wrap gap-2 mt-1 mb-2">
+                    {REQ_OPTS.map((r) => chipBtn(r, requirements.includes(r), () => toggleArr(requirements, setRequirements, r)))}
+                  </div>
+                  <ul style={{ margin: 0, paddingLeft: "1.2rem", fontSize: ".85rem" }}>
+                    {requirements.map((r, i) => <li key={i}>{r}</li>)}
+                  </ul>
+                </div>
+                <label className="sd-f"><span><T>{"Experience required"}</T></span>
+                  <select value={experience} onChange={(e) => setExperience(e.target.value)}>
+                    <option value="">{tx("Choose…")}</option>
+                    {EXPERIENCE.map((x) => <option key={x} value={x}>{x}</option>)}
+                  </select>
+                </label>
+                <div className="sd-f">
+                  <span><T>{"Requested tips / extra items"}</T></span>
+                  <div className="flex gap-2 mt-1">
+                    <input value={tipInput} onChange={(e) => setTipInput(e.target.value)} placeholder={tx("e.g. Driving licence")} style={{ flex: 1 }} />
+                    <button type="button" className="sd-btn sd-btn-blue" onClick={() => { if (tipInput.trim()) { setRequestedTips([...requestedTips, tipInput.trim()]); setTipInput(""); haptic("tick"); } }}>
+                      <T>{"Add"}</T>
+                    </button>
+                  </div>
+                  {requestedTips.length > 0 && (
+                    <ul style={{ margin: ".4rem 0 0", paddingLeft: "1.2rem", fontSize: ".85rem" }}>
+                      {requestedTips.map((t, i) => (
+                        <li key={i} style={{ display: "flex", alignItems: "center", gap: ".4rem" }}>
+                          {t}
+                          <button type="button" onClick={() => setRequestedTips(requestedTips.filter((_, idx) => idx !== i))} style={{ border: "none", background: "transparent", cursor: "pointer", color: "var(--sd-mute)" }}>×</button>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                </div>
+              </div>
+            )}
+
+            {part === 5 && (
+              <div style={{ display: "grid", gap: ".8rem" }}>
+                <h3 style={{ margin: 0, fontSize: "1rem", fontWeight: 600 }}><T>{"Responsibilities & qualifications"}</T></h3>
+                <div className="sd-f">
+                  <span><T>{"Responsibilities (auto-filled by title, edit freely)"}</T></span>
+                  <div className="flex flex-wrap gap-2 mt-1 mb-2">
+                    {RESP_OPTS.map((r) => chipBtn(r, responsibilities.includes(r), () => toggleArr(responsibilities, setResponsibilities, r)))}
+                  </div>
+                  <ul style={{ margin: 0, paddingLeft: "1.2rem", fontSize: ".85rem" }}>
+                    {responsibilities.map((r, i) => <li key={i}>{r}</li>)}
+                  </ul>
+                </div>
+                <div className="sd-f">
+                  <span><T>{"Qualifications (pick more than one)"}</T></span>
+                  <div className="flex flex-wrap gap-2 mt-1">
+                    {QUALS.map((q) => chipBtn(q, qualifications.includes(q), () => toggleArr(qualifications, setQualifications, q)))}
+                  </div>
+                </div>
+                <div className="sd-f">
+                  <span><T>{"Skills (auto-filled by title, edit freely)"}</T></span>
+                  <div className="flex flex-wrap gap-2 mt-1 mb-2">
+                    {SKILL_OPTS.map((s) => chipBtn(s, skills.includes(s), () => toggleArr(skills, setSkills, s)))}
+                  </div>
+                  <ul style={{ margin: 0, paddingLeft: "1.2rem", fontSize: ".85rem" }}>
+                    {skills.map((s, i) => <li key={i}>{s}</li>)}
+                  </ul>
+                </div>
+              </div>
+            )}
+
+            {part === 6 && (
+              <div style={{ display: "grid", gap: ".8rem" }}>
+                <h3 style={{ margin: 0, fontSize: "1rem", fontWeight: 600 }}><T>{"Documents"}</T></h3>
+                <div className="sd-f">
+                  <span><T>{"Documents needed (tick; mark mandatory where required)"}</T></span>
+                  <div style={{ display: "grid", gap: ".4rem", marginTop: ".4rem" }}>
+                    {DOCS.map((doc) => (
+                      <label key={doc} style={{ display: "flex", alignItems: "center", gap: ".5rem", fontSize: ".85rem" }}>
+                        <input type="checkbox" checked={documents.includes(doc)} onChange={() => toggleArr(documents, setDocuments, doc)} />
+                        <span style={{ flex: 1 }}>{doc}</span>
+                        {documents.includes(doc) && (
+                          <label style={{ display: "flex", alignItems: "center", gap: ".3rem", fontSize: ".75rem", color: "var(--sd-mute)" }}>
+                            <input type="checkbox" checked={!!mandatoryMap[doc]} onChange={(e) => setMandatoryMap({ ...mandatoryMap, [doc]: e.target.checked })} />
+                            <T>{"Mandatory"}</T>
+                          </label>
+                        )}
+                      </label>
+                    ))}
+                  </div>
+                </div>
+                <label className="sd-f"><span><T>{"Upload job photos (2 or 3)"}</T> *</span>
+                  <input type="file" accept="image/*" multiple onChange={onPhotos} disabled={uploading} />
+                  {uploading && <small>{tx("Uploading…")}</small>}
+                  {photos.length > 0 && <small>{photos.join(", ")}{photoUrls.length ? ` · ${photoUrls.length} uploaded` : ""}</small>}
+                </label>
+              </div>
+            )}
+
+            {part === 7 && (
+              <div style={{ display: "grid", gap: ".8rem" }}>
+                <h3 style={{ margin: 0, fontSize: "1rem", fontWeight: 600 }}><T>{"About the job"}</T></h3>
+                <label className="sd-f"><span><T>{"About the job"}</T></span>
+                  <textarea rows={3} value={about} onChange={(e) => setAbout(e.target.value)} maxLength={240} placeholder={tx("Short description of the job")} />
+                </label>
+              </div>
+            )}
+
+            <div className="flex flex-wrap gap-2">
+              {part > 1 && <button type="button" className="sd-btn" onClick={() => { setPart(part - 1); haptic("tick"); }}><T>{"Back"}</T></button>}
+              {part < 7 && <button type="button" className="sd-btn sd-btn-blue" onClick={() => { setPart(part + 1); haptic("tick"); }}><T>{"Next"}</T></button>}
+              {part === 7 && <button type="submit" className="sd-btn sd-btn-blue" disabled={busy || uploading}>{busy ? <T>{"Saving…"}</T> : <T>{editingId ? "Update job" : "Publish job"}</T>}</button>}
+            </div>
+          </form>
+
+          {/* Right: live preview card */}
+          <div className="sd-card" style={{ padding: "1rem", alignSelf: "start", position: "sticky", top: "1rem" }}>
+            <h3 style={{ margin: "0 0 .6rem", fontSize: "1rem", fontWeight: 600 }}><T>{"Live preview"}</T></h3>
+            <article className="jb-card">
+              <div className="jb-media" style={{ position: "relative" }}>
+                {photoUrls.length > 0 ? (
+                  <img src={photoUrls[photoIdx % photoUrls.length]} alt="" style={{ width: "100%", height: "100%", objectFit: "cover", transition: "opacity .6s ease" }} />
+                ) : (
+                  <div style={{ width: "100%", height: "100%", display: "grid", placeItems: "center", color: "var(--sd-mute)", fontSize: ".8rem" }}>{tx("Upload photos to preview")}</div>
+                )}
+                <div className="jb-media-top">
+                  <span className="jb-chip"><span className={`fi fi-${country} rounded-[2px]`} /> {city ? `${city}, ` : ""}{country.toUpperCase()}</span>
+                </div>
+              </div>
+              <div className="jb-body">
+                <h3 className="jb-title">{jobTitle || tx("Job title")}</h3>
+                <p className="jb-emp">{d.me?.full_name ?? "KIMO staff"}{category ? ` · ${category}` : ""}</p>
+                {about && <p className="jb-sum">{about}</p>}
+                <div className="jb-foot">
+                  <span className="jb-pay"><b>{salaryMin || salaryMax ? `${currency} ${salaryMin || "0"}${salaryMax ? ` - ${salaryMax}` : ""}` : tx("Salary on request")}</b></span>
+                  <span className="jb-closed-tag">{tx("Preview")}</span>
+                </div>
+              </div>
+            </article>
           </div>
-
-          {part === 1 && (
-            <div className="sd-card" style={{ padding: "1rem", display: "grid", gap: ".8rem" }}>
-              <h3 style={{ margin: 0, fontSize: "1rem", fontWeight: 600 }}><T>{"Basic info"}</T></h3>
-              <label className="sd-f sm:col-span-2"><span><T>{"Job title"}</T> *</span>
-                <select value={title} onChange={(e) => setTitle(e.target.value)}>
-                  <option value="">{tx("Choose a title…")}</option>
-                  {["Accountant", "Nurse", "Teacher", "IT Technician", "Driver", "Cook", "Cleaner", "Security guard", "Sales officer", "Warehouse worker", "Hotel staff", "Construction worker"].map((t) => <option key={t} value={t}>{t}</option>)}
-                </select>
-              </label>
-              <label className="sd-f sm:col-span-2"><span><T>{"Or type a custom title"}</T></span>
-                <input value={customTitle} onChange={(e) => setCustomTitle(e.target.value)} placeholder={tx("e.g. Senior Developer")} />
-              </label>
-              <label className="sd-f"><span><T>{"Category"}</T> *</span>
-                <select value={category} onChange={(e) => setCategory(e.target.value)} required>
-                  <option value="">{tx("Choose…")}</option>
-                  {CATEGORIES.map((c) => <option key={c} value={c}>{c}</option>)}
-                </select>
-              </label>
-            </div>
-          )}
-
-          {part === 2 && (
-            <div className="sd-card" style={{ padding: "1rem", display: "grid", gap: ".8rem" }}>
-              <h3 style={{ margin: 0, fontSize: "1rem", fontWeight: 600 }}><T>{"Type & salary"}</T></h3>
-              <div className="sd-f sm:col-span-2">
-                <span><T>{"Employment type (tick all that apply)"}</T></span>
-                <div className="flex flex-wrap gap-2 mt-1">
-                  {EMP_TYPES.map((t) => chipBtn(t, empTypes.includes(t), () => toggleArr(empTypes, setEmpTypes, t)))}
-                </div>
-              </div>
-              <label className="sd-f"><span><T>{"Salary min"}</T></span><input type="number" min={0} value={salaryMin} onChange={(e) => setSalaryMin(e.target.value)} /></label>
-              <label className="sd-f"><span><T>{"Salary max"}</T></span><input type="number" min={0} value={salaryMax} onChange={(e) => setSalaryMax(e.target.value)} /></label>
-              <label className="sd-f"><span><T>{"Currency"}</T></span>
-                <select value={currency} onChange={(e) => setCurrency(e.target.value)}>{CURRENCIES.map((c) => <option key={c} value={c}>{c}</option>)}</select>
-              </label>
-            </div>
-          )}
-
-          {part === 3 && (
-            <div className="sd-card" style={{ padding: "1rem", display: "grid", gap: ".8rem" }}>
-              <h3 style={{ margin: 0, fontSize: "1rem", fontWeight: 600 }}><T>{"Location & applicants"}</T></h3>
-              <label className="sd-f"><span><T>{"Country"}</T></span>
-                <select value={country} onChange={(e) => setCountry(e.target.value)}>{COUNTRIES.map((c) => <option key={c.code} value={c.code}>{tx(c.country)}</option>)}</select>
-              </label>
-              <label className="sd-f"><span><T>{"City"}</T></span><input value={city} onChange={(e) => setCity(e.target.value)} /></label>
-              <label className="sd-f"><span><T>{"Fixed applicants (max)"}</T></span><input type="number" min={1} value={fixedApplicants} onChange={(e) => setFixedApplicants(e.target.value)} placeholder={tx("e.g. 20")} /></label>
-              <label className="sd-f"><span><T>{"Closing date"}</T> *</span><input type="date" value={deadlineDate} onChange={(e) => setDeadlineDate(e.target.value)} required /></label>
-              <label className="sd-f"><span><T>{"Closing hour"}</T></span>
-                <select value={deadlineHour} onChange={(e) => setDeadlineHour(e.target.value)}>
-                  {Array.from({ length: 24 }, (_, i) => i).map((h) => <option key={h} value={String(h)}>{String(h).padStart(2, "0")}:00</option>)}
-                </select>
-              </label>
-            </div>
-          )}
-
-          {part === 4 && (
-            <div className="sd-card" style={{ padding: "1rem", display: "grid", gap: ".8rem" }}>
-              <h3 style={{ margin: 0, fontSize: "1rem", fontWeight: 600 }}><T>{"Benefits & requirements"}</T></h3>
-              <div className="sd-f sm:col-span-2">
-                <span><T>{"Benefits (pick more than one)"}</T></span>
-                <div className="flex flex-wrap gap-2 mt-1">
-                  {BENEFITS.map((b) => chipBtn(b, benefits.includes(b), () => toggleArr(benefits, setBenefits, b)))}
-                </div>
-              </div>
-              <div className="sd-f sm:col-span-2">
-                <span><T>{"Requirements (pick more than one)"}</T></span>
-                <div className="flex flex-wrap gap-2 mt-1">
-                  {REQ_OPTS.map((r) => chipBtn(r, requirements.includes(r), () => toggleArr(requirements, setRequirements, r)))}
-                </div>
-              </div>
-            </div>
-          )}
-
-          {part === 5 && (
-            <div className="sd-card" style={{ padding: "1rem", display: "grid", gap: ".8rem" }}>
-              <h3 style={{ margin: 0, fontSize: "1rem", fontWeight: 600 }}><T>{"Responsibilities & qualifications"}</T></h3>
-              <div className="sd-f sm:col-span-2">
-                <span><T>{"Responsibilities (pick more than one)"}</T></span>
-                <div className="flex flex-wrap gap-2 mt-1">
-                  {RESP_OPTS.map((r) => chipBtn(r, responsibilities.includes(r), () => toggleArr(responsibilities, setResponsibilities, r)))}
-                </div>
-              </div>
-              <div className="sd-f sm:col-span-2">
-                <span><T>{"Qualifications (pick more than one)"}</T></span>
-                <div className="flex flex-wrap gap-2 mt-1">
-                  {QUALS.map((q) => chipBtn(q, qualifications.includes(q), () => toggleArr(qualifications, setQualifications, q)))}
-                </div>
-              </div>
-            </div>
-          )}
-
-          {part === 6 && (
-            <div className="sd-card" style={{ padding: "1rem", display: "grid", gap: ".8rem" }}>
-              <h3 style={{ margin: 0, fontSize: "1rem", fontWeight: 600 }}><T>{"Documents"}</T></h3>
-              <div className="sd-f sm:col-span-2">
-                <span><T>{"Documents needed (pick more than one)"}</T></span>
-                <div className="flex flex-wrap gap-2 mt-1">
-                  {DOCS.map((doc) => chipBtn(doc, documents.includes(doc), () => toggleArr(documents, setDocuments, doc)))}
-                </div>
-              </div>
-              <label className="sd-f sm:col-span-2" style={{ display: "flex", alignItems: "center", gap: ".5rem" }}>
-                <input type="checkbox" checked={mandatoryDocs} onChange={(e) => setMandatoryDocs(e.target.checked)} />
-                <span><T>{"Mark selected documents as mandatory"}</T></span>
-              </label>
-              <label className="sd-f sm:col-span-2"><span><T>{"Upload photos (up to 3)"}</T></span>
-                <input type="file" accept="image/*" multiple onChange={onPhotos} disabled={uploading} />
-                {uploading && <small>{tx("Uploading…")}</small>}
-                {photos.length > 0 && <small>{photos.join(", ")}{photoUrls.length ? ` · ${photoUrls.length} uploaded` : ""}</small>}
-              </label>
-            </div>
-          )}
-
-          {part === 7 && (
-            <div className="sd-card" style={{ padding: "1rem", display: "grid", gap: ".8rem" }}>
-              <h3 style={{ margin: 0, fontSize: "1rem", fontWeight: 600 }}><T>{"About the job"}</T></h3>
-              <label className="sd-f sm:col-span-2"><span><T>{"About the job (max 2 lines)"}</T></span>
-                <textarea rows={2} value={about} onChange={(e) => setAbout(e.target.value)} maxLength={240} placeholder={tx("Short description of the job")} />
-              </label>
-            </div>
-          )}
-
-          <div className="flex flex-wrap gap-2">
-            {part > 1 && <button type="button" className="sd-btn" onClick={() => { setPart(part - 1); haptic("tick"); }}><T>{"Back"}</T></button>}
-            {part < 7 && <button type="button" className="sd-btn sd-btn-blue" onClick={() => { setPart(part + 1); haptic("tick"); }}><T>{"Next"}</T></button>}
-            {part === 7 && <button type="submit" className="sd-btn sd-btn-blue" disabled={busy || uploading}>{busy ? <T>{"Saving…"}</T> : <T>{"Publish job"}</T>}</button>}
-          </div>
-        </form>
+        </div>
       )}
 
-      {/* Job cards grid - uses the real website JobCard so posted jobs look identical */}
-      <div className="jb-grid">
+      {/* Job cards */}
+      <div className={viewMode === "grid" ? "jb-grid" : "grid gap-3"}>
         {filtered.length === 0 && <p className="sd-empty"><T>{"No job here yet."}</T></p>}
-        {filtered.map((j) => <JobCard key={j.id} job={j} now={now} />)}
+        {filtered.map((j) => (
+          <div key={j.id} style={{ position: "relative" }}>
+            <JobCard job={j} now={now} />
+            <div style={{ display: "flex", gap: ".4rem", marginTop: ".4rem", justifyContent: "flex-end" }}>
+              <button type="button" className="sd-btn" onClick={() => openEdit(j)} style={{ height: "2rem", padding: "0 .7rem", fontSize: ".8rem" }}>
+                <Icon name="pencil" size={13} /> <T>{"Edit"}</T>
+              </button>
+              <button type="button" className="sd-btn" onClick={() => takedown(j)} style={{ height: "2rem", padding: "0 .7rem", fontSize: ".8rem", color: "#b91c1c" }}>
+                <Icon name="trash" size={13} /> <T>{"Take down"}</T>
+              </button>
+            </div>
+          </div>
+        ))}
       </div>
     </div>
   );
