@@ -552,7 +552,7 @@ export function JobseekerPortal() {
   }
 
   // Live figures for the dashboard and the app.
-  const openCount = apps.items.filter((a) => a.status !== "withdrawn" && a.status !== "rejected").length;
+  const openCount = apps.items.filter((a) => ["submitted", "contacted", "in_progress", "offer"].includes(a.status)).length;
   const offerCount = apps.items.filter((a) => a.status === "offer").length;
   const waiting = mine.filter((r) => r.status !== "closed" && !r.reply).length;
   const countriesSaved = saved.filter((x) => x.kind === "place").length;

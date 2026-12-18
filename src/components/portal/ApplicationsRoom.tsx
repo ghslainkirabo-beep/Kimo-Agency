@@ -54,9 +54,11 @@ function Row({ app, onWithdraw, onRestore, onRemove }: {
       </div>
       <div className="pt-app-acts">
         {app.url && <a href={app.url} target="_blank" rel="noopener" className="pt-mini"><T>{"Posting"}</T></a>}
-                {APP_OPEN.includes(app.status)
-          ? <button type="button" className="pt-mini" data-haptic onClick={() => onWithdraw(app.id)}><T>{"Withdraw"}</T></button>
-          : <button type="button" className="pt-mini" data-haptic onClick={() => onRestore(app.id)}><T>{"Submit again"}</T></button>
+        {["submitted", "contacted", "in_progress", "offer"].includes(app.status) &&
+          <button type="button" className="pt-mini" data-haptic onClick={() => onWithdraw(app.id)}><T>{"Withdraw"}</T></button>
+        }
+        {(app.status === "rejected" || app.status === "withdrawn") &&
+          <button type="button" className="pt-mini" data-haptic onClick={() => onRestore(app.id)}><T>{"Submit again"}</T></button>
         }
         <button type="button" className="pt-mini pt-mini-danger" data-haptic onClick={() => onRemove(app.id)}><T>{"Delete"}</T></button>
       </div>
@@ -79,7 +81,8 @@ export function ApplicationsRoom({ apps, onWithdraw, onRestore, onRemove, onBrow
   const rw = apps.filter((a) => a.kind === "job-rw");
   const abroad = apps.filter((a) => a.kind !== "job-rw");
   const shown = apps.filter((a) => a.kind === tab);
-  const live = apps.filter((a) => APP_OPEN.includes(a.status)).length;
+  const live = apps.filter((a) => ["submitted", "contacted", "in_progress", "offer"].includes(a.status)).length;
+  const served = apps.filter((a) => a.status === "served").length;
 
   const tabs: AppKind[] = ["job-abroad", "study-abroad", "live-abroad"];
 
@@ -95,9 +98,9 @@ export function ApplicationsRoom({ apps, onWithdraw, onRestore, onRemove, onBrow
 
       <div className="pt-stats">
         <div className="pt-stat"><b className="tnum">{live}</b><span><T>{"still open"}</T></span></div>
+        <div className="pt-stat"><b className="tnum">{served}</b><span><T>{"served"}</T></span></div>
         <div className="pt-stat"><b className="tnum">{rw.length}</b><span><T>{"in Rwanda"}</T></span></div>
         <div className="pt-stat"><b className="tnum">{abroad.length}</b><span><T>{"abroad"}</T></span></div>
-        <div className="pt-stat"><b className="tnum">{apps.length - live}</b><span><T>{"withdrawn"}</T></span></div>
       </div>
 
       <div className="pt-subcard">

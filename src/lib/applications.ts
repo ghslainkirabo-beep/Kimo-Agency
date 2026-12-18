@@ -104,6 +104,17 @@ async function flushPending(userId: string) {
   return done.length === list.length;
 }
 
+// Quiet refresh when the person returns to the tab, so a staff status change shows without a reload.
+const WAKE_MIN_MS = 8000;
+let lastWake = 0;
+async function pullAll(userId: string) {
+  try {
+    await flushPending(userId);
+    const { data } = await supa().from("applications").select("*").eq("user_id", userId).order("applied_at", { ascending: false }).limit(500);
+    if (data) writeLocal(userId, (data as Row[]).map(toApp));
+  } catch { /* keep the fast copy when the connection fails */ }
+}
+
 export function useApplications() {
   const user = useAccount();
   const [items, setItems] = useState<Application[]>([]);
@@ -153,6 +164,22 @@ export function useApplications() {
     };
     window.addEventListener("online", onOnline);
     return () => window.removeEventListener("online", onOnline);
+  }, []);
+
+  // Coming back to the tab fetches the list from Supabase again. One fetch serves every card.
+  useEffect(() => {
+    const onWake = () => {
+      if (document.visibilityState !== "visible") return;
+      const uid = uidRef.current;
+      if (!uid) return;
+      const now = Date.now();
+      if (now - lastWake < WAKE_MIN_MS) return;
+      lastWake = now;
+      void pullAll(uid);
+    };
+    window.addEventListener("focus", onWake);
+    document.addEventListener("visibilitychange", onWake);
+    return () => { window.removeEventListener("focus", onWake); document.removeEventListener("visibilitychange", onWake); };
   }, []);
 
   const has = (ref: string) => items.some((a) => a.ref === ref && APP_OPEN.includes(a.status));

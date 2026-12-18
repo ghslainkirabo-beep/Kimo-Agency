@@ -95,32 +95,41 @@ export function ApplyNotice({ job, onClose, onApply, signedIn = false }: {
       .slice(0, 5);
   }, [allJobs, job.title, job.employer, job.city]);
 
-  // Remembered details from the last form on this device, the email of a signed-in account,
-  // and the profile saved in the account (so the form is already filled in).
+  // Signed-in people get the details saved in their account. Guests get the last form on this device.
   useEffect(() => {
-    try {
-      const m = JSON.parse(localStorage.getItem("kimo-me") || "null") as { name?: string; phone?: string; email?: string } | null;
-      if (m?.name) setName(m.name);
-      if (m?.phone) setPhone(m.phone);
-      if (m?.email) setEmail(m.email);
-    } catch {}
-    if (signedIn && user?.id) {
+    if (!signedIn) {
       try {
-        const c = JSON.parse(localStorage.getItem("kimo-profile-cache") || "null") as { id?: string; p?: { full_name?: string; phone?: string } } | null;
-        if (c?.id === user.id && c.p) {
-          if (c.p.full_name) setName((v) => v || c.p!.full_name!);
-          if (c.p.phone) setPhone((v) => v || c.p!.phone!);
-        }
-        if (user.email) setEmail((v) => v || user.email!);
-        const d = JSON.parse(localStorage.getItem(`kimo-profile-docs-${user.id}`) || "[]") as { kind?: string; name?: string }[];
-        if (Array.isArray(d)) {
-          const kinds = d.map((x) => (x.kind || "").toLowerCase());
-          if (kinds.some((k) => k === "cv")) { setCv("Yes, I can send it"); setHasCv(true); }
-          if (kinds.some((k) => k === "diploma")) setHasDiploma(true);
-          if (kinds.some((k) => k === "certificate")) setHasCertificate(true);
-        }
+        const m = JSON.parse(localStorage.getItem("kimo-me") || "null") as { name?: string; phone?: string; email?: string } | null;
+        if (m?.name) setName(m.name);
+        if (m?.phone) setPhone(m.phone);
+        if (m?.email) setEmail(m.email);
       } catch {}
+      return;
     }
+    if (!user?.id) return;
+    if (user.email) setEmail(user.email);
+    try {
+      const c = JSON.parse(localStorage.getItem("kimo-profile-cache") || "null") as { id?: string; p?: { full_name?: string; phone?: string } } | null;
+      if (c?.id === user.id && c.p) {
+        if (c.p.full_name) setName(c.p.full_name);
+        if (c.p.phone) setPhone(c.p.phone);
+      }
+      const d = JSON.parse(localStorage.getItem(`kimo-profile-docs-${user.id}`) || "[]") as { kind?: string; name?: string }[];
+      if (Array.isArray(d)) {
+        const kinds = d.map((x) => (x.kind || "").toLowerCase());
+        if (kinds.some((k) => k === "cv")) { setCv("Yes, I can send it"); setHasCv(true); }
+        if (kinds.some((k) => k === "diploma")) setHasDiploma(true);
+        if (kinds.some((k) => k === "certificate")) setHasCertificate(true);
+      }
+    } catch {}
+    // The account is the truth: use the name and phone saved in the profile.
+    let live = true;
+    supa().from("jobseeker_profiles").select("full_name,phone").eq("user_id", user.id).maybeSingle().then(({ data }) => {
+      if (!live || !data) return;
+      if (data.full_name) setName(data.full_name);
+      if (data.phone) setPhone(data.phone);
+    });
+    return () => { live = false; };
   }, [signedIn, user]);
 
   // Mount motion: front-popping card with prominent GSAP. Same calm look, richer motion.
