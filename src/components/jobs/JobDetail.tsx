@@ -78,17 +78,23 @@ export function JobDetailSheet({ job, onClose, onApply }: {
   const exit = (after: () => void) => {
     const card = cardRef.current;
     if (!card || window.matchMedia("(prefers-reduced-motion: reduce)").matches) { after(); return; }
+    let done = false;
+    const run = () => { if (done) return; done = true; after(); };
+    const timer = window.setTimeout(run, 320);
     loadGsap().then(({ gsap }) => {
       gsap.to(card, { opacity: 0, y: 12, duration: 0.2 });
-      if (scrimRef.current) gsap.to(scrimRef.current, { opacity: 0, duration: 0.2, onComplete: after });
-      else after();
-    });
+      if (scrimRef.current) gsap.to(scrimRef.current, { opacity: 0, duration: 0.2, onComplete: run });
+      else run();
+    }).catch(run);
+    // ensure after() fires even if GSAP never completes
+    void timer;
   };
 
   const handleApply = () => {
     haptic("tap");
     if (!user) {
-      exit(() => { router.push("/join"); });
+      try { router.push("/join"); } catch (e) { console.error("router.push failed", e); }
+      exit(onClose);
       return;
     }
     exit(() => onApply());

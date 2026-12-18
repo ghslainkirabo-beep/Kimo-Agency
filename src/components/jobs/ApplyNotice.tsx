@@ -246,6 +246,7 @@ export function ApplyNotice({ job, onClose, onApply, signedIn = false }: {
     const docs = [hasCv && "CV", hasDiploma && "Diploma", hasCertificate && "Certificate", hasId && "ID/passport"].filter(Boolean).join(", ");
     const fileNames = Object.entries(docFiles).map(([k, v]) => `${k}: ${v}${docUrls[k] ? ` (${docUrls[k]})` : ""}`).join("; ");
     const note = [
+      `Name: ${name.trim()}. Phone: ${phone.trim()}. Email: ${email.trim() || "—"}.`,
       `Start: ${start}. CV: ${cv}${cvFile ? ` (${cvFile}${cvUrl ? ` — ${cvUrl}` : ""})` : ""}.`,
       docs ? `Documents: ${docs}.` : "",
       fileNames ? `Attached files: ${fileNames}.` : "",
@@ -623,7 +624,7 @@ export function ApplyNotice({ job, onClose, onApply, signedIn = false }: {
 
                 <div className="an-acts">
                   {signedIn
-                    ? <Link href="/portal/jobseeker" className="an-btn an-btn-main" onClick={() => exit(() => {})}><T>{"Go to my applications"}</T><Icon name="arrow" size={16} /></Link>
+                    ? <Link href="/portal/jobseeker#applications" className="an-btn an-btn-main" onClick={() => exit(() => {})}><T>{"Go to my applications"}</T><Icon name="arrow" size={16} /></Link>
                     : <Link href={`/track?ref=${encodeURIComponent(ref)}`} className="an-btn an-btn-main" onClick={() => exit(() => {})}><T>{"Track this request"}</T><Icon name="arrow" size={16} /></Link>}
                   <button type="button" className="an-btn an-ghost" onClick={() => exit(onClose)}><T>{"Close"}</T></button>
                 </div>
