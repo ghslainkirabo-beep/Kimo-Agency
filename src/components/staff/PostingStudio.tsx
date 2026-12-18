@@ -394,25 +394,7 @@ export function PostingStudio({ d, reload }: { d: StaffData; reload: () => void 
         </button>
       </div>
 
-      {/* Status narrow cards row + view toggle */}
-      <div className="flex flex-wrap items-center gap-2">
-        <div className="sd-seg sd-pillgrow" role="tablist" style={{ overflowX: "auto" }}>
-          {STATUS.map((s) => (
-            <button key={s.id} role="tab" aria-selected={status === s.id}
-              onClick={() => { setStatus(s.id); haptic("tick"); }}
-              style={{ whiteSpace: "nowrap", fontSize: ".75rem", padding: "0 .6rem", height: "2rem" }}>
-              <T>{s.label}</T>
-            </button>
-          ))}
-        </div>
-        <div className="flex items-center gap-2 ml-auto">
-          <button type="button" className="sd-btn" onClick={() => setViewMode(viewMode === "grid" ? "list" : "grid")} style={{ height: "2rem", padding: "0 .6rem" }}>
-            <Icon name={viewMode === "grid" ? "doc" : "spark"} size={14} />
-          </button>
-        </div>
-      </div>
-
-      {/* Search dropdown + date filter */}
+      {/* Search (left) + status narrow cards + view toggle (right) */}
       <div className="flex flex-wrap items-center gap-2">
         <div style={{ position: "relative", flex: "1 1 260px", minWidth: 200 }}>
           <input
@@ -442,6 +424,23 @@ export function PostingStudio({ d, reload }: { d: StaffData; reload: () => void 
             style={{ height: "2.2rem", padding: "0 .5rem", borderRadius: ".5rem", border: "1px solid var(--sd-line, #ddd)", background: "var(--sd-card, #fff)" }} />
         </label>
         {dateFilter && <button type="button" className="sd-btn" onClick={() => setDateFilter("")} style={{ height: "2.2rem" }}><Icon name="x" size={14} /></button>}
+        <div className="flex items-center gap-1 ml-auto">
+          {STATUS.map((s) => (
+            <button key={s.id} type="button" onClick={() => { setStatus(s.id); haptic("tick"); }}
+              style={{
+                height: "2rem", padding: "0 .6rem", fontSize: ".75rem", whiteSpace: "nowrap", borderRadius: ".4rem",
+                border: "1px solid var(--sd-line, #ddd)",
+                background: status === s.id ? "var(--sd-blue, #1F6FA8)" : "var(--sd-card, #fff)",
+                color: status === s.id ? "#fff" : "inherit",
+                cursor: "pointer",
+              }}>
+              <T>{s.label}</T>
+            </button>
+          ))}
+          <button type="button" className="sd-btn" onClick={() => setViewMode(viewMode === "grid" ? "list" : "grid")} style={{ height: "2rem", padding: "0 .6rem" }}>
+            <Icon name={viewMode === "grid" ? "doc" : "spark"} size={14} />
+          </button>
+        </div>
       </div>
 
       <p className="text-[13px] text-[var(--sd-mute)]"><T vars={{ n: filtered.length }}>{`{n} jobs in this view.`}</T></p>
