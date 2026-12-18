@@ -85,7 +85,7 @@ export function StaffDashboard() {
   return (
     <div className="sd-stage">
       <aside className="sd-side" style={{ overflowY: "auto", overscrollBehavior: "contain" }}>
-        <div className="sd-brand"><LogoMark size={26} /><span><b>KIMO SAFARIS</b><small><T>{"Staff workspace"}</T></small></span></div>
+        <div className="sd-brand"><LogoMark size={34} /><span><b>KIMO SAFARIS</b><small><T>{"Staff workspace"}</T></small></span></div>
         <button className="sd-search" onClick={() => cmd[1](true)}><Icon name="search" size={15} /><span><T>{"Search"}</T></span><kbd>⌘K</kbd></button>
         <p className="sd-sec"><T>{"Workspace"}</T></p>
         <nav className="sd-nav">{nav.map((n) => <button key={n.id} aria-current={view === n.id ? "page" : undefined} onClick={() => go(n.id)}><Icon name={n.icon} size={17} /><span><T>{n.label}</T></span>{badge[n.id] ? <em className="tnum">{badge[n.id]}</em> : null}</button>)}</nav>
