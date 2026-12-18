@@ -13,7 +13,7 @@ export type Review = { id: number; name: string; country: string | null; service
 export type Profile = { user_id: string; full_name: string | null; phone: string | null; field: string | null; goals: string[] | null; countries: string[] | null; languages: string[] | null; education: string | null; experience: string | null; available: string | null; created_at: string };
 export type Staff = { user_id: string; full_name: string; role: string; active: boolean; email?: string | null; gender?: string | null; status?: string | null };
 export type Member = { user_id: string; full_name: string; email: string | null; gender: string | null; role: string; active: boolean; status: string | null; password: string | null; password_expires_at: string | null; created_at: string; positions?: string[] };
-export type StaffApplication = { id: string; user_id: string; kind: string; ref: string; title: string; employer: string; country_code: string; city: string | null; salary: string | null; deadline: string | null; url: string | null; cover_letter: string | null; status: string; applied_at: string; updated_at: string | null };
+export type StaffApplication = { id: string; user_id: string; kind: string; ref: string; title: string; employer: string; country_code: string; city: string | null; salary: string | null; deadline: string | null; url: string | null; cover_letter: string | null; status: string; applied_at: string; updated_at: string | null; claimed_by?: string | null; claimed_at?: string | null };
 export type Activity = { id: number; at: string; actor: string | null; action: string; target: string | null; detail: string | null };
 
 export type Client = {

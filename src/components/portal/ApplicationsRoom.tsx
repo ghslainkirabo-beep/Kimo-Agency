@@ -25,6 +25,7 @@ const day = (iso: string) => fmt.format(new Date(iso));
 const appProgress = (s: string): { steps: string[]; current: number } => {
   if (s === "withdrawn") return { steps: ["Submitted", "Withdrawn"], current: 1 };
   if (s === "rejected") return { steps: ["Submitted", "In review", "Not selected"], current: 2 };
+  if (s === "not_served") return { steps: ["Submitted", "In review", "Offered", "Not served"], current: 3 };
   const cur = s === "submitted" ? 0 : s === "contacted" || s === "in_progress" ? 1 : s === "offer" ? 2 : s === "served" ? 3 : 0;
   return { steps: ["Submitted", "In review", "Offered", "Served"], current: cur };
 };
@@ -47,7 +48,7 @@ function Row({ app, onWithdraw, onRestore, onRemove }: {
           {appProgress(app.status).steps.map((s, n) => {
             const prog = appProgress(app.status);
             return (
-              <span key={s} data-on={n <= prog.current || undefined} data-now={n === prog.current || undefined} data-terminal={n === prog.steps.length - 1 && (app.status === "rejected" || app.status === "withdrawn") || undefined}><i /><T>{s}</T></span>
+              <span key={s} data-on={n <= prog.current || undefined} data-now={n === prog.current || undefined} data-terminal={n === prog.steps.length - 1 && (app.status === "rejected" || app.status === "withdrawn" || app.status === "not_served") || undefined} data-violet={app.status === "not_served" && n === prog.steps.length - 1 || undefined}><i /><T>{s}</T></span>
             );
           })}
         </div>

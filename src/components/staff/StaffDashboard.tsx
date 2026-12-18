@@ -3,11 +3,14 @@ import { useEffect, useState } from "react";
 import { Link, T, useT } from "@/i18n/client";
 import { Icon } from "@/components/Icon";
 import { LogoMark } from "@/components/Logo";
+import { ThemeToggle } from "@/components/ThemeToggle";
 import { haptic } from "@/lib/haptics";
 import { supa, useAccount } from "@/lib/supabase";
 import { DAY, toCsv, useStaffData } from "./data";
 import { Overview } from "./Overview";
-import { ActivityLog, Applications, Clients as Jobseekers, Enquiries, Jobs, Reviews, Team } from "./Views";
+import { ActivityLog, Clients as Jobseekers, Enquiries, Jobs, Reviews, Team } from "./Views";
+import { Applications } from "./ApplicationsRoom";
+import { PostingStudio } from "./PostingStudio";
 import { Clients } from "./Clients";
 import { DataCenter, Pipeline, Tasks } from "./Pipeline";
 import { CommandBar, Radar, Tools } from "./Radar";
@@ -25,6 +28,7 @@ const NAV = [
   { id: "enquiries", label: "Enquiries", icon: "chat" },
   { id: "applications", label: "Applications", icon: "doc" },
   { id: "jobs", label: "Jobs", icon: "work" },
+  { id: "posting", label: "Posting studio", icon: "spark" },
   { id: "jobseekers", label: "Jobseekers", icon: "study" },
   { id: "reviews", label: "Reviews", icon: "heart" },
 ] as const;
@@ -112,7 +116,8 @@ export function StaffDashboard() {
             {savedDays === days && <span className="sd-chip" data-c="a" aria-live="polite" role="status"><T>{"Filter saved"}</T></span>}
               <button className="sd-btn" onClick={exportCsv}><Icon name="download" size={14} /><T>{"Export"}</T></button>
             </>}
-            {view !== "jobs" && <button className="sd-btn sd-btn-dark" onClick={() => go("jobs")}><Icon name="spark" size={14} /><T>{"Post a job"}</T></button>}
+            {view !== "posting" && <button className="sd-btn sd-btn-dark" onClick={() => go("posting")}><Icon name="spark" size={14} /><T>{"Post a job"}</T></button>}
+            <ThemeToggle />
           </div>
         </header>
         <div className="sd-pills" role="tablist">{items.map((n) => <button key={n.id} role="tab" aria-selected={view === n.id} onClick={() => go(n.id)}><T>{n.label}</T>{"badge" in n ? null : null}</button>)}</div>
@@ -128,6 +133,7 @@ export function StaffDashboard() {
           {view === "enquiries" && <Enquiries d={d} focus={focus} reload={reload} open={go} />}
           {view === "applications" && <Applications d={d} reload={reload} />}
           {view === "jobs" && <Jobs d={d} reload={reload} />}
+          {view === "posting" && <PostingStudio d={d} reload={reload} />}
           {view === "jobseekers" && <Jobseekers d={d} />}
           {view === "reviews" && <Reviews d={d} reload={reload} />}
           {view === "activity" && <ActivityLog d={d} />}

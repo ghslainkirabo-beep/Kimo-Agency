@@ -79,13 +79,14 @@ const REQ_TONE: Record<string, string> = { new: "need", contacted: "work", "in-p
 const appProgress = (s: string): { steps: string[]; current: number } => {
   if (s === "withdrawn") return { steps: ["Submitted", "Withdrawn"], current: 1 };
   if (s === "rejected") return { steps: ["Submitted", "In review", "Not selected"], current: 2 };
+  if (s === "not_served") return { steps: ["Submitted", "In review", "Offered", "Not served"], current: 3 };
   const cur = s === "submitted" ? 0 : s === "contacted" || s === "in_progress" ? 1 : s === "offer" ? 2 : s === "served" ? 3 : 0;
   return { steps: ["Submitted", "In review", "Offered", "Served"], current: cur };
 };
-const APP_STEP_TEXT: Record<string, string> = { submitted: "Submitted", contacted: "In review", in_progress: "In review", offer: "Offered", served: "Served", rejected: "Not selected", withdrawn: "Withdrawn" };
+const APP_STEP_TEXT: Record<string, string> = { submitted: "Submitted", contacted: "In review", in_progress: "In review", offer: "Offered", served: "Served", rejected: "Not selected", not_served: "Not served", withdrawn: "Withdrawn" };
 const APP_STEP_TONE: Record<string, string> = { submitted: "idle", contacted: "work", in_progress: "work", offer: "good", served: "good", rejected: "need", withdrawn: "idle" };
-const APP_PCT: Record<AppStatus, number> = { submitted: 25, contacted: 50, in_progress: 65, offer: 85, served: 100, rejected: 100, withdrawn: 0 };
-const APP_TONE: Record<AppStatus, string> = { submitted: "idle", contacted: "work", in_progress: "work", offer: "good", served: "good", rejected: "need", withdrawn: "idle" };
+const APP_PCT: Record<AppStatus, number> = { submitted: 25, contacted: 50, in_progress: 65, offer: 85, served: 100, rejected: 100, not_served: 100, withdrawn: 0 };
+const APP_TONE: Record<AppStatus, string> = { submitted: "idle", contacted: "work", in_progress: "work", offer: "good", served: "good", rejected: "need", not_served: "need", withdrawn: "idle" };
 const APP_LOOK: Record<AppKind, { icon: string; color: string }> = {
   "job-rw": { icon: "work", color: "blue" }, "job-abroad": { icon: "plane", color: "teal" },
   "study-abroad": { icon: "doc", color: "violet" }, "live-abroad": { icon: "globe", color: "gold" },
@@ -179,7 +180,7 @@ function AppRow({ app, label }: { app: Application; label: string }) {
         <span>{[app.employer, app.city].filter(Boolean).join(" · ") || "KIMO"}</span>
         <div className="al-appprog" style={{ gridTemplateColumns: `repeat(${prog.steps.length}, 1fr)` }}>
           {prog.steps.map((s, n) => (
-            <span key={s} data-on={n <= prog.current || undefined} data-now={n === prog.current || undefined} data-terminal={n === prog.steps.length - 1 && (app.status === "rejected" || app.status === "withdrawn") || undefined}><i /><T>{s}</T></span>
+            <span key={s} data-on={n <= prog.current || undefined} data-now={n === prog.current || undefined} data-terminal={n === prog.steps.length - 1 && (app.status === "rejected" || app.status === "withdrawn" || app.status === "not_served") || undefined}><i /><T>{s}</T></span>
           ))}
         </div>
       </div>
@@ -218,7 +219,19 @@ export function JobseekerPortal() {
   const { jobs: abroadJobs } = useJobs("abroad");
   const apps = useApplications();
   const [mine, setMine] = useState<MyRequest[]>([]);
+  type Notif = { id: string; kind: string; title: string; body: string | null; ref: string | null; read: boolean; created_at: string };
+  const [notifs, setNotifs] = useState<Notif[]>([]);
+  const loadNotifs = useCallback(async () => {
+    if (!user) return;
+    const { data } = await supa().from("notifications").select("id, kind, title, body, ref, read, created_at").eq("user_id", user.id).order("created_at", { ascending: false }).limit(50);
+    if (data) setNotifs(data as Notif[]);
+  }, [user]);
+  const markNotifRead = async (id: string) => {
+    await supa().from("notifications").update({ read: true }).eq("id", id);
+    setNotifs((prev) => prev.map((n) => (n.id === id ? { ...n, read: true } : n)));
+  };
   const [view, setView] = useState<View>("overview");
+  useEffect(() => { if (user && (view === "overview" || view === "messages" || view === "applications")) void loadNotifs(); }, [user, view, loadNotifs]);
   const [planFor, setPlanFor] = useState<string | null>(null);
   const [planDest, setPlanDest] = useState("");
   const [guideTab, setGuideTab] = useState<string | null>(null);
@@ -557,7 +570,7 @@ export function JobseekerPortal() {
   const waiting = mine.filter((r) => r.status !== "closed" && !r.reply).length;
   const countriesSaved = saved.filter((x) => x.kind === "place").length;
   const tripsSaved = saved.filter((x) => x.kind === "tour").length;
-  const hasNews = replies.length > 0 || apps.items.some((a) => a.status !== "submitted" && a.status !== "withdrawn");
+  const hasNews = replies.length > 0 || notifs.some((n) => !n.read) || apps.items.some((a) => a.status !== "submitted" && a.status !== "withdrawn");
   const greet = now.getHours() < 12 ? "Good morning" : now.getHours() < 17 ? "Good afternoon" : "Good evening";
   const dateLine = new Intl.DateTimeFormat(undefined, { weekday: "long", day: "numeric", month: "long" }).format(now);
   const needYou = (next && next.k.startsWith("Send") ? 1 : 0) + waiting + offerCount;
@@ -956,10 +969,18 @@ export function JobseekerPortal() {
               <p className="pt-sub"><T>{"Replies from KIMO and changes on your applications. Everything stays in your account."}</T></p>
             </div>
           </div>
-          {replies.length === 0 && apps.items.filter((a) => a.status !== "submitted" && a.status !== "withdrawn").length === 0 ? (
+          {replies.length === 0 && notifs.length === 0 && apps.items.filter((a) => a.status !== "submitted" && a.status !== "withdrawn").length === 0 ? (
             <p className="text-white/70"><T>{"No messages yet. Our advisors write here after you send your plan."}</T></p>
           ) : (
             <ul className="pt-reqs">
+              {notifs.map((n) => (
+                <li key={`n${n.id}`} className="pt-reqreply" style={{ opacity: n.read ? 0.6 : 1 }}>
+                  <p className="pt-tl"><Icon name="doc" size={13} /> <T>{"KIMO update"}</T> · {when(n.created_at)}</p>
+                  <p className="font-semibold">{n.title}</p>
+                  {n.body && <p className="mt-1 text-[13px] text-white/75 whitespace-pre-wrap">{n.body}</p>}
+                  {!n.read && <button type="button" className="pt-mini mt-1" onClick={() => void markNotifRead(n.id)}><T>{"Mark read"}</T></button>}
+                </li>
+              ))}
               {replies.map((r) => (
                 <li key={`r${r.id}`} className="pt-reqreply">
                   <p className="pt-tl"><Icon name="chat" size={13} /> <T>{"KIMO reply"}</T>{r.replied_by ? ` · ${r.replied_by}` : ""}{r.replied_at ? ` · ${when(r.replied_at)}` : ""}</p>
