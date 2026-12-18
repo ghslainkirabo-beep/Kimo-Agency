@@ -100,19 +100,19 @@ const TEMPLATES: Record<string, Record<string, string[]>> = {
   },
   offered: {
     en: [
-      "Hello {name}, great news! KIMO would like to offer you the {job} position. Please come to our office to complete the next steps. We look forward to working with you.",
-      "Dear {name}, you did well in the review. KIMO is offering you {job}. Come to the KIMO office to sign and start. Congratulations!",
-      "Hi {name}, your application for {job} has been accepted. Please visit the KIMO office for onboarding. We are happy to have you.",
+      "Hello {name}, great news! KIMO would like to offer you the {job} position. Please come to our office at Prince House, 2nd floor, Remera, Kigali, to complete the next steps. We look forward to working with you.",
+      "Dear {name}, you did well in the review. KIMO is offering you {job}. Come to the KIMO office at Prince House, 2nd floor, Remera, Kigali, to sign and start. Congratulations!",
+      "Hi {name}, your application for {job} has been accepted. Please visit the KIMO office at Prince House, 2nd floor, Remera, Kigali, for onboarding. We are happy to have you.",
     ],
     fr: [
-      "Bonjour {name}, bonne nouvelle! KIMO souhaite vous offrir le poste de {job}. Venez à notre bureau pour les prochaines étapes. Au plaisir de travailler avec vous.",
-      "Cher {name}, vous avez bien réussi l'examen. KIMO vous offre {job}. Venez au bureau KIMO pour signer et commencer. Félicitations!",
-      "Bonjour {name}, votre candidature pour {job} est acceptée. Visitez le bureau KIMO pour l'intégration. Nous sommes heureux de vous accueillir.",
+      "Bonjour {name}, bonne nouvelle! KIMO souhaite vous offrir le poste de {job}. Venez à notre bureau, Prince House, 2e étage, Remera, Kigali, pour les prochaines étapes. Au plaisir de travailler avec vous.",
+      "Cher {name}, vous avez bien réussi l'examen. KIMO vous offre {job}. Venez au bureau KIMO, Prince House, 2e étage, Remera, Kigali, pour signer et commencer. Félicitations!",
+      "Bonjour {name}, votre candidature pour {job} est acceptée. Visitez le bureau KIMO, Prince House, 2e étage, Remera, Kigali, pour l'intégration. Nous sommes heureux de vous accueillir.",
     ],
     rw: [
-      "Muraho {name}, amakuru meza! KIMO ishaka kuguha umwanya wa {job}. Ngwino ku biro byacu gukomeza intambwe zikurikira. Turishimye kukorana nawe.",
-      "Mugenzi {name}, washyizeho neza muri gusuzumwa. KIMO iraguha {job}. Ngwino ku biro bya KIMO gusinya no gutangira. Amahoro!",
-      "Muraho {name}, gusaba kwawe kwa {job} kwemerewe. Ngwino ku biro bya KIMO kwiyandikisha. Turanezerewe kugufata.",
+      "Muraho {name}, amakuru meza! KIMO ishaka kuguha umwanya wa {job}. Ngwino ku biro byacu kuri Prince House, ibyiciro bya 2, Remera, Kigali, gukomeza intambwe zikurikira. Turishimye kukorana nawe.",
+      "Mugenzi {name}, washyizeho neza muri gusuzumwa. KIMO iraguha {job}. Ngwino ku biro bya KIMO kuri Prince House, ibyiciro bya 2, Remera, Kigali, gusinya no gutangira. Amahoro!",
+      "Muraho {name}, gusaba kwawe kwa {job} kwemerewe. Ngwino ku biro bya KIMO kuri Prince House, ibyiciro bya 2, Remera, Kigali, kwiyandikisha. Turanezerewe kugufata.",
     ],
   },
 };
@@ -124,6 +124,7 @@ export function Applications({ d, reload }: { d: StaffData; reload: () => void }
   const [lockedBy, setLockedBy] = useState<string | null>(null);
   const selectedAppRef = useRef<string | null>(null);
   const [category, setCategory] = useState<string>("jobs");
+  const [countryFilter, setCountryFilter] = useState<string>("all");
   const [statusTab, setStatusTab] = useState<string>("submitted");
   const [dateFilter, setDateFilter] = useState<"all" | "today" | "yesterday" | "pick">("all");
   const [pickDate, setPickDate] = useState("");
@@ -148,7 +149,9 @@ export function Applications({ d, reload }: { d: StaffData; reload: () => void }
   const isYesterday = (iso: string) => { const n = new Date(); n.setDate(n.getDate() - 1); return new Date(iso).toDateString() === n.toDateString(); };
 
   const cat = CATEGORIES.find((c) => c.id === category)!;
-  const catApps = d.applications.filter((a) => a.kind === cat.kind);
+  const catAppsAll = d.applications.filter((a) => a.kind === cat.kind);
+  const countryGroups = Array.from(catAppsAll.reduce((m, a) => { const c = (a.country_code || "??").toUpperCase(); m.set(c, (m.get(c) || 0) + 1); return m; }, new Map<string, number>())).sort((a, b) => b[1] - a[1]);
+  const catApps = category === "jobs" || countryFilter === "all" ? catAppsAll : catAppsAll.filter((a) => (a.country_code || "??").toUpperCase() === countryFilter);
 
   const filteredByDate = catApps.filter((a) => {
     if (dateFilter === "today" && !isToday(a.applied_at)) return false;
@@ -190,6 +193,16 @@ export function Applications({ d, reload }: { d: StaffData; reload: () => void }
 
   const notifyApplicant = async (userId: string, title: string, body: string, refId: string) => {
     try { await supa().from("notifications").insert({ user_id: userId, kind: "status", title, body, ref: refId }); } catch { /* ignore */ }
+  };
+
+  const closeJobForRef = async (ref: string) => {
+    if (!ref) return;
+    try {
+      const job = d.jobs.find((x) => x.id === ref);
+      if (job && +new Date(job.deadline) > Date.now()) {
+        await supa().from("jobs").update({ deadline: new Date().toISOString() }).eq("id", ref);
+      }
+    } catch { /* best effort */ }
   };
 
   const openApplicant = (id: string) => {
@@ -255,13 +268,28 @@ export function Applications({ d, reload }: { d: StaffData; reload: () => void }
         <div className="sd-seg sd-pillgrow" role="tablist" style={{ flex: "1 1 auto", minWidth: 0, overflowX: "auto" }}>
           {CATEGORIES.map((c) => (
             <button key={c.id} role="tab" aria-selected={category === c.id}
-              onClick={() => { setCategory(c.id); setSelectedJob(null); setSelectedApp(null); haptic("tick"); }}
+              onClick={() => { setCategory(c.id); setCountryFilter("all"); setSelectedJob(null); setSelectedApp(null); haptic("tick"); }}
               style={{ whiteSpace: "nowrap" }}>
               <T>{c.label}</T>
             </button>
           ))}
         </div>
       </div>
+
+      {category !== "jobs" && countryGroups.length > 0 && (
+        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(130px, 1fr))", gap: ".6rem" }}>
+          <button className="sd-card" style={{ textAlign: "left", cursor: "pointer", padding: ".7rem", display: "grid", gap: ".3rem", boxShadow: countryFilter === "all" ? "inset 0 0 0 2px var(--sd-blue)" : undefined }} onClick={() => { setCountryFilter("all"); setSelectedJob(null); setSelectedApp(null); haptic("tick"); }}>
+            <span style={{ fontSize: ".75rem", color: "var(--sd-mute)" }}><T>{"All countries"}</T></span>
+            <b style={{ fontSize: "1.05rem" }}>{catAppsAll.length}</b>
+          </button>
+          {countryGroups.map(([code, n]) => (
+            <button key={code} className="sd-card" style={{ textAlign: "left", cursor: "pointer", padding: ".7rem", display: "grid", gap: ".3rem", boxShadow: countryFilter === code ? "inset 0 0 0 2px var(--sd-blue)" : undefined }} onClick={() => { setCountryFilter(code); setSelectedJob(null); setSelectedApp(null); haptic("tick"); }}>
+              <span style={{ display: "flex", alignItems: "center", gap: ".4rem", fontSize: ".8rem" }}><span className={`fi fi-${code.toLowerCase()} rounded-[2px]`} /><b>{code}</b></span>
+              <span style={{ fontSize: ".75rem", color: "var(--sd-mute)" }}><T vars={{ n }}>{`{n} applicants`}</T></span>
+            </button>
+          ))}
+        </div>
+      )}
 
       <div className="flex flex-wrap items-center gap-3">
         <div className="sd-seg sd-pillgrow" role="tablist" style={{ flex: "1 1 auto", minWidth: 0, overflowX: "auto" }}>
@@ -321,7 +349,7 @@ export function Applications({ d, reload }: { d: StaffData; reload: () => void }
               const shown = applicants.slice(0, 5);
               return (
                 <button key={j.key} className="sd-card" style={{ textAlign: "left", cursor: "pointer", display: "grid", gap: ".6rem" }}
-                  onClick={() => { setSelectedJob(j.key); setSelectedApp(null); haptic("tick"); }}>
+                  onClick={() => { const r = j.applicants[0]?.ref; if (r) void closeJobForRef(r); setSelectedJob(j.key); setSelectedApp(null); haptic("tick"); }}>
                   <header className="sd-card-h" style={{ marginBottom: 0 }}>
                     <h2 style={{ fontSize: "1rem" }}>{j.title}</h2>
                     <span className="sd-chip tnum">{applicants.length}</span>
@@ -352,7 +380,7 @@ export function Applications({ d, reload }: { d: StaffData; reload: () => void }
           <ul className="sd-rows">
             {jobs.map((j) => (
               <li key={j.key}>
-                <button onClick={() => { setSelectedJob(j.key); setSelectedApp(null); haptic("tick"); }}>
+                <button onClick={() => { const r = j.applicants[0]?.ref; if (r) void closeJobForRef(r); setSelectedJob(j.key); setSelectedApp(null); haptic("tick"); }}>
                   <span className="sd-dot" data-s="contacted" />
                   <span className="min-w-0 flex-1"><b>{j.title}</b><small>{j.employer} · {j.applicants.length} applicants</small></span>
                   <span className="sd-when tnum">{ago(j.applicants[0]?.applied_at ?? new Date().toISOString())}</span>
@@ -439,9 +467,28 @@ export function Applications({ d, reload }: { d: StaffData; reload: () => void }
                   {(prof?.phone || note?.phone) && <a className="sd-btn" href={`tel:${prof?.phone ?? note?.phone}`}><Icon name="phone" size={15} />{prof?.phone ?? note?.phone}</a>}
                   {(prof?.phone || note?.phone) && <a className="sd-btn" href={`https://wa.me/${(prof?.phone ?? note?.phone ?? "").replace(/\D/g, "")}`} target="_blank" rel="noopener"><Icon name="chat" size={15} />WhatsApp</a>}
                 </div>
-                <div className="mt-5">
-                  {lockState === "locked" && <p style={{ color: "#B94A4A", fontSize: ".85rem", marginBottom: ".5rem" }}><T>{`This applicant is being handled by another staff member.`}</T></p>}
-                  <button className="sd-btn sd-btn-blue" disabled={busy || lockState === "locked"} onClick={handleNext}><T>{"Next"}</T> <Icon name="arrow" size={14} /></button>
+                <div className="mt-5 grid gap-3">
+                  {lockState === "locked" && <p style={{ color: "#B94A4A", fontSize: ".85rem" }}><T>{`This applicant is being handled by another staff member.`}</T></p>}
+                  <label className="sd-f" style={{ maxWidth: 280 }}>
+                    <span><T>{"Applicant stage"}</T></span>
+                    <select value={selApp.status} disabled={busy || lockState === "locked"} onChange={async (e) => {
+                      const v = e.target.value;
+                      await saveStatus(selApp.id, v);
+                      const label = APP_STATUS.find((x) => x.id === v)?.label ?? v;
+                      await notifyApplicant(selApp.user_id, "Application update", `Your application status is now: ${label}.`, selApp.id);
+                      if (v === "served" || v === "not_served" || v === "rejected") { await supa().rpc("release_applicant", { p_id: selApp.id }); setLockState("free"); }
+                      reload();
+                    }}>
+                      <option value="submitted">{tx("Submitted")}</option>
+                      <option value="contacted">{tx("Contacted")}</option>
+                      <option value="in_progress">{tx("In review")}</option>
+                      <option value="offer">{tx("Offered")}</option>
+                      <option value="served">{tx("Served")}</option>
+                      <option value="not_served">{tx("Not served")}</option>
+                      <option value="rejected">{tx("Rejected")}</option>
+                    </select>
+                  </label>
+                  <div><button className="sd-btn sd-btn-blue" disabled={busy || lockState === "locked"} onClick={handleNext}><T>{"Next"}</T> <Icon name="arrow" size={14} /></button></div>
                 </div>
               </>
             )}
@@ -470,7 +517,19 @@ export function Applications({ d, reload }: { d: StaffData; reload: () => void }
           <div className="sd-card" style={{ maxWidth: 560, width: "92%", maxHeight: "85vh", overflowY: "auto" }} onClick={(e) => e.stopPropagation()}>
             <header className="sd-card-h">
               <h2><T>{modal === "rejected" ? "Rejection message" : "Offer message"}</T></h2>
-              <div className="flex gap-1">
+              <div className="flex items-center gap-1">
+                <button type="button" className="sd-btn" title={tx("Translate message")} aria-label={tx("Translate message")} style={{ padding: "0 .5rem", height: "1.8rem" }}
+                  onClick={() => {
+                    const order: ("en" | "fr" | "rw")[] = ["en", "fr", "rw"];
+                    const next = order[(order.indexOf(msgLang) + 1) % order.length];
+                    setMsgLang(next);
+                    const applicantName = prof?.full_name ?? note?.name ?? "applicant";
+                    const tmpl = TEMPLATES[modal][next][msgTemplateIdx] ?? TEMPLATES[modal][next][0];
+                    setMsgText(tmpl.replace("{name}", applicantName).replace("{job}", selApp.title));
+                    haptic("tick");
+                  }}>
+                  <Icon name="globe" size={14} />
+                </button>
                 {(["en", "fr", "rw"] as const).map((l) => (
                   <button key={l} className="sd-btn" style={{ padding: "0 .5rem", height: "1.8rem", fontSize: ".75rem" }} aria-pressed={msgLang === l}
                     onClick={() => {

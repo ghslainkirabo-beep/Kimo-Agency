@@ -12,9 +12,33 @@ import { useAccount, supa } from "@/lib/supabase";
 /** The job facts the apply sheet shows at the top. */
 export type ApplyJob = {
   title: string; employer: string; city?: string | null; countryCode?: string;
-  salary?: string | null; deadline?: string | null;
+  salary?: string | null; deadline?: string | null; summary?: string | null;
   requirements?: string | null; kind?: string; region?: string;
 };
+
+type ParsedJob = {
+  about: string; requirements: string[]; responsibilities: string[]; skills: string[];
+  qualifications: string[]; tips: string[]; documents: string[]; mandatory: string[]; gender: string | null;
+};
+const splitList = (v: string) => v.split(",").map((s) => s.trim()).filter(Boolean);
+function parseJobInfo(requirements: string | null | undefined, summary?: string | null): ParsedJob {
+  const out: ParsedJob = { about: summary ?? "", requirements: [], responsibilities: [], skills: [], qualifications: [], tips: [], documents: [], mandatory: [], gender: null };
+  if (!requirements) return out;
+  const get = (label: string) => {
+    const esc = label.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    const m = requirements.match(new RegExp(esc + ": (.*?)\\.(?: |$)"));
+    return m ? m[1].trim() : "";
+  };
+  out.requirements = splitList(get("Requirements"));
+  out.responsibilities = splitList(get("Responsibilities"));
+  out.skills = splitList(get("Skills"));
+  out.qualifications = splitList(get("Qualifications"));
+  out.documents = splitList(get("Documents"));
+  out.mandatory = splitList(get("Mandatory documents"));
+  out.tips = splitList(get("Requested tips"));
+  out.gender = get("Gender") || null;
+  return out;
+}
 
 const START_OPTS = ["Right away", "In 2 weeks", "In a month"] as const;
 const CV_OPTS = ["Yes, I can send it", "I don't have it", "No, help me write one"] as const;
@@ -69,6 +93,13 @@ export function ApplyNotice({ job, onClose, onApply, signedIn = false }: {
   const [error, setError] = useState("");
   const [copied, setCopied] = useState(false);
   const t = timeLeft(job.deadline ?? "", Date.now());
+  const info = useMemo(() => parseJobInfo(job.requirements, job.summary), [job.requirements, job.summary]);
+  const [genderChoice, setGenderChoice] = useState<string>("");
+  const genderRule = info.gender;
+  const genderBlocked = genderRule === "Male only" ? genderChoice === "Female" : genderRule === "Female only" ? genderChoice === "Male" : false;
+  const requiredDocs = info.mandatory;
+  const uploadDocs = Array.from(new Set([...info.documents, ...info.mandatory]));
+  const docIcon = (name: string) => /cv|resume/i.test(name) ? "doc" : /photo|passport|id/i.test(name) ? "users" : /cert|diploma|degree|licen/i.test(name) ? "shield" : "doc";
 
   // Upload a chosen file to Supabase Storage and return its public link.
   const uploadFile = async (file: File): Promise<string | null> => {
@@ -215,7 +246,7 @@ export function ApplyNotice({ job, onClose, onApply, signedIn = false }: {
   const canNext = step === 0
     ? name.trim().length >= 2 && onlyDigits(phone).length >= 7
     : step === 1
-      ? why.trim().length >= 2 && start !== "" && cv !== "" && cvOk
+      ? requiredDocs.every((d) => !!docFiles[d]) && (genderRule ? (genderChoice !== "" && !genderBlocked) : true)
       : consent;
 
   const next = () => {
@@ -252,11 +283,11 @@ export function ApplyNotice({ job, onClose, onApply, signedIn = false }: {
     setSendIdx(0);
     const tick = window.setInterval(() => setSendIdx((i) => Math.min(i + 1, SEND_STEPS.length - 1)), 650);
     const started = Date.now();
-    const docs = [hasCv && "CV", hasDiploma && "Diploma", hasCertificate && "Certificate", hasId && "ID/passport"].filter(Boolean).join(", ");
+    const docs = Object.keys(docFiles).join(", ");
     const fileNames = Object.entries(docFiles).map(([k, v]) => `${k}: ${v}${docUrls[k] ? ` (${docUrls[k]})` : ""}`).join("; ");
     const note = [
       `Name: ${name.trim()}. Phone: ${phone.trim()}. Email: ${email.trim() || "—"}.`,
-      `Start: ${start}. CV: ${cv}${cvFile ? ` (${cvFile}${cvUrl ? ` — ${cvUrl}` : ""})` : ""}.`,
+      `Start: ${start || "Right away"}. CV: ${cv || "not sent"}${cvFile ? ` (${cvFile}${cvUrl ? ` — ${cvUrl}` : ""})` : ""}.`,
       docs ? `Documents: ${docs}.` : "",
       fileNames ? `Attached files: ${fileNames}.` : "",
       skills.trim() ? `Skills: ${skills.trim()}.` : "",
@@ -367,49 +398,107 @@ export function ApplyNotice({ job, onClose, onApply, signedIn = false }: {
                     </section>
                   )}
 
-                  {step === 1 && (
+                                    {step === 1 && (
                     <section className="an-section" data-field>
                       <header className="an-section-h">
-                        <span className="an-section-ic"><Icon name="work" size={15} /></span>
+                        <span className="an-section-ic"><Icon name="doc" size={15} /></span>
                         <div>
-                          <h3 className="an-section-t"><T>{"Your fit"}</T></h3>
-                          <p className="an-section-sub"><T>{"Two short questions. The employer reads them with your CV."}</T></p>
+                          <h3 className="an-section-t"><T>{"Job details & documents"}</T></h3>
+                          <p className="an-section-sub"><T>{"Read the job, then upload the documents it asks for."}</T></p>
                         </div>
                       </header>
 
-                      {job.requirements && (
+                      {info.about && (
                         <div className="an-reqbox" data-field>
-                          <p className="an-label"><T>{"What this job asks for"}</T></p>
-                          <p className="an-reqtext">{job.requirements}</p>
+                          <p className="an-label"><T>{"About the job"}</T></p>
+                          <p className="an-reqtext">{info.about}</p>
                         </div>
                       )}
 
-                      <div className="an-fit-grid" data-field>
-                        <div className="an-fit-main">
-                          <label className="an-field" data-field>
-                            <span className="an-label"><Icon name="work" size={12} /><T>{"Why are you a good fit for this job?"}</T></span>
-                            <textarea className="an-in an-area" rows={5} value={why} onChange={(e) => setWhy(e.target.value)} placeholder={tx("Your experience, skills or what you can do")} />
-                          </label>
+                      {info.responsibilities.length > 0 && (
+                        <div className="an-reqbox" data-field>
+                          <p className="an-label"><T>{"Responsibilities"}</T></p>
+                          <ul className="an-reqtext" style={{ paddingLeft: "1.1rem", listStyle: "disc" }}>
+                            {info.responsibilities.map((r, i) => <li key={i}>{r}</li>)}
+                          </ul>
                         </div>
-                        <aside className="an-fit-side" data-field>
-                          <p className="an-fit-side-h"><T>{"Your profile"}</T></p>
-                          <div className="an-fit-group" data-field>
-                            <span className="an-label"><Icon name="work" size={12} /><T>{"Skills"}</T></span>
-                            <input className="an-in" value={skills} onChange={(e) => setSkills(e.target.value)} placeholder={tx("e.g. customer service, driving, cooking")} />
-                            <div className="an-fit-tags">{skills.split(",").map((s) => s.trim()).filter(Boolean).map((s) => (<span key={s} className="an-fit-tag">{s}</span>))}</div>
+                      )}
+
+                      {info.requirements.length > 0 && (
+                        <div className="an-reqbox" data-field>
+                          <p className="an-label"><T>{"Requirements"}</T></p>
+                          <ul className="an-reqtext" style={{ paddingLeft: "1.1rem", listStyle: "disc" }}>
+                            {info.requirements.map((r, i) => <li key={i}>{r}</li>)}
+                          </ul>
+                        </div>
+                      )}
+
+                      {info.skills.length > 0 && (
+                        <div className="an-reqbox" data-field>
+                          <p className="an-label"><T>{"Skills"}</T></p>
+                          <ul className="an-reqtext" style={{ paddingLeft: "1.1rem", listStyle: "disc" }}>
+                            {info.skills.map((r, i) => <li key={i}>{r}</li>)}
+                          </ul>
+                        </div>
+                      )}
+
+                      {info.qualifications.length > 0 && (
+                        <div className="an-reqbox" data-field>
+                          <p className="an-label"><T>{"Qualifications"}</T></p>
+                          <ul className="an-reqtext" style={{ paddingLeft: "1.1rem", listStyle: "disc" }}>
+                            {info.qualifications.map((r, i) => <li key={i}>{r}</li>)}
+                          </ul>
+                        </div>
+                      )}
+
+                      {info.tips.length > 0 && (
+                        <div className="an-reqbox" data-field>
+                          <p className="an-label"><T>{"Requested tips"}</T></p>
+                          <ul className="an-reqtext" style={{ paddingLeft: "1.1rem", listStyle: "disc" }}>
+                            {info.tips.map((r, i) => <li key={i}>{r}</li>)}
+                          </ul>
+                        </div>
+                      )}
+
+                      {!job.requirements && (
+                        <p className="an-hint"><Icon name="shield" size={13} /><T>{"No extra details were added for this job."}</T></p>
+                      )}
+
+                      {genderRule && (
+                        <div className="an-field" data-field>
+                          <span className="an-label"><Icon name="users" size={12} /><T vars={{ g: genderRule }}>{`This job is for {g} applicants.`}</T></span>
+                          <div className="an-chips" role="radiogroup" aria-label={tx("Your gender")}>
+                            {["Male", "Female"].map((o) => (
+                              <button key={o} type="button" role="radio" aria-checked={genderChoice === o} className="an-chip" data-on={genderChoice === o || undefined} onClick={() => { haptic("tick"); setGenderChoice(o); }}>
+                                <T>{o}</T>
+                              </button>
+                            ))}
                           </div>
-                          <div className="an-fit-group" data-field>
-                            <span className="an-label"><Icon name="doc" size={12} /><T>{"Experience"}</T></span>
-                            <input className="an-in" value={experience} onChange={(e) => setExperience(e.target.value)} placeholder={tx("e.g. 2 years in sales, hotel reception")} />
-                            <div className="an-fit-tags">{experience.split(",").map((s) => s.trim()).filter(Boolean).map((s) => (<span key={s} className="an-fit-tag an-fit-tag-exp">{s}</span>))}</div>
-                          </div>
-                          <div className="an-fit-group" data-field>
-                            <span className="an-label"><Icon name="check" size={12} /><T>{"Additional skills"}</T></span>
-                            <input className="an-in" value={extraSkills} onChange={(e) => setExtraSkills(e.target.value)} placeholder={tx("Languages, tools, licences")} />
-                            <div className="an-fit-tags">{extraSkills.split(",").map((s) => s.trim()).filter(Boolean).map((s) => (<span key={s} className="an-fit-tag an-fit-tag-add">{s}</span>))}</div>
-                          </div>
-                          <p className="an-fit-hint"><Icon name="shield" size={12} /><T>{"Separate items with a comma. They are sent with your application."}</T></p>
-                        </aside>
+                          {genderBlocked && <p className="an-hint" style={{ color: "#B94A4A" }}><Icon name="x" size={13} /><T vars={{ g: genderRule }}>{`This job accepts {g} applicants only.`}</T></p>}
+                        </div>
+                      )}
+
+                      <div className="an-field" data-field>
+                        <span className="an-label"><Icon name="doc" size={12} /><T>{"Documents"}</T></span>
+                        {(uploadDocs.length ? uploadDocs : ["CV"]).map((docName) => {
+                          const isReq = requiredDocs.includes(docName);
+                          return (
+                            <div key={docName} className="an-doc-wrap" style={{ marginBottom: ".6rem" }}>
+                              <div className="an-doc" data-on={isReq || !!docFiles[docName] ? true : undefined}>
+                                <span className="an-doc-check">{docFiles[docName] ? <Icon name="check" size={12} strokeWidth={3} /> : <Icon name={docIcon(docName)} size={13} />}</span>
+                                <T>{docName}</T>
+                                {isReq ? <span className="an-doc-tag" style={{ background: "#FDE7C8", color: "#8A5A00" }}><T>{"Mandatory"}</T></span> : <span className="an-doc-tag"><T>{"Optional"}</T></span>}
+                              </div>
+                              <input type="file" className="an-file an-file-sm" style={{ marginTop: ".3rem" }} onChange={async (e) => {
+                                const f = e.target.files?.[0];
+                                if (f) { setDocFiles((prev) => ({ ...prev, [docName]: f.name })); haptic("tick"); const u = await uploadFile(f); if (u) setDocUrls((prev) => ({ ...prev, [docName]: u })); }
+                              }} />
+                              {docFiles[docName] && <p className="an-file-name">{docFiles[docName]}{docUrls[docName] ? " · uploaded" : " · uploading…"}</p>}
+                              {docUrls[docName] && <p className="an-file-name"><a href={docUrls[docName]} target="_blank" rel="noopener" className="underline">{tx("Open the file")}</a></p>}
+                            </div>
+                          );
+                        })}
+                        <p className="an-hint"><Icon name="shield" size={13} /><T>{"Mandatory documents must be uploaded. Optional ones can be skipped."}</T></p>
                       </div>
 
                       <div className="an-field" data-field>
@@ -422,107 +511,10 @@ export function ApplyNotice({ job, onClose, onApply, signedIn = false }: {
                           ))}
                         </div>
                       </div>
-
-                      <div className="an-field" data-field>
-                        <span className="an-label"><T>{"Do you have a CV?"}</T></span>
-                        <div className="an-chips" role="radiogroup" aria-label={tx("Do you have a CV?")}>
-                          {CV_OPTS.map((o) => (
-                            <button key={o} type="button" role="radio" aria-checked={cv === o} className="an-chip" data-on={cv === o || undefined} onClick={() => { haptic("tick"); setCv(o); if (o !== "Yes, I can send it") setCvFile(""); }}>
-                              <T>{o}</T>
-                            </button>
-                          ))}
-                        </div>
-                      </div>
-
-                      {cv === "Yes, I can send it" && (
-                        <div className="an-field an-upload" data-field>
-                          <span className="an-label"><T>{"Attach your CV (required)"}</T></span>
-                          <input type="file" accept=".pdf,.doc,.docx" className="an-file" onChange={async (e) => {
-                            const f = e.target.files?.[0];
-                            if (f) { setCvFile(f.name); setHasCv(true); haptic("tick"); const u = await uploadFile(f); if (u) setCvUrl(u); }
-                          }} />
-                          {cvFile && <p className="an-hint"><Icon name="check" size={13} />{cvFile}{cvUrl ? " · uploaded" : " · uploading…"}</p>}
-                          {cvUrl && <p className="an-hint"><a href={cvUrl} target="_blank" rel="noopener" className="underline">{tx("Open the file")}</a></p>}
-                          {!cvFile && <p className="an-hint"><Icon name="shield" size={13} /><T>{"PDF or Word. Max a few MB."}</T></p>}
-                        </div>
-                      )}
-
-                      {cv === "I don't have it" && (
-                        <div className="an-help" data-field>
-                          <p className="an-help-h"><T>{"No CV? That's fine."}</T></p>
-                          <p className="an-help-p"><T>{"You can still apply. KIMO keeps your details and helps you prepare a CV later if the employer asks for one."}</T></p>
-                        </div>
-                      )}
-
-                      {cv === "No, help me write one" && (
-                        <div className="an-help" data-field>
-                          <p className="an-help-h"><T>{"No CV? KIMO helps you build one."}</T></p>
-                          <p className="an-help-p"><T>{"Tell us your work, studies and skills. We draft a simple CV and send it back to you. You can still apply now; we add the CV before the employer sees it."}</T></p>
-                          <a className="an-help-link" href="/portal/jobseeker#profile" onClick={() => haptic("tap")}><Icon name="doc" size={14} /><T>{"Open my profile to add a CV"}</T></a>
-                        </div>
-                      )}
-
-                      {/* Documents the posting may need. Prefilled from the account profile when available. */}
-                      <div className="an-field" data-field>
-                        <span className="an-label"><T>{"Documents you can send (optional)"}</T></span>
-                        <div className="an-docs">
-                          {[
-                            { key: "cv", label: "CV / resume", on: hasCv, set: setHasCv },
-                            { key: "diploma", label: "Diploma", on: hasDiploma, set: setHasDiploma },
-                            { key: "certificate", label: "Certificate", on: hasCertificate, set: setHasCertificate },
-                            { key: "id", label: "ID or passport", on: hasId, set: setHasId },
-                          ].map((d) => (
-                            <div key={d.key} className="an-doc-wrap" data-field>
-                              <button type="button" className="an-doc" data-on={d.on || undefined} onClick={() => { haptic("tick"); d.set(!d.on); }}>
-                                <span className="an-doc-check">{d.on ? <Icon name="check" size={12} strokeWidth={3} /> : null}</span>
-                                <T>{d.label}</T>
-                                {signedIn && d.on && <span className="an-doc-tag"><T>{"in your profile"}</T></span>}
-                              </button>
-                              {d.on && (
-                                <input type="file" className="an-file an-file-sm" onChange={async (e) => {
-                                  const f = e.target.files?.[0];
-                                  if (f) { setDocFiles((prev) => ({ ...prev, [d.key]: f.name })); haptic("tick"); const u = await uploadFile(f); if (u) setDocUrls((prev) => ({ ...prev, [d.key]: u })); }
-                                }} />
-                              )}
-                              {d.on && docFiles[d.key] && <p className="an-file-name">{docFiles[d.key]}{docUrls[d.key] ? " · uploaded" : ""}</p>}
-                              {d.on && docUrls[d.key] && <p className="an-file-name"><a href={docUrls[d.key]} target="_blank" rel="noopener" className="underline">{tx("Open the file")}</a></p>}
-                            </div>
-                          ))}
-                        </div>
-                        <p className="an-hint"><Icon name="shield" size={13} /><T>{"Tick the ones you have. Missing ones are fine — KIMO helps you prepare them."}</T></p>
-                      </div>
-
-                      {/* More about you: compact, optional details that help the employer decide. */}
-                      <div className="an-field" data-field>
-                        <span className="an-label"><Icon name="doc" size={12} /><T>{"Education level"}</T></span>
-                        <div className="an-chips" role="radiogroup" aria-label={tx("Education level")}>
-                          {["Primary", "Secondary", "Vocational", "Bachelor", "Master", "Other"].map((o) => (
-                            <button key={o} type="button" role="radio" aria-checked={education === o} className="an-chip" data-on={education === o || undefined} onClick={() => { haptic("tick"); setEducation(o); }}>
-                              <T>{o}</T>
-                            </button>
-                          ))}
-                        </div>
-                      </div>
-
-                      <label className="an-field" data-field>
-                        <span className="an-label"><Icon name="users" size={12} /><T>{"Languages you speak"}</T></span>
-                        <input className="an-in" value={languages} onChange={(e) => setLanguages(e.target.value)} placeholder={tx("e.g. Kinyarwanda, English, French")} />
-                      </label>
-
-                      <div className="an-field" data-field>
-                        <span className="an-label"><Icon name="arrow" size={12} /><T>{"Can you relocate or travel for this job?"}</T></span>
-                        <div className="an-chips" role="radiogroup" aria-label={tx("Can you relocate or travel for this job?")}>
-                          {["Yes", "No", "Maybe"].map((o) => (
-                            <button key={o} type="button" role="radio" aria-checked={relocate === o} className="an-chip" data-on={relocate === o || undefined} onClick={() => { haptic("tick"); setRelocate(o); }}>
-                              <T>{o}</T>
-                            </button>
-                          ))}
-                        </div>
-                      </div>
                     </section>
                   )}
 
-                  {step === 2 && (
+{step === 2 && (
                     <section className="an-section" data-field>
                       <header className="an-section-h">
                         <span className="an-section-ic"><Icon name="check" size={15} /></span>

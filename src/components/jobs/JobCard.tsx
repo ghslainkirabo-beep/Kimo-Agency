@@ -53,7 +53,7 @@ export function JobCard({ job, now, compact = false }: { job: Job; now: number; 
         <p className="jb-by"><Icon name="shield" size={12} /><T vars={{ n: job.posted_by }}>{"Posted by {n}, KIMO staff"}</T>{job.checked_by ? <> · <T vars={{ n: job.checked_by }}>{"checked by {n}"}</T></> : null}</p>
       </div>
       {detail && <JobDetailSheet job={job} onClose={() => setDetail(false)} onApply={() => { setDetail(false); setNotice(true); }} />}
-      {notice && <ApplyNotice job={{ title: job.title, employer: job.employer, city: job.city, countryCode: job.country_code, salary: job.salary_label, deadline: job.deadline, requirements: job.requirements, kind: job.kind, region: job.region }} onClose={() => setNotice(false)} onApply={(extra) => apps.add({ kind: job.region === "rwanda" ? "job-rw" : "job-abroad", ref: job.id, title: job.title, employer: job.employer, countryCode: job.country_code, city: job.city, salary: job.salary_label, deadline: job.deadline, url: job.apply_url, coverLetter: extra.coverLetter ?? null })} signedIn={!!user} />}
+      {notice && <ApplyNotice job={{ title: job.title, employer: job.employer, city: job.city, countryCode: job.country_code, salary: job.salary_label, deadline: job.deadline, summary: job.summary, requirements: job.requirements, kind: job.kind, region: job.region }} onClose={() => setNotice(false)} onApply={(extra) => apps.add({ kind: job.region === "rwanda" ? "job-rw" : "job-abroad", ref: job.id, title: job.title, employer: job.employer, countryCode: job.country_code, city: job.city, salary: job.salary_label, deadline: job.deadline, url: job.apply_url, coverLetter: extra.coverLetter ?? null })} signedIn={!!user} />}
     </article>
   );
 }

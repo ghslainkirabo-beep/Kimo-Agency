@@ -1984,7 +1984,7 @@ footer:not(.pw-keep) { background: #041A31 !important; }
    Every KIMO token now takes the Lovable value, so every page, card, button and panel speaks the same language.
    The KIMO logo stays. Palette before this date: see git history (Egyptian Blue / Stone Blue / Earthy). */
 :root {
-  --bg: oklch(0.986 0.004 95); --bg-2: oklch(0.958 0.012 88); --card: oklch(1 0 0);
+  --bg: oklch(0.945 0.02 88); --bg-2: oklch(0.915 0.024 84); --card: oklch(0.974 0.013 88);
   --ink: #0B1B2B; --ink-2: oklch(0.36 0.02 250); --ink-3: #4A5868; --mute: oklch(0.7 0.01 250);
   --line: #DCD5C6;
   --primary: #03203D; --on-primary: #F8F6EE;
@@ -1992,7 +1992,7 @@ footer:not(.pw-keep) { background: #041A31 !important; }
   --teal: oklch(0.5 0.145 246); --teal-ink: #03203D;
   --sand: #ECE7DD; --link: oklch(0.5 0.145 246);
   --night: #041A31;
-  --glass: oklch(1 0 0 / .9); --glass-rim: #DCD5C6;
+  --glass: oklch(0.974 0.013 88 / .82); --glass-rim: #DCD5C6;
   --shadow: 0 1px 2px oklch(0.15 0.03 250 / .05), 0 24px 60px -24px oklch(0.15 0.03 250 / 0.18);
   --radius: 1.25rem;
 }
@@ -2333,7 +2333,7 @@ h1 { letter-spacing: -0.03em; }
 
 /* ═════════ Staff workspace (5 Dec 2026, after the CarePath reference): Apple-calm light UI, sidebar + bento ═════════ */
 body:has(.sd-stage) .site-header, body:has(.sd-stage) nav[data-haze], body:has(.sd-stage) footer, body:has(.sd-stage) a[aria-label="Talk to an advisor"], body:has(.sd-stage) [aria-label="Back to top"], body:has(.sd-stage) .m-scrim { display: none !important; }
-.sd-stage { --sd-bg: #F2F2F5; --sd-card: #FFFFFF; --sd-ink: #111827; --sd-mute: #6B7280; --sd-line: #E7E7EC; --sd-blue: #0A63B8; --sd-navy: #03203D; --sd-a: #0A63B8; --sd-b: #E9A23B; --sd-c: #E5556A;
+.sd-stage { --sd-bg: #E8E3D7; --sd-card: #F7F4EC; --sd-ink: #111827; --sd-mute: #6B7280; --sd-line: #E7E7EC; --sd-blue: #0A63B8; --sd-navy: #03203D; --sd-a: #0A63B8; --sd-b: #E9A23B; --sd-c: #E5556A;
   display: grid; min-height: 100svh; background: var(--sd-bg); color: var(--sd-ink); font-family: var(--ap-font); font-size: 14px; }
 [data-theme="dark"] .sd-stage { --sd-bg: #0B0F14; --sd-card: #151B22; --sd-ink: #F1F5F9; --sd-mute: #9AA4B2; --sd-line: #232B35; }
 @media (min-width: 1024px) { .sd-stage { grid-template-columns: 248px minmax(0, 1fr); } }
