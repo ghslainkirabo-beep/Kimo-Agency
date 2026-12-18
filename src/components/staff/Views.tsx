@@ -6,6 +6,7 @@ import { haptic } from "@/lib/haptics";
 import { supa } from "@/lib/supabase";
 import { destinations } from "@/content/site";
 import { timeLeft, type Job } from "@/lib/jobs";
+import { seedJobs } from "@/content/jobs";
 import { svc } from "./lifecycle";
 import { APP_STATUS, PURPOSE, STATUS, ago, type Enquiry, type StaffData } from "./data";
 
@@ -115,12 +116,17 @@ function parseApplicationNote(note: string | null): {
   const phoneM = note.match(/Phone: (.*?)\. Email:/); if (phoneM) out.phone = phoneM[1].trim();
   const emailM = note.match(/Email: (.*?)\. Start:/); if (emailM) { const v = emailM[1].trim(); if (v && v !== "—") out.email = v; }
   const startM = m(/Start: ([^.]*?)\./); if (startM) out.start = startM[1].trim();
-  const cvM = m(/CV: ([^.]*?)(?=\.)/); if (cvM) out.cv = cvM[1].trim();
-  const cvFileM = m(/CV: [^(]*\(([^)]+)\)/); if (cvFileM) {
-    const inner = cvFileM[1].trim();
-    const urlMatch = inner.match(/https?:\/\/\S+/);
-    if (urlMatch) { out.cvUrl = urlMatch[0]; out.cvFile = inner.replace(urlMatch[0], "").replace(/\s*—\s*/, "").trim() || undefined; }
-    else out.cvFile = inner;
+  const cvSecM = note.match(/CV: (.*?)\.(?: (?:Documents|Attached files|Skills|Experience|Additional skills|Education|Languages|Can relocate\/travel|Why fits):|$)/);
+  if (cvSecM) {
+    const raw = cvSecM[1].trim();
+    const parenAt = raw.indexOf(" (");
+    if (parenAt > 0 && raw.endsWith(")")) {
+      out.cv = raw.slice(0, parenAt).trim();
+      const inner = raw.slice(parenAt + 2, -1).trim();
+      const urlMatch = inner.match(/https?:\/\/\S+/);
+      if (urlMatch) { out.cvUrl = urlMatch[0]; out.cvFile = inner.replace(urlMatch[0], "").replace(/\s*—\s*/, "").trim() || undefined; }
+      else out.cvFile = inner;
+    } else out.cv = raw;
   }
   const docsM = m(/Documents: ([^.]*?)\./); if (docsM) out.docs = docsM[1].split(",").map((s) => s.trim()).filter(Boolean);
   const filesM = m(/Attached files: ([^.]*?)\./); if (filesM) out.files = filesM[1].split(";").map((s) => s.trim()).filter(Boolean).map((s) => {
@@ -254,7 +260,7 @@ export function Applications({ d, reload }: { d: StaffData; reload: () => void }
                       </li>
                     ))}
                   </ul>
-                  <p className="sd-docnote"><T>{"File names only — open the applicant's message or ask them to send the file by WhatsApp/email if you need the actual document."}</T></p>
+                  <p className="sd-docnote"><T>{"Open a file to see the document the applicant sent."}</T></p>
                 </dd></div>
               )}
               {a.cover_letter && <div><dt><T>{"Cover letter"}</T></dt><dd className="whitespace-pre-wrap">{a.cover_letter}</dd></div>}
@@ -298,10 +304,15 @@ export function Jobs({ d, reload }: { d: StaffData; reload: () => void }) {
     haptic("success"); setAdding(false); setMsg(tx("Saved as a draft. A second staff member checks and publishes it.")); reload();
   };
   const publish = async (j: Job, on: boolean) => { const { error } = await supa().from("jobs").update({ published: on }).eq("id", j.id); haptic(error ? "error" : "success"); if (error) setMsg(error.message); reload(); };
+  // The site shows the jobs in the code (KIMO list) plus the rows staff post in the database.
+  // SAMPLE rows from the first preview are hidden on the site, so they stay out here too.
+  const seed = [...seedJobs("rwanda", now), ...seedJobs("abroad", now)];
+  const dbJobs = d.jobs.filter((j) => !/^SAMPLE\s*·/i.test(j.title));
+  const isSeed = (j: Job) => j.id.startsWith("kimo-");
   const groups: [string, Job[]][] = [
-    ["Drafts to check", d.jobs.filter((j) => !j.published)],
-    ["Open", d.jobs.filter((j) => j.published && +new Date(j.deadline) > now).sort((a, b) => +new Date(a.deadline) - +new Date(b.deadline))],
-    ["Closed", d.jobs.filter((j) => j.published && +new Date(j.deadline) <= now)],
+    ["Drafts to check", dbJobs.filter((j) => !j.published)],
+    ["Open", [...seed.filter((j) => +new Date(j.deadline) > now), ...dbJobs.filter((j) => j.published && +new Date(j.deadline) > now)].sort((a, b) => +new Date(a.deadline) - +new Date(b.deadline))],
+    ["Closed", [...seed.filter((j) => +new Date(j.deadline) <= now), ...dbJobs.filter((j) => j.published && +new Date(j.deadline) <= now)].sort((a, b) => +new Date(b.deadline) - +new Date(a.deadline))],
   ];
   return (
     <div className="grid gap-4">
@@ -337,7 +348,8 @@ export function Jobs({ d, reload }: { d: StaffData; reload: () => void }) {
                   <span className={`fi fi-${j.country_code} rounded-[2px]`} />
                   <span className="min-w-0 flex-1"><b>{j.title}</b><small>{j.employer}{j.city ? ` · ${j.city}` : ""} · <T vars={{ n: j.posted_by }}>{"by {n}"}</T>{j.checked_by ? <> · <T vars={{ n: j.checked_by }}>{"checked by {n}"}</T></> : null}</small></span>
                   <span className="sd-when tnum" data-soon={t.soon || undefined}>{t.open ? <T vars={{ t: t.text }}>{"{t} left"}</T> : <T>{"Closed"}</T>}</span>
-                  {!j.published ? <button className="sd-btn sd-btn-blue" onClick={() => publish(j, true)} disabled={j.posted_by === d.me?.full_name} title={j.posted_by === d.me?.full_name ? tx("Another staff member must publish your job") : ""}><T>{"Publish"}</T></button>
+                  {isSeed(j) ? <span className="sd-chip"><T>{"KIMO list"}</T></span>
+                    : !j.published ? <button className="sd-btn sd-btn-blue" onClick={() => publish(j, true)} disabled={j.posted_by === d.me?.full_name} title={j.posted_by === d.me?.full_name ? tx("Another staff member must publish your job") : ""}><T>{"Publish"}</T></button>
                     : t.open && <button className="sd-btn" onClick={() => publish(j, false)}><T>{"Unpublish"}</T></button>}
                 </div></li>
               ); })}

@@ -33,11 +33,13 @@ export function Loader() {
   const show = !gone;
 
   useEffect(() => {
-    if (played.current) return;
+    // A second run means the first run was cleaned up (for example the dev Strict Mode double effect).
+    // Close the sheet so it never stays over the page and blocks every tap.
+    if (played.current) { setGone(true); return; }
     played.current = true;
     // Seen once in this session (the boot script marks it before paint): no second wait.
     if (document.documentElement.classList.contains("kimo-seen")) { setGone(true); return; }
-    try { window.sessionStorage.setItem("kimo-seen", "1"); } catch {}
+    try { window.sessionStorage.setItem("kimo-seen", "1"); document.documentElement.classList.add("kimo-seen"); } catch {}
     document.body.style.overflow = "hidden";
 
     let closed = false;

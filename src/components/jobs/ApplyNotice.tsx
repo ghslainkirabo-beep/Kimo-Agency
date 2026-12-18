@@ -624,7 +624,7 @@ export function ApplyNotice({ job, onClose, onApply, signedIn = false }: {
 
                 <div className="an-acts">
                   {signedIn
-                    ? <Link href="/portal/jobseeker#applications" className="an-btn an-btn-main" onClick={() => exit(() => {})}><T>{"Go to my applications"}</T><Icon name="arrow" size={16} /></Link>
+                    ? <a href="/portal/jobseeker#applications" className="an-btn an-btn-main" onClick={(e) => { e.preventDefault(); window.location.hash = "applications"; exit(onClose); }}><T>{"Go to my applications"}</T><Icon name="arrow" size={16} /></a>
                     : <Link href={`/track?ref=${encodeURIComponent(ref)}`} className="an-btn an-btn-main" onClick={() => exit(() => {})}><T>{"Track this request"}</T><Icon name="arrow" size={16} /></Link>}
                   <button type="button" className="an-btn an-ghost" onClick={() => exit(onClose)}><T>{"Close"}</T></button>
                 </div>

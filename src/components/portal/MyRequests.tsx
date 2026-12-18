@@ -73,6 +73,8 @@ export function MyRequests({ requests, reload, onPlan }: { requests: MyRequest[]
                     <p className="pt-tl"><Icon name="chat" size={13} /> <T>{"KIMO reply"}</T>{r.replied_by ? ` · ${r.replied_by}` : ""}{r.replied_at ? ` · ${when(r.replied_at)}` : ""}</p>
                     <p className="whitespace-pre-wrap">{r.reply}</p>
                   </div>
+                ) : r.status === "closed" ? (
+                  <p className="pt-reqwait"><Icon name="check" size={12} /><T>{"This request is closed."}</T></p>
                 ) : (
                   <p className="pt-reqwait"><Icon name="clock" size={12} /><T>{"An advisor is looking at your request. The reply will appear here."}</T></p>
                 )}

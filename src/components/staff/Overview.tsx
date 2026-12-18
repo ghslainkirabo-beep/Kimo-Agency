@@ -5,6 +5,7 @@ import { Icon } from "@/components/Icon";
 import { haptic } from "@/lib/haptics";
 import { SERVICES } from "./lifecycle";
 import { DAY, PURPOSE, STATUS, ago, type Enquiry, type StaffData } from "./data";
+import { seedJobs } from "@/content/jobs";
 
 /** Count up once (hice.ai style). */
 function Num({ n, suffix = "" }: { n: number; suffix?: string }) {
@@ -34,12 +35,13 @@ export function Overview({ d, days, open }: { d: StaffData; days: number; open: 
   const nClosed = inRange.filter((e) => e.status === "closed").length;
   const flowMax = Math.max(1, nNew, nWork, nClosed);
 
-  // jobs gauge
-  const open3 = d.jobs.filter((j) => j.published && +new Date(j.deadline) > now);
+  // jobs gauge: the jobs jobseekers see = the KIMO list in the code + the database rows (SAMPLE rows hidden on the site)
+  const allJobs = [...seedJobs("rwanda", now), ...seedJobs("abroad", now), ...d.jobs.filter((j) => !/^SAMPLE\s*·/i.test(j.title))];
+  const open3 = allJobs.filter((j) => j.published && +new Date(j.deadline) > now);
   const soon = open3.filter((j) => +new Date(j.deadline) - now < 3 * DAY);
   const ok = open3.length - soon.length;
-  const closedR = d.jobs.filter((j) => +new Date(j.deadline) <= now && +new Date(j.deadline) >= from);
-  const drafts = d.jobs.filter((j) => !j.published);
+  const closedR = allJobs.filter((j) => +new Date(j.deadline) <= now && +new Date(j.deadline) >= from);
+  const drafts = d.jobs.filter((j) => !j.published && !/^SAMPLE\s*·/i.test(j.title));
   const gTotal = Math.max(1, ok + soon.length + closedR.length);
 
   // received per day

@@ -309,9 +309,13 @@ export function JobseekerPortal() {
   useEffect(() => {
     const { data } = supa().auth.onAuthStateChange((e) => { if (e === "PASSWORD_RECOVERY") setRecover(true); });
     if (new URLSearchParams(location.search).get("reset")) setRecover(true);
-    const h = location.hash.slice(1) as View;
-    if (VIEWS.some((v) => v.id === h) || h === "privacy") setView(h);
-    return () => data.subscription.unsubscribe();
+    const syncHash = () => {
+      const h = location.hash.slice(1) as View;
+      if (VIEWS.some((v) => v.id === h) || h === "privacy") setView(h);
+    };
+    syncHash();
+    window.addEventListener("hashchange", syncHash);
+    return () => { data.subscription.unsubscribe(); window.removeEventListener("hashchange", syncHash); };
   }, []);
 
   useEffect(() => {
@@ -1012,7 +1016,7 @@ export function JobseekerPortal() {
           <button type="button" className="pt-ic" aria-label={tx("Close")} data-haptic onClick={() => setPlanFor(null)}><Icon name="x" size={18} /></button>
         </div>
         <InsidePlan key={`${planFor}-${planDest}`} userId={user.id} email={user.email} profileName={p.full_name} purpose={planFor} destination={planDest}
-          onDone={() => setPlanFor(null)} onSent={() => { setView("requests"); void loadMine(); }} onPrivacy={() => go("privacy")} />
+          onDone={() => setPlanFor(null)} onSent={() => { setView("requests"); history.replaceState(null, "", "#requests"); void loadMine(); }} onPrivacy={() => go("privacy")} />
       </div>
     </div>
   ) : null;

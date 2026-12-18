@@ -18,10 +18,17 @@ export function useWrite(reload: () => void) {
   const [busy, setBusy] = useState(false);
   const run = async (p: PromiseLike<{ error: { message: string } | null }>) => {
     setBusy(true); setErr("");
-    const { error } = await p;
-    setBusy(false); haptic(error ? "error" : "success");
-    if (error) setErr(error.message); else reload();
-    return !error;
+    try {
+      const { error } = await p;
+      haptic(error ? "error" : "success");
+      if (error) { setErr(error.message); return false; }
+      reload();
+      return true;
+    } catch (e) {
+      haptic("error");
+      setErr(e instanceof Error ? e.message : "No connection. Try again.");
+      return false;
+    } finally { setBusy(false); }
   };
   return { run, err, busy };
 }

@@ -98,7 +98,9 @@ async function flushPending(userId: string) {
       done.push(p);
     } catch { break; }
   }
-  if (done.length) writePending(userId, readPending(userId).filter((x) => !done.includes(x)));
+  // The loop stops at the first failure, so the done ops are a prefix of the saved list.
+  // Save only the ops that are still waiting (a fresh JSON read never matches by identity).
+  if (done.length) writePending(userId, done.length === list.length ? [] : list.slice(done.length));
   return done.length === list.length;
 }
 
