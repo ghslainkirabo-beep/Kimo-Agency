@@ -17,7 +17,7 @@ export function organization(lang: Locale) {
         name: company.name,
         alternateName: "KIMO Safaris",
         url: SITE_URL,
-        logo: `${SITE_URL}/icon.svg`,
+        logo: `${SITE_URL}/icon-512.png`,
         image: `${SITE_URL}/opengraph-image`,
         description: tr(lang, "Study abroad, work permits, visas, flights, hotels and Rwanda safaris — planned with you in Kigali, priced in writing, tracked step by step."),
         ...(company.phone && { telephone: company.phone.replace(/\s/g, "") }),
