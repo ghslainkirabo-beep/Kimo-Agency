@@ -100,21 +100,23 @@ export function Loader() {
 
   return (
     <div className="kimo-loader" role="status" aria-label="KIMO Travel Agency — preparing your journey" aria-live="polite" data-out={out || undefined}>
-      <video
-        ref={video}
-        className="kimo-loader-video"
-        poster="/kimo-loader-poster.jpg"
-        autoPlay
-        muted
-        playsInline
-        preload="auto"
-        disablePictureInPicture
-        tabIndex={-1}
-        aria-hidden
-      >
-        <source src="/kimo-loader.mp4" type="video/mp4" />
-      </video>
-      <div className="kimo-loader-line" aria-hidden><i /></div>
+      <div className="kimo-loader-card">
+        <video
+          ref={video}
+          className="kimo-loader-video"
+          poster="/kimo-loader-poster.jpg"
+          autoPlay
+          muted
+          playsInline
+          preload="auto"
+          disablePictureInPicture
+          tabIndex={-1}
+          aria-hidden
+        >
+          <source src="/kimo-loader.mp4" type="video/mp4" />
+        </video>
+        <div className="kimo-loader-line" aria-hidden><i /></div>
+      </div>
       <span className="sr-only">Preparing your journey</span>
     </div>
   );
