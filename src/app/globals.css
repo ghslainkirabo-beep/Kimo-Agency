@@ -3793,23 +3793,21 @@ body:has(.sd-stage) .site-header, body:has(.sd-stage) nav[data-haze], body:has(.
   .pt-stage .pt-plan-card { animation: none !important; }
 }
 
-/* ───────── KIMO loader (19 Dec 2026, the boss): the real logo-intro motion.
-   The clip /kimo-loader.mp4 (cut from kimo-logo-rwanda-real.mp4) plays full screen:
-   the ring draws, the globe and plane appear, KIMO AGENCY forms over Rwanda.
-   The clip is 2.0 s; the sheet starts to lift at 1.8 s and is gone at 2.0 s.
-   One full open only. Page moves inside the site never show it again. ───────── */
+/* ───────── KIMO loader (19 Dec 2026, the boss): skeleton scheme.
+   A skeleton (animated grey bars) covers the whole screen; only the KIMO logo
+   stays real and sharp. One full open only. ───────── */
 .kimo-loader { position: fixed; inset: 0; z-index: 200; display: grid; place-items: center; background: #030C1E; transition: opacity .3s cubic-bezier(.22,.8,.2,1); will-change: opacity; }
 .kimo-loader[data-out] { opacity: 0; pointer-events: none; }
-.kimo-loader-card { position: relative; width: 100%; height: 100%; overflow: hidden; background: #030C1E; }
-.kimo-loader-video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center center; background: #030C1E; pointer-events: none; }
-.kimo-loader-line { position: absolute; left: 50%; bottom: 2rem; translate: -50% 0; width: min(12rem, 60vw); height: .22rem; border-radius: 999px; overflow: hidden; background: rgb(255 255 255 / .18); }
-.kimo-loader-line i { display: block; height: 100%; width: 100%; border-radius: inherit; background: linear-gradient(90deg, #C98512, #E9A92B, #FFD976); transform-origin: left center; animation: kimo-loader-grow 1.8s linear both; }
-@keyframes kimo-loader-grow { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+.kimo-loader-skel { position: absolute; inset: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(4rem, 1fr)); gap: 1rem; padding: 2rem; align-content: start; }
+.kimo-skel-block { width: 100%; height: 1.2rem; border-radius: 999px; background: color-mix(in oklch, #fff 10%, transparent);
+  background-image: linear-gradient(100deg, transparent 20%, rgb(255 255 255 / .14) 50%, transparent 80%);
+  background-size: 220% 100%; background-repeat: no-repeat; animation: skeleton-shine 1.4s ease-in-out infinite; }
+.kimo-loader-logo { position: relative; z-index: 2; display: grid; place-items: center; gap: .75rem; }
+.kimo-loader-logo-img { width: 112px; height: 112px; border-radius: 999px; object-fit: contain; box-shadow: 0 8px 24px rgb(0 0 0 / .4); }
+.kimo-loader-wordmark { color: #fff; font: 700 1.1rem "DM Sans", sans-serif; letter-spacing: -0.02em; }
 @media (prefers-reduced-motion: reduce) {
   .kimo-loader { transition: none; }
-  .kimo-loader-video { display: none; }
-  .kimo-loader-line { display: none; }
-  .kimo-loader-card { background-image: url('/kimo-loader-poster.jpg'); background-size: cover; background-position: center center; }
+  .kimo-skel-block { animation: none; }
 }
 
 /* ───────── Navbar always fixed, menu button fixed in place (10 Dec 2026, the boss).
