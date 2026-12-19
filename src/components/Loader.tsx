@@ -92,6 +92,10 @@ export function Loader() {
         ))}
       </div>
       <div className="kimo-loader-logo">
+        <svg className="kimo-loader-ring" viewBox="0 0 140 140" aria-hidden>
+          <circle cx="70" cy="70" r="62" className="kimo-loader-ring-track" />
+          <circle cx="70" cy="70" r="62" className="kimo-loader-ring-draw" />
+        </svg>
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
           src="/brand-badge-256.webp?v=2"
