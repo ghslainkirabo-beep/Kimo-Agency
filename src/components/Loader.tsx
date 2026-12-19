@@ -6,8 +6,8 @@ import { supa } from "@/lib/supabase";
 
 /**
  * KIMO loading screen: the real logo-intro motion (cut from kimo-logo-rwanda-real.mp4)
- * plays full screen for 3.1 s, then the sheet lifts away in 0.3 s.
- * Total wait: about 3.5 s on phones, tablets and computers.
+ * plays full screen for 1.8 s, then the sheet lifts away in 0.2 s.
+ * Total wait: about 2.0 s on phones, tablets and computers.
  *
  * The clip is one small muted H.264 file, so every device plays it without a library.
  * A poster frame shows at once, before the video is ready, and stays if the video
@@ -17,8 +17,8 @@ import { supa } from "@/lib/supabase";
  * Who is signed in goes to their account after it. Who is not signed in stays on the
  * page they opened.
  */
-const PLAY_MS = 3100;
-const LIFT_MS = 300;
+const PLAY_MS = 1800;
+const LIFT_MS = 200;
 
 export function Loader() {
   const path = usePathname();
@@ -49,14 +49,14 @@ export function Loader() {
 
     if (still) {
       video.current?.pause();
-      hold = window.setTimeout(leave, 1500);
+      hold = window.setTimeout(leave, 1200);
     } else {
       video.current?.play().catch(() => {});
       hold = window.setTimeout(leave, PLAY_MS);
     }
 
     // Safety: never trap the person on this screen.
-    kill = window.setTimeout(() => setGone(true), 4500);
+    kill = window.setTimeout(() => setGone(true), 3000);
     return () => {
       window.clearTimeout(hold);
       window.clearTimeout(lift);

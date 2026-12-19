@@ -3796,13 +3796,13 @@ body:has(.sd-stage) .site-header, body:has(.sd-stage) nav[data-haze], body:has(.
 /* ───────── KIMO loader (19 Dec 2026, the boss): the real logo-intro motion.
    The clip /kimo-loader.mp4 (cut from kimo-logo-rwanda-real.mp4) plays full screen:
    the ring draws, the globe and plane appear, KIMO AGENCY forms over Rwanda.
-   The clip is 3.2 s; the sheet starts to lift at 3.1 s and is gone at 3.4 s.
+   The clip is 2.0 s; the sheet starts to lift at 1.8 s and is gone at 2.0 s.
    One full open only. Page moves inside the site never show it again. ───────── */
 .kimo-loader { position: fixed; inset: 0; z-index: 200; overflow: hidden; background: #F7F1E4; transition: transform .3s cubic-bezier(.7, 0, .3, 1); will-change: transform; }
 .kimo-loader[data-out] { transform: translateY(-100%); }
 .kimo-loader-video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center 45%; background: #F7F1E4; pointer-events: none; }
 .kimo-loader-line { position: absolute; left: 50%; bottom: max(1.6rem, env(safe-area-inset-bottom, 0px)); translate: -50% 0; width: min(13rem, 55vw); height: .22rem; border-radius: 999px; overflow: hidden; background: rgb(3 32 61 / .14); }
-.kimo-loader-line i { display: block; height: 100%; width: 100%; border-radius: inherit; background: linear-gradient(90deg, #C98512, #E9A92B, #FFD976); transform-origin: left center; animation: kimo-loader-grow 3.1s linear both; }
+.kimo-loader-line i { display: block; height: 100%; width: 100%; border-radius: inherit; background: linear-gradient(90deg, #C98512, #E9A92B, #FFD976); transform-origin: left center; animation: kimo-loader-grow 1.8s linear both; }
 @keyframes kimo-loader-grow { from { transform: scaleX(0); } to { transform: scaleX(1); } }
 @media (prefers-reduced-motion: reduce) {
   .kimo-loader { transition: none; }
