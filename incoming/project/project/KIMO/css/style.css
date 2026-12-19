@@ -1,0 +1,1692 @@
+
+/* =========================================
+   KIMO PROFESSIONAL JOB MARKETPLACE
+   Brand: Deep Blue | White | Gold
+========================================= */
+
+/* RESET */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+:root {
+    --primary: #0B3B70;
+    --dark-blue: #062647;
+    --deep-blue: #041B32;
+    --light-blue: #EAF2FA;
+    --gold: #D4AF37;
+    --gold-light: #F5E8B5;
+    --white: #FFFFFF;
+    --text: #172B46;
+    --muted: #64748B;
+    --border: #E2E8F0;
+    --soft-bg: #F5F8FC;
+    --shadow: 0 12px 35px rgba(6, 38, 71, 0.08);
+}
+
+html {
+    scroll-behavior: smooth;
+    scroll-padding-top: 100px;
+}
+
+body {
+    font-family: Arial, Helvetica, sans-serif;
+    color: var(--text);
+    background: var(--white);
+    line-height: 1.6;
+    overflow-x: hidden;
+}
+
+a {
+    text-decoration: none;
+    color: inherit;
+}
+
+button,
+input,
+select {
+    font: inherit;
+}
+
+button,
+a {
+    -webkit-tap-highlight-color: transparent;
+}
+
+.container {
+    width: 90%;
+    max-width: 1200px;
+    margin: 0 auto;
+}
+
+.section-padding {
+    padding: 85px 0;
+}
+
+
+/* =========================================
+   HEADER AND NAVIGATION
+========================================= */
+
+.header {
+    background: var(--white);
+    position: sticky;
+    top: 0;
+    z-index: 1000;
+    border-bottom: 1px solid #E8EDF4;
+    box-shadow: 0 3px 18px rgba(6, 38, 71, 0.05);
+}
+
+.navbar {
+    min-height: 82px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 25px;
+}
+
+.logo {
+    font-size: 34px;
+    font-weight: 900;
+    color: var(--dark-blue);
+    letter-spacing: -2px;
+    flex-shrink: 0;
+}
+
+.logo span {
+    color: var(--gold);
+}
+
+.nav-links {
+    display: flex;
+    align-items: center;
+    gap: 27px;
+}
+
+.nav-links a {
+    color: #46566B;
+    font-size: 14px;
+    font-weight: 700;
+    transition: color 0.25s ease;
+}
+
+.nav-links a:hover {
+    color: var(--gold);
+}
+
+.nav-actions {
+    display: flex;
+    align-items: center;
+    gap: 17px;
+    flex-shrink: 0;
+}
+
+.language-select {
+    padding: 9px 10px;
+    border: 1px solid #D8E1EC;
+    border-radius: 7px;
+    background: var(--white);
+    color: var(--dark-blue);
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    outline: none;
+}
+
+.language-select:focus {
+    border-color: var(--gold);
+}
+
+.login-btn {
+    color: var(--dark-blue);
+    font-size: 14px;
+    font-weight: 700;
+}
+
+.register-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--gold);
+    color: var(--dark-blue);
+    padding: 12px 20px;
+    border-radius: 7px;
+    font-size: 14px;
+    font-weight: 800;
+    transition: 0.25s ease;
+}
+
+.register-btn:hover {
+    background: var(--dark-blue);
+    color: var(--white);
+}
+
+.menu-btn {
+    display: none;
+    border: none;
+    background: none;
+    color: var(--dark-blue);
+    font-size: 28px;
+    cursor: pointer;
+}
+
+
+/* =========================================
+   HERO SECTION
+========================================= */
+
+.hero {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    color: var(--white);
+    padding: 105px 0 110px;
+    background: var(--dark-blue);
+    border-bottom: 5px solid var(--gold);
+}
+
+.hero::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -2;
+    background-image: url('/KIMO/assets/airplane.JPG');
+    background-position: center 45%;
+    background-size: cover;
+    background-repeat: no-repeat;
+    animation: heroSlideshow 50s steps(1, end) infinite;
+}
+
+.hero-overlay {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: linear-gradient(
+        110deg,
+        rgba(4, 27, 50, 0.94) 0%,
+        rgba(6, 38, 71, 0.86) 55%,
+        rgba(11, 59, 112, 0.70) 100%
+    );
+}
+
+@keyframes heroSlideshow {
+
+    0% {
+        background-image: url('/KIMO/assets/airplane.JPG');
+    }
+
+    10% {
+        background-image: url('/KIMO/assets/20.jpg');
+    }
+
+    20% {
+        background-image: url('/KIMO/assets/10.jpg');
+    }
+
+    30% {
+        background-image: url('/KIMO/assets/slide15.jpg');
+    }
+
+    40% {
+        background-image: url('/KIMO/assets/slide20.jpg');
+    }
+
+    50% {
+        background-image: url('/KIMO/assets/30.jpg');
+    }
+
+    60% {
+        background-image: url('/KIMO/assets/40.jpg');
+    }
+
+    70% {
+        background-image: url('/KIMO/assets/50.jpg');
+    }
+
+    80% {
+        background-image: url('/KIMO/assets/.jpg');
+    }
+
+    90% {
+        background-image: url('/KIMO/assets/60.jpg');
+    }
+
+    100% {
+        background-image: url('/KIMO/assets/70.JPG');
+    }
+}
+
+.hero-content {
+    display: grid;
+    grid-template-columns: 1.15fr 0.85fr;
+    align-items: center;
+    gap: 65px;
+    position: relative;
+    z-index: 1;
+}
+
+.hero-text {
+    max-width: 680px;
+}
+
+.eyebrow {
+    display: inline-block;
+    color: var(--gold);
+    font-size: 13px;
+    font-weight: 800;
+    letter-spacing: 2.5px;
+    margin-bottom: 17px;
+}
+
+.hero h1 {
+    color: var(--white);
+    font-size: clamp(38px, 5vw, 59px);
+    line-height: 1.13;
+    letter-spacing: -1.8px;
+    margin-bottom: 23px;
+    font-weight: 900;
+}
+
+.hero h1 span {
+    display: block;
+    color: var(--gold);
+}
+
+.hero-text > p {
+    max-width: 590px;
+    color: #E0EAF6;
+    font-size: 16px;
+    line-height: 1.85;
+    margin-bottom: 30px;
+}
+
+.hero-buttons {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 14px;
+}
+
+.primary-btn,
+.secondary-btn {
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
+    padding: 14px 24px;
+    border-radius: 7px;
+    font-size: 14px;
+    font-weight: 800;
+    transition: 0.25s ease;
+}
+
+.primary-btn {
+    background: var(--gold);
+    color: var(--dark-blue);
+    border: 1px solid var(--gold);
+   margin-right: 80%;
+}
+
+.primary-btn:hover {
+    background: var(--white);
+    border-color: var(--white);
+    color: var(--dark-blue);
+    transform: translateY(-2px);
+}
+
+.secondary-btn {
+    border: 1px solid rgba(255,255,255,0.65);
+    color: var(--white);
+    background: rgba(255,255,255,0.06);
+}
+
+.secondary-btn:hover {
+    background: var(--gold);
+    border-color: var(--gold);
+    color: var(--dark-blue);
+    transform: translateY(-2px);
+}
+
+.hero-trust {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-top: 30px;
+}
+
+.hero-trust span {
+    display: grid;
+    place-items: center;
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background: rgba(212,175,55,0.2);
+    color: var(--gold);
+    font-weight: 900;
+}
+
+.hero-trust p {
+    color: #E0EAF6;
+    font-size: 13px;
+}
+
+
+/* =========================================
+   HERO OPPORTUNITY CARD
+========================================= */
+
+.hero-card {
+    padding: 32px;
+    border-radius: 17px;
+    background: rgba(255,255,255,0.12);
+    border: 1px solid rgba(255,255,255,0.30);
+    border-top: 4px solid var(--gold);
+    backdrop-filter: blur(13px);
+    -webkit-backdrop-filter: blur(13px);
+    box-shadow: 0 22px 65px rgba(0,0,0,0.24);
+}
+
+.hero-card-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 23px;
+}
+
+.floating-label {
+    display: inline-block;
+    padding: 7px 12px;
+    border-radius: 20px;
+    background: rgba(212,175,55,0.17);
+    border: 1px solid rgba(212,175,55,0.7);
+    color: var(--gold-light);
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 1px;
+}
+
+.hero-card-icon {
+    font-size: 30px;
+}
+
+.hero-card h2 {
+    color: var(--white);
+    font-size: 25px;
+    line-height: 1.35;
+    margin-bottom: 10px;
+}
+
+.hero-card > p {
+    color: #DCE8F5;
+    font-size: 13px;
+    margin-bottom: 23px;
+}
+
+.opportunity-item {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    padding: 15px 0;
+    border-top: 1px solid rgba(255,255,255,0.18);
+}
+
+.opportunity-icon {
+    width: 45px;
+    height: 45px;
+    flex-shrink: 0;
+    display: grid;
+    place-items: center;
+    border-radius: 11px;
+    background: rgba(212,175,55,0.16);
+    border: 1px solid rgba(212,175,55,0.4);
+    font-size: 21px;
+}
+
+.opportunity-item strong,
+.opportunity-item small {
+    display: block;
+}
+
+.opportunity-item strong {
+    color: var(--white);
+    font-size: 14px;
+}
+
+.opportunity-item small {
+    color: #DCE8F5;
+    font-size: 12px;
+    margin-top: 3px;
+}
+
+
+/* =========================================
+   JOB SEARCH
+========================================= */
+
+.search-section {
+    position: relative;
+    z-index: 5;
+    margin-top: -42px;
+    padding-bottom: 30px;
+}
+
+.search-box {
+    background: var(--white);
+    border: 1px solid #E8EDF4;
+    border-top: 4px solid var(--gold);
+    border-radius: 14px;
+    padding: 32px 35px;
+    box-shadow: 0 17px 50px rgba(6,38,71,0.13);
+}
+
+.search-heading {
+    text-align: center;
+    margin-bottom: 24px;
+}
+
+.section-tag {
+    color: #A78316;
+    font-size: 11px;
+    font-weight: 900;
+    letter-spacing: 2px;
+}
+
+.search-heading h2 {
+    color: var(--dark-blue);
+    font-size: 27px;
+    margin: 5px 0;
+}
+
+.search-heading p {
+    color: var(--muted);
+    font-size: 14px;
+}
+
+.search-form {
+    display: grid;
+    grid-template-columns: 1fr 1fr auto;
+    gap: 13px;
+}
+
+.search-input {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+    border: 1px solid #DCE4EF;
+    border-radius: 8px;
+    padding: 0 14px;
+    background: #FAFCFE;
+    transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.search-input:focus-within {
+    border-color: var(--gold);
+    box-shadow: 0 0 0 3px rgba(212,175,55,0.12);
+}
+
+.search-input span {
+    font-size: 18px;
+}
+
+.search-input input {
+    width: 100%;
+    min-width: 0;
+    height: 52px;
+    border: none;
+    outline: none;
+    background: transparent;
+    color: var(--text);
+    font-size: 14px;
+}
+
+.search-input input::placeholder {
+    color: #8794A5;
+}
+
+.search-form button {
+    min-height: 52px;
+    padding: 0 27px;
+    border: none;
+    border-radius: 8px;
+    background: var(--gold);
+    color: var(--dark-blue);
+    font-size: 14px;
+    font-weight: 900;
+    cursor: pointer;
+    transition: 0.25s;
+}
+
+.search-form button:hover {
+    background: var(--dark-blue);
+    color: var(--white);
+}
+
+
+/* =========================================
+   GENERAL SECTION HEADINGS
+========================================= */
+
+.section-heading {
+    text-align: center;
+    max-width: 720px;
+    margin: 0 auto 45px;
+}
+
+.section-heading h2 {
+    color: var(--dark-blue);
+    font-size: 35px;
+    line-height: 1.25;
+    margin: 9px 0 10px;
+}
+
+.section-heading p {
+    color: var(--muted);
+    font-size: 14px;
+    line-height: 1.8;
+}
+
+
+/* =========================================
+   JOB CATEGORIES
+========================================= */
+
+.categories-section {
+    background: var(--white);
+}
+
+.category-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 20px;
+}
+
+.category-card {
+    position: relative;
+    min-height: 190px;
+    padding: 25px;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    background: var(--white);
+    transition: 0.25s ease;
+}
+
+.category-card:hover {
+    border-color: var(--gold);
+    box-shadow: var(--shadow);
+    transform: translateY(-5px);
+}
+
+.category-icon {
+    display: grid;
+    place-items: center;
+    width: 52px;
+    height: 52px;
+    border-radius: 12px;
+    background: var(--light-blue);
+    font-size: 25px;
+    margin-bottom: 17px;
+}
+
+.category-card h3 {
+    color: var(--dark-blue);
+    font-size: 17px;
+    margin-bottom: 6px;
+}
+
+.category-card p {
+    color: var(--muted);
+    font-size: 13px;
+}
+
+.category-arrow {
+    position: absolute;
+    right: 23px;
+    bottom: 21px;
+    color: #B18A1E;
+    font-size: 22px;
+    font-weight: 800;
+}
+
+
+/* =========================================
+   FEATURED JOB OPPORTUNITIES
+========================================= */
+
+.featured-section {
+    background: var(--soft-bg);
+}
+
+.featured-placeholder {
+    max-width: 720px;
+    margin: 0 auto;
+    padding: 45px 30px;
+    text-align: center;
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    box-shadow: 0 8px 25px rgba(6,38,71,0.04);
+}
+
+.placeholder-icon {
+    display: grid;
+    place-items: center;
+    width: 75px;
+    height: 75px;
+    margin: 0 auto 17px;
+    border-radius: 50%;
+    background: var(--light-blue);
+    font-size: 34px;
+}
+
+.featured-placeholder h3 {
+    color: var(--dark-blue);
+    font-size: 23px;
+    margin-bottom: 9px;
+}
+
+.featured-placeholder p {
+    max-width: 500px;
+    margin: 0 auto 23px;
+    color: var(--muted);
+    font-size: 14px;
+}
+
+
+/* =========================================
+   HOW KIMO WORKS
+========================================= */
+
+.how-it-works {
+    background: var(--white);
+}
+
+.steps-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 22px;
+}
+
+.step-card {
+    position: relative;
+    padding: 32px 26px;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    background: var(--white);
+    transition: 0.25s ease;
+}
+
+.step-card:hover {
+    transform: translateY(-5px);
+    box-shadow: var(--shadow);
+    border-color: var(--gold);
+}
+
+.step-number {
+    position: absolute;
+    top: 20px;
+    right: 22px;
+    color: #DCE4EE;
+    font-size: 27px;
+    font-weight: 900;
+}
+
+.step-icon {
+    display: grid;
+    place-items: center;
+    width: 57px;
+    height: 57px;
+    border-radius: 12px;
+    background: var(--light-blue);
+    font-size: 27px;
+    margin-bottom: 22px;
+}
+
+.step-card h3 {
+    color: var(--dark-blue);
+    font-size: 18px;
+    margin-bottom: 9px;
+}
+
+.step-card p {
+    color: var(--muted);
+    font-size: 14px;
+    line-height: 1.8;
+}
+
+
+/* =========================================
+   EMPLOYER PROMOTION
+========================================= */
+
+.employer-section {
+    padding: 65px 0;
+    background: var(--light-blue);
+    border-top: 1px solid #DDE9F5;
+    border-bottom: 1px solid #DDE9F5;
+}
+
+.employer-content {
+    display: flex;
+    align-items: center;
+    gap: 28px;
+}
+
+.employer-icon {
+    display: grid;
+    place-items: center;
+    width: 75px;
+    height: 75px;
+    flex-shrink: 0;
+    background: var(--white);
+    border: 1px solid #DCE5EF;
+    border-radius: 16px;
+    font-size: 35px;
+}
+
+.employer-text {
+    flex: 1;
+}
+
+.employer-text h2 {
+    color: var(--dark-blue);
+    font-size: 29px;
+    margin: 5px 0 8px;
+}
+
+.employer-text p {
+    max-width: 650px;
+    color: var(--muted);
+    font-size: 14px;
+    line-height: 1.8;
+}
+
+.employer-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 15px 25px;
+    border-radius: 8px;
+    background: var(--dark-blue);
+    color: var(--white);
+    font-size: 14px;
+    font-weight: 800;
+    white-space: nowrap;
+    transition: 0.25s;
+}
+
+.employer-button:hover {
+    background: var(--gold);
+    color: var(--dark-blue);
+}
+
+
+/* =========================================
+   FINAL CALL TO ACTION
+========================================= */
+
+.cta-section {
+    position: relative;
+    overflow: hidden;
+    padding: 65px 0;
+    background: var(--dark-blue);
+    border-top: 4px solid var(--gold);
+}
+
+.cta-content {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 30px;
+}
+
+.cta-content span {
+    color: var(--gold);
+    font-size: 11px;
+    font-weight: 900;
+    letter-spacing: 2px;
+}
+
+.cta-content h2 {
+    color: var(--white);
+    font-size: 30px;
+    margin: 8px 0;
+}
+
+.cta-content p {
+    color: #D6E3F1;
+    font-size: 14px;
+}
+
+.cta-button {
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
+    padding: 15px 24px;
+    border-radius: 8px;
+    background: var(--gold);
+    color: var(--dark-blue);
+    font-size: 14px;
+    font-weight: 900;
+    white-space: nowrap;
+    transition: 0.25s;
+}
+
+.cta-button:hover {
+    background: var(--white);
+}
+
+
+/* =========================================
+   FOOTER
+========================================= */
+
+/* COMPACT KIMO FOOTER */
+.footer {
+    background: #041B32;
+    color: var(--white);
+    padding-top: 25px;
+}
+
+.footer-content {
+    display: grid;
+    grid-template-columns: 1.4fr 1fr 1fr 1fr;
+    gap: 22px;
+    padding-bottom: 18px;
+}
+
+.footer-logo {
+    display: inline-block;
+    color: var(--white);
+    margin-bottom: 5px;
+}
+
+.footer-about p {
+    max-width: 230px;
+    color: #B8C8DB;
+    font-size: 12px;
+    line-height: 1.5;
+    margin: 0;
+}
+
+.footer-column h3 {
+    color: var(--gold);
+    font-size: 13px;
+    margin-bottom: 10px;
+}
+
+.footer-column a,
+.footer-column p {
+    display: block;
+    color: #B8C8DB;
+    font-size: 12px;
+    margin-bottom: 7px;
+    transition: color 0.2s;
+    text-decoration: none;
+}
+
+.footer-column a:hover {
+    color: var(--gold);
+}
+
+.copyright {
+    padding: 11px 15px;
+    text-align: center;
+    border-top: 1px solid rgba(255,255,255,0.12);
+    color: #AFC0D3;
+    font-size: 11px;
+}
+
+/* MOBILE FOOTER */
+@media (max-width: 768px) {
+    .footer {
+        padding-top: 22px;
+    }
+
+    .footer-content {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 20px 15px;
+        padding-bottom: 18px;
+    }
+
+    .footer-about {
+        grid-column: 1 / -1;
+    }
+
+    .footer-about p {
+        max-width: 100%;
+    }
+}
+
+@media (max-width: 400px) {
+    .footer-content {
+        grid-template-columns: 1fr 1fr;
+        gap: 16px 10px;
+    }
+}
+
+
+
+/* =========================================
+   RESPONSIVE TABLET
+========================================= */
+
+@media (max-width: 1000px) {
+
+    .nav-links {
+        gap: 15px;
+    }
+
+    .nav-links a {
+        font-size: 12px;
+    }
+
+    .nav-actions {
+        gap: 11px;
+    }
+
+    .hero-content {
+        gap: 35px;
+    }
+
+    .hero h1 {
+        font-size: 45px;
+    }
+
+    .category-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .footer-content {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+
+/* =========================================
+   RESPONSIVE MOBILE
+========================================= */
+
+@media (max-width: 750px) {
+
+    .container {
+        width: 92%;
+    }
+
+    .navbar {
+        min-height: 72px;
+        gap: 10px;
+    }
+
+    .logo {
+        font-size: 30px;
+    }
+
+    .menu-btn {
+        display: block;
+        order: 3;
+    }
+
+    .nav-actions {
+        margin-left: auto;
+        gap: 10px;
+    }
+
+    .nav-actions .login-btn {
+        display: none;
+    }
+
+    .register-btn {
+        padding: 10px 13px;
+        font-size: 12px;
+    }
+
+    .language-select {
+        padding: 8px 5px;
+        font-size: 11px;
+    }
+
+    .nav-links {
+        display: none;
+        position: absolute;
+        top: 72px;
+        left: 0;
+        width: 100%;
+        padding: 20px 6%;
+        background: var(--white);
+        border-top: 1px solid var(--border);
+        box-shadow: 0 12px 22px rgba(6,38,71,0.10);
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 19px;
+    }
+
+    .nav-links.active {
+        display: flex;
+    }
+
+    .nav-links a {
+        width: 100%;
+        font-size: 14px;
+    }
+
+    .hero {
+        padding: 70px 0 80px;
+    }
+
+    .hero-content {
+        grid-template-columns: 1fr;
+        gap: 38px;
+    }
+
+    .hero h1 {
+        font-size: clamp(36px, 9vw, 48px);
+    }
+
+    .hero-text > p {
+        font-size: 14px;
+    }
+
+    .hero-card {
+        max-width: 100%;
+        padding: 25px;
+    }
+
+    .hero-card h2 {
+        font-size: 22px;
+    }
+
+    .search-section {
+        margin-top: -30px;
+    }
+
+    .search-box {
+        padding: 25px 20px;
+    }
+
+    .search-heading h2 {
+        font-size: 23px;
+    }
+
+    .search-form {
+        grid-template-columns: 1fr;
+    }
+
+    .search-form button {
+        min-height: 50px;
+    }
+
+    .section-padding {
+        padding: 65px 0;
+    }
+
+    .section-heading {
+        margin-bottom: 32px;
+    }
+
+    .section-heading h2 {
+        font-size: 28px;
+    }
+
+    .category-grid {
+        grid-template-columns: 1fr 1fr;
+        gap: 13px;
+    }
+
+    .category-card {
+        padding: 19px;
+        min-height: 180px;
+    }
+
+    .category-card h3 {
+        font-size: 15px;
+    }
+
+    .category-card p {
+        font-size: 12px;
+    }
+
+    .steps-grid {
+        grid-template-columns: 1fr;
+        gap: 15px;
+    }
+
+    .step-card {
+        padding: 25px;
+    }
+
+    .employer-content {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .employer-text h2 {
+        font-size: 25px;
+    }
+
+    .employer-button {
+        width: 100%;
+    }
+
+    .cta-content {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .cta-content h2 {
+        font-size: 26px;
+    }
+
+    .cta-button {
+        width: 100%;
+    }
+
+    .footer-content {
+        grid-template-columns: 1fr 1fr;
+        gap: 28px 18px;
+    }
+
+}
+
+
+/* =========================================
+   SMALL MOBILE
+========================================= */
+
+@media (max-width: 420px) {
+
+    .nav-actions {
+        gap: 6px;
+    }
+
+    .register-btn {
+        padding: 9px 10px;
+        font-size: 11px;
+    }
+
+    .language-select {
+        font-size: 10px;
+    }
+
+    .hero-buttons {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .hero-buttons a {
+        width: 100%;
+    }
+
+    .hero-trust p {
+        font-size: 11px;
+    }
+
+    .category-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .category-card {
+        min-height: 155px;
+    }
+
+    .featured-placeholder {
+        padding: 35px 20px;
+    }
+
+    .footer-content {
+        grid-template-columns: 1fr;
+    }
+
+}
+
+
+/* =========================================
+   REDUCED MOTION ACCESSIBILITY
+========================================= */
+
+@media (prefers-reduced-motion: reduce) {
+
+    html {
+        scroll-behavior: auto;
+    }
+
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+    }
+
+}
+
+/* PUBLISHED JOB ADVERTISEMENTS */
+
+.published-jobs-section {
+    background: #f5f8fc;
+    padding: 75px 0;
+}
+
+.published-jobs-heading {
+    text-align: center;
+    max-width: 750px;
+    margin: 0 auto 35px;
+}
+
+.published-jobs-heading h2 {
+    color: #062647;
+    font-size: 32px;
+    margin: 12px 0;
+}
+
+.published-jobs-heading p {
+    color: #64748b;
+    line-height: 1.7;
+}
+
+.published-jobs-total {
+    margin-top: 18px;
+    color: #64748b;
+    font-size: 14px;
+}
+
+.published-jobs-total strong {
+    color: #0B3B70;
+    font-size: 22px;
+    margin-right: 5px;
+}
+
+.published-jobs-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 22px;
+}
+
+.published-job-card {
+    background: #ffffff;
+    padding: 23px;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    box-shadow: 0 4px 15px rgba(6, 38, 71, 0.05);
+    transition: transform 0.2s, box-shadow 0.2s;
+    min-width: 0;
+}
+
+.published-job-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 9px 25px rgba(6, 38, 71, 0.10);
+}
+
+.published-job-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 18px;
+}
+
+.published-job-icon {
+    width: 48px;
+    height: 48px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #eaf2fa;
+    border-radius: 10px;
+    font-size: 23px;
+}
+
+.published-job-status {
+    background: #dcfce7;
+    color: #166534;
+    padding: 6px 11px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 700;
+}
+
+.published-job-card h3 {
+    color: #062647;
+    font-size: 19px;
+    line-height: 1.4;
+    margin-bottom: 10px;
+    overflow-wrap: anywhere;
+}
+
+.published-job-company {
+    color: #0B3B70;
+    font-weight: 600;
+    font-size: 14px;
+    margin-bottom: 18px;
+}
+
+.published-job-details {
+    display: grid;
+    gap: 12px;
+    padding: 15px 0;
+    border-top: 1px solid #edf0f4;
+    border-bottom: 1px solid #edf0f4;
+}
+
+.published-job-details div {
+    color: #526174;
+    font-size: 13px;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+}
+
+.published-job-details div span {
+    margin-right: 6px;
+}
+
+.published-job-description {
+    color: #64748b;
+    font-size: 13px;
+    line-height: 1.7;
+    margin-top: 15px;
+    max-height: 105px;
+    overflow: hidden;
+}
+
+.published-job-deadline {
+    color: #64748b;
+    font-size: 12px;
+    margin-top: 17px;
+}
+
+.published-job-deadline strong {
+    color: #102b50;
+}
+
+.published-job-actions {
+    margin-top: 20px;
+}
+
+.published-apply-btn {
+    display: block;
+    width: 100%;
+    text-align: center;
+    padding: 12px 15px;
+    background: #0B3B70;
+    color: #ffffff;
+    text-decoration: none;
+    border-radius: 7px;
+    font-weight: 700;
+    font-size: 14px;
+    transition: background 0.2s;
+}
+
+.published-apply-btn:hover {
+    background: #D4AF37;
+    color: #062647;
+}
+
+.published-jobs-empty {
+    text-align: center;
+    background: #ffffff;
+    border-radius: 12px;
+    padding: 45px 20px;
+    color: #64748b;
+}
+
+.published-jobs-empty div {
+    font-size: 38px;
+    margin-bottom: 12px;
+}
+
+.published-jobs-empty h3 {
+    color: #062647;
+    margin-bottom: 10px;
+}
+
+.published-jobs-pagination {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-top: 35px;
+}
+
+.published-jobs-pagination a {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 40px;
+    height: 40px;
+    padding: 0 12px;
+    border: 1px solid #dbe2ea;
+    border-radius: 6px;
+    background: #ffffff;
+    color: #0B3B70;
+    text-decoration: none;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.published-jobs-pagination a:hover,
+.published-jobs-pagination a.active {
+    background: #0B3B70;
+    color: #ffffff;
+    border-color: #0B3B70;
+}
+
+@media (max-width: 950px) {
+    .published-jobs-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 600px) {
+    .published-jobs-section {
+        padding: 50px 0;
+    }
+
+    .published-jobs-heading h2 {
+        font-size: 25px;
+    }
+
+    .published-jobs-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .published-job-card {
+        padding: 19px;
+    }
+}
+/* Stable Published Jobs Section */
+
+.published-jobs-section {
+    scroll-margin-top: 100px;
+}
+
+.published-jobs-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 25px;
+    align-items: stretch;
+}
+
+.published-job-card {
+    min-width: 0;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+}
+
+.published-job-description {
+    overflow-wrap: anywhere;
+}
+
+.published-job-actions {
+    margin-top: auto;
+}
+
+.published-jobs-pagination {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 35px;
+}
+
+@media (max-width: 900px) {
+    .published-jobs-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 600px) {
+    .published-jobs-grid {
+        grid-template-columns: 1fr;
+    }
+}
+/* Desktop: hide hamburger menu */
+.menu-btn {
+    display: none;
+}
+
+/* Mobile: show hamburger menu */
+@media (max-width: 768px) {
+    .menu-btn {
+        display: block;
+        cursor: pointer;
+    }
+}
+.more-jobs-form {
+    display: flex;
+    justify-content: flex-end;
+    width: 100%;
+    margin: 15px 0;
+    padding: 0;
+}
+
+.more-jobs-btn {
+    margin-left: 0;
+    background: #0B3B70;
+    color: #FFFFFF;
+    border: 1px solid #D4AF37;
+    padding: 10px 25px;
+    border-radius: 6px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: 0.3s ease;
+}
+
+.more-jobs-btn:hover {
+    background: #D4AF37;
+    color: #062647;
+}
+
+/* =========================================
+   KIMO COMPACT PUBLISHED JOB CARDS
+========================================= */
+
+@media (min-width: 901px) {
+
+    .published-jobs-section {
+        padding: 35px 0 45px;
+    }
+
+    .published-jobs-heading {
+        margin-bottom: 20px;
+    }
+
+    .published-jobs-heading h2 {
+        font-size: 27px;
+        margin: 6px 0;
+    }
+
+    .published-jobs-heading p {
+        font-size: 13px;
+    }
+
+    .published-jobs-total {
+        margin-top: 8px;
+    }
+
+    .published-jobs-total strong {
+        font-size: 18px;
+    }
+
+    .published-jobs-grid {
+        gap: 18px;
+        align-items: stretch;
+    }
+
+    .published-job-card {
+        padding: 16px;
+    }
+
+    .published-job-top {
+        margin-bottom: 10px;
+    }
+
+    .published-job-icon {
+        width: 38px;
+        height: 38px;
+        font-size: 19px;
+    }
+
+    .published-job-status {
+        padding: 4px 9px;
+        font-size: 10px;
+    }
+
+    .published-job-card h3 {
+        font-size: 16px;
+        line-height: 1.3;
+        margin-bottom: 5px;
+    }
+
+    .published-job-company {
+        font-size: 12px;
+        margin-bottom: 9px;
+    }
+
+    .published-job-details {
+        gap: 6px;
+        padding: 9px 0;
+    }
+
+    .published-job-details div {
+        font-size: 11px;
+        line-height: 1.35;
+    }
+
+    .published-job-description {
+        font-size: 11px;
+        line-height: 1.45;
+        margin-top: 9px;
+        max-height: 48px;
+        overflow: hidden;
+        display: -webkit-box;
+        -webkit-box-orient: vertical;
+        -webkit-line-clamp: 3;
+    }
+
+    .published-job-deadline {
+        font-size: 10px;
+        margin-top: 9px;
+    }
+
+    .published-job-actions {
+        margin-top: auto;
+        padding-top: 12px;
+    }
+
+    .published-apply-btn {
+        padding: 9px 12px;
+        font-size: 12px;
+    }
+}
+/* ================================================================================
+
+                                 NEW HOME PPAG 
+================================================================================ */
+
+/* =========================================
+   KIMO FLOATING GLASS NAVIGATION
+========================================= */

@@ -1,0 +1,159 @@
+▲ Next.js 16.4.6 (Turbopack)
+✓ Running next.config.ts took 2.1s
+- Experiments (use with caution):
+  ✓ globalNotFound
+  · staleTimes
+
+  Creating an optimized production build ...
+✓ Compiled successfully in 29.5s
+  Running TypeScript ...
+  Finished TypeScript in 30.2s ...
+  Collecting page data using 3 workers ...
+  Generating static pages using 3 workers (0/169) ...
+⚠ metadataBase property in metadata export is not set for resolving social open graph or twitter images, using "http://localhost:0". See https://nextjs.org/docs/app/api-reference/functions/generate-metadata#metadatabase
+⚠ metadataBase property in metadata export is not set for resolving social open graph or twitter images, using "http://localhost:0". See https://nextjs.org/docs/app/api-reference/functions/generate-metadata#metadatabase
+⚠ metadataBase property in metadata export is not set for resolving social open graph or twitter images, using "http://localhost:0". See https://nextjs.org/docs/app/api-reference/functions/generate-metadata#metadatabase
+  Generating static pages using 3 workers (42/169) 
+  Generating static pages using 3 workers (84/169) 
+  Generating static pages using 3 workers (126/169) 
+✓ Generating static pages using 3 workers (169/169) in 39.0s
+  Finalizing page optimization ...
+
+Route (app)
+┌ ○ /
+├ ○ /_not-found
+├   /[lang]
+│ ├ ● /fr
+│ └ ● /rw
+├   /[lang]/compass
+│ ├ ● /fr/compass
+│ └ ● /rw/compass
+├   /[lang]/contact
+│ ├ ● /fr/contact
+│ └ ● /rw/contact
+├   /[lang]/destinations
+│ ├ ● /fr/destinations
+│ └ ● /rw/destinations
+├   /[lang]/destinations/[slug]
+│ ├ ● /fr/destinations/canada
+│ ├ ● /fr/destinations/united-states
+│ ├ ● /fr/destinations/united-kingdom
+│ └ ● [+29 more paths]
+├   /[lang]/destinations/compare
+│ ├ ● /fr/destinations/compare
+│ └ ● /rw/destinations/compare
+├   /[lang]/documents
+│ ├ ● /fr/documents
+│ └ ● /rw/documents
+├   /[lang]/jobs
+│ ├ ● /fr/jobs
+│ └ ● /rw/jobs
+├   /[lang]/jobs/abroad
+│ ├ ● /fr/jobs/abroad
+│ └ ● /rw/jobs/abroad
+├   /[lang]/join
+│ ├ ● /fr/join
+│ └ ● /rw/join
+├   /[lang]/opportunities
+│ ├ ● /fr/opportunities
+│ └ ● /rw/opportunities
+├   /[lang]/plan
+│ ├ ● /fr/plan
+│ └ ● /rw/plan
+├   /[lang]/portal/employer
+│ ├ ● /fr/portal/employer
+│ └ ● /rw/portal/employer
+├   /[lang]/portal/jobseeker
+│ ├ ● /fr/portal/jobseeker
+│ └ ● /rw/portal/jobseeker
+├   /[lang]/portal/partner
+│ ├ ● /fr/portal/partner
+│ └ ● /rw/portal/partner
+├   /[lang]/portal/staff
+│ ├ ● /fr/portal/staff
+│ └ ● /rw/portal/staff
+├   /[lang]/privacy
+│ ├ ● /fr/privacy
+│ └ ● /rw/privacy
+├   /[lang]/relocate
+│ ├ ● /fr/relocate
+│ └ ● /rw/relocate
+├   /[lang]/safety
+│ ├ ● /fr/safety
+│ └ ● /rw/safety
+├   /[lang]/saved
+│ ├ ● /fr/saved
+│ └ ● /rw/saved
+├   /[lang]/scholarships
+│ ├ ● /fr/scholarships
+│ └ ● /rw/scholarships
+├   /[lang]/study
+│ ├ ● /fr/study
+│ └ ● /rw/study
+├   /[lang]/tours
+│ ├ ● /fr/tours
+│ └ ● /rw/tours
+├   /[lang]/tours/[slug]
+│ ├ ● /fr/tours/gorilla-day-trek
+│ ├ ● /fr/tours/gorillas-golden-monkeys-3-days
+│ ├ ● /fr/tours/akagera-big-five-2-days
+│ └ ● [+21 more paths]
+├   /[lang]/tours/compare
+│ ├ ● /fr/tours/compare
+│ └ ● /rw/tours/compare
+├   /[lang]/travel
+│ ├ ● /fr/travel
+│ └ ● /rw/travel
+├   /[lang]/visas
+│ ├ ● /fr/visas
+│ └ ● /rw/visas
+├   /[lang]/work
+│ ├ ● /fr/work
+│ └ ● /rw/work
+├ ƒ /api/enquiry
+├ ƒ /api/reviews
+├ ○ /compass
+├ ○ /contact
+├ ○ /destinations
+├   /destinations/[slug]
+│ ├ ● /destinations/canada
+│ ├ ● /destinations/united-states
+│ ├ ● /destinations/united-kingdom
+│ └ ● [+13 more paths]
+├ ○ /destinations/compare
+├ ○ /documents
+├ ○ /jobs
+├ ○ /jobs/abroad
+├ ○ /join
+├ ○ /opengraph-image
+├ ○ /opportunities
+├ ○ /plan
+├ ○ /portal/employer
+├ ○ /portal/jobseeker
+├ ○ /portal/partner
+├ ○ /portal/staff
+├ ○ /privacy
+├ ○ /relocate
+├ ○ /robots.txt
+├ ○ /safety
+├ ○ /saved
+├ ○ /scholarships
+├ ○ /sitemap.xml
+├ ○ /study
+├ ○ /tours
+├   /tours/[slug]
+│ ├ ● /tours/gorilla-day-trek
+│ ├ ● /tours/gorillas-golden-monkeys-3-days
+│ ├ ● /tours/akagera-big-five-2-days
+│ └ ● [+9 more paths]
+├ ○ /tours/compare
+├ ○ /travel
+├ ○ /visas
+└ ○ /work
+
+
+○  (Static)   prerendered as static content
+●  (SSG)      prerendered as static HTML (uses generateStaticParams)
+ƒ  (Dynamic)  server-rendered on demand
+
+EXIT=0

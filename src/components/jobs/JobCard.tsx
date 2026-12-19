@@ -2,8 +2,9 @@
 import { useState } from "react";
 import { T, useT } from "@/i18n/client";
 import { Icon } from "@/components/Icon";
-import { timeLeft, type Job } from "@/lib/jobs";
+import { timeLeft, jobPhotos, type Job } from "@/lib/jobs";
 import { jobPhoto } from "@/content/jobs";
+import { JobPhotoCycle } from "./JobPhotoCycle";
 import { haptic } from "@/lib/haptics";
 import { ApplyNotice } from "./ApplyNotice";
 import { JobDetailSheet } from "./JobDetail";
@@ -21,11 +22,16 @@ export function JobCard({ job, now, compact = false }: { job: Job; now: number; 
   const mine = apps.items.find((a) => a.ref === job.id && a.status !== "withdrawn");
   const t = timeLeft(job.deadline, now);
   const photo = jobPhoto(job.title, job.category);
+  const uploaded = jobPhotos(job.requirements);
   return (
     <article className="jb-card" data-closed={!t.open || undefined} data-soon={t.soon || undefined}>
       <div className="jb-media">
-        {/* eslint-disable-next-line @next/next/no-img-element -- a small local photo of this kind of work */}
-        <img src={`/jobs/job-${photo}.webp`} alt="" width={760} height={475} loading="lazy" decoding="async" fetchPriority="low" />
+        {uploaded.length ? (
+          <JobPhotoCycle srcs={uploaded} />
+        ) : (
+          /* eslint-disable-next-line @next/next/no-img-element -- a small local photo of this kind of work */
+          <img src={`/jobs/job-${photo}.webp`} alt="" width={760} height={475} loading="lazy" decoding="async" fetchPriority="low" />
+        )}
         <div className="jb-media-top">
           <span className="jb-chip"><span className={`fi fi-${job.country_code} rounded-[2px]`} /> {job.city ? `${job.city}, ` : ""}{job.country_code.toUpperCase()}</span>
           <span className="jb-time" aria-label={tx(t.open ? "Time left" : "Closed")}>

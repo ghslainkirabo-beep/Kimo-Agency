@@ -8,6 +8,14 @@ export type Job = {
   apply_url: string | null; apply_email: string | null; deadline: string; created_at: string; posted_by: string; checked_by: string | null; published?: boolean;
 };
 
+/** Uploaded job photos saved in the job text ("Photos: url; url."). */
+export function jobPhotos(requirements?: string | null): string[] {
+  if (!requirements) return [];
+  const m = requirements.match(/Photos:\s*(.+)$/);
+  if (!m) return [];
+  return m[1].split(";").map((s) => s.trim().replace(/\.$/, "")).filter((s) => /^https?:\/\//.test(s));
+}
+
 /** Open jobs first (soonest deadline first), closed jobs after (most recently closed first). */
 export function sortJobs(list: Job[], now = Date.now()) {
   const open = list.filter((j) => +new Date(j.deadline) > now).sort((a, b) => +new Date(a.deadline) - +new Date(b.deadline));

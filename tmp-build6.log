@@ -1,0 +1,196 @@
+
+┌─────────────────────────────┐
+│ OpenNext — Cloudflare build │
+└─────────────────────────────┘
+
+WARN OpenNext is not fully compatible with Windows.
+WARN For optimal performance, it is recommended to use Windows Subsystem for Linux (WSL).
+WARN While OpenNext may function on Windows, it could encounter unpredictable failures during runtime.
+App directory: C:\Users\Guapo\.config\freebuff-desktop\local-projects\468b7219-8d1f-476b-847e-943e332f1747
+Next.js version : 16.4.6
+@opennextjs/cloudflare version: 1.20.12
+@opennextjs/aws version: 4.1.11
+workerd compatibility_date: 2026-11-20
+
+┌─────────────────────────────────┐
+│ OpenNext — Building Next.js app │
+└─────────────────────────────────┘
+
+▲ Next.js 16.4.6 (Turbopack)
+✓ Running next.config.ts took 118ms
+- Experiments (use with caution):
+  ✓ globalNotFound
+  · staleTimes
+
+  Creating an optimized production build ...
+✓ Compiled successfully in 17.7s
+  Running TypeScript ...
+  Finished TypeScript in 39.5s ...
+  Collecting page data using 3 workers ...
+  Generating static pages using 3 workers (0/172) ...
+⚠ metadataBase property in metadata export is not set for resolving social open graph or twitter images, using "http://localhost:0". See https://nextjs.org/docs/app/api-reference/functions/generate-metadata#metadatabase
+⚠ metadataBase property in metadata export is not set for resolving social open graph or twitter images, using "http://localhost:0". See https://nextjs.org/docs/app/api-reference/functions/generate-metadata#metadatabase
+⚠ metadataBase property in metadata export is not set for resolving social open graph or twitter images, using "http://localhost:0". See https://nextjs.org/docs/app/api-reference/functions/generate-metadata#metadatabase
+  Generating static pages using 3 workers (43/172) 
+  Generating static pages using 3 workers (86/172) 
+  Generating static pages using 3 workers (129/172) 
+✓ Generating static pages using 3 workers (172/172) in 32.5s
+  Finalizing page optimization ...
+
+Route (app)                                     Revalidate  Expire
+┌ ○ /                                                   5m      1y
+├ ○ /_not-found
+├   /[lang]
+│ ├ ● /fr                                               5m      1y
+│ └ ● /rw                                               5m      1y
+├   /[lang]/compass
+│ ├ ● /fr/compass                                       5m      1y
+│ └ ● /rw/compass                                       5m      1y
+├   /[lang]/contact
+│ ├ ● /fr/contact                                       5m      1y
+│ └ ● /rw/contact                                       5m      1y
+├   /[lang]/destinations
+│ ├ ● /fr/destinations                                  5m      1y
+│ └ ● /rw/destinations                                  5m      1y
+├   /[lang]/destinations/[slug]
+│ ├ ● /fr/destinations/canada                           5m      1y
+│ ├ ● /fr/destinations/united-states                    5m      1y
+│ ├ ● /fr/destinations/united-kingdom                   5m      1y
+│ └ ● [+29 more paths]
+├   /[lang]/destinations/compare
+│ ├ ● /fr/destinations/compare                          5m      1y
+│ └ ● /rw/destinations/compare                          5m      1y
+├   /[lang]/documents
+│ ├ ● /fr/documents                                     5m      1y
+│ └ ● /rw/documents                                     5m      1y
+├   /[lang]/jobs
+│ ├ ● /fr/jobs                                          5m      1y
+│ └ ● /rw/jobs                                          5m      1y
+├   /[lang]/jobs/abroad
+│ ├ ● /fr/jobs/abroad                                   5m      1y
+│ └ ● /rw/jobs/abroad                                   5m      1y
+├   /[lang]/join
+│ ├ ● /fr/join                                          5m      1y
+│ └ ● /rw/join                                          5m      1y
+├   /[lang]/opportunities
+│ ├ ● /fr/opportunities                                 5m      1y
+│ └ ● /rw/opportunities                                 5m      1y
+├   /[lang]/plan
+│ ├ ● /fr/plan                                          5m      1y
+│ └ ● /rw/plan                                          5m      1y
+├   /[lang]/portal/employer
+│ ├ ● /fr/portal/employer                               5m      1y
+│ └ ● /rw/portal/employer                               5m      1y
+├   /[lang]/portal/jobseeker
+│ ├ ● /fr/portal/jobseeker                              5m      1y
+│ └ ● /rw/portal/jobseeker                              5m      1y
+├   /[lang]/portal/partner
+│ ├ ● /fr/portal/partner                                5m      1y
+│ └ ● /rw/portal/partner                                5m      1y
+├   /[lang]/portal/staff
+│ ├ ● /fr/portal/staff                                  5m      1y
+│ └ ● /rw/portal/staff                                  5m      1y
+├   /[lang]/privacy
+│ ├ ● /fr/privacy                                       5m      1y
+│ └ ● /rw/privacy                                       5m      1y
+├   /[lang]/relocate
+│ ├ ● /fr/relocate                                      5m      1y
+│ └ ● /rw/relocate                                      5m      1y
+├   /[lang]/safety
+│ ├ ● /fr/safety                                        5m      1y
+│ └ ● /rw/safety                                        5m      1y
+├   /[lang]/saved
+│ ├ ● /fr/saved                                         5m      1y
+│ └ ● /rw/saved                                         5m      1y
+├   /[lang]/scholarships
+│ ├ ● /fr/scholarships                                  5m      1y
+│ └ ● /rw/scholarships                                  5m      1y
+├   /[lang]/study
+│ ├ ● /fr/study                                         5m      1y
+│ └ ● /rw/study                                         5m      1y
+├   /[lang]/tours
+│ ├ ● /fr/tours                                         5m      1y
+│ └ ● /rw/tours                                         5m      1y
+├   /[lang]/tours/[slug]
+│ ├ ● /fr/tours/gorilla-day-trek                        5m      1y
+│ ├ ● /fr/tours/gorillas-golden-monkeys-3-days          5m      1y
+│ ├ ● /fr/tours/akagera-big-five-2-days                 5m      1y
+│ └ ● [+21 more paths]
+├   /[lang]/tours/compare
+│ ├ ● /fr/tours/compare                                 5m      1y
+│ └ ● /rw/tours/compare                                 5m      1y
+├   /[lang]/track
+│ ├ ● /fr/track                                         5m      1y
+│ └ ● /rw/track                                         5m      1y
+├   /[lang]/travel
+│ ├ ● /fr/travel                                        5m      1y
+│ └ ● /rw/travel                                        5m      1y
+├   /[lang]/visas
+│ ├ ● /fr/visas                                         5m      1y
+│ └ ● /rw/visas                                         5m      1y
+├   /[lang]/work
+│ ├ ● /fr/work                                          5m      1y
+│ └ ● /rw/work                                          5m      1y
+├ ƒ /api/enquiry
+├ ƒ /api/reviews
+├ ○ /compass                                            5m      1y
+├ ○ /contact                                            5m      1y
+├ ○ /destinations                                       5m      1y
+├   /destinations/[slug]
+│ ├ ● /destinations/canada                              5m      1y
+│ ├ ● /destinations/united-states                       5m      1y
+│ ├ ● /destinations/united-kingdom                      5m      1y
+│ └ ● [+13 more paths]
+├ ○ /destinations/compare                               5m      1y
+├ ○ /documents                                          5m      1y
+├ ○ /jobs                                               5m      1y
+├ ○ /jobs/abroad                                        5m      1y
+├ ○ /join                                               5m      1y
+├ ○ /opengraph-image
+├ ○ /opportunities                                      5m      1y
+├ ○ /plan                                               5m      1y
+├ ○ /portal/employer                                    5m      1y
+├ ○ /portal/jobseeker                                   5m      1y
+├ ○ /portal/partner                                     5m      1y
+├ ○ /portal/staff                                       5m      1y
+├ ○ /privacy                                            5m      1y
+├ ○ /relocate                                           5m      1y
+├ ○ /robots.txt
+├ ○ /safety                                             5m      1y
+├ ○ /saved                                              5m      1y
+├ ○ /scholarships                                       5m      1y
+├ ○ /sitemap.xml
+├ ○ /study                                              5m      1y
+├ ○ /tours                                              5m      1y
+├   /tours/[slug]
+│ ├ ● /tours/gorilla-day-trek                           5m      1y
+│ ├ ● /tours/gorillas-golden-monkeys-3-days             5m      1y
+│ ├ ● /tours/akagera-big-five-2-days                    5m      1y
+│ └ ● [+9 more paths]
+├ ○ /tours/compare                                      5m      1y
+├ ○ /track                                              5m      1y
+├ ○ /travel                                             5m      1y
+├ ○ /visas                                              5m      1y
+└ ○ /work                                               5m      1y
+
+
+○  (Static)   prerendered as static content
+●  (SSG)      prerendered as static HTML (uses generateStaticParams)
+ƒ  (Dynamic)  server-rendered on demand
+
+
+┌──────────────────────────────┐
+│ OpenNext — Generating bundle │
+└──────────────────────────────┘
+
+Bundling middleware function...
+Bundling static assets...
+Bundling cache assets...
+Building server function: default...
+Applying code patches: 1:54.880 (m:ss.mmm)
+# copyPackageTemplateFiles
+[35m⚙️ Bundling the OpenNext server...
+[0m
+[35mWorker saved in `.open-next\worker.js` 🚀
+[0m
+OpenNext build complete.

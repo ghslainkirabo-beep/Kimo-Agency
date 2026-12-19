@@ -7,6 +7,7 @@ import { supa } from "@/lib/supabase";
 import { destinations } from "@/content/site";
 import { timeLeft, useNow, type Job } from "@/lib/jobs";
 import { JobCard } from "@/components/jobs/JobCard";
+import { JobPhotoCycle } from "@/components/jobs/JobPhotoCycle";
 import { seedJobs } from "@/content/jobs";
 import { type StaffData } from "./data";
 import { RWANDA_DISTRICTS, sectorsOf } from "@/lib/rwanda";
@@ -194,14 +195,6 @@ export function PostingStudio({ d, reload }: { d: StaffData; reload: () => void 
   const [dateFilter, setDateFilter] = useState("");
   const [viewMode, setViewMode] = useState<"grid" | "list">("grid");
 
-  // photo carousel index for preview
-  const [photoIdx, setPhotoIdx] = useState(0);
-  useEffect(() => {
-    if (photoUrls.length <= 1) return;
-    const t = setInterval(() => setPhotoIdx((i) => (i + 1) % photoUrls.length), 3000);
-    return () => clearInterval(t);
-  }, [photoUrls.length]);
-
   const jobTitle = (customTitle || title).trim();
 
   // auto-fill templates when title changes
@@ -243,7 +236,6 @@ export function PostingStudio({ d, reload }: { d: StaffData; reload: () => void 
       if (u) urls.push(u);
     }
     setPhotoUrls(urls);
-    setPhotoIdx(0);
     setUploading(false);
     haptic("tick");
   };
@@ -665,7 +657,7 @@ export function PostingStudio({ d, reload }: { d: StaffData; reload: () => void 
             <article className="jb-card">
               <div className="jb-media" style={{ position: "relative" }}>
                 {photoUrls.length > 0 ? (
-                  <img src={photoUrls[photoIdx % photoUrls.length]} alt="" style={{ width: "100%", height: "100%", objectFit: "cover", transition: "opacity .6s ease" }} />
+                  <JobPhotoCycle srcs={photoUrls} />
                 ) : (
                   <div style={{ width: "100%", height: "100%", display: "grid", placeItems: "center", color: "var(--sd-mute)", fontSize: ".8rem" }}>{tx("Upload photos to preview")}</div>
                 )}

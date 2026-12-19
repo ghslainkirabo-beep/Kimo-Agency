@@ -1,0 +1,19 @@
+▲ Next.js 16.4.6 (Turbopack)
+- Local:         http://127.0.0.1:3123
+- Network:       http://127.0.0.1:3123
+✓ Ready in 3.0s
+✓ Running next.config.ts took 235ms
+- Experiments (use with caution):
+  ✓ globalNotFound
+  · staleTimes
+
+○ Compiling / ...
+ GET / 200 in 8.6s (next.js: 1266ms, application-code: 7.4s)
+✓ Compiled in 2.4s
+ GET / 200 in 2.2s (next.js: 81ms, application-code: 2.1s)
+ GET / 200 in 1313ms (next.js: 13ms, application-code: 1300ms)
+ GET / 200 in 1183ms (next.js: 7ms, application-code: 1176ms)
+ GET / 200 in 1521ms (next.js: 6ms, application-code: 1515ms)
+ GET / 200 in 1519ms (next.js: 6ms, application-code: 1513ms)
+  Turbopack has seen frequent file updates and is waiting for the filesystem to settle (0.5s elapsed so far; last modified: "\\\\?\\C:\\Users\\Guapo\\.config\\freebuff-desktop\\local-projects\\468b7219-8d1f-476b-847e-943e332f1747\\.next\\standalone\\node_modules\\next\\dist\\server\\app-render").
+  Turbopack has seen frequent file updates and is waiting for the filesystem to settle (0.5s elapsed so far; last modified: "\\\\?\\C:\\Users\\Guapo\\.config\\freebuff-desktop\\local-projects\\468b7219-8d1f-476b-847e-943e332f1747\\.open-next\\assets\\_next\\static\\media").

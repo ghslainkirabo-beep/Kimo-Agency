@@ -1,0 +1,140 @@
+
+┌──────────────────────────────┐
+│ OpenNext — Cloudflare deploy │
+└──────────────────────────────┘
+
+WARN OpenNext is not fully compatible with Windows.
+WARN For optimal performance, it is recommended to use Windows Subsystem for Linux (WSL).
+WARN While OpenNext may function on Windows, it could encounter unpredictable failures during runtime.
+
+Populating Workers static assets...
+Successfully populated static assets cache
+Tag cache does not need populating
+
+ ⛅️ wrangler 4.148.0
+────────────────────
+🌀 Building list of assets...
+✨ Read 1199 files from the assets directory C:\Users\Guapo\.config\freebuff-desktop\local-projects\468b7219-8d1f-476b-847e-943e332f1747\.open-next\assets
+🌀 Starting asset upload...
+🌀 Found 174 new or modified static assets to upload. Proceeding with upload...
++ /BUILD_ID
++ /cdn-cgi/_next_cache/QHRJ6SnPABNPDqHMxbEor/route-cache/APP_PAGE/41da0ef926a63354a29f601d8e8d0a5951196c45ebcd28b7d4708fb7f56f3bf1/$/_not-found.cache
++ /_next/static/chunks/367t0eixp8pv9.js
++ /cdn-cgi/_next_cache/QHRJ6SnPABNPDqHMxbEor/route-cache/APP_PAGE/ea062e8541a1e19235a105cb9bef1e7dc6ca8916fd7f60fd086ec0a1f5b4fb48/$/saved.cache
++ /cdn-cgi/_next_cache/QHRJ6SnPABNPDqHMxbEor/route-cache/APP_PAGE/d3be4f4a0e4391ffd7a1f4db91c919c4ecda4d623ae8c9bd6653315c56e69686/$/portal/jobseeker.cache
++ /cdn-cgi/_next_cache/QHRJ6SnPABNPDqHMxbEor/route-cache/APP_PAGE/01e46d2fb2be368033e69650b4a1b0d3a6b7b6159be0d073e4721725c245097b/$/destinations/compare.cache
++ /cdn-cgi/_next_cache/QHRJ6SnPABNPDqHMxbEor/route-cache/APP_PAGE/69ac77e1eb121a6480b112702af7921bad589252a85895c1ecc1444135be93b6/$/portal/employer.cache
++ /cdn-cgi/_next_cache/QHRJ6SnPABNPDqHMxbEor/route-cache/APP_PAGE/a9678d0dee588cfa28d9cbd48ab0c524108038d2ab369596cd3396f43535deb0/$/safety.cache
++ /cdn-cgi/_next_cache/QHRJ6SnPABNPDqHMxbEor/route-cache/APP_PAGE/eabb60159bacb5f8a5ce48e6ac2c79243f98740a6a382b4e0a321123733c2565/$/tours.cache
++ /cdn-cgi/_next_cache/QHRJ6SnPABNPDqHMxbEor/route-cache/APP_PAGE/c570549038a68a1900bc9409983f5ea278cf19035b9579bf9b70cc5c42cc3f85/$/tours/gorilla-day-trek.cache
++ /cdn-cgi/_next_cache/QHRJ6SnPABNPDqHMxbEor/route-cache/APP_PAGE/c570549038a68a1900bc9409983f5ea278cf19035b9579bf9b70cc5c42cc3f85/$/tours/nyungwe-chimps-canopy-3-days.cache
++ /cdn-cgi/_next_cache/QHRJ6SnPABNPDqHMxbEor/route-cache/APP_PAGE/c570549038a68a1900bc9409983f5ea278cf19035b9579bf9b70cc5c42cc3f85/$/tours/masai-mara-safari-4-days.cache
++ /cdn-cgi/_next_cache/QHRJ6SnPABNPDqHMxbEor/route-cache/APP_PAGE/c570549038a68a1900bc9409983f5ea278cf19035b9579bf9b70cc5c42cc3f85/$/tours/rwanda-classic-7-days.cache
++ /cdn-cgi/_next_cache/QHRJ6SnPABNPDqHMxbEor/route-cache/APP_PAGE/943395a1a56e4478bd47d4c0530390006e29a9f1de694278184666acdc312c8a/$/destinations/cyprus.cache
++ /cdn-cgi/_next_cache/QHRJ6SnPABNPDqHMxbEor/route-cache/APP_PAGE/943395a1a56e4478bd47d4c0530390006e29a9f1de694278184666acdc312c8a/$/destinations/mauritius.cache
++ /cdn-cgi/_next_cache/QHRJ6SnPABNPDqHMxbEor/route-cache/APP_PAGE/a5f4f0e7a9895a8ab934cd3fb917dabd30e4e82e5b1805c4ef0154d11f3f773f/$/work.cache
++ /cdn-cgi/_next_cache/QHRJ6SnPABNPDqHMxbEor/route-cache/APP_PAGE/943395a1a56e4478bd47d4c0530390006e29a9f1de694278184666acdc312c8a/$/destinations/poland.cache
++ /cdn-cgi/_next_cache/QHRJ6SnPABNPDqHMxbEor/route-cache/APP_PAGE/943395a1a56e4478bd47d4c0530390006e29a9f1de694278184666acdc312c8a/$/destinations/turkiye.cache
++ /cdn-cgi/_next_cache/QHRJ6SnPABNPDqHMxbEor/route-cache/APP_PAGE/943395a1a56e4478bd47d4c0530390006e29a9f1de694278184666acdc312c8a/$/destinations/united-states.cache
++ /cdn-cgi/_next_cache/QHRJ6SnPABNPDqHMxbEor/route-cache/APP_PAGE/943395a1a56e4478bd47d4c0530390006e29a9f1de694278184666acdc312c8a/$/destinations/germany.cache
++ /cdn-cgi/_next_cache/QHRJ6SnPABNPDqHMxbEor/route-cache/APP_PAGE/943395a1a56e4478bd47d4c0530390006e29a9f1de694278184666acdc312c8a/$/destinations/canada.cache
++ /_next/static/chunks/00f7w81hetzjl.css
++ /cdn-cgi/_next_cache/QHRJ6SnPABNPDqHMxbEor/route-cache/APP_PAGE/38ebecc6728cde4f47c9b2644728d11fc74bdbd336e5caf56ceb3e7c5c5a34c3/$/rw/portal/jobseeker.cache
++ /cdn-cgi/_next_cache/QHRJ6SnPABNPDqHMxbEor/route-cache/APP_PAGE/be30c45bb14aec1536902c8adf59d7f8b02eed5b655119532654013f7b98291b/$/rw/join.cache
++ /cdn-cgi/_next_cache/QHRJ6SnPABNPDqHMxbEor/route-cache/APP_PAGE/5d4e5c52e3223e8ba3b9c8baa9e8884eebdf260d48631256592334108454d69c/$/fr/saved.cache
++ /cdn-cgi/_next_cache/QHRJ6SnPABNPDqHMxbEor/route-cache/APP_PAGE/da13aa579036db457152d5838d786bf6564e31aaf796614eac0b7b901b6b8a6c/$/fr/plan.cache
++ /cdn-cgi/_next_cache/QHRJ6SnPABNPDqHMxbEor/route-cache/APP_PAGE/d9109a5ad12e69fdee509d71d65c6cf7c5173c63285550ac23aab47ceaeca00f/$/rw/portal/employer.cache
++ /cdn-cgi/_next_cache/QHRJ6SnPABNPDqHMxbEor/route-cache/APP_PAGE/be30c45bb14aec1536902c8adf59d7f8b02eed5b655119532654013f7b98291b/$/fr/join.cache
++ /cdn-cgi/_next_cache/QHRJ6SnPABNPDqHMxbEor/route-cache/APP_PAGE/147351a33cb9525a77947319cbb85cb01eb5f1f67b980088bd33de7ee0cc7364/$/fr/portal/partner.cache
++ /cdn-cgi/_next_cache/QHRJ6SnPABNPDqHMxbEor/route-cache/APP_PAGE/2ce4b8b7474b7a73a1e52226570402e6c43546ab48dcfe344cb90a2c145e8a76/$/fr/jobs.cache
++ /cdn-cgi/_next_cache/QHRJ6SnPABNPDqHMxbEor/route-cache/APP_PAGE/fa29e3a0b9372ede3c1c515c2e573ad0ec89d8592b7d3374d562c75f2e3c19c9/$/fr/privacy.cache
++ /cdn-cgi/_next_cache/QHRJ6SnPABNPDqHMxbEor/route-cache/APP_PAGE/8c27dec70ce26e4e2e8e631f1303dcaafacc0f47bad31c727a54c3e24e858702/$/rw/documents.cache
++ /cdn-cgi/_next_cache/QHRJ6SnPABNPDqHMxbEor/route-cache/APP_PAGE/ef9695bd22cf6a54c93dba11543b9c545bc0c54ec3d0ba20b7b1efa94f68ff18/$/rw/tours/kigali-city-day.cache
++ /cdn-cgi/_next_cache/QHRJ6SnPABNPDqHMxbEor/route-cache/APP_PAGE/ef9695bd22cf6a54c93dba11543b9c545bc0c54ec3d0ba20b7b1efa94f68ff18/$/fr/tours/kigali-city-day.cache
++ /cdn-cgi/_next_cache/QHRJ6SnPABNPDqHMxbEor/route-cache/APP_PAGE/ef9695bd22cf6a54c93dba11543b9c545bc0c54ec3d0ba20b7b1efa94f68ff18/$/rw/tours/gorilla-day-trek.cache
++ /cdn-cgi/_next_cache/QHRJ6SnPABNPDqHMxbEor/route-cache/APP_PAGE/ef9695bd22cf6a54c93dba11543b9c545bc0c54ec3d0ba20b7b1efa94f68ff18/$/rw/tours/nyungwe-chimps-canopy-3-days.cache
++ /cdn-cgi/_next_cache/QHRJ6SnPABNPDqHMxbEor/route-cache/APP_PAGE/ef9695bd22cf6a54c93dba11543b9c545bc0c54ec3d0ba20b7b1efa94f68ff18/$/rw/tours/bwindi-gorillas-from-kigali-3-days.cache
++ /cdn-cgi/_next_cache/QHRJ6SnPABNPDqHMxbEor/route-cache/APP_PAGE/ef9695bd22cf6a54c93dba11543b9c545bc0c54ec3d0ba20b7b1efa94f68ff18/$/rw/tours/masai-mara-safari-4-days.cache
++ /cdn-cgi/_next_cache/QHRJ6SnPABNPDqHMxbEor/route-cache/APP_PAGE/ef9695bd22cf6a54c93dba11543b9c545bc0c54ec3d0ba20b7b1efa94f68ff18/$/rw/tours/serengeti-ngorongoro-5-days.cache
++ /cdn-cgi/_next_cache/QHRJ6SnPABNPDqHMxbEor/route-cache/APP_PAGE/ef9695bd22cf6a54c93dba11543b9c545bc0c54ec3d0ba20b7b1efa94f68ff18/$/rw/tours/rwanda-classic-7-days.cache
++ /cdn-cgi/_next_cache/QHRJ6SnPABNPDqHMxbEor/route-cache/APP_PAGE/a469f41b988c5a9fb9987bbe2258374560cfd7a20b70dd6c4f7ee46d0d683e72/$/fr/destinations.cache
++ /cdn-cgi/_next_cache/QHRJ6SnPABNPDqHMxbEor/route-cache/APP_PAGE/ef9695bd22cf6a54c93dba11543b9c545bc0c54ec3d0ba20b7b1efa94f68ff18/$/rw/tours/rwanda-uganda-gorillas-8-days.cache
++ /cdn-cgi/_next_cache/QHRJ6SnPABNPDqHMxbEor/route-cache/APP_PAGE/ef9695bd22cf6a54c93dba11543b9c545bc0c54ec3d0ba20b7b1efa94f68ff18/$/rw/tours/east-africa-grand-12-days.cache
++ /cdn-cgi/_next_cache/QHRJ6SnPABNPDqHMxbEor/route-cache/APP_PAGE/3e14d7f358d72d102dbdffe40f4e18571cf6461278c2cf1db5409f7c2b040da4/$/fr/destinations/cyprus.cache
++ /cdn-cgi/_next_cache/QHRJ6SnPABNPDqHMxbEor/route-cache/APP_PAGE/ef9695bd22cf6a54c93dba11543b9c545bc0c54ec3d0ba20b7b1efa94f68ff18/$/fr/tours/east-africa-grand-12-days.cache
++ /cdn-cgi/_next_cache/QHRJ6SnPABNPDqHMxbEor/route-cache/APP_PAGE/3e14d7f358d72d102dbdffe40f4e18571cf6461278c2cf1db5409f7c2b040da4/$/fr/destinations/mauritius.cache
++ /cdn-cgi/_next_cache/QHRJ6SnPABNPDqHMxbEor/route-cache/APP_PAGE/5f22c7454460a4a0373eb5f9efc2669b5e2f8f43fa5ca148224242d40375f70a/$/rw/work.cache
++ /cdn-cgi/_next_cache/QHRJ6SnPABNPDqHMxbEor/route-cache/APP_PAGE/3e14d7f358d72d102dbdffe40f4e18571cf6461278c2cf1db5409f7c2b040da4/$/rw/destinations/poland.cache
++ /cdn-cgi/_next_cache/QHRJ6SnPABNPDqHMxbEor/route-cache/APP_PAGE/3e14d7f358d72d102dbdffe40f4e18571cf6461278c2cf1db5409f7c2b040da4/$/rw/destinations/australia.cache
++ /cdn-cgi/_next_cache/QHRJ6SnPABNPDqHMxbEor/route-cache/APP_PAGE/3e14d7f358d72d102dbdffe40f4e18571cf6461278c2cf1db5409f7c2b040da4/$/rw/destinations/united-states.cache
++ /cdn-cgi/_next_cache/QHRJ6SnPABNPDqHMxbEor/route-cache/APP_PAGE/3e14d7f358d72d102dbdffe40f4e18571cf6461278c2cf1db5409f7c2b040da4/$/fr/destinations/qatar.cache
++ /cdn-cgi/_next_cache/QHRJ6SnPABNPDqHMxbEor/route-cache/APP_PAGE/3e14d7f358d72d102dbdffe40f4e18571cf6461278c2cf1db5409f7c2b040da4/$/fr/destinations/turkiye.cache
++ /cdn-cgi/_next_cache/QHRJ6SnPABNPDqHMxbEor/route-cache/APP_PAGE/3e14d7f358d72d102dbdffe40f4e18571cf6461278c2cf1db5409f7c2b040da4/$/fr/destinations/belgium.cache
++ /cdn-cgi/_next_cache/QHRJ6SnPABNPDqHMxbEor/route-cache/APP_PAGE/3e14d7f358d72d102dbdffe40f4e18571cf6461278c2cf1db5409f7c2b040da4/$/fr/destinations/united-arab-emirates.cache
++ /cdn-cgi/_next_cache/QHRJ6SnPABNPDqHMxbEor/route-cache/APP_PAGE/3e14d7f358d72d102dbdffe40f4e18571cf6461278c2cf1db5409f7c2b040da4/$/rw/destinations/germany.cache
++ /cdn-cgi/_next_cache/QHRJ6SnPABNPDqHMxbEor/route-cache/APP_PAGE/3e14d7f358d72d102dbdffe40f4e18571cf6461278c2cf1db5409f7c2b040da4/$/fr/destinations/united-kingdom.cache
++ /cdn-cgi/_next_cache/QHRJ6SnPABNPDqHMxbEor/route-cache/APP_PAGE/4e1646276573dcd4cd65217f59a3d65ecbd6640c416273e83bc40671cbe570b3/$/fr/contact.cache
++ /cdn-cgi/_next_cache/QHRJ6SnPABNPDqHMxbEor/route-cache/APP_PAGE/e923dd7cfbddd95326790cbeaf02f656a0941997f7e9cadcd02b2e44b9625ef5/$/fr/travel.cache
++ /_next/static/chunks/2-v8wd3kjl-9w.js
++ /cdn-cgi/_next_cache/QHRJ6SnPABNPDqHMxbEor/route-cache/APP_PAGE/1ac71fc16c24600253696ffa2528949094f971f5409b0b353b2b775b5e1ba07d/$/_global-error.cache
++ /_next/static/chunks/27wn7fe6qmeqp.js
++ /cdn-cgi/_next_cache/QHRJ6SnPABNPDqHMxbEor/route-cache/APP_PAGE/1e0676d49131228d396e86527076e36ea03f298fb3f93533f6c6c9e6be8e2ba8/$/plan.cache
++ /cdn-cgi/_next_cache/QHRJ6SnPABNPDqHMxbEor/route-cache/APP_PAGE/320982662f99d8168e68ca8dcd17527e5f8ab215fded8e9d9410713e948f3786/$/join.cache
++ /cdn-cgi/_next_cache/QHRJ6SnPABNPDqHMxbEor/route-cache/APP_PAGE/8f631e1e84fb2ad0160fb06baf2cdc7d382887e70b5146e0b5a829edac9afda5/$/portal/partner.cache
++ /cdn-cgi/_next_cache/QHRJ6SnPABNPDqHMxbEor/route-cache/APP_PAGE/91b771732f76a2937296dd1a92d8e6aee2c288e43fe3864cefbe3a83f3dd6aae/$/jobs.cache
++ /cdn-cgi/_next_cache/QHRJ6SnPABNPDqHMxbEor/route-cache/APP_PAGE/a6746df889d00e2d8d197e430f6738f0e208314431bb313ff756c925c0baa933/$/jobs/abroad.cache
++ /cdn-cgi/_next_cache/QHRJ6SnPABNPDqHMxbEor/route-cache/APP_PAGE/c570549038a68a1900bc9409983f5ea278cf19035b9579bf9b70cc5c42cc3f85/$/tours/kigali-city-day.cache
++ /cdn-cgi/_next_cache/QHRJ6SnPABNPDqHMxbEor/route-cache/APP_PAGE/c570549038a68a1900bc9409983f5ea278cf19035b9579bf9b70cc5c42cc3f85/$/tours/akagera-big-five-2-days.cache
++ /cdn-cgi/_next_cache/QHRJ6SnPABNPDqHMxbEor/route-cache/APP_PAGE/c570549038a68a1900bc9409983f5ea278cf19035b9579bf9b70cc5c42cc3f85/$/tours/gorillas-golden-monkeys-3-days.cache
++ /cdn-cgi/_next_cache/QHRJ6SnPABNPDqHMxbEor/route-cache/APP_PAGE/c570549038a68a1900bc9409983f5ea278cf19035b9579bf9b70cc5c42cc3f85/$/tours/serengeti-ngorongoro-5-days.cache
++ /cdn-cgi/_next_cache/QHRJ6SnPABNPDqHMxbEor/route-cache/APP_PAGE/c570549038a68a1900bc9409983f5ea278cf19035b9579bf9b70cc5c42cc3f85/$/tours/rwanda-uganda-gorillas-8-days.cache
++ /cdn-cgi/_next_cache/QHRJ6SnPABNPDqHMxbEor/route-cache/APP_PAGE/943395a1a56e4478bd47d4c0530390006e29a9f1de694278184666acdc312c8a/$/destinations/malaysia.cache
++ /cdn-cgi/_next_cache/QHRJ6SnPABNPDqHMxbEor/route-cache/APP_PAGE/7322a978ff667c8092b52a444ad157d4f30581702bb2c5f4d4e5f17f8c12559a/$/relocate.cache
++ /cdn-cgi/_next_cache/QHRJ6SnPABNPDqHMxbEor/route-cache/APP_PAGE/943395a1a56e4478bd47d4c0530390006e29a9f1de694278184666acdc312c8a/$/destinations/malta.cache
++ /cdn-cgi/_next_cache/QHRJ6SnPABNPDqHMxbEor/route-cache/APP_PAGE/943395a1a56e4478bd47d4c0530390006e29a9f1de694278184666acdc312c8a/$/destinations/china.cache
++ /cdn-cgi/_next_cache/QHRJ6SnPABNPDqHMxbEor/route-cache/APP_PAGE/943395a1a56e4478bd47d4c0530390006e29a9f1de694278184666acdc312c8a/$/destinations/australia.cache
++ /cdn-cgi/_next_cache/QHRJ6SnPABNPDqHMxbEor/route-cache/APP_PAGE/943395a1a56e4478bd47d4c0530390006e29a9f1de694278184666acdc312c8a/$/destinations/united-arab-emirates.cache
++ /cdn-cgi/_next_cache/QHRJ6SnPABNPDqHMxbEor/route-cache/APP_PAGE/943395a1a56e4478bd47d4c0530390006e29a9f1de694278184666acdc312c8a/$/destinations/united-kingdom.cache
++ /cdn-cgi/_next_cache/QHRJ6SnPABNPDqHMxbEor/route-cache/APP_PAGE/b1214594307f01743e7bb7e09938b88ccd902dd59b7765e6e48394c15ba2f2cd/$/travel.cache
++ /cdn-cgi/_next_cache/QHRJ6SnPABNPDqHMxbEor/route-cache/APP_PAGE/cd3524606b449368742b3695d6e5c82389ee52fcbb2a59fb202ee17bf8a8b878/$/rw/portal/staff.cache
++ /cdn-cgi/_next_cache/QHRJ6SnPABNPDqHMxbEor/route-cache/APP_PAGE/da13aa579036db457152d5838d786bf6564e31aaf796614eac0b7b901b6b8a6c/$/rw/plan.cache
++ /cdn-cgi/_next_cache/QHRJ6SnPABNPDqHMxbEor/route-cache/APP_PAGE/cd3524606b449368742b3695d6e5c82389ee52fcbb2a59fb202ee17bf8a8b878/$/fr/portal/staff.cache
++ /cdn-cgi/_next_cache/QHRJ6SnPABNPDqHMxbEor/route-cache/APP_PAGE/dc8f0da82067a1182d61b5723657de0fcd8f70218f637d84c0470e695de30f27/$/fr/tours/compare.cache
++ /cdn-cgi/_next_cache/QHRJ6SnPABNPDqHMxbEor/route-cache/APP_PAGE/ae156ba17960b489d092643d98202aecfa0415c25e04bc7844f6c222b6b75bba/$/rw/destinations/compare.cache
++ /cdn-cgi/_next_cache/QHRJ6SnPABNPDqHMxbEor/route-cache/APP_PAGE/acbddd3f2458a4b6a235e8bd87d193cb77063856c23d7bdd95c516727bb7930e/$/rw/compass.cache
++ /cdn-cgi/_next_cache/QHRJ6SnPABNPDqHMxbEor/route-cache/APP_PAGE/2cbcdaf856ef7627fce311475d53a4efdac813bc2b7dd6a288abe29da93026c7/$/fr/track.cache
++ /cdn-cgi/_next_cache/QHRJ6SnPABNPDqHMxbEor/route-cache/APP_PAGE/d9109a5ad12e69fdee509d71d65c6cf7c5173c63285550ac23aab47ceaeca00f/$/fr/portal/employer.cache
++ /cdn-cgi/_next_cache/QHRJ6SnPABNPDqHMxbEor/route-cache/APP_PAGE/fa29e3a0b9372ede3c1c515c2e573ad0ec89d8592b7d3374d562c75f2e3c19c9/$/rw/privacy.cache
++ /cdn-cgi/_next_cache/QHRJ6SnPABNPDqHMxbEor/route-cache/APP_PAGE/bbb8086ca5cec70491267ab8141bb3c654c6ced49776266bc2f786e2dc2cfa9f/$/rw/jobs/abroad.cache
++ /cdn-cgi/_next_cache/QHRJ6SnPABNPDqHMxbEor/route-cache/APP_PAGE/bbb8086ca5cec70491267ab8141bb3c654c6ced49776266bc2f786e2dc2cfa9f/$/fr/jobs/abroad.cache
++ /cdn-cgi/_next_cache/QHRJ6SnPABNPDqHMxbEor/route-cache/APP_PAGE/8c27dec70ce26e4e2e8e631f1303dcaafacc0f47bad31c727a54c3e24e858702/$/fr/documents.cache
++ /cdn-cgi/_next_cache/QHRJ6SnPABNPDqHMxbEor/route-cache/APP_PAGE/924b1274bbb2f774907684513e35ca2cbbcd85c867ff02099177de51b467810f/$/fr/opportunities.cache
++ /cdn-cgi/_next_cache/QHRJ6SnPABNPDqHMxbEor/route-cache/APP_PAGE/ef9695bd22cf6a54c93dba11543b9c545bc0c54ec3d0ba20b7b1efa94f68ff18/$/rw/tours/akagera-big-five-2-days.cache
++ /cdn-cgi/_next_cache/QHRJ6SnPABNPDqHMxbEor/route-cache/APP_PAGE/ef9695bd22cf6a54c93dba11543b9c545bc0c54ec3d0ba20b7b1efa94f68ff18/$/fr/tours/gorilla-day-trek.cache
++ /cdn-cgi/_next_cache/QHRJ6SnPABNPDqHMxbEor/route-cache/APP_PAGE/ef9695bd22cf6a54c93dba11543b9c545bc0c54ec3d0ba20b7b1efa94f68ff18/$/fr/tours/akagera-big-five-2-days.cache
++ /cdn-cgi/_next_cache/QHRJ6SnPABNPDqHMxbEor/route-cache/APP_PAGE/a469f41b988c5a9fb9987bbe2258374560cfd7a20b70dd6c4f7ee46d0d683e72/$/rw/destinations.cache
++ /cdn-cgi/_next_cache/QHRJ6SnPABNPDqHMxbEor/route-cache/APP_PAGE/ef9695bd22cf6a54c93dba11543b9c545bc0c54ec3d0ba20b7b1efa94f68ff18/$/fr/tours/gorillas-golden-monkeys-3-days.cache
++ /cdn-cgi/_next_cache/QHRJ6SnPABNPDqHMxbEor/route-cache/APP_PAGE/ef9695bd22cf6a54c93dba11543b9c545bc0c54ec3d0ba20b7b1efa94f68ff18/$/fr/tours/masai-mara-safari-4-days.cache
++ /cdn-cgi/_next_cache/QHRJ6SnPABNPDqHMxbEor/route-cache/APP_PAGE/3e14d7f358d72d102dbdffe40f4e18571cf6461278c2cf1db5409f7c2b040da4/$/rw/destinations/cyprus.cache
++ /cdn-cgi/_next_cache/QHRJ6SnPABNPDqHMxbEor/route-cache/APP_PAGE/3e14d7f358d72d102dbdffe40f4e18571cf6461278c2cf1db5409f7c2b040da4/$/rw/destinations/malaysia.cache
+   (truncating changed assets log, set `WRANGLER_LOG=debug` environment variable to see full diff)
+Uploaded 58 of 174 assets
+Uploaded 116 of 174 assets
+Uploaded 174 of 174 assets
+✨ Success! Uploaded 174 files (797 already uploaded) (72.51 sec)
+
+Total Upload: 10793.77 KiB / gzip: 2434.20 KiB
+Worker Startup Time: 161 ms
+Your Worker has access to the following bindings:
+Binding                                                                        Resource                  
+env.WORKER_SELF_REFERENCE (kimo-agency)                                        Worker                    
+env.ASSETS                                                                     Assets                    
+env.SUPABASE_URL ("https://acyevlqalzzlvmrbwywv.supabase...")                  Environment Variable      
+env.SUPABASE_PUBLISHABLE_KEY ("sb_publishable_lq_B10Z9E14Bs6ewC49q1Q...")      Environment Variable      
+
+Uploaded kimo-agency (100.51 sec)
+Deployed kimo-agency triggers (2.15 sec)
+  https://kimo-agency.ghslainkirabo.workers.dev
+Current Version ID: ebffabe5-5076-4411-ab91-817cc9952eb7
+(node:13532) [DEP0190] DeprecationWarning: Passing args to a child process with shell option true can lead to security vulnerabilities, as the arguments are not escaped, only concatenated.
+(Use `node --trace-deprecation ...` to show where the warning was created)

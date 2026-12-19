@@ -1,0 +1,14 @@
+▲ Next.js 16.4.6 (Turbopack)
+✓ Running next.config.ts took 4.5s
+- Experiments (use with caution):
+  ✓ globalNotFound
+  · staleTimes
+
+  Creating an optimized production build ...
+✓ Compiled successfully in 2.7min
+  Running TypeScript ...
+src/components/JobseekerPortal.tsx(512,22): error TS2552: Cannot find name 'LANGFTS'. Did you mean 'LANGS'?
+src/components/JobseekerPortal.tsx(512,35): error TS7006: Parameter 'f' implicitly has an 'any' type.
+Failed to type check.
+
+EXIT=1

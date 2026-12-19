@@ -30,9 +30,9 @@ export function Loader() {
   const show = !gone;
 
   useEffect(() => {
-    // Seen once in this session (the boot script marks it before paint): no second wait.
-    if (document.documentElement.classList.contains("kimo-seen")) { setGone(true); return; }
-    try { window.sessionStorage.setItem("kimo-seen", "1"); } catch {}
+    // The loader shows on every full open of the site (a fresh page load),
+    // not on page-to-page moves inside the site. The component stays mounted
+    // across client navigation, so this effect runs once per full load.
     document.body.style.overflow = "hidden";
 
     let closed = false;
