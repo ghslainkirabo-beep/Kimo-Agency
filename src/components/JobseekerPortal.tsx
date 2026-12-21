@@ -27,7 +27,7 @@ type Profile = {
   gender: string;
 };
 
-type DocItem = { id: string; kind: string; name: string; addedAt: string };
+type DocItem = { id: string; kind: string; name: string; addedAt: string; url?: string };
 type RefItem = { id: string; name: string; email: string; job: string; phone: string; whatsapp: boolean };
 type ExtraProfile = {
   skills: string[]; whatsapp: string; contactMethod: string; bestTime: string;
@@ -392,6 +392,21 @@ export function JobseekerPortal() {
   const toggleMenu = () => { setMenuOpen((o) => !o); setMenuView("main"); setConfirmDelete(false); haptic("tick"); };
 
   // Cadre the face in the middle and shrink the file, so the photo stays light and sharp.
+  // Upload a chosen file to Supabase Storage and return its public link.
+  const uploadFile = async (file: File): Promise<string | null> => {
+    if (!user) return null;
+    try {
+      const safe = file.name.replace(/[^a-zA-Z0-9._-]/g, "_");
+      const path = `profile-docs/${user.id}/${Date.now()}-${safe}`;
+      const { error: upErr } = await supa().storage.from("application-files").upload(path, file, { upsert: false, contentType: file.type || undefined });
+      if (upErr) return null;
+      const { data } = supa().storage.from("application-files").getPublicUrl(path);
+      return data?.publicUrl ?? null;
+    } catch {
+      return null;
+    }
+  };
+
   const readPhoto = (e: ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     e.target.value = "";
@@ -728,7 +743,7 @@ export function JobseekerPortal() {
                 ))}
               </div>
             </div>
-            <div hidden={ptab !== 3}>
+                        <div hidden={ptab !== 3}>
                 <fieldset><legend className="pt-tl mb-2"><T>{"Documents"}</T></legend>
                 <p className="text-[12px] text-white/55 mb-2"><T>{"Add your CV, certificates, diplomas and any other document. KIMO uses them for your applications."}</T></p>
                 <div className="flex flex-wrap gap-2 mb-3">
@@ -741,18 +756,59 @@ export function JobseekerPortal() {
                   ))}
                 </div>
                 {docs.length === 0 && <p className="text-[12px] text-white/55"><T>{"No documents yet. Tap a type above to add one."}</T></p>}
-                {docs.map((doc) => (
-                  <div key={doc.id} className="flex flex-wrap items-center gap-2 mb-2 text-[12px]">
-                    <span className="pt-pick pt-pick-on px-2 py-0.5 text-[11px]">{doc.kind}</span>
-                    <input type="text" defaultValue={doc.name} placeholder={"Document name"} className="pt-in flex-1" onChange={(e) => {
-                      setDocs(docs.map((d) => d.id === doc.id ? { ...d, name: e.target.value } : d));
-                    }} />
-                    <button type="button" className="pt-btn-ghost pt-btn-xs" onClick={() => {
-                      setDocs(docs.filter((d) => d.id !== doc.id));
-                      haptic("tick");
-                    }}>×</button>
-                  </div>
-                ))}
+
+                {docs.map((doc) => {
+                  const hasUrl = doc.url && doc.url.trim().length > 0;
+                  return (
+                    <div key={doc.id} className="flex flex-wrap items-center gap-2 mb-2 text-[12px]">
+                      <span className="pt-pick pt-pick-on px-2 py-0.5 text-[11px]">{doc.kind}</span>
+                      {hasUrl ? (
+                        <div>
+                          <a href={doc.url} target="_blank" rel="noopener noreferrer" className="pt-in text-blue-600 hover:text-blue-800"><T>{"Open"}</T></a>
+                          <button type="button" className="pt-btn-ghost pt-btn-xs" onClick={() => {
+                            setDocs(docs.map((d) => d.id === doc.id ? { ...d, url: undefined } : d));
+                            haptic("tick");
+                          }}><T>{"Remove link"}</T></button>
+                        </div>
+                      ) : (
+                        <div className="flex gap-2">
+                          <input type="text" defaultValue={doc.name} placeholder={"Document name"} className="pt-in flex-1" onChange={(e) => {
+                            setDocs(docs.map((d) => d.id === doc.id ? { ...d, name: e.target.value } : d));
+                          }} />
+                          <button type="button" className="pt-btn pt-btn-sm" data-haptic onClick={() => {
+                            const fileInput = document.createElement("input");
+                            fileInput.type = "file";
+                            fileInput.accept = "image/*,.pdf,application/pdf";
+                            fileInput.click();
+                            fileInput.onchange = async (e) => {
+                              const target = e.target as HTMLInputElement;
+                              const f = target.files?.[0];
+                              if (!f) return;
+                              target.value = "";
+                              const url = await uploadFile(f);
+                              if (url) {
+                                setDocs(docs.map((d) => d.id === doc.id ? { ...d, url } : d));
+                                haptic("success");
+                              } else {
+                                haptic("error");
+                              }
+                            };
+                          }}><T>{"Upload"}</T></button>
+                        </div>
+                      )}
+                      {hasUrl && (
+                        <button type="button" className="pt-btn-ghost pt-btn-xs" onClick={() => {
+                          setDocs(docs.map((d) => d.id === doc.id ? { ...d, url: undefined } : d));
+                          haptic("tick");
+                        }}><T>{"Remove"}</T></button>
+                      )}
+                      <button type="button" className="pt-btn-ghost pt-btn-xs" onClick={() => {
+                        setDocs(docs.filter((d) => d.id !== doc.id));
+                        haptic("tick");
+                                             }}>×</button>
+                    </div>
+                  );
+                })}
               </fieldset>
             </div>
             <div hidden={ptab !== 4}>
