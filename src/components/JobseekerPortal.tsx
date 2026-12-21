@@ -470,7 +470,7 @@ export function JobseekerPortal() {
     const extraFromForm: ExtraProfile = {
       skills: String(f.get("extra-skills") || "").split(",").map((s) => s.trim()).filter(Boolean),
       whatsapp: String(f.get("extra-whatsapp") || "").trim().slice(0, 40),
-      contactMethod: String(f.get("extra-contact-method") || ""),
+      contactMethod: f.getAll("extra-contact-method").map((v) => String(v).trim()).filter(Boolean).join(", "),
       bestTime: String(f.get("extra-best-time") || "").trim().slice(0, 60),
       emergencyName: String(f.get("extra-emergency-name") || "").trim().slice(0, 120),
       emergencyPhone: String(f.get("extra-emergency-phone") || "").trim().slice(0, 40),
@@ -481,7 +481,7 @@ export function JobseekerPortal() {
       currentEmployer: String(f.get("extra-current-employer") || "").trim().slice(0, 120),
       noticePeriod: String(f.get("extra-notice-period") || "").trim().slice(0, 60),
       willingToRelocate: f.get("extra-willing-to-relocate") === "on",
-      shiftPref: String(f.get("extra-shift") || ""),
+      shiftPref: f.getAll("extra-shift").map((v) => String(v).trim()).filter(Boolean).join(", "),
       salaryExpect: String(f.get("extra-salary") || "").trim().slice(0, 60),
       linkedin: String(f.get("extra-linkedin") || "").trim().slice(0, 200),
       portfolio: String(f.get("extra-portfolio") || "").trim().slice(0, 200),
@@ -795,13 +795,25 @@ export function JobseekerPortal() {
                   <label className="pt-f"><span><T>{"Current job"}</T></span><input name="extra-current-job" defaultValue={extra.currentJob} className="pt-in" /></label>
                   <label className="pt-f"><span><T>{"Current employer"}</T></span><input name="extra-current-employer" defaultValue={extra.currentEmployer} className="pt-in" /></label>
                   <label className="pt-f"><span><T>{"Notice period"}</T></span><input name="extra-notice-period" defaultValue={extra.noticePeriod} className="pt-in" placeholder={"e.g. 1 month"} /></label>
-                  <label className="pt-f"><span><T>{"Shift preference"}</T></span><select name="extra-shift" defaultValue={extra.shiftPref} className="pt-in"><option value="">—</option><option value="morning">Morning</option><option value="afternoon">Afternoon</option><option value="evening">Evening</option><option value="night">Night</option></select></label>
+                  <div className="pt-f"><span><T>{"Shift preference (tick all that fit)"}</T></span>
+                    <div className="flex flex-wrap gap-2 mt-1">
+                      {(["morning", "afternoon", "evening", "night"] as const).map((s) => (
+                        <label key={s} className="flex items-center gap-1.5 text-[12px] text-white/75"><input type="checkbox" name="extra-shift" value={s} defaultChecked={extra.shiftPref.split(",").map((x) => x.trim()).includes(s)} className="pt-chk" /><T>{s.charAt(0).toUpperCase() + s.slice(1)}</T></label>
+                      ))}
+                    </div>
+                  </div>
                   <label className="pt-f"><span><T>{"Salary expectation"}</T></span><input name="extra-salary" defaultValue={extra.salaryExpect} className="pt-in" /></label>
                   <label className="pt-f"><span><T>{"LinkedIn"}</T></span><input name="extra-linkedin" defaultValue={extra.linkedin} className="pt-in" /></label>
                   <label className="pt-f"><span><T>{"Portfolio"}</T></span><input name="extra-portfolio" defaultValue={extra.portfolio} className="pt-in" /></label>
                   <label className="pt-f"><span><T>{"Skills (comma separated)"}</T></span><input name="extra-skills" defaultValue={extra.skills.join(", ")} className="pt-in" placeholder={"e.g. Excel, Nursing, Driving"} /></label>
                   <label className="pt-f"><span><T>{"Best time to call"}</T></span><input name="extra-best-time" defaultValue={extra.bestTime} className="pt-in" placeholder={"e.g. Morning"} /></label>
-                  <label className="pt-f"><span><T>{"Contact method"}</T></span><select name="extra-contact-method" defaultValue={extra.contactMethod} className="pt-in"><option value="">—</option><option value="whatsapp">WhatsApp</option><option value="phone">Phone call</option><option value="email">Email</option></select></label>
+                  <div className="pt-f"><span><T>{"Contact method (tick all that fit)"}</T></span>
+                    <div className="flex flex-wrap gap-2 mt-1">
+                      {(["whatsapp", "phone", "email"] as const).map((m) => (
+                        <label key={m} className="flex items-center gap-1.5 text-[12px] text-white/75"><input type="checkbox" name="extra-contact-method" value={m} defaultChecked={extra.contactMethod.split(",").map((x) => x.trim()).includes(m)} className="pt-chk" /><T>{m === "whatsapp" ? "WhatsApp" : m === "phone" ? "Phone call" : "Email"}</T></label>
+                      ))}
+                    </div>
+                  </div>
                   <label className="pt-f flex items-center gap-2"><input type="checkbox" name="extra-willing-to-relocate" defaultChecked={extra.willingToRelocate} className="pt-chk" /><span><T>{"Willing to relocate"}</T></span></label>
                 </div>
               </fieldset>
