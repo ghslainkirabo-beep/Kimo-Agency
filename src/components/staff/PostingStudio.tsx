@@ -7,7 +7,7 @@ import { supa } from "@/lib/supabase";
 import { destinations } from "@/content/site";
 import { jobPhotos, timeLeft, useNow, type Job } from "@/lib/jobs";
 import { parseJobDetails, type JobMeta } from "@/lib/jobDetails";
-import { BenefitFlags, GenderBadge, JobFlags } from "@/components/jobs/JobBits";
+import { BenefitFlags, DocFlags, GenderBadge, JobFlags } from "@/components/jobs/JobBits";
 import { JobCard } from "@/components/jobs/JobCard";
 import { JobPhotoCycle } from "@/components/jobs/JobPhotoCycle";
 import { seedJobs } from "@/content/jobs";
@@ -205,6 +205,7 @@ export function PostingStudio({ d, reload }: { d: StaffData; reload: () => void 
     benefits, employment: empTypes, workplace: workplace || null,
     fixedApplicants: Number(fixedApplicants) > 0 ? Number(fixedApplicants) : null,
     gender: gender === "Female only" ? "female" : gender === "Male only" ? "male" : "everyone",
+    experience: experience || null, district: district || null, sector: sector || null,
   };
 
   // auto-fill templates when title changes
@@ -706,6 +707,7 @@ export function PostingStudio({ d, reload }: { d: StaffData; reload: () => void 
                 <JobFlags category={category} meta={previewMeta} />
                 {about && <p className="jb-sum">{about}</p>}
                 <BenefitFlags benefits={benefits} />
+                <DocFlags documents={documents} mandatory={documents.filter((doc) => mandatoryMap[doc])} />
                 <div className="jb-foot">
                   <span className="jb-pay"><b>{salaryMin || salaryMax ? `${currency} ${salaryMin || "0"}${salaryMax ? ` - ${salaryMax}` : ""}` : tx("Salary on request")}</b></span>
                   <span className="jb-closed-tag">{tx("Preview")}</span>

@@ -70,7 +70,7 @@ export function AbroadRoom({ jobs, now, applied, onApply, onExplore, onPlan }: {
         <div className="pt-jobs">{jobs.map((j) => <JobTile key={j.id} job={j} now={now} done={applied(j.id)} onOpenApply={(job) => setApplying(job)} />)}</div>
       )}
       {applying && (
-        <ApplyNotice job={{ title: applying.title, employer: applying.employer, city: applying.city, countryCode: applying.country_code, salary: applying.salary_label, deadline: applying.deadline, requirements: applying.requirements, kind: applying.kind, region: applying.region }} signedIn={true} onClose={() => setApplying(null)} onApply={(extra) => { onApply(applying, extra); }} />
+        <ApplyNotice job={{ title: applying.title, employer: applying.employer, city: applying.city, countryCode: applying.country_code, salary: applying.salary_label, deadline: applying.deadline, summary: applying.summary, requirements: applying.requirements, kind: applying.kind, region: applying.region, category: applying.category }} signedIn={true} onClose={() => setApplying(null)} onApply={(extra) => { onApply(applying, extra); }} />
       )}
     </section>
   );

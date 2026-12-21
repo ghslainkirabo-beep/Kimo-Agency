@@ -5,15 +5,15 @@ import { Icon } from "@/components/Icon";
 import { timeLeft, sortJobs, type Job } from "@/lib/jobs";
 import { jobPhoto } from "@/content/jobs";
 import { ApplyNotice } from "@/components/jobs/ApplyNotice";
-import { parseJobMeta, publicEmployer } from "@/lib/jobDetails";
-import { BenefitFlags, GenderBadge, JobFlags } from "@/components/jobs/JobBits";
+import { parseJobDetails, publicEmployer } from "@/lib/jobDetails";
+import { BenefitFlags, DocFlags, GenderBadge, JobFlags } from "@/components/jobs/JobBits";
 
 /** One checked job: a medium card with a photo, the facts, the pay and Apply. */
 export function JobTile({ job, now, done, onOpenApply }: { job: Job; now: number; done: boolean; onOpenApply: (job: Job) => void }) {
   const tx = useT();
   const t = timeLeft(job.deadline, now);
   const kind = job.kind === "internship" ? "Internship" : job.kind === "contract" ? "Gig" : job.kind === "volunteer" ? "Volunteer" : "Job";
-  const meta = parseJobMeta(job.requirements);
+  const meta = parseJobDetails(job.requirements);
   const employer = publicEmployer(job);
   return (
     <article className="pt-job" data-open={t.open || undefined}>
@@ -40,8 +40,9 @@ export function JobTile({ job, now, done, onOpenApply }: { job: Job; now: number
           {job.category && <span className="pt-job-chip">{job.category}</span>}
           {job.city && <span className="pt-job-chip">{job.city}</span>}
         </div>
-        <JobFlags category={null} meta={meta} />
+        <JobFlags category={job.category} meta={meta} />
         <BenefitFlags benefits={meta.benefits} />
+        <DocFlags documents={meta.documents} mandatory={meta.mandatory} />
         {job.summary && <p className="pt-job-sum">{job.summary}</p>}
         {job.requirements && (
           <details className="pt-job-more">
@@ -114,7 +115,7 @@ export function JobsRoom({ jobs, now, applied, onApply, onPlan }: { jobs: Job[] 
       </div>
 
       {applying && (
-        <ApplyNotice job={{ title: applying.title, employer: publicEmployer(applying), city: applying.city, countryCode: applying.country_code, salary: applying.salary_label, deadline: applying.deadline, requirements: applying.requirements, kind: applying.kind, region: applying.region }} signedIn={true} onClose={() => setApplying(null)} onApply={(extra) => { onApply(applying, extra); }} />
+        <ApplyNotice job={{ title: applying.title, employer: publicEmployer(applying), city: applying.city, countryCode: applying.country_code, salary: applying.salary_label, deadline: applying.deadline, summary: applying.summary, requirements: applying.requirements, kind: applying.kind, region: applying.region, category: applying.category }} signedIn={true} onClose={() => setApplying(null)} onApply={(extra) => { onApply(applying, extra); }} />
       )}
       {jobs === null ? (
         <div className="pt-jobs">{[0, 1, 2, 3].map((i) => <div key={i} className="pt-job pt-job-skel" />)}</div>

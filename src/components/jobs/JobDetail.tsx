@@ -14,6 +14,17 @@ import { useMemo } from "react";
 /** Full job facts for the detail sheet. */
 export type DetailJob = Job;
 
+function JdList({ title, items }: { title: string; items: string[] }) {
+  return (
+    <div className="jd-section" data-jd>
+      <h3 className="jd-h3"><T>{title}</T></h3>
+      <ul className="jd-p" style={{ paddingLeft: "1.15rem", listStyle: "disc" }}>
+        {items.map((r, i) => <li key={i}>{r}</li>)}
+      </ul>
+    </div>
+  );
+}
+
 export function JobDetailSheet({ job, onClose, onApply }: {
   job: DetailJob;
   onClose: () => void;
@@ -29,6 +40,8 @@ export function JobDetailSheet({ job, onClose, onApply }: {
   const t = timeLeft(job.deadline, Date.now());
   const info = parseJobDetails(job.requirements);
   const employer = publicEmployer(job);
+  const place = Array.from(new Set([job.city, info.sector, info.district, job.country_code ? job.country_code.toUpperCase() : ""].filter(Boolean))).join(", ");
+  const docs = Array.from(new Set([...info.documents, ...info.mandatory]));
   const region = (job.region === "abroad" ? "abroad" : "rwanda") as "rwanda" | "abroad";
   const { jobs: allJobs } = useJobs(region);
   const similar = useMemo(() => {
@@ -130,12 +143,14 @@ export function JobDetailSheet({ job, onClose, onApply }: {
           <p className="an-eyebrow"><T>{"Job details"}</T></p>
           <ul className="jd-dl">
             <li><span><T>{"Pay"}</T></span><b>{job.salary_label || <T>{"Pay information not provided"}</T>}</b></li>
+            {job.category && <li><span><T>{"Category"}</T></span><b>{job.category}</b></li>}
             <li><span><T>{"Job type"}</T></span><b>{info.employment.length ? info.employment.join(", ") : <T>{job.kind === "internship" ? "Internship" : job.kind === "contract" ? "Contract" : job.kind === "volunteer" ? "Volunteer" : "Full-time"}</T>}</b></li>
             {info.workplace && <li><span><T>{"Workplace"}</T></span><b>{info.workplace}</b></li>}
             {info.fixedApplicants ? <li><span><T>{"Fixed applicants"}</T></span><b>{info.fixedApplicants}</b></li> : null}
+            {info.experience && <li><span><T>{"Experience"}</T></span><b>{info.experience}</b></li>}
             {info.benefits.length > 0 && <li><span><T>{"Benefits"}</T></span><b>{info.benefits.join(", ")}</b></li>}
             <li><span><T>{"Gender"}</T></span><b><T>{info.gender === "female" ? "Female only" : info.gender === "male" ? "Male only" : "Everyone"}</T></b></li>
-            <li><span><T>{"Location"}</T></span><b>{job.city ? `${job.city}, ${job.country_code.toUpperCase()}` : job.country_code.toUpperCase()}</b></li>
+            <li><span><T>{"Location"}</T></span><b>{place}</b></li>
             <li><span><T>{"Remote"}</T></span><b><T>{"On site"}</T></b></li>
             <li><span><T>{"Posted by"}</T></span><b><T>{"KIMO staff"}</T></b></li>
             {job.checked_by && <li><span><T>{"Checked by"}</T></span><b><T>{"KIMO staff"}</T></b></li>}
@@ -149,27 +164,30 @@ export function JobDetailSheet({ job, onClose, onApply }: {
         {/* Full job description */}
         {job.summary && (
           <div className="jd-section" data-jd>
-            <h3 className="jd-h3"><T>{"Full job description"}</T></h3>
+            <h3 className="jd-h3"><T>{"About the job"}</T></h3>
             <p className="jd-p">{job.summary}</p>
           </div>
         )}
 
-        {job.requirements && (
+        {info.responsibilities.length > 0 && <JdList title="Responsibilities" items={info.responsibilities} />}
+        {info.requirements.length > 0 && <JdList title="Requirements" items={info.requirements} />}
+        {info.skills.length > 0 && <JdList title="Skills" items={info.skills} />}
+        {info.qualifications.length > 0 && <JdList title="Qualifications" items={info.qualifications} />}
+        {info.tips.length > 0 && <JdList title="Requested tips" items={info.tips} />}
+        {docs.length > 0 && (
+          <div className="jd-section" data-jd>
+            <h3 className="jd-h3"><T>{"Documents needed"}</T></h3>
+            <ul className="jd-p" style={{ paddingLeft: "1.15rem", listStyle: "disc" }}>
+              {docs.map((d) => <li key={d}>{d}{info.mandatory.includes(d) ? ` (${tx("Mandatory")})` : ""}</li>)}
+            </ul>
+          </div>
+        )}
+        {job.requirements && info.requirements.length === 0 && info.responsibilities.length === 0 && info.skills.length === 0 && info.qualifications.length === 0 && info.tips.length === 0 && docs.length === 0 && (
           <div className="jd-section" data-jd>
             <h3 className="jd-h3"><T>{"Requirements"}</T></h3>
             <p className="jd-p">{job.requirements}</p>
           </div>
         )}
-
-        <div className="jd-section" data-jd>
-          <h3 className="jd-h3"><T>{"Qualifications"}</T></h3>
-          <p className="jd-p"><T>{"To perform this job successfully, an individual must be able to perform each essential duty satisfactorily. Reasonable accommodations may be made."}</T></p>
-        </div>
-
-        <div className="jd-section" data-jd>
-          <h3 className="jd-h3"><T>{"About this job"}</T></h3>
-          <p className="jd-p"><T>{"Behind every job are talented people. If you are ready to make an impact alongside passionate teammates, we encourage you to apply."}</T></p>
-        </div>
 
         {/* Share this job */}
         <div className="jd-share" data-jd>

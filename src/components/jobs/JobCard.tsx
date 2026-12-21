@@ -4,12 +4,12 @@ import { T, useT } from "@/i18n/client";
 import { Icon } from "@/components/Icon";
 import { timeLeft, jobPhotos, type Job } from "@/lib/jobs";
 import { jobPhoto } from "@/content/jobs";
-import { parseJobMeta, publicEmployer } from "@/lib/jobDetails";
+import { parseJobDetails, publicEmployer } from "@/lib/jobDetails";
 import { JobPhotoCycle } from "./JobPhotoCycle";
 import { haptic } from "@/lib/haptics";
 import { ApplyNotice } from "./ApplyNotice";
 import { JobDetailSheet } from "./JobDetail";
-import { BenefitFlags, GenderBadge, JobFlags } from "./JobBits";
+import { BenefitFlags, DocFlags, GenderBadge, JobFlags } from "./JobBits";
 import { useApplications } from "@/lib/applications";
 import { useAccount } from "@/lib/supabase";
 
@@ -25,7 +25,7 @@ export function JobCard({ job, now, compact = false }: { job: Job; now: number; 
   const t = timeLeft(job.deadline, now);
   const photo = jobPhoto(job.title, job.category);
   const uploaded = jobPhotos(job.requirements);
-  const meta = parseJobMeta(job.requirements);
+  const meta = parseJobDetails(job.requirements);
   const employer = publicEmployer(job);
   return (
     <article className="jb-card" data-closed={!t.open || undefined} data-soon={t.soon || undefined}>
@@ -49,6 +49,7 @@ export function JobCard({ job, now, compact = false }: { job: Job; now: number; 
         <JobFlags category={job.category} meta={meta} />
         {!compact && job.summary && <p className="jb-sum">{job.summary}</p>}
         <BenefitFlags benefits={meta.benefits} />
+        <DocFlags documents={meta.documents} mandatory={meta.mandatory} />
         <div className="jb-foot">
           <span className="jb-pay">{job.salary_label ? <b>{job.salary_label}</b> : <T>{"Salary on request"}</T>}</span>
           {t.open && applied ? <span className="jb-applied"><Icon name="check" size={14} strokeWidth={2.6} /><T>{"Applied"}</T></span> : t.open ? <button type="button" onClick={() => { haptic("tap"); setDetail(true); }} className="jb-apply"><span><T>{"Apply"}</T></span><Icon name="arrow" size={14} className="-rotate-45" /></button>
@@ -68,7 +69,7 @@ export function JobCard({ job, now, compact = false }: { job: Job; now: number; 
         </div>
       </div>
       {detail && <JobDetailSheet job={job} onClose={() => setDetail(false)} onApply={() => { setDetail(false); setNotice(true); }} />}
-      {notice && <ApplyNotice job={{ title: job.title, employer, city: job.city, countryCode: job.country_code, salary: job.salary_label, deadline: job.deadline, summary: job.summary, requirements: job.requirements, kind: job.kind, region: job.region }} onClose={() => setNotice(false)} onApply={(extra) => apps.add({ kind: job.region === "rwanda" ? "job-rw" : "job-abroad", ref: job.id, title: job.title, employer, countryCode: job.country_code, city: job.city, salary: job.salary_label, deadline: job.deadline, url: job.apply_url, coverLetter: extra.coverLetter ?? null })} signedIn={!!user} />}
+      {notice && <ApplyNotice job={{ title: job.title, employer, city: job.city, countryCode: job.country_code, salary: job.salary_label, deadline: job.deadline, summary: job.summary, requirements: job.requirements, kind: job.kind, region: job.region, category: job.category }} onClose={() => setNotice(false)} onApply={(extra) => apps.add({ kind: job.region === "rwanda" ? "job-rw" : "job-abroad", ref: job.id, title: job.title, employer, countryCode: job.country_code, city: job.city, salary: job.salary_label, deadline: job.deadline, url: job.apply_url, coverLetter: extra.coverLetter ?? null })} signedIn={!!user} />}
     </article>
   );
 }

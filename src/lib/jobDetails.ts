@@ -10,13 +10,16 @@ export type JobMeta = {
   workplace: string | null;
   fixedApplicants: number | null;
   gender: JobGender;
+  experience: string | null;
+  district: string | null;
+  sector: string | null;
 };
 
 /** Everything the posting form keeps inside the job text. */
 export type JobDetails = JobMeta & {
   requirements: string[]; responsibilities: string[]; skills: string[];
   qualifications: string[]; documents: string[]; mandatory: string[];
-  tips: string[]; experience: string | null; district: string | null; sector: string | null;
+  tips: string[];
 };
 
 const splitList = (value: string) => value.split(",").map((s) => s.trim()).filter(Boolean);
@@ -39,7 +42,7 @@ export function genderWord(gender: JobGender): string {
 /** Read the flags a job card shows: benefits, employment, workplace, fixed applicants, gender. */
 export function parseJobMeta(requirements?: string | null): JobMeta {
   const text = (requirements ?? "").trim();
-  const empty: JobMeta = { benefits: [], employment: [], workplace: null, fixedApplicants: null, gender: "everyone" };
+  const empty: JobMeta = { benefits: [], employment: [], workplace: null, fixedApplicants: null, gender: "everyone", experience: null, district: null, sector: null };
   if (!text) return empty;
   const genderText = field(text, "Gender", "Gender allowed to apply");
   const gender: JobGender = /female|woman|women/i.test(genderText) ? "female" : /male|man\b|men\b/i.test(genderText) ? "male" : "everyone";
@@ -50,6 +53,9 @@ export function parseJobMeta(requirements?: string | null): JobMeta {
     workplace: field(text, "Workplace", "Workplace type", "Type of workplace") || null,
     fixedApplicants: fixed ? Math.max(1, parseInt(fixed, 10)) : null,
     gender,
+    experience: field(text, "Experience required", "Experience") || null,
+    district: field(text, "District") || null,
+    sector: field(text, "Sector") || null,
   };
 }
 
@@ -59,7 +65,7 @@ export function parseJobDetails(requirements?: string | null): JobDetails {
   const base: JobDetails = {
     ...parseJobMeta(requirements),
     requirements: [], responsibilities: [], skills: [], qualifications: [],
-    documents: [], mandatory: [], tips: [], experience: null, district: null, sector: null,
+    documents: [], mandatory: [], tips: [],
   };
   if (!text) return base;
   return {
@@ -71,9 +77,6 @@ export function parseJobDetails(requirements?: string | null): JobDetails {
     documents: splitList(field(text, "Documents").replace(/\s*\(mandatory where marked\)/i, "")),
     mandatory: splitList(field(text, "Mandatory documents")),
     tips: splitList(field(text, "Requested tips")),
-    experience: field(text, "Experience") || null,
-    district: field(text, "District") || null,
-    sector: field(text, "Sector") || null,
   };
 }
 

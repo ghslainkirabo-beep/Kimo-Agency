@@ -20,14 +20,17 @@ export function GenderBadge({ kind }: { kind: JobGender }) {
   );
 }
 
-/** Category, employment type, workplace and fixed applicants, as small flags on the card. */
+/** Category, employment type, workplace, experience, place and fixed applicants, as small flags on the card. */
 export function JobFlags({ category, meta }: { category?: string | null; meta: JobMeta }) {
-  if (!category && !meta.employment.length && !meta.workplace && !meta.fixedApplicants) return null;
+  const place = [meta.sector, meta.district].filter(Boolean).join(", ");
+  if (!category && !meta.employment.length && !meta.workplace && !meta.fixedApplicants && !meta.experience && !place) return null;
   return (
     <div className="jb-flags">
       {category && <span className="jb-flag jb-flag-cat">{category}</span>}
       {meta.employment.map((e) => <span key={e} className="jb-flag jb-flag-type"><Icon name="work" size={11} />{e}</span>)}
       {meta.workplace && <span className="jb-flag jb-flag-place"><Icon name="pin" size={11} />{meta.workplace}</span>}
+      {meta.experience && <span className="jb-flag jb-flag-exp"><Icon name="clock" size={11} /><T vars={{ x: meta.experience }}>{"Experience: {x}"}</T></span>}
+      {place && <span className="jb-flag jb-flag-loc"><Icon name="pin" size={11} />{place}</span>}
       {meta.fixedApplicants ? <span className="jb-flag jb-flag-apps"><Icon name="users" size={11} /><T vars={{ n: meta.fixedApplicants }}>{"Fixed applicants: {n}"}</T></span> : null}
     </div>
   );
@@ -39,6 +42,22 @@ export function BenefitFlags({ benefits }: { benefits: string[] }) {
   return (
     <div className="jb-benefits">
       {benefits.map((b) => <span key={b} className="jb-benefit"><Icon name="check" size={11} strokeWidth={2.6} />{b}</span>)}
+    </div>
+  );
+}
+
+/** Documents the job asks for. Mandatory ones are highlighted and marked with a star. */
+export function DocFlags({ documents, mandatory }: { documents: string[]; mandatory: string[] }) {
+  const all = Array.from(new Set([...documents, ...mandatory]));
+  if (!all.length) return null;
+  return (
+    <div className="jb-docs">
+      <span className="jb-docs-label"><Icon name="doc" size={11} /><T>{"Documents needed"}</T>:</span>
+      {all.map((d) => (
+        <span key={d} className={`jb-doc${mandatory.includes(d) ? " jb-doc-req" : ""}`}>
+          {d}{mandatory.includes(d) ? " *" : ""}
+        </span>
+      ))}
     </div>
   );
 }

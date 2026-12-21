@@ -6,6 +6,7 @@ import { Icon } from "@/components/Icon";
 import { haptic } from "@/lib/haptics";
 import { sendEnquiry } from "@/lib/enquiry";
 import { timeLeft } from "@/lib/jobs";
+import { parseJobDetails } from "@/lib/jobDetails";
 import { useJobs, type Job } from "@/lib/jobs";
 import { useAccount, supa } from "@/lib/supabase";
 
@@ -13,32 +14,8 @@ import { useAccount, supa } from "@/lib/supabase";
 export type ApplyJob = {
   title: string; employer: string; city?: string | null; countryCode?: string;
   salary?: string | null; deadline?: string | null; summary?: string | null;
-  requirements?: string | null; kind?: string; region?: string;
+  requirements?: string | null; kind?: string; region?: string; category?: string | null;
 };
-
-type ParsedJob = {
-  about: string; requirements: string[]; responsibilities: string[]; skills: string[];
-  qualifications: string[]; tips: string[]; documents: string[]; mandatory: string[]; gender: string | null;
-};
-const splitList = (v: string) => v.split(",").map((s) => s.trim()).filter(Boolean);
-function parseJobInfo(requirements: string | null | undefined, summary?: string | null): ParsedJob {
-  const out: ParsedJob = { about: summary ?? "", requirements: [], responsibilities: [], skills: [], qualifications: [], tips: [], documents: [], mandatory: [], gender: null };
-  if (!requirements) return out;
-  const get = (label: string) => {
-    const esc = label.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-    const m = requirements.match(new RegExp(esc + ": (.*?)\\.(?: |$)"));
-    return m ? m[1].trim() : "";
-  };
-  out.requirements = splitList(get("Requirements"));
-  out.responsibilities = splitList(get("Responsibilities"));
-  out.skills = splitList(get("Skills"));
-  out.qualifications = splitList(get("Qualifications"));
-  out.documents = splitList(get("Documents"));
-  out.mandatory = splitList(get("Mandatory documents"));
-  out.tips = splitList(get("Requested tips"));
-  out.gender = get("Gender") || null;
-  return out;
-}
 
 const START_OPTS = ["Right away", "In 2 weeks", "In a month"] as const;
 const CV_OPTS = ["Yes, I can send it", "I don't have it", "No, help me write one"] as const;
@@ -93,9 +70,9 @@ export function ApplyNotice({ job, onClose, onApply, signedIn = false }: {
   const [error, setError] = useState("");
   const [copied, setCopied] = useState(false);
   const t = timeLeft(job.deadline ?? "", Date.now());
-  const info = useMemo(() => parseJobInfo(job.requirements, job.summary), [job.requirements, job.summary]);
+  const info = useMemo(() => parseJobDetails(job.requirements), [job.requirements]);
   const [genderChoice, setGenderChoice] = useState<string>("");
-  const genderRule = info.gender;
+  const genderRule = info.gender === "female" ? "Female only" : info.gender === "male" ? "Male only" : null;
   const genderBlocked = genderRule === "Male only" ? genderChoice === "Female" : genderRule === "Female only" ? genderChoice === "Male" : false;
   const requiredDocs = info.mandatory;
   const uploadDocs = Array.from(new Set([...info.documents, ...info.mandatory]));
@@ -408,10 +385,22 @@ export function ApplyNotice({ job, onClose, onApply, signedIn = false }: {
                         </div>
                       </header>
 
-                      {info.about && (
+                      {(job.category || info.employment.length > 0 || info.workplace || info.fixedApplicants || info.experience || info.sector || info.district || info.benefits.length > 0) && (
+                        <dl className="an-review" data-field>
+                          {job.category && <div><dt><T>{"Category"}</T></dt><dd>{job.category}</dd></div>}
+                          {info.employment.length > 0 && <div><dt><T>{"Job type"}</T></dt><dd>{info.employment.join(", ")}</dd></div>}
+                          {info.workplace && <div><dt><T>{"Workplace"}</T></dt><dd>{info.workplace}</dd></div>}
+                          {info.fixedApplicants ? <div><dt><T>{"Fixed applicants"}</T></dt><dd>{info.fixedApplicants}</dd></div> : null}
+                          {info.experience && <div><dt><T>{"Experience"}</T></dt><dd>{info.experience}</dd></div>}
+                          {(info.sector || info.district) && <div><dt><T>{"Location"}</T></dt><dd>{Array.from(new Set([job.city, info.sector, info.district].filter(Boolean))).join(", ")}</dd></div>}
+                          {info.benefits.length > 0 && <div><dt><T>{"Benefits"}</T></dt><dd>{info.benefits.join(", ")}</dd></div>}
+                        </dl>
+                      )}
+
+                      {job.summary && (
                         <div className="an-reqbox" data-field>
                           <p className="an-label"><T>{"About the job"}</T></p>
-                          <p className="an-reqtext">{info.about}</p>
+                          <p className="an-reqtext">{job.summary}</p>
                         </div>
                       )}
 
