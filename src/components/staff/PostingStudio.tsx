@@ -201,6 +201,55 @@ export function PostingStudio({ d, reload }: { d: StaffData; reload: () => void 
   const [viewMode, setViewMode] = useState<"grid" | "list">("grid");
 
   const jobTitle = (customTitle || title).trim();
+
+  // validation state (MIFOTRA-style strict validation)
+  const [errors, setErrors] = useState<Record<string, string>>({});
+  const [touched, setTouched] = useState<Record<string, boolean>>({});
+
+  const touch = (field: string) => setTouched((t) => ({ ...t, [field]: true }));
+
+  const validate = (): Record<string, string> => {
+    const e: Record<string, string> = {};
+    if (!jobTitle.trim()) e.title = tx("Job title is required.");
+    else if (jobTitle.trim().length < 3) e.title = tx("Job title must be at least 3 characters.");
+    if (!category) e.category = tx("Category is required.");
+    if (!country) e.country = tx("Country is required.");
+    if (country === "rw") {
+      if (!district) e.district = tx("District is required for Rwanda jobs.");
+      if (district && !sector) e.sector = tx("Sector is required.");
+    }
+    if (!deadlineDate) e.deadline = tx("Closing date is required.");
+    else {
+      const d = new Date(`${deadlineDate}T${deadlineHour.padStart(2, "0")}:00:00`);
+      if (isNaN(d.getTime())) e.deadline = tx("Closing date is invalid.");
+      else if (d.getTime() <= Date.now()) e.deadline = tx("Closing date must be in the future.");
+    }
+    if (salaryMin && (isNaN(Number(salaryMin)) || Number(salaryMin) < 0)) e.salaryMin = tx("Salary min must be a positive number.");
+    if (salaryMax && (isNaN(Number(salaryMax)) || Number(salaryMax) < 0)) e.salaryMax = tx("Salary max must be a positive number.");
+    if (salaryMin && salaryMax && Number(salaryMax) < Number(salaryMin)) e.salaryMax = tx("Salary max must be greater than min.");
+    if (fixedApplicants && (isNaN(Number(fixedApplicants)) || Number(fixedApplicants) < 1 || !Number.isInteger(Number(fixedApplicants)))) e.fixedApplicants = tx("Fixed applicants must be a positive whole number.");
+    if (photoUrls.length === 0) e.photos = tx("Upload at least one job photo.");
+    if (about && about.length > 240) e.about = tx("About must be 240 characters or fewer.");
+    if (requestedTips.some((t) => t.length > 60)) e.tips = tx("Each requested item must be 60 characters or fewer.");
+    return e;
+  };
+
+  const stepValid = (n: number): boolean => {
+    const e = validate();
+    if (n === 1) return !e.title && !e.category;
+    if (n === 2) return !e.salaryMin && !e.salaryMax;
+    if (n === 3) return !e.country && !e.district && !e.sector && !e.fixedApplicants && !e.deadline;
+    if (n === 6) return !e.photos;
+    if (n === 7) return !e.about;
+    return true;
+  };
+
+  // re-validate on relevant state changes
+  useEffect(() => {
+    setErrors(validate());
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [jobTitle, category, country, district, sector, deadlineDate, deadlineHour, salaryMin, salaryMax, fixedApplicants, photoUrls, about, requestedTips]);
+
   const previewMeta: JobMeta = {
     benefits, employment: empTypes, workplace: workplace || null,
     fixedApplicants: Number(fixedApplicants) > 0 ? Number(fixedApplicants) : null,
@@ -256,7 +305,7 @@ export function PostingStudio({ d, reload }: { d: StaffData; reload: () => void 
     setCountry("rw"); setDistrict(""); setSector(""); setCity(""); setFixedApplicants(""); setGender("Everyone"); setWorkplace("");
     setDeadlineDate(""); setDeadlineHour("17"); setBenefits([]); setRequirements([]); setExperience("");
     setRequestedTips([]); setTipInput(""); setResponsibilities([]); setQualifications([]); setSkills([]);
-    setDocuments([]); setMandatoryMap({}); setPhotos([]); setPhotoUrls([]); setAbout(""); setEditingId(null); setMsg("");
+    setDocuments([]); setMandatoryMap({}); setPhotos([]); setPhotoUrls([]); setAbout(""); setEditingId(null); setMsg(""); setErrors({}); setTouched({});
   };
 
   const openEdit = (j: Job) => {
@@ -305,6 +354,10 @@ export function PostingStudio({ d, reload }: { d: StaffData; reload: () => void 
 
   const submit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
+    const e2 = validate();
+    setErrors(e2);
+    setTouched({ all: true });
+    if (Object.keys(e2).length > 0) { setMsg(tx("Please fix the errors before publishing.")); haptic("error"); return; }
     const jt = jobTitle;
     if (!jt) { setMsg(tx("Job title is required.")); haptic("error"); return; }
     if (!category) { setMsg(tx("Category is required.")); haptic("error"); return; }
@@ -486,50 +539,68 @@ export function PostingStudio({ d, reload }: { d: StaffData; reload: () => void 
       {posting && (
         <div style={{ display: "grid", gridTemplateColumns: "minmax(0,1.4fr) minmax(0,1fr)", gap: "1rem" }} className="sd-postgrid">
           {/* Left: form with process bar */}
-          <form onSubmit={submit} className="sd-card sd-form" style={{ display: "grid", gap: "1rem", padding: "1rem" }}>
-            <div className="sd-seg" style={{ overflowX: "auto", flexWrap: "wrap" }}>
-              {parts.map((p) => (
-                <button key={p.n} type="button" aria-pressed={part === p.n}
-                  onClick={() => { setPart(p.n); haptic("tick"); }}
-                  style={{ whiteSpace: "nowrap", fontSize: ".75rem" }}>
-                  {p.n}. <T>{p.label}</T>
-                </button>
+          <form onSubmit={submit} className="an-v5card" style={{ display: "grid", gap: "1rem", padding: "1.25rem 1.3rem" }}>
+            <ol className="an-v5prog" aria-label={tx("Posting steps")} style={{ marginBottom: ".25rem" }}>
+              {parts.map((p, i) => (
+                <li key={p.n} data-done={p.n < part || undefined} data-now={p.n === part || undefined}>
+                  {i > 0 && <span className="an-v5chev" aria-hidden>›</span>}
+                  <span className="an-v5-step">
+                    {p.n < part ? <Icon name="check" size={11} strokeWidth={3} /> : <span className="an-v5-stepn">{p.n}</span>}
+                    <T>{p.label}</T>
+                  </span>
+                </li>
               ))}
-            </div>
+            </ol>
             <p style={{ fontSize: ".75rem", color: "var(--sd-mute)", margin: "0 0 .5rem" }}><T>{stepHint(part)}</T></p>
 
             {part === 1 && (
               <div style={{ display: "grid", gap: ".8rem" }}>
-                <h3 style={{ margin: 0, fontSize: "1rem", fontWeight: 600 }}><T>{"Basic info"}</T></h3>
+                <header className="an-v5-chead">
+                  <span className="an-v5-tile"><Icon name="spark" size={18} /></span>
+                  <div className="an-v5-ctxt">
+                    <h3 className="an-v5-ct"><T>{"Basic info"}</T></h3>
+                  </div>
+                </header>
                 <label className="sd-f"><span><T>{"Category"}</T> *</span>
-                  <select value={category} onChange={(e) => setCategory(e.target.value)} required>
+                  <select value={category} onChange={(e) => { setCategory(e.target.value); touch("category"); }} required>
                     <option value="">{tx("Choose…")}</option>
                     {CATEGORIES.map((c) => <option key={c} value={c}>{c}</option>)}
                   </select>
+                  {(touched.category || touched.all) && errors.category && <small style={{ color: "#B94A4A", fontSize: ".75rem" }}>{errors.category}</small>}
                 </label>
                 <label className="sd-f"><span><T>{"Job title"}</T> *</span>
-                  <select value={title} onChange={(e) => { setTitle(e.target.value); setCustomTitle(""); }}>
+                  <select value={title} onChange={(e) => { setTitle(e.target.value); setCustomTitle(""); touch("title"); }}>
                     <option value="">{tx("Choose a title…")}</option>
                     {Object.keys(TPL).map((t) => <option key={t} value={t}>{t}</option>)}
                   </select>
                 </label>
                 <label className="sd-f"><span><T>{"Or type a custom title"}</T></span>
-                  <input value={customTitle} onChange={(e) => { setCustomTitle(e.target.value); setTitle(""); }} placeholder={tx("e.g. Senior Developer")} />
+                  <input value={customTitle} onChange={(e) => { setCustomTitle(e.target.value); setTitle(""); touch("title"); }} placeholder={tx("e.g. Senior Developer")} />
                 </label>
+                {(touched.title || touched.all) && errors.title && <p style={{ color: "#B94A4A", fontSize: ".75rem", margin: 0 }}>{errors.title}</p>}
               </div>
             )}
 
             {part === 2 && (
               <div style={{ display: "grid", gap: ".8rem" }}>
-                <h3 style={{ margin: 0, fontSize: "1rem", fontWeight: 600 }}><T>{"Type & salary"}</T></h3>
+                <header className="an-v5-chead">
+                  <span className="an-v5-tile"><Icon name="work" size={18} /></span>
+                  <div className="an-v5-ctxt">
+                    <h3 className="an-v5-ct"><T>{"Type & salary"}</T></h3>
+                  </div>
+                </header>
                 <div className="sd-f">
                   <span><T>{"Employment type (tick all that apply)"}</T></span>
                   <div className="flex flex-wrap gap-2 mt-1">
                     {EMP_TYPES.map((t) => chipBtn(t, empTypes.includes(t), () => toggleArr(empTypes, setEmpTypes, t)))}
                   </div>
                 </div>
-                <label className="sd-f"><span><T>{"Salary min"}</T></span><input type="number" min={0} value={salaryMin} onChange={(e) => setSalaryMin(e.target.value)} /></label>
-                <label className="sd-f"><span><T>{"Salary max"}</T></span><input type="number" min={0} value={salaryMax} onChange={(e) => setSalaryMax(e.target.value)} /></label>
+                <label className="sd-f"><span><T>{"Salary min"}</T></span><input type="number" min={0} value={salaryMin} onChange={(e) => { setSalaryMin(e.target.value); touch("salary"); }} />
+                  {(touched.salary || touched.all) && errors.salaryMin && <small style={{ color: "#B94A4A", fontSize: ".75rem" }}>{errors.salaryMin}</small>}
+                </label>
+                <label className="sd-f"><span><T>{"Salary max"}</T></span><input type="number" min={0} value={salaryMax} onChange={(e) => { setSalaryMax(e.target.value); touch("salary"); }} />
+                  {(touched.salary || touched.all) && errors.salaryMax && <small style={{ color: "#B94A4A", fontSize: ".75rem" }}>{errors.salaryMax}</small>}
+                </label>
                 <label className="sd-f"><span><T>{"Currency"}</T></span>
                   <select value={currency} onChange={(e) => setCurrency(e.target.value)}>{CURRENCIES.map((c) => <option key={c} value={c}>{c}</option>)}</select>
                 </label>
@@ -538,30 +609,39 @@ export function PostingStudio({ d, reload }: { d: StaffData; reload: () => void 
 
             {part === 3 && (
               <div style={{ display: "grid", gap: ".8rem" }}>
-                <h3 style={{ margin: 0, fontSize: "1rem", fontWeight: 600 }}><T>{"Location & applicants"}</T></h3>
+                <header className="an-v5-chead">
+                  <span className="an-v5-tile"><Icon name="pin" size={18} /></span>
+                  <div className="an-v5-ctxt">
+                    <h3 className="an-v5-ct"><T>{"Location & applicants"}</T></h3>
+                  </div>
+                </header>
                 <label className="sd-f"><span><T>{"Country"}</T></span>
-                  <select value={country} onChange={(e) => { setCountry(e.target.value); setDistrict(""); setSector(""); }}>
+                  <select value={country} onChange={(e) => { setCountry(e.target.value); setDistrict(""); setSector(""); touch("country"); }}>
                     {COUNTRIES.map((c) => <option key={c.code} value={c.code}>{tx(c.country)}</option>)}
                   </select>
                 </label>
                 {country === "rw" && (
                   <>
                     <label className="sd-f"><span><T>{"District"}</T></span>
-                      <select value={district} onChange={(e) => { setDistrict(e.target.value); setSector(""); }}>
+                      <select value={district} onChange={(e) => { setDistrict(e.target.value); setSector(""); touch("district"); }}>
                         <option value="">{tx("Choose a district…")}</option>
                         {RWANDA_DISTRICTS.map((d) => <option key={d.district} value={d.district}>{d.district}</option>)}
                       </select>
+                      {(touched.district || touched.all) && errors.district && <p style={{ color: "#B94A4A", fontSize: ".75rem", marginTop: ".2rem" }}>{errors.district}</p>}
                     </label>
                     <label className="sd-f"><span><T>{"Sector"}</T></span>
-                      <select value={sector} onChange={(e) => setSector(e.target.value)} disabled={!district}>
+                      <select value={sector} onChange={(e) => { setSector(e.target.value); touch("sector"); }} disabled={!district}>
                         <option value="">{tx("Choose a sector…")}</option>
                         {sectorsOf(district).map((s) => <option key={s} value={s}>{s}</option>)}
                       </select>
+                      {(touched.sector || touched.all) && errors.sector && <p style={{ color: "#B94A4A", fontSize: ".75rem", marginTop: ".2rem" }}>{errors.sector}</p>}
                     </label>
                   </>
                 )}
                 <label className="sd-f"><span><T>{"City / place"}</T></span><input value={city} onChange={(e) => setCity(e.target.value)} placeholder={tx("e.g. Remera")} /></label>
-                <label className="sd-f"><span><T>{"Fixed applicants (max)"}</T></span><input type="number" min={1} value={fixedApplicants} onChange={(e) => setFixedApplicants(e.target.value)} placeholder={tx("e.g. 20")} /></label>
+                <label className="sd-f"><span><T>{"Fixed applicants (max)"}</T></span><input type="number" min={1} value={fixedApplicants} onChange={(e) => { setFixedApplicants(e.target.value); touch("fixed"); }} placeholder={tx("e.g. 20")} />
+                  {(touched.fixed || touched.all) && errors.fixedApplicants && <small style={{ color: "#B94A4A", fontSize: ".75rem" }}>{errors.fixedApplicants}</small>}
+                </label>
                 <label className="sd-f"><span><T>{"Gender allowed to apply"}</T></span>
                   <select value={gender} onChange={(e) => setGender(e.target.value)}>
                     {GENDERS.map((g) => <option key={g} value={g}>{g}</option>)}
@@ -573,7 +653,9 @@ export function PostingStudio({ d, reload }: { d: StaffData; reload: () => void 
                     {WORKPLACES.map((w) => <option key={w} value={w}>{w}</option>)}
                   </select>
                 </label>
-                <label className="sd-f"><span><T>{"Closing date"}</T> *</span><input type="date" value={deadlineDate} onChange={(e) => setDeadlineDate(e.target.value)} required /></label>
+                <label className="sd-f"><span><T>{"Closing date"}</T> *</span><input type="date" value={deadlineDate} onChange={(e) => { setDeadlineDate(e.target.value); touch("deadline"); }} required />
+                  {(touched.deadline || touched.all) && errors.deadline && <small style={{ color: "#B94A4A", fontSize: ".75rem" }}>{errors.deadline}</small>}
+                </label>
                 <label className="sd-f"><span><T>{"Closing hour"}</T></span>
                   <select value={deadlineHour} onChange={(e) => setDeadlineHour(e.target.value)}>
                     {Array.from({ length: 24 }, (_, i) => i).map((h) => <option key={h} value={String(h)}>{String(h).padStart(2, "0")}:00</option>)}
@@ -584,7 +666,12 @@ export function PostingStudio({ d, reload }: { d: StaffData; reload: () => void 
 
             {part === 4 && (
               <div style={{ display: "grid", gap: ".8rem" }}>
-                <h3 style={{ margin: 0, fontSize: "1rem", fontWeight: 600 }}><T>{"Benefits & requirements"}</T></h3>
+                <header className="an-v5-chead">
+                  <span className="an-v5-tile"><Icon name="shield" size={18} /></span>
+                  <div className="an-v5-ctxt">
+                    <h3 className="an-v5-ct"><T>{"Benefits & requirements"}</T></h3>
+                  </div>
+                </header>
                 <div className="sd-f">
                   <span><T>{"Benefits (pick more than one)"}</T></span>
                   <div className="flex flex-wrap gap-2 mt-1">
@@ -630,7 +717,12 @@ export function PostingStudio({ d, reload }: { d: StaffData; reload: () => void 
 
             {part === 5 && (
               <div style={{ display: "grid", gap: ".8rem" }}>
-                <h3 style={{ margin: 0, fontSize: "1rem", fontWeight: 600 }}><T>{"Responsibilities & qualifications"}</T></h3>
+                <header className="an-v5-chead">
+                  <span className="an-v5-tile"><Icon name="doc" size={18} /></span>
+                  <div className="an-v5-ctxt">
+                    <h3 className="an-v5-ct"><T>{"Responsibilities & qualifications"}</T></h3>
+                  </div>
+                </header>
                 <div className="sd-f">
                   <span><T>{"Responsibilities (auto-filled by title, edit freely)"}</T></span>
                   <div className="flex flex-wrap gap-2 mt-1 mb-2">
@@ -660,7 +752,12 @@ export function PostingStudio({ d, reload }: { d: StaffData; reload: () => void 
 
             {part === 6 && (
               <div style={{ display: "grid", gap: ".8rem" }}>
-                <h3 style={{ margin: 0, fontSize: "1rem", fontWeight: 600 }}><T>{"Documents"}</T></h3>
+                <header className="an-v5-chead">
+                  <span className="an-v5-tile"><Icon name="doc" size={18} /></span>
+                  <div className="an-v5-ctxt">
+                    <h3 className="an-v5-ct"><T>{"Documents"}</T></h3>
+                  </div>
+                </header>
                 <div className="sd-f">
                   <span><T>{"Documents needed (tick; mark mandatory where required)"}</T></span>
                   <div style={{ display: "grid", gap: ".4rem", marginTop: ".4rem" }}>
@@ -680,6 +777,7 @@ export function PostingStudio({ d, reload }: { d: StaffData; reload: () => void 
                 </div>
                 <label className="sd-f"><span><T>{"Upload job photos (2 or 3)"}</T> *</span>
                   <input type="file" accept="image/*" multiple onChange={onPhotos} disabled={uploading} />
+                  {(touched.all) && errors.photos && <small style={{ color: "#B94A4A", fontSize: ".75rem" }}>{errors.photos}</small>}
                   {uploading && <small>{tx("Uploading…")}</small>}
                   {photos.length > 0 && <small>{photos.join(", ")}{photoUrls.length ? ` · ${photoUrls.length} uploaded` : ""}</small>}
                 </label>
@@ -688,17 +786,23 @@ export function PostingStudio({ d, reload }: { d: StaffData; reload: () => void 
 
             {part === 7 && (
               <div style={{ display: "grid", gap: ".8rem" }}>
-                <h3 style={{ margin: 0, fontSize: "1rem", fontWeight: 600 }}><T>{"About the job"}</T></h3>
+                <header className="an-v5-chead">
+                  <span className="an-v5-tile"><Icon name="mail" size={18} /></span>
+                  <div className="an-v5-ctxt">
+                    <h3 className="an-v5-ct"><T>{"About the job"}</T></h3>
+                  </div>
+                </header>
                 <label className="sd-f"><span><T>{"About the job"}</T></span>
-                  <textarea rows={3} value={about} onChange={(e) => setAbout(e.target.value)} maxLength={240} placeholder={tx("Short description of the job")} />
+                  <textarea rows={3} value={about} onChange={(e) => { setAbout(e.target.value); touch("about"); }} maxLength={240} placeholder={tx("Short description of the job")} />
+                  {(touched.about || touched.all) && errors.about && <small style={{ color: "#B94A4A", fontSize: ".75rem" }}>{errors.about}</small>}
                 </label>
               </div>
             )}
 
             <div className="flex flex-wrap gap-2">
               {part > 1 && <button type="button" className="sd-btn" onClick={() => { setPart(part - 1); haptic("tick"); }}><T>{"Back"}</T></button>}
-              {part < 7 && <button type="button" className="sd-btn sd-btn-blue" onClick={() => { setPart(part + 1); haptic("tick"); }}><T>{"Next"}</T></button>}
-              {part === 7 && <button type="submit" className="sd-btn sd-btn-blue" disabled={busy || uploading || !jobTitle || !category || !deadlineDate || photoUrls.length === 0}>{busy ? <T>{"Saving…"}</T> : <T>{editingId ? "Update job" : "Publish job"}</T>}</button>}
+              {part < 7 && <button type="button" className="sd-btn sd-btn-blue" disabled={!stepValid(part)} onClick={() => { if (!stepValid(part)) { setTouched((t) => ({ ...t, all: true })); haptic("error"); return; } setPart(part + 1); haptic("tick"); }}><T>{"Next"}</T></button>}
+                             {part === 7 && <button type="submit" className="sd-btn sd-btn-blue" disabled={busy || uploading || !stepValid(7) || Object.keys(errors).length > 0} >{busy ? <T>{"Saving…"}</T> : <T>{editingId ? "Update job" : "Publish job"}</T>}</button>}
             </div>
             {(part === 1 && (!jobTitle || !category)) && <p style={{ fontSize: ".75rem", color: "#B94A4A", marginTop: ".4rem" }}><T>{"Job title and category are required."}</T></p>}
             {(part === 3 && (!deadlineDate)) && <p style={{ fontSize: ".75rem", color: "#B94A4A", marginTop: ".4rem" }}><T>{"Closing date is required."}</T></p>}
