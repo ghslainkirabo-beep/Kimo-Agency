@@ -6,6 +6,7 @@ import { haptic } from "@/lib/haptics";
 import { supa } from "@/lib/supabase";
 import { destinations } from "@/content/site";
 import { timeLeft, type Job } from "@/lib/jobs";
+import { publicEmployer } from "@/lib/jobDetails";
 import { seedJobs } from "@/content/jobs";
 import { svc } from "./lifecycle";
 import { APP_STATUS, PURPOSE, STATUS, ago, type Enquiry, type StaffData } from "./data";
@@ -346,7 +347,7 @@ export function Jobs({ d, reload }: { d: StaffData; reload: () => void }) {
               {list.map((j) => { const t = timeLeft(j.deadline, now); return (
                 <li key={j.id}><div className="sd-jobrow">
                   <span className={`fi fi-${j.country_code} rounded-[2px]`} />
-                  <span className="min-w-0 flex-1"><b>{j.title}</b><small>{j.employer}{j.city ? ` · ${j.city}` : ""} · <T vars={{ n: j.posted_by }}>{"by {n}"}</T>{j.checked_by ? <> · <T vars={{ n: j.checked_by }}>{"checked by {n}"}</T></> : null}</small></span>
+                  <span className="min-w-0 flex-1"><b>{j.title}</b><small>{publicEmployer(j)}{j.city ? ` · ${j.city}` : ""} · <T>{"by KIMO staff"}</T>{j.checked_by ? <> · <T>{"checked by KIMO staff"}</T></> : null}</small></span>
                   <span className="sd-when tnum" data-soon={t.soon || undefined}>{t.open ? <T vars={{ t: t.text }}>{"{t} left"}</T> : <T>{"Closed"}</T>}</span>
                   {isSeed(j) ? <span className="sd-chip"><T>{"KIMO list"}</T></span>
                     : !j.published ? <button className="sd-btn sd-btn-blue" onClick={() => publish(j, true)} disabled={j.posted_by === d.me?.full_name} title={j.posted_by === d.me?.full_name ? tx("Another staff member must publish your job") : ""}><T>{"Publish"}</T></button>
@@ -520,7 +521,7 @@ export function Team({ d, reload }: { d: StaffData; reload: () => void }) {
             );
           })}</ul>
         )}
-        {!isAdmin && <p className="mt-3 text-[13px] text-[var(--sd-mute)]"><T>{"Only the default admin (ERIC) can add, activate, suspend, update or delete staff."}</T></p>}
+        {!isAdmin && <p className="mt-3 text-[13px] text-[var(--sd-mute)]"><T>{"Only the KIMO admin can add, activate, suspend, update or delete staff."}</T></p>}
       </section>
     </div>
   );

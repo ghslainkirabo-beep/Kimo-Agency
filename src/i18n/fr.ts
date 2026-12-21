@@ -1570,7 +1570,7 @@ const fr: Record<string, string> = {
   "Deleted.": "Supprimé.",
   "Updated.": "Mis à jour.",
   "Delete this staff member from the system and from this device?": "Supprimer ce membre du système et de cet appareil ?",
-  "Only the default admin (ERIC) can add, activate, suspend, update or delete staff.": "Seul l’admin par défaut (ERIC) peut ajouter, réactiver, suspendre, mettre à jour ou supprimer le personnel.",
+  "Only the KIMO admin can add, activate, suspend, update or delete staff.": "Seul l’admin KIMO peut ajouter, réactiver, suspendre, mettre à jour ou supprimer le personnel.",
 
   "Applications": "Candidatures",
   "No application here yet.": "Aucune candidature ici pour le moment.",

@@ -1572,7 +1572,7 @@ const rw: Record<string, string> = {
   "Deleted.": "Byasibwe.",
   "Updated.": "Byavuguruwe.",
   "Delete this staff member from the system and from this device?": "Siba uyu mukozi muri sisitemu no kuri iki gikoresho?",
-  "Only the default admin (ERIC) can add, activate, suspend, update or delete staff.": "Ni admin usanzwe (ERIC) gusa ushobora kongeraho, gikora, guhagarika, kuvugurura cyangwa gusiba abakozi.",
+  "Only the KIMO admin can add, activate, suspend, update or delete staff.": "Ni admin wa KIMO gusa ushobora kongeraho, gikora, guhagarika, kuvugurura cyangwa gusiba abakozi.",
 
   "Applications": "Abasabye akazi",
   "No application here yet.": "Nta busabe bw’akazi buri hano.",

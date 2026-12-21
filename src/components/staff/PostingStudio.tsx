@@ -5,7 +5,9 @@ import { Icon } from "@/components/Icon";
 import { haptic } from "@/lib/haptics";
 import { supa } from "@/lib/supabase";
 import { destinations } from "@/content/site";
-import { timeLeft, useNow, type Job } from "@/lib/jobs";
+import { jobPhotos, timeLeft, useNow, type Job } from "@/lib/jobs";
+import { parseJobDetails, type JobMeta } from "@/lib/jobDetails";
+import { BenefitFlags, GenderBadge, JobFlags } from "@/components/jobs/JobBits";
 import { JobCard } from "@/components/jobs/JobCard";
 import { JobPhotoCycle } from "@/components/jobs/JobPhotoCycle";
 import { seedJobs } from "@/content/jobs";
@@ -51,6 +53,8 @@ const EMP_TYPES = ["Full time", "Part time", "Contract", "Temporary", "Internshi
 const EXPERIENCE = ["Under 1 year", "1 to 2 years", "3 years", "5 years", "More than 5 years"];
 
 const GENDERS = ["Everyone", "Male only", "Female only"];
+
+const WORKPLACES = ["Restaurant", "Motel / Hotel", "Bar", "Salon", "Company", "Shop / Supermarket", "Office", "Guest house", "School", "Hospital / Clinic", "Warehouse", "Factory", "Construction site", "Farm", "Family home", "Other"];
 
 const REQ_OPTS = ["ID card", "CV", "Certificate", "Diploma", "Degree", "References", "Experience 1+ yr", "Experience 3+ yr", "Driver's licence", "Passport", "Work permit", "Medical certificate"];
 
@@ -172,6 +176,7 @@ export function PostingStudio({ d, reload }: { d: StaffData; reload: () => void 
   const [city, setCity] = useState("");
   const [fixedApplicants, setFixedApplicants] = useState("");
   const [gender, setGender] = useState("Everyone");
+  const [workplace, setWorkplace] = useState("");
   const [deadlineDate, setDeadlineDate] = useState("");
   const [deadlineHour, setDeadlineHour] = useState("17");
   const [benefits, setBenefits] = useState<string[]>([]);
@@ -196,6 +201,11 @@ export function PostingStudio({ d, reload }: { d: StaffData; reload: () => void 
   const [viewMode, setViewMode] = useState<"grid" | "list">("grid");
 
   const jobTitle = (customTitle || title).trim();
+  const previewMeta: JobMeta = {
+    benefits, employment: empTypes, workplace: workplace || null,
+    fixedApplicants: Number(fixedApplicants) > 0 ? Number(fixedApplicants) : null,
+    gender: gender === "Female only" ? "female" : gender === "Male only" ? "male" : "everyone",
+  };
 
   // auto-fill templates when title changes
   useEffect(() => {
@@ -242,17 +252,35 @@ export function PostingStudio({ d, reload }: { d: StaffData; reload: () => void 
 
   const resetForm = () => {
     setPart(1); setTitle(""); setCustomTitle(""); setCategory(""); setEmpTypes([]); setSalaryMin(""); setSalaryMax(""); setCurrency("RWF");
-    setCountry("rw"); setDistrict(""); setSector(""); setCity(""); setFixedApplicants(""); setGender("Everyone");
+    setCountry("rw"); setDistrict(""); setSector(""); setCity(""); setFixedApplicants(""); setGender("Everyone"); setWorkplace("");
     setDeadlineDate(""); setDeadlineHour("17"); setBenefits([]); setRequirements([]); setExperience("");
     setRequestedTips([]); setTipInput(""); setResponsibilities([]); setQualifications([]); setSkills([]);
     setDocuments([]); setMandatoryMap({}); setPhotos([]); setPhotoUrls([]); setAbout(""); setEditingId(null); setMsg("");
   };
 
   const openEdit = (j: Job) => {
-    // best-effort parse
+    const info = parseJobDetails(j.requirements);
     setEditingId(j.id);
-    setTitle(j.title);
+    if (Object.keys(TPL).includes(j.title)) { setTitle(j.title); setCustomTitle(""); } else { setTitle(""); setCustomTitle(j.title); }
     setCategory(j.category ?? "");
+    setEmpTypes(info.employment);
+    setWorkplace(info.workplace ?? "");
+    setGender(info.gender === "female" ? "Female only" : info.gender === "male" ? "Male only" : "Everyone");
+    setFixedApplicants(info.fixedApplicants ? String(info.fixedApplicants) : "");
+    setBenefits(info.benefits);
+    setRequirements(info.requirements);
+    setResponsibilities(info.responsibilities);
+    setSkills(info.skills);
+    setQualifications(info.qualifications);
+    setDocuments(info.documents);
+    const mand: Record<string, boolean> = {};
+    info.mandatory.forEach((doc) => { mand[doc] = true; });
+    setMandatoryMap(mand);
+    setRequestedTips(info.tips);
+    setExperience(info.experience ?? "");
+    setDistrict(info.district ?? "");
+    setSector(info.sector ?? "");
+    setPhotoUrls(jobPhotos(j.requirements));
     setCountry(j.country_code);
     setCity(j.city ?? "");
     setSalaryMin(""); setSalaryMax("");
@@ -297,6 +325,7 @@ export function PostingStudio({ d, reload }: { d: StaffData; reload: () => void 
       benefits.length ? `Benefits: ${benefits.join(", ")}.` : "",
       fixedApplicants ? `Fixed applicants: ${fixedApplicants}.` : "",
       empTypes.length ? `Employment: ${empTypes.join(", ")}.` : "",
+      workplace ? `Workplace: ${workplace}.` : "",
       experience ? `Experience: ${experience}.` : "",
       requestedTips.length ? `Requested tips: ${requestedTips.join(", ")}.` : "",
       gender !== "Everyone" ? `Gender: ${gender}.` : "",
@@ -306,7 +335,7 @@ export function PostingStudio({ d, reload }: { d: StaffData; reload: () => void 
     ].filter(Boolean).join(" ");
 
     const row = {
-      title: jt, employer: d.me?.full_name ?? "KIMO staff", region, country_code: country,
+      title: jt, employer: "KIMO staff", region, country_code: country,
       city: city || sector || district || null, category, kind: main === "jobs" ? "job" : main, summary: about.trim() || null,
       requirements: reqText || null, salary_label: salary, apply_url: null, apply_email: null,
       deadline, published: true, posted_by: d.me?.full_name ?? "staff", checked_by: d.me?.full_name ?? "staff",
@@ -522,6 +551,12 @@ export function PostingStudio({ d, reload }: { d: StaffData; reload: () => void 
                     {GENDERS.map((g) => <option key={g} value={g}>{g}</option>)}
                   </select>
                 </label>
+                <label className="sd-f"><span><T>{"Type of workplace"}</T></span>
+                  <select value={workplace} onChange={(e) => setWorkplace(e.target.value)}>
+                    <option value="">{tx("Choose…")}</option>
+                    {WORKPLACES.map((w) => <option key={w} value={w}>{w}</option>)}
+                  </select>
+                </label>
                 <label className="sd-f"><span><T>{"Closing date"}</T> *</span><input type="date" value={deadlineDate} onChange={(e) => setDeadlineDate(e.target.value)} required /></label>
                 <label className="sd-f"><span><T>{"Closing hour"}</T></span>
                   <select value={deadlineHour} onChange={(e) => setDeadlineHour(e.target.value)}>
@@ -667,11 +702,17 @@ export function PostingStudio({ d, reload }: { d: StaffData; reload: () => void 
               </div>
               <div className="jb-body">
                 <h3 className="jb-title">{jobTitle || tx("Job title")}</h3>
-                <p className="jb-emp">{d.me?.full_name ?? "KIMO staff"}{category ? ` · ${category}` : ""}</p>
+                <p className="jb-emp"><T>{"KIMO staff"}</T></p>
+                <JobFlags category={category} meta={previewMeta} />
                 {about && <p className="jb-sum">{about}</p>}
+                <BenefitFlags benefits={benefits} />
                 <div className="jb-foot">
                   <span className="jb-pay"><b>{salaryMin || salaryMax ? `${currency} ${salaryMin || "0"}${salaryMax ? ` - ${salaryMax}` : ""}` : tx("Salary on request")}</b></span>
                   <span className="jb-closed-tag">{tx("Preview")}</span>
+                </div>
+                <div className="jb-end">
+                  <p className="jb-by"><Icon name="shield" size={12} /><T>{"Posted by KIMO staff"}</T></p>
+                  <GenderBadge kind={previewMeta.gender} />
                 </div>
               </div>
             </article>

@@ -5,6 +5,7 @@ import { Link, T, useT } from "@/i18n/client";
 import { Icon } from "@/components/Icon";
 import { haptic } from "@/lib/haptics";
 import { timeLeft, type Job } from "@/lib/jobs";
+import { parseJobDetails, publicEmployer } from "@/lib/jobDetails";
 import { useAccount } from "@/lib/supabase";
 import { useLocaleRouter } from "@/i18n/client";
 import { useJobs } from "@/lib/jobs";
@@ -26,6 +27,8 @@ export function JobDetailSheet({ job, onClose, onApply }: {
   const closeRef = useRef(onClose);
   useEffect(() => { closeRef.current = onClose; }, [onClose]);
   const t = timeLeft(job.deadline, Date.now());
+  const info = parseJobDetails(job.requirements);
+  const employer = publicEmployer(job);
   const region = (job.region === "abroad" ? "abroad" : "rwanda") as "rwanda" | "abroad";
   const { jobs: allJobs } = useJobs(region);
   const similar = useMemo(() => {
@@ -112,7 +115,7 @@ export function JobDetailSheet({ job, onClose, onApply }: {
             <p className="an-eyebrow"><T>{`KIMO · ${job.kind === "internship" ? "Internship" : job.kind === "contract" ? "Gig" : job.kind === "volunteer" ? "Volunteer" : "Job"}`}</T></p>
             <h2 className="an-h">{job.title}</h2>
             <p className="an-for">
-              {job.employer}{job.city ? ` · ${job.city}` : ""}{job.country_code ? `, ${job.country_code.toUpperCase()}` : ""}
+              {employer}{job.city ? ` · ${job.city}` : ""}{job.country_code ? `, ${job.country_code.toUpperCase()}` : ""}
               {job.salary_label ? ` · ${job.salary_label}` : ""}
             </p>
             {t.open && <p className="an-deadline"><Icon name="clock" size={13} /><T vars={{ t: t.text }}>{`{t} left to apply`}</T></p>}
@@ -127,11 +130,15 @@ export function JobDetailSheet({ job, onClose, onApply }: {
           <p className="an-eyebrow"><T>{"Job details"}</T></p>
           <ul className="jd-dl">
             <li><span><T>{"Pay"}</T></span><b>{job.salary_label || <T>{"Pay information not provided"}</T>}</b></li>
-            <li><span><T>{"Job type"}</T></span><b><T>{job.kind === "internship" ? "Internship" : job.kind === "contract" ? "Contract" : job.kind === "volunteer" ? "Volunteer" : "Full-time"}</T></b></li>
+            <li><span><T>{"Job type"}</T></span><b>{info.employment.length ? info.employment.join(", ") : <T>{job.kind === "internship" ? "Internship" : job.kind === "contract" ? "Contract" : job.kind === "volunteer" ? "Volunteer" : "Full-time"}</T>}</b></li>
+            {info.workplace && <li><span><T>{"Workplace"}</T></span><b>{info.workplace}</b></li>}
+            {info.fixedApplicants ? <li><span><T>{"Fixed applicants"}</T></span><b>{info.fixedApplicants}</b></li> : null}
+            {info.benefits.length > 0 && <li><span><T>{"Benefits"}</T></span><b>{info.benefits.join(", ")}</b></li>}
+            <li><span><T>{"Gender"}</T></span><b><T>{info.gender === "female" ? "Female only" : info.gender === "male" ? "Male only" : "Everyone"}</T></b></li>
             <li><span><T>{"Location"}</T></span><b>{job.city ? `${job.city}, ${job.country_code.toUpperCase()}` : job.country_code.toUpperCase()}</b></li>
             <li><span><T>{"Remote"}</T></span><b><T>{"On site"}</T></b></li>
-            <li><span><T>{"Posted by"}</T></span><b>{job.posted_by}, KIMO staff</b></li>
-            {job.checked_by && <li><span><T>{"Checked by"}</T></span><b>{job.checked_by}</b></li>}
+            <li><span><T>{"Posted by"}</T></span><b><T>{"KIMO staff"}</T></b></li>
+            {job.checked_by && <li><span><T>{"Checked by"}</T></span><b><T>{"KIMO staff"}</T></b></li>}
           </ul>
         </div>
 
@@ -185,7 +192,7 @@ export function JobDetailSheet({ job, onClose, onApply }: {
               {similar.map((j) => (
                 <li key={j.id} className="an-sim-item">
                   <div className="an-sim-top"><b>{j.title}</b><span>{j.salary_label || <T>{"Salary on request"}</T>}</span></div>
-                  <p>{j.employer}{j.city ? ` · ${j.city}` : ""}</p>
+                  <p>{publicEmployer(j)}{j.city ? ` · ${j.city}` : ""}</p>
                 </li>
               ))}
             </ul>

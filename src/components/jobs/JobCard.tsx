@@ -4,10 +4,12 @@ import { T, useT } from "@/i18n/client";
 import { Icon } from "@/components/Icon";
 import { timeLeft, jobPhotos, type Job } from "@/lib/jobs";
 import { jobPhoto } from "@/content/jobs";
+import { parseJobMeta, publicEmployer } from "@/lib/jobDetails";
 import { JobPhotoCycle } from "./JobPhotoCycle";
 import { haptic } from "@/lib/haptics";
 import { ApplyNotice } from "./ApplyNotice";
 import { JobDetailSheet } from "./JobDetail";
+import { BenefitFlags, GenderBadge, JobFlags } from "./JobBits";
 import { useApplications } from "@/lib/applications";
 import { useAccount } from "@/lib/supabase";
 
@@ -23,6 +25,8 @@ export function JobCard({ job, now, compact = false }: { job: Job; now: number; 
   const t = timeLeft(job.deadline, now);
   const photo = jobPhoto(job.title, job.category);
   const uploaded = jobPhotos(job.requirements);
+  const meta = parseJobMeta(job.requirements);
+  const employer = publicEmployer(job);
   return (
     <article className="jb-card" data-closed={!t.open || undefined} data-soon={t.soon || undefined}>
       <div className="jb-media">
@@ -41,8 +45,10 @@ export function JobCard({ job, now, compact = false }: { job: Job; now: number; 
       </div>
       <div className="jb-body">
         <h3 className="jb-title">{job.title}</h3>
-        <p className="jb-emp">{job.employer}{job.category ? ` · ${job.category}` : ""}{job.kind !== "job" ? ` · ${tx(job.kind)}` : ""}</p>
+        <p className="jb-emp">{employer}{job.kind !== "job" ? ` · ${tx(job.kind)}` : ""}</p>
+        <JobFlags category={job.category} meta={meta} />
         {!compact && job.summary && <p className="jb-sum">{job.summary}</p>}
+        <BenefitFlags benefits={meta.benefits} />
         <div className="jb-foot">
           <span className="jb-pay">{job.salary_label ? <b>{job.salary_label}</b> : <T>{"Salary on request"}</T>}</span>
           {t.open && applied ? <span className="jb-applied"><Icon name="check" size={14} strokeWidth={2.6} /><T>{"Applied"}</T></span> : t.open ? <button type="button" onClick={() => { haptic("tap"); setDetail(true); }} className="jb-apply"><span><T>{"Apply"}</T></span><Icon name="arrow" size={14} className="-rotate-45" /></button>
@@ -56,10 +62,13 @@ export function JobCard({ job, now, compact = false }: { job: Job; now: number; 
             })}
           </div>
         )}
-        <p className="jb-by"><Icon name="shield" size={12} /><T vars={{ n: job.posted_by }}>{"Posted by {n}, KIMO staff"}</T>{job.checked_by ? <> · <T vars={{ n: job.checked_by }}>{"checked by {n}"}</T></> : null}</p>
+        <div className="jb-end">
+          <p className="jb-by"><Icon name="shield" size={12} /><T>{"Posted by KIMO staff"}</T></p>
+          <GenderBadge kind={meta.gender} />
+        </div>
       </div>
       {detail && <JobDetailSheet job={job} onClose={() => setDetail(false)} onApply={() => { setDetail(false); setNotice(true); }} />}
-      {notice && <ApplyNotice job={{ title: job.title, employer: job.employer, city: job.city, countryCode: job.country_code, salary: job.salary_label, deadline: job.deadline, summary: job.summary, requirements: job.requirements, kind: job.kind, region: job.region }} onClose={() => setNotice(false)} onApply={(extra) => apps.add({ kind: job.region === "rwanda" ? "job-rw" : "job-abroad", ref: job.id, title: job.title, employer: job.employer, countryCode: job.country_code, city: job.city, salary: job.salary_label, deadline: job.deadline, url: job.apply_url, coverLetter: extra.coverLetter ?? null })} signedIn={!!user} />}
+      {notice && <ApplyNotice job={{ title: job.title, employer, city: job.city, countryCode: job.country_code, salary: job.salary_label, deadline: job.deadline, summary: job.summary, requirements: job.requirements, kind: job.kind, region: job.region }} onClose={() => setNotice(false)} onApply={(extra) => apps.add({ kind: job.region === "rwanda" ? "job-rw" : "job-abroad", ref: job.id, title: job.title, employer, countryCode: job.country_code, city: job.city, salary: job.salary_label, deadline: job.deadline, url: job.apply_url, coverLetter: extra.coverLetter ?? null })} signedIn={!!user} />}
     </article>
   );
 }

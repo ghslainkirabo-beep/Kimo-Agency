@@ -5,12 +5,16 @@ import { Icon } from "@/components/Icon";
 import { timeLeft, sortJobs, type Job } from "@/lib/jobs";
 import { jobPhoto } from "@/content/jobs";
 import { ApplyNotice } from "@/components/jobs/ApplyNotice";
+import { parseJobMeta, publicEmployer } from "@/lib/jobDetails";
+import { BenefitFlags, GenderBadge, JobFlags } from "@/components/jobs/JobBits";
 
 /** One checked job: a medium card with a photo, the facts, the pay and Apply. */
 export function JobTile({ job, now, done, onOpenApply }: { job: Job; now: number; done: boolean; onOpenApply: (job: Job) => void }) {
   const tx = useT();
   const t = timeLeft(job.deadline, now);
   const kind = job.kind === "internship" ? "Internship" : job.kind === "contract" ? "Gig" : job.kind === "volunteer" ? "Volunteer" : "Job";
+  const meta = parseJobMeta(job.requirements);
+  const employer = publicEmployer(job);
   return (
     <article className="pt-job" data-open={t.open || undefined}>
       <div className="pt-job-media">
@@ -30,12 +34,14 @@ export function JobTile({ job, now, done, onOpenApply }: { job: Job; now: number
             {t.open ? <T vars={{ t: t.text }}>{"{t} left"}</T> : <T>{"Closed"}</T>}
           </span>
         </div>
-        <p className="pt-job-sub">{job.employer}</p>
+        <p className="pt-job-sub">{employer}</p>
         <div className="pt-job-chips">
           <span className="pt-job-chip pt-job-chip-kind"><T>{kind}</T></span>
           {job.category && <span className="pt-job-chip">{job.category}</span>}
           {job.city && <span className="pt-job-chip">{job.city}</span>}
         </div>
+        <JobFlags category={null} meta={meta} />
+        <BenefitFlags benefits={meta.benefits} />
         {job.summary && <p className="pt-job-sum">{job.summary}</p>}
         {job.requirements && (
           <details className="pt-job-more">
@@ -55,9 +61,10 @@ export function JobTile({ job, now, done, onOpenApply }: { job: Job; now: number
             <span className="pt-badge"><T>{"Closed"}</T></span>
           )}
         </div>
-        <p className="pt-job-by"><Icon name="shield" size={12} />
-          {job.checked_by ? <T vars={{ n: job.checked_by }}>{"Checked by {n}"}</T> : <T vars={{ n: job.posted_by }}>{"Posted by {n}"}</T>}
-        </p>
+        <div className="jb-end">
+          <p className="pt-job-by"><Icon name="shield" size={12} /><T>{"Posted by KIMO staff"}</T></p>
+          <GenderBadge kind={meta.gender} />
+        </div>
       </div>
     </article>
   );
@@ -107,7 +114,7 @@ export function JobsRoom({ jobs, now, applied, onApply, onPlan }: { jobs: Job[] 
       </div>
 
       {applying && (
-        <ApplyNotice job={{ title: applying.title, employer: applying.employer, city: applying.city, countryCode: applying.country_code, salary: applying.salary_label, deadline: applying.deadline, requirements: applying.requirements, kind: applying.kind, region: applying.region }} signedIn={true} onClose={() => setApplying(null)} onApply={(extra) => { onApply(applying, extra); }} />
+        <ApplyNotice job={{ title: applying.title, employer: publicEmployer(applying), city: applying.city, countryCode: applying.country_code, salary: applying.salary_label, deadline: applying.deadline, requirements: applying.requirements, kind: applying.kind, region: applying.region }} signedIn={true} onClose={() => setApplying(null)} onApply={(extra) => { onApply(applying, extra); }} />
       )}
       {jobs === null ? (
         <div className="pt-jobs">{[0, 1, 2, 3].map((i) => <div key={i} className="pt-job pt-job-skel" />)}</div>
