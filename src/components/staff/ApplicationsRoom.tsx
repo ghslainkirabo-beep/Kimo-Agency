@@ -419,20 +419,28 @@ export function Applications({ d, reload }: { d: StaffData; reload: () => void }
             )}
           </section>
 
-          <section className="sd-card sd-detail">
+          <section className="an-v5card" style={{ padding: "1.25rem 1.3rem", gap: "1rem" }}>
             {!selApp ? <p className="sd-empty"><T>{"Choose an applicant to work on them here."}</T></p> : (
               <>
-                <header className="sd-card-h">
-                  <h2>{prof?.full_name ?? note?.name ?? "Applicant"}</h2>
-                  <div className="flex items-center gap-2">
+                {/* Header: avatar tile + name + profile score + status */}
+                <header className="an-v5-chead">
+                  <span className="an-v5-tile" style={{ width: "3rem", height: "3rem", borderRadius: "14px", fontSize: "1.1rem", fontWeight: 700, display: "grid", placeItems: "center" }}>
+                    {initials(prof?.full_name ?? note?.name ?? "?")}
+                  </span>
+                  <div className="an-v5-ctxt" style={{ flex: 1, minWidth: 0 }}>
+                    <h3 className="an-v5-ct" style={{ fontSize: "1.15rem" }}>{prof?.full_name ?? note?.name ?? "Applicant"}</h3>
+                    <p className="an-v5-cs">{prof?.field ? `${prof.field} · ` : ""}{(prof?.phone || note?.phone) ?? ""}</p>
+                  </div>
+                  <div className="flex items-center gap-2 flex-wrap">
                     {score && (
-                      <span className="sd-chip" style={{ background: score.score >= 85 ? "#16a34a22" : score.score >= 75 ? "#7aa8c722" : score.score >= 65 ? "#03203D22" : score.score >= 50 ? "#7c3aed22" : "#dc262622", color: score.score >= 85 ? "#16a34a" : score.score >= 75 ? "#7aa8c7" : score.score >= 65 ? "#03203D" : score.score >= 50 ? "#7c3aed" : "#dc2626", fontWeight: 700 }}>
+                      <span className="an-v5-pill" style={{ background: score.score >= 85 ? "#16a34a22" : score.score >= 75 ? "#7aa8c722" : score.score >= 65 ? "#03203D22" : score.score >= 50 ? "#7c3aed22" : "#dc262622", color: score.score >= 85 ? "#16a34a" : score.score >= 75 ? "#7aa8c7" : score.score >= 65 ? "#03203D" : score.score >= 50 ? "#7c3aed" : "#dc2626", fontWeight: 700 }}>
                         {score.score}% profile
                       </span>
                     )}
-                    <span className="sd-chip"><T>{st(selApp.status).label}</T></span>
+                    <span className="an-v5-pill an-pill-info"><T>{st(selApp.status).label}</T></span>
                   </div>
                 </header>
+
                 {/* progress track */}
                 <div className="al-appprog" style={{ gridTemplateColumns: `repeat(${(selApp.status === "rejected" ? 3 : selApp.status === "not_served" ? 4 : 4)}, 1fr)`, marginBottom: ".75rem" }}>
                   {(selApp.status === "rejected"
@@ -445,39 +453,91 @@ export function Applications({ d, reload }: { d: StaffData; reload: () => void }
                     return <span key={s} data-on={n <= cur || undefined} data-now={n === cur || undefined} data-terminal={terminal || undefined}><i /><T>{s}</T></span>;
                   })}
                 </div>
-                <dl className="sd-dl">
-                  <div><dt><T>{"Job"}</T></dt><dd>{selApp.title}</dd></div>
-                  <div><dt><T>{"Applicant"}</T></dt><dd>{prof?.full_name ?? note?.name ?? "—"}{(prof?.phone || note?.phone) ? ` · ${prof?.phone ?? note?.phone}` : ""}{prof?.field ? ` · ${prof.field}` : ""}</dd></div>
-                  <div><dt><T>{"Applied"}</T></dt><dd>{new Date(selApp.applied_at).toLocaleString()}</dd></div>
-                  {selApp.salary && <div><dt><T>{"Salary"}</T></dt><dd>{selApp.salary}</dd></div>}
-                  {note?.cv && <div><dt><T>{"CV"}</T></dt><dd>{note.cv}{note.cvUrl ? <> · <a href={note.cvUrl} target="_blank" rel="noopener" className="underline">{tx("Open file")}</a></> : null}</dd></div>}
-                  {note?.docs && note.docs.length > 0 && <div><dt><T>{"Documents"}</T></dt><dd>{note.docs.join(", ")}</dd></div>}
-                  {note?.education && <div><dt><T>{"Education"}</T></dt><dd>{note.education}</dd></div>}
-                  {note?.languages && <div><dt><T>{"Languages"}</T></dt><dd>{note.languages}</dd></div>}
-                  {note?.skills && <div><dt><T>{"Skills"}</T></dt><dd>{note.skills}</dd></div>}
-                  {note?.experience && <div><dt><T>{"Experience"}</T></dt><dd>{note.experience}</dd></div>}
-                  {note?.why && <div><dt><T>{"Why fits"}</T></dt><dd className="whitespace-pre-wrap">{note.why}</dd></div>}
-                  {note?.files && note.files.length > 0 && (
-                    <div><dt><T>{"Attached files"}</T></dt><dd>
-                      <ul className="sd-docs">
-                        {note.files.map((f, i) => (
-                          <li key={i} className="sd-doc">
-                            <Icon name="doc" size={13} />
-                            <span className="sd-doc-kind">{f.kind}</span>
-                            <span className="sd-doc-name">{f.name}</span>
-                            {f.url && <a href={f.url} target="_blank" rel="noopener" className="sd-doc-open">{tx("Open")}</a>}
-                          </li>
-                        ))}
-                      </ul>
-                    </dd></div>
-                  )}
-                </dl>
-                <div className="mt-4 flex flex-wrap gap-2">
+
+                {/* Applicant details */}
+                <section className="an-v5card" style={{ padding: "1rem", gap: ".6rem" }}>
+                  <header className="an-v5-chead">
+                    <span className="an-v5-tile"><Icon name="users" size={18} /></span>
+                    <div className="an-v5-ctxt">
+                      <h3 className="an-v5-ct"><T>{"Applicant details"}</T></h3>
+                    </div>
+                  </header>
+                  <dl className="an-v5-grid2">
+                    <div><dt><T>{"Job"}</T></dt><dd>{selApp.title}</dd></div>
+                    <div><dt><T>{"Applicant"}</T></dt><dd>{prof?.full_name ?? note?.name ?? "—"}</dd></div>
+                    {(prof?.phone || note?.phone) && <div><dt><T>{"Phone"}</T></dt><dd>{prof?.phone ?? note?.phone}</dd></div>}
+                    {prof?.field && <div><dt><T>{"Field"}</T></dt><dd>{prof.field}</dd></div>}
+                    <div><dt><T>{"Applied"}</T></dt><dd>{new Date(selApp.applied_at).toLocaleString()}</dd></div>
+                    {selApp.salary && <div><dt><T>{"Salary"}</T></dt><dd>{selApp.salary}</dd></div>}
+                  </dl>
+                </section>
+
+                {/* Documents */}
+                {(note?.cv || (note?.docs && note.docs.length > 0) || (note?.files && note.files.length > 0)) && (
+                  <section className="an-v5card" style={{ padding: "1rem", gap: ".6rem" }}>
+                    <header className="an-v5-chead">
+                      <span className="an-v5-tile"><Icon name="doc" size={18} /></span>
+                      <div className="an-v5-ctxt">
+                        <h3 className="an-v5-ct"><T>{"Documents"}</T></h3>
+                      </div>
+                    </header>
+                    <dl className="an-v5-grid2">
+                      {note?.cv && <div><dt><T>{"CV"}</T></dt><dd>{note.cv}{note.cvUrl ? <> · <a href={note.cvUrl} target="_blank" rel="noopener" className="underline">{tx("Open file")}</a></> : null}</dd></div>}
+                      {note?.docs && note.docs.length > 0 && <div><dt><T>{"Documents"}</T></dt><dd>{note.docs.join(", ")}</dd></div>}
+                      {note?.files && note.files.length > 0 && (
+                        <div style={{ gridColumn: "1 / -1" }}>
+                          <dt><T>{"Attached files"}</T></dt>
+                          <dd>
+                            <ul className="an-v5-attlist">
+                              {note.files.map((f, i) => (
+                                <li key={i} className="an-v5-att">
+                                  <span className="an-v5-tile an-v5-tile-sm"><Icon name="doc" size={16} /></span>
+                                  <span className="an-v5-att-txt">
+                                    <b>{f.kind}</b>
+                                    <em>{f.name}</em>
+                                  </span>
+                                  {f.url && <a href={f.url} target="_blank" rel="noopener" className="an-v5-pill an-pill-info" style={{ textDecoration: "none" }}>{tx("Open")}</a>}
+                                </li>
+                              ))}
+                            </ul>
+                          </dd>
+                        </div>
+                      )}
+                    </dl>
+                  </section>
+                )}
+
+                {/* Profile details */}
+                {(note?.education || note?.languages || note?.skills || note?.experience || note?.why || note?.relocate || note?.extraSkills) && (
+                  <section className="an-v5card" style={{ padding: "1rem", gap: ".6rem" }}>
+                    <header className="an-v5-chead">
+                      <span className="an-v5-tile"><Icon name="work" size={18} /></span>
+                      <div className="an-v5-ctxt">
+                        <h3 className="an-v5-ct"><T>{"Profile details"}</T></h3>
+                      </div>
+                    </header>
+                    <dl className="an-v5-grid2">
+                      {note?.education && <div><dt><T>{"Education"}</T></dt><dd>{note.education}</dd></div>}
+                      {note?.languages && <div><dt><T>{"Languages"}</T></dt><dd>{note.languages}</dd></div>}
+                      {note?.skills && <div><dt><T>{"Skills"}</T></dt><dd>{note.skills}</dd></div>}
+                      {note?.experience && <div><dt><T>{"Experience"}</T></dt><dd>{note.experience}</dd></div>}
+                      {note?.extraSkills && <div><dt><T>{"Additional skills"}</T></dt><dd>{note.extraSkills}</dd></div>}
+                      {note?.relocate && <div><dt><T>{"Can relocate/travel"}</T></dt><dd>{note.relocate}</dd></div>}
+                      {note?.why && <div style={{ gridColumn: "1 / -1" }}><dt><T>{"Why fits"}</T></dt><dd className="whitespace-pre-wrap">{note.why}</dd></div>}
+                    </dl>
+                  </section>
+                )}
+
+                {/* Contact actions */}
+                <div className="mt-2 flex flex-wrap gap-2">
                   {(prof?.phone || note?.phone) && <a className="sd-btn" href={`tel:${prof?.phone ?? note?.phone}`}><Icon name="phone" size={15} />{prof?.phone ?? note?.phone}</a>}
                   {(prof?.phone || note?.phone) && <a className="sd-btn" href={`https://wa.me/${(prof?.phone ?? note?.phone ?? "").replace(/\D/g, "")}`} target="_blank" rel="noopener"><Icon name="chat" size={15} />WhatsApp</a>}
                 </div>
-                <div className="mt-5 grid gap-3">
-                  {lockState === "locked" && <p style={{ color: "#B94A4A", fontSize: ".85rem" }}><T>{`This applicant is being handled by another staff member.`}</T></p>}
+
+                {lockState === "locked" && <p style={{ color: "#B94A4A", fontSize: ".85rem" }}><T>{`This applicant is being handled by another staff member.`}</T></p>}
+
+                {/* stage selector + Next */}
+                <div className="mt-4 grid gap-3">
                   <label className="sd-f" style={{ maxWidth: 280 }}>
                     <span><T>{"Applicant stage"}</T></span>
                     <select value={selApp.status} disabled={busy || lockState === "locked"} onChange={async (e) => {
