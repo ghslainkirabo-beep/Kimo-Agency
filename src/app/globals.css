@@ -4474,7 +4474,10 @@ body:has(.sd-stage) .site-header, body:has(.sd-stage) nav[data-haze], body:has(.
 .jb-card { border-radius: 20px !important; }
 .jb-card-body { padding: .8rem .95rem .95rem !important; }
 /* 21 Dec 2026: short cards like the first ones. Every job field stays; the photo, spacing, type and pills get tighter. */
-.jb-media { aspect-ratio: 16 / 6.2 !important; }
+/* 21 Dec 2026 (later): photo area a bit taller, and the photo always fills the frame fully. */
+.jb-media { aspect-ratio: 16 / 8.6 !important; }
+.jb-media img, .jb-media .jb-cycle img { object-fit: cover !important; object-position: center !important; width: 100% !important; height: 100% !important; }
+.jb-card:hover .jb-media img, .jb-card:focus-within .jb-media img { transform: scale(1.03) !important; }
 .jb-body { gap: .22rem !important; padding: .68rem .9rem .72rem !important; }
 .jb-title { font-size: 1rem !important; line-height: 1.18 !important; }
 .jb-emp { font-size: 11.6px !important; line-height: 1.3 !important; }
@@ -4491,7 +4494,7 @@ body:has(.sd-stage) .site-header, body:has(.sd-stage) nav[data-haze], body:has(.
 .jb-sex { width: 1.35rem !important; height: 1.35rem !important; }
 .jb-sex svg { width: 12px !important; height: 12px !important; }
 @media (max-width: 639px) {
-  .jb-media { aspect-ratio: 16 / 6.2 !important; }
+  .jb-media { aspect-ratio: 16 / 8.4 !important; }
   .jb-body { padding: .64rem .85rem .7rem !important; }
   .jb-title { font-size: .98rem !important; }
   .jb-sum { font-size: 12px !important; }
