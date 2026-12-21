@@ -398,6 +398,20 @@ export function PostingStudio({ d, reload }: { d: StaffData; reload: () => void 
     { n: 7, label: "About the job" },
   ];
 
+  // inline validation hints per step
+  const stepHint = (n: number) => {
+    const hints: Record<number, string> = {
+      1: tx("Category and title are required to continue."),
+      2: tx("Employment type, salary and currency are required."),
+      3: tx("Country, district and closing date are required."),
+      4: tx("At least one benefit and one requirement are recommended."),
+      5: tx("Responsibilities and at least one qualification help candidates apply."),
+      6: tx("Upload 2-3 job photos; mark mandatory documents."),
+      7: tx("A short description helps candidates understand the role."),
+    };
+    return hints[n] ?? "";
+  };
+
   return (
     <div className="grid gap-4">
       {/* Top bar: main switch + post button */}
@@ -482,6 +496,7 @@ export function PostingStudio({ d, reload }: { d: StaffData; reload: () => void 
                 </button>
               ))}
             </div>
+            <p style={{ fontSize: ".75rem", color: "var(--sd-mute)", margin: "0 0 .5rem" }}><T>{stepHint(part)}</T></p>
 
             {part === 1 && (
               <div style={{ display: "grid", gap: ".8rem" }}>
