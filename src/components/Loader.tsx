@@ -5,8 +5,10 @@ import { useAccount } from "@/lib/account";
 import { supa } from "@/lib/supabase";
 
 /**
- * KIMO loading screen: a skeleton scheme (animated grey bars) covers the whole
- * screen; only the KIMO logo stays real and sharp on top.
+ * KIMO loading screen: a skeleton of the Rwanda trips page (header, chips and
+ * trip cards) covers the whole screen; only the KIMO logo stays real and sharp
+ * on top, playing the same intro as the brand video — gold dot draws the ring,
+ * then the logo grows in.
  * Total wait: about 2.0 s on phones, tablets and computers.
  *
  * It plays only on a full open of the site (not on page-to-page moves inside the site).
@@ -16,14 +18,8 @@ import { supa } from "@/lib/supabase";
 const PLAY_MS = 1800;
 const LIFT_MS = 200;
 
-// A handful of skeleton blocks of mixed sizes, so the screen reads as a
-// loading page rather than a flat colour.
-const BLOCKS = [
-  "h-10 w-2/3", "h-4 w-1/2", "h-4 w-1/3",
-  "h-40 w-full", "h-4 w-3/4", "h-4 w-2/5",
-  "h-24 w-full", "h-4 w-4/5", "h-4 w-1/2",
-  "h-16 w-full", "h-4 w-2/3", "h-4 w-1/4",
-];
+const CHIPS = 5;
+const CARDS = 6;
 
 export function Loader() {
   const path = usePathname();
@@ -87,26 +83,56 @@ export function Loader() {
   return (
     <div className="kimo-loader" role="status" aria-label="KIMO Travel Agency — preparing your journey" aria-live="polite" data-out={out || undefined}>
       <div className="kimo-loader-skel" aria-hidden>
-        {BLOCKS.map((b, i) => (
-          <span key={i} className={`kimo-skel-block ${b}`} />
-        ))}
+        <div className="kimo-skel-page">
+          <div className="kimo-skel-head">
+            <span className="kimo-skel-block kimo-skel-sm" />
+            <span className="kimo-skel-block kimo-skel-title" />
+            <span className="kimo-skel-block kimo-skel-half" />
+          </div>
+          <div className="kimo-skel-chips">
+            {Array.from({ length: CHIPS }).map((_, i) => (
+              <span key={i} className="kimo-skel-block kimo-skel-chip" />
+            ))}
+          </div>
+          <div className="kimo-skel-grid">
+            {Array.from({ length: CARDS }).map((_, i) => (
+              <div key={i} className="kimo-skel-card">
+                <span className="kimo-skel-block kimo-skel-photo" />
+                <span className="kimo-skel-block kimo-skel-meta" />
+                <span className="kimo-skel-block kimo-skel-line" />
+                <span className="kimo-skel-block kimo-skel-line kimo-skel-half" />
+                <div className="kimo-skel-row">
+                  <span className="kimo-skel-block kimo-skel-chip-sm" />
+                  <span className="kimo-skel-block kimo-skel-chip-sm" />
+                </div>
+                <div className="kimo-skel-foot">
+                  <span className="kimo-skel-block kimo-skel-price" />
+                  <span className="kimo-skel-block kimo-skel-btn" />
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
       </div>
-      <div className="kimo-loader-logo">
-        <svg className="kimo-loader-ring" viewBox="0 0 140 140" aria-hidden>
-          <circle cx="70" cy="70" r="62" className="kimo-loader-ring-track" />
-          <circle cx="70" cy="70" r="62" className="kimo-loader-ring-draw" />
+      <div className="kimo-loader-logo" aria-hidden>
+        <span className="kimo-loader-glow" />
+        <svg className="kimo-loader-ring" viewBox="0 0 140 140">
+          <circle cx="70" cy="70" r="66" className="kimo-loader-ring-track" />
+          <circle cx="70" cy="70" r="66" className="kimo-loader-ring-draw" />
+          <circle cx="0" cy="0" r="6" className="kimo-loader-ring-dot">
+            <animateMotion dur="0.85s" begin="0s" fill="freeze" calcMode="spline" keyTimes="0;1" keySplines="0.35 0.1 0.35 1" path="M70,4 A66,66 0 1,1 69.99,4" />
+          </circle>
         </svg>
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
           src="/brand-badge-256.webp?v=2"
-          width={112}
-          height={112}
+          width={108}
+          height={108}
           alt=""
           aria-hidden="true"
           className="kimo-loader-logo-img"
           decoding="async"
         />
-        <span className="kimo-loader-wordmark">KIMO</span>
       </div>
       <span className="sr-only">Preparing your journey</span>
     </div>

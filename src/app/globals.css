@@ -3796,29 +3796,58 @@ body:has(.sd-stage) .site-header, body:has(.sd-stage) nav[data-haze], body:has(.
 /* ───────── KIMO loader (19 Dec 2026, the boss): skeleton scheme.
    A skeleton (animated grey bars) covers the whole screen; only the KIMO logo
    stays real and sharp. One full open only. ───────── */
-.kimo-loader { position: fixed; inset: 0; z-index: 200; display: grid; place-items: center; background: #030C1E; transition: opacity .3s cubic-bezier(.22,.8,.2,1); will-change: opacity; }
+.kimo-loader { position: fixed; inset: 0; z-index: 200; display: grid; place-items: center; background: #030C1E; transition: opacity .3s cubic-bezier(.22,.8,.2,1); will-change: opacity; overflow: hidden; }
 .kimo-loader[data-out] { opacity: 0; pointer-events: none; }
-.kimo-loader-skel { position: absolute; inset: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(4rem, 1fr)); gap: 1rem; padding: 2rem; align-content: start; }
-.kimo-skel-block { width: 100%; height: 1.2rem; border-radius: 999px; background: color-mix(in oklch, #fff 10%, transparent);
+
+/* Skeleton of the Rwanda trips page: header, chips and a grid of trip cards. */
+.kimo-loader-skel { position: absolute; inset: 0; overflow: hidden; padding: clamp(1.25rem, 4vw, 3rem); }
+.kimo-loader-skel::after { content: ""; position: absolute; inset: 0; pointer-events: none;
+  background: radial-gradient(circle at 50% 50%, rgb(3 12 30 / .82) 0, rgb(3 12 30 / .45) 30%, transparent 62%); }
+.kimo-skel-page { position: relative; z-index: 1; display: grid; gap: 1.1rem; max-width: 72rem; margin: 0 auto; }
+.kimo-skel-head { display: grid; gap: .6rem; }
+.kimo-skel-chips { display: flex; flex-wrap: wrap; gap: .5rem; }
+.kimo-skel-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; }
+.kimo-skel-card { display: grid; gap: .55rem; padding: .6rem; border-radius: 1.25rem; border: 1px solid rgb(255 255 255 / .07); background: rgb(255 255 255 / .025); }
+.kimo-skel-row { display: flex; align-items: center; gap: .4rem; }
+.kimo-skel-foot { display: flex; align-items: center; justify-content: space-between; margin-top: .15rem; }
+.kimo-skel-block { display: block; border-radius: 999px; background: color-mix(in oklch, #fff 10%, transparent);
   background-image: linear-gradient(100deg, transparent 20%, rgb(255 255 255 / .14) 50%, transparent 80%);
   background-size: 220% 100%; background-repeat: no-repeat; animation: skeleton-shine 1.4s ease-in-out infinite; }
-.kimo-loader-logo { position: relative; z-index: 2; display: grid; place-items: center; gap: .75rem; }
-.kimo-loader-ring { position: absolute; width: 160px; height: 160px; }
-.kimo-loader-ring-track { fill: none; stroke: rgb(255 255 255 / .12); stroke-width: 2; }
-.kimo-loader-ring-draw { fill: none; stroke: #E9A92B; stroke-width: 2.5; stroke-linecap: round; stroke-dasharray: 390; stroke-dashoffset: 390; transform-origin: 50% 50%; transform: rotate(-90deg); animation: kimo-ring-draw 1.4s cubic-bezier(.2,.8,.2,1) both; }
-@keyframes kimo-ring-draw { to { stroke-dashoffset: 0; } }
-.kimo-loader-logo-img { width: 112px; height: 112px; border-radius: 999px; object-fit: contain; box-shadow: 0 8px 24px rgb(0 0 0 / .4); animation: kimo-logo-in 1.3s cubic-bezier(.22,1.2,.36,1) .15s both; }
-@keyframes kimo-logo-in { 0% { transform: scale(.2); opacity: 0; filter: blur(12px); } 60% { transform: scale(1.22); opacity: 1; filter: blur(0); } 100% { transform: scale(1); opacity: 1; filter: blur(0); } }
-.kimo-loader-wordmark { color: #fff; font: 700 1.1rem "DM Sans", sans-serif; letter-spacing: -0.02em; opacity: 0; animation: kimo-word-in .6s ease .9s both; }
-@keyframes kimo-word-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
-@media (prefers-reduced-motion: reduce) {
-  .kimo-loader-ring-draw { animation: none; stroke-dashoffset: 0; }
-  .kimo-loader-logo-img { animation: none; }
-  .kimo-loader-wordmark { animation: none; opacity: 1; }
+.kimo-skel-sm { width: 8rem; height: .65rem; }
+.kimo-skel-title { width: min(100%, 24rem); height: 2rem; border-radius: .6rem; }
+.kimo-skel-line { width: 100%; height: .8rem; }
+.kimo-skel-half { width: 60%; }
+.kimo-skel-chip { width: 5rem; height: 1.9rem; }
+.kimo-skel-chip-sm { width: 3.2rem; height: 1.25rem; }
+.kimo-skel-photo { height: clamp(5rem, 13vw, 8.5rem); border-radius: .9rem; }
+.kimo-skel-meta { width: 55%; height: .8rem; }
+.kimo-skel-price { width: 5.5rem; height: .9rem; }
+.kimo-skel-btn { width: 4.5rem; height: 1.5rem; }
+@media (max-width: 640px) {
+  .kimo-skel-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .75rem; }
+  .kimo-skel-photo { height: 4.75rem; }
+  .kimo-skel-chips .kimo-skel-chip:nth-child(n+5) { display: none; }
 }
+
+/* Logo: gold dot draws the ring, then the badge grows in small. */
+.kimo-loader-logo { position: relative; z-index: 2; display: grid; place-items: center; width: 148px; height: 148px; }
+.kimo-loader-glow { position: absolute; inset: -32px; border-radius: 999px; pointer-events: none;
+  background: radial-gradient(circle, rgb(233 169 43 / .3), transparent 65%); filter: blur(6px); animation: kimo-glow 1.6s ease-in-out infinite; }
+.kimo-loader-ring { position: absolute; inset: 0; width: 100%; height: 100%; }
+.kimo-loader-ring-track { fill: none; stroke: rgb(255 255 255 / .1); stroke-width: 3; }
+.kimo-loader-ring-draw { fill: none; stroke: #E9A92B; stroke-width: 3.5; stroke-linecap: round; stroke-dasharray: 415; stroke-dashoffset: 415; transform-origin: 50% 50%; transform: rotate(-90deg); animation: kimo-ring-draw .85s cubic-bezier(.35,.1,.35,1) both; }
+.kimo-loader-ring-dot { fill: #F2B441; stroke: #fff3d6; stroke-width: 1.2; filter: drop-shadow(0 0 7px rgb(242 180 65 / .95)); }
+.kimo-loader-logo-img { position: relative; z-index: 1; width: 108px; height: 108px; border-radius: 999px; object-fit: contain; box-shadow: 0 10px 30px rgb(0 0 0 / .5); opacity: 0; animation: kimo-logo-in 1.05s cubic-bezier(.22,1.15,.36,1) .45s both; }
+@keyframes kimo-ring-draw { to { stroke-dashoffset: 0; } }
+@keyframes kimo-logo-in { 0% { transform: scale(.25); opacity: 0; filter: blur(10px); } 55% { transform: scale(1.08); opacity: 1; filter: blur(0); } 100% { transform: scale(1); opacity: 1; filter: blur(0); } }
+@keyframes kimo-glow { 0%, 100% { opacity: .55; transform: scale(.94); } 50% { opacity: 1; transform: scale(1.04); } }
 @media (prefers-reduced-motion: reduce) {
   .kimo-loader { transition: none; }
   .kimo-skel-block { animation: none; }
+  .kimo-loader-ring-draw { animation: none; stroke-dashoffset: 0; }
+  .kimo-loader-ring-dot { display: none; }
+  .kimo-loader-logo-img { animation: none; opacity: 1; }
+  .kimo-loader-glow { animation: none; }
 }
 
 /* ───────── Navbar always fixed, menu button fixed in place (10 Dec 2026, the boss).
