@@ -466,6 +466,7 @@ export function ApplyNotice({ job, onClose, onApply, signedIn = false }: {
                                 <div><dt><T>{"WhatsApp"}</T></dt><dd>{maskPhone(phone)}</dd></div>
                                 <div><dt><T>{"Experience"}</T></dt><dd>{profileExp || tx("Not set yet")}</dd></div>
                               </dl>
+                              <p className="an-v5-cs" style={{ marginTop: ".4rem" }}><T>{"Profile data fetched from your KIMO account."}</T></p>
                               <Link href="/portal/jobseeker#profile" className="an-v5-link"><T>{"Update my profile"}</T><Icon name="arrow" size={13} /></Link>
                             </>
                           ) : (
