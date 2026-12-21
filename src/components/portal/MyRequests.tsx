@@ -1,9 +1,10 @@
 "use client";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { T, useT } from "@/i18n/client";
 import { Icon } from "@/components/Icon";
-import { supa } from "@/lib/supabase";
+import { supa, useAccount } from "@/lib/supabase";
 import { haptic } from "@/lib/haptics";
+import { sendEnquiry } from "@/lib/enquiry";
 
 export type MyRequest = {
   id: number; ref: string | null; kind: string; purpose: string | null; destination: string | null; travel_month: string | null;
@@ -21,7 +22,21 @@ const when = (iso: string) => fmt.format(new Date(iso));
 /** My requests: every plan or question sent from this account, with its progress and KIMO's reply. */
 export function MyRequests({ requests, reload, onPlan }: { requests: MyRequest[]; reload: () => void; onPlan: () => void }) {
   const tx = useT();
+  const user = useAccount();
   const [busy, setBusy] = useState<number | null>(null);
+  const [replying, setReplying] = useState<number | null>(null);
+  const [replyText, setReplyText] = useState("");
+  const [sending, setSending] = useState(false);
+  const [replyRef, setReplyRef] = useState<string | null>(null);
+  const [profile, setProfile] = useState<{ name: string; phone: string; email: string } | null>(null);
+
+  useEffect(() => {
+    if (!user?.id) return;
+    supa().from("jobseeker_profiles").select("full_name,phone").eq("user_id", user.id).maybeSingle().then(({ data }) => {
+      setProfile({ name: data?.full_name || user.email?.split("@")[0] || "Account holder", phone: data?.phone || "", email: user.email || "" });
+    });
+  }, [user]);
+
   const close = async (id: number) => {
     setBusy(id);
     const { error } = await supa().rpc("close_my_enquiry", { p_id: id });
@@ -29,6 +44,32 @@ export function MyRequests({ requests, reload, onPlan }: { requests: MyRequest[]
     haptic(error ? "error" : "success");
     if (!error) reload();
   };
+
+  const sendReply = async (r: MyRequest) => {
+    if (!replyText.trim()) return;
+    setSending(true);
+    const res = await sendEnquiry({
+      kind: "contact",
+      purpose: "contact",
+      name: profile?.name || "Account holder",
+      phone: profile?.phone || "000000000",
+      email: profile?.email,
+      message: `Reply to KIMO ref ${r.ref ?? r.id}: ${replyText.trim()}`,
+      consent: true,
+    });
+    setSending(false);
+    if (res.ok) {
+      setReplyRef(res.ref);
+      setReplyText("");
+      setReplying(null);
+      haptic("success");
+      reload();
+    } else {
+      haptic("error");
+      alert(res.error);
+    }
+  };
+
   return (
     <section className="pt-glass pt-card pt-rooms lg:col-span-2">
       <div className="pt-roomhead">
@@ -38,6 +79,7 @@ export function MyRequests({ requests, reload, onPlan }: { requests: MyRequest[]
           <p className="pt-sub"><T>{"Every plan or question you sent to KIMO, and where it stands now. KIMO replies here in your account."}</T></p>
         </div>
       </div>
+      {replyRef && <p className="pt-reqwait"><Icon name="check" size={12} /><T vars={{ r: replyRef }}>{`Your reply was sent. Reference: {r}.`}</T></p>}
       {requests.length === 0 ? (
         <div className="pt-empty">
           <Icon name="doc" size={26} />
@@ -72,6 +114,21 @@ export function MyRequests({ requests, reload, onPlan }: { requests: MyRequest[]
                   <div className="pt-reqreply" role="note">
                     <p className="pt-tl"><Icon name="chat" size={13} /> <T>{"KIMO reply"}</T>{r.replied_by ? ` · ${r.replied_by}` : ""}{r.replied_at ? ` · ${when(r.replied_at)}` : ""}</p>
                     <p className="whitespace-pre-wrap">{r.reply}</p>
+                    {r.status !== "closed" && (
+                      <div className="pt-reqacts" style={{ marginTop: ".5rem" }}>
+                        {replying === r.id ? (
+                          <div style={{ display: "grid", gap: ".4rem", width: "100%" }}>
+                            <textarea className="pt-mini" style={{ width: "100%", minHeight: "3.5rem", padding: ".5rem", borderRadius: "10px", border: "1px solid rgb(141 187 221 / .3)", background: "rgb(255 255 255 / .08)", color: "inherit" }} value={replyText} onChange={(e) => setReplyText(e.target.value)} placeholder={tx("Write your reply to KIMO…")} />
+                            <div style={{ display: "flex", gap: ".4rem", justifyContent: "flex-end" }}>
+                              <button type="button" className="pt-mini" onClick={() => { setReplying(null); setReplyText(""); }}><T>{"Cancel"}</T></button>
+                              <button type="button" className="pt-btn" disabled={sending || !replyText.trim()} onClick={() => void sendReply(r)}><T>{sending ? "Sending…" : "Send reply"}</T><Icon name="arrow" size={14} /></button>
+                            </div>
+                          </div>
+                        ) : (
+                          <button type="button" className="pt-mini" data-haptic onClick={() => { setReplying(r.id); setReplyText(""); }}><Icon name="chat" size={13} /><T>{"Reply to KIMO"}</T></button>
+                        )}
+                      </div>
+                    )}
                   </div>
                 ) : r.status === "closed" ? (
                   <p className="pt-reqwait"><Icon name="check" size={12} /><T>{"This request is closed."}</T></p>
