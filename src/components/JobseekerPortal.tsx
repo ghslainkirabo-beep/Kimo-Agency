@@ -24,6 +24,7 @@ import { InsideGuide } from "./portal/InsideGuide";
 type Profile = {
   full_name: string; phone: string; field: string; goals: string[]; countries: string[]; languages: string[];
   education: string; experience: string; available: string; about: string; consent_at: string | null; avatar_url: string;
+  gender: string;
 };
 
 type DocItem = { id: string; kind: string; name: string; addedAt: string };
@@ -53,7 +54,7 @@ const EMPTY_HEALTH: HealthInfo = { vaccinations: "", medicalConditions: "", alle
 const EMPTY_FAMILY: FamilyInfo = { maritalStatus: "", children: "", dependents: "", guarantorName: "", guarantorPhone: "", guarantorEmail: "", guarantorRelation: "", sponsor: "" };
 const EMPTY_VERIFY: VerifyInfo = { idVerified: false, photoVerified: false, refsVerified: false, backgroundConsent: false, termsAccepted: false, dataConsent: false, interviewReady: false };
 const EMPTY_AVAIL: AvailInfo = { startDate: "", flexible: false, timezone: "", interviewSlots: "", preferredDays: "", preferredTime: "" };
-const EMPTY: Profile = { full_name: "", phone: "", field: "", goals: [], countries: [], languages: [], education: "", experience: "", available: "", about: "", consent_at: null, avatar_url: "" };
+const EMPTY: Profile = { full_name: "", phone: "", field: "", goals: [], countries: [], languages: [], education: "", experience: "", available: "", about: "", consent_at: null, avatar_url: "", gender: "" };
 const PURPOSE: Record<string, string> = { "job-rw": "Job in Rwanda", study: "Study", work: "Work", visit: "Visit", travel: "Travel", live: "Live", flight: "Flight", contact: "General question", plan: "Journey plan", review: "Review", "safety-report": "Safety report" };
 const when = (iso: string) => new Intl.DateTimeFormat(undefined, { day: "numeric", month: "short", year: "numeric" }).format(new Date(iso));
 const VIEWS = [
@@ -462,7 +463,7 @@ export function JobseekerPortal() {
       user_id: user.id, consent_at: consent, updated_at: new Date().toISOString(),
       full_name: String(f.get("full_name") || "").trim().slice(0, 120), phone: String(f.get("phone") || "").trim().slice(0, 40),
       field: String(f.get("field") || "").trim().slice(0, 80), education: String(f.get("education") || ""), experience: String(f.get("experience") || ""),
-      available: String(f.get("available") || ""), about: String(f.get("about") || "").trim().slice(0, 1200),
+      available: String(f.get("available") || ""), gender: String(f.get("gender") || "").trim(), about: String(f.get("about") || "").trim().slice(0, 1200),
       goals: p.goals.slice(0, 6), countries: p.countries.slice(0, 5), languages: p.languages.slice(0, 8), avatar_url: p.avatar_url || null,
     };
     // Read extra fields from the form.
@@ -639,6 +640,16 @@ export function JobseekerPortal() {
         <form onSubmit={save} className="pt-glass pt-card">
           <h2 className="pt-h"><T>{"My profile"}</T></h2>
           <p className="mb-3 text-[14px] text-white/75"><T>{"Filled once, used for every plan you send."}</T></p>
+          <div style={{ marginBottom: "1rem" }}>
+            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: ".35rem" }}>
+              <span style={{ fontSize: ".78rem", fontWeight: 600, color: "var(--pt-mute, #94a3b8)" }}><T>{"Profile completeness"}</T></span>
+              <span style={{ fontSize: ".78rem", fontWeight: 700, color: pct >= 85 ? "#16a34a" : pct >= 75 ? "#7aa8c7" : pct >= 65 ? "#03203D" : pct >= 50 ? "#7c3aed" : "#dc2626" }}>{pct}%</span>
+            </div>
+            <div style={{ height: "6px", borderRadius: "999px", background: "rgba(148,163,184,.18)", overflow: "hidden" }}>
+              <div style={{ height: "100%", width: `${pct}%`, borderRadius: "999px", background: pct >= 85 ? "#16a34a" : pct >= 75 ? "#7aa8c7" : pct >= 65 ? "#03203D" : pct >= 50 ? "#7c3aed" : "#dc2626", transition: "width .4s ease" }} />
+            </div>
+            <p style={{ fontSize: ".72rem", color: "var(--pt-mute, #94a3b8)", marginTop: ".35rem" }}><T>{pct >= 85 ? "Your profile is ready to apply for jobs." : "Reach at least 85% to apply for jobs."}</T></p>
+          </div>
           <div className="pt-photo-row">
             <button type="button" className="pt-photo-face" data-haptic onClick={() => { photoInput.current?.click(); }} aria-label={tx(savedPhoto ? "Change photo" : "Add photo")}>
               {savedPhoto ? (/* eslint-disable-next-line @next/next/no-img-element -- the person's own profile photo */ <img src={savedPhoto} alt="" />) : <span className="pt-photo-initials">{initials}</span>}
@@ -663,6 +674,7 @@ export function JobseekerPortal() {
               <label className="pt-f"><span><T>{"Full name"}</T></span><input name="full_name" defaultValue={p.full_name} maxLength={120} className="pt-in" autoComplete="name" /></label>
               <label className="pt-f"><span><T>{"Phone (WhatsApp)"}</T></span><input name="phone" defaultValue={p.phone} maxLength={40} className="pt-in" type="tel" autoComplete="tel" /></label>
               <label className="pt-f"><span><T>{"Work or studies you want"}</T></span><input name="field" defaultValue={p.field} maxLength={80} className="pt-in" placeholder={tx("e.g. Nursing, IT, Hotel work")} /></label>
+              <label className="pt-f"><span><T>{"Gender"}</T></span><select name="gender" defaultValue={p.gender} className="pt-in"><option value="">—</option><option value="female">{tx("Female")}</option><option value="male">{tx("Male")}</option><option value="other">{tx("Other")}</option><option value="prefer_not_to_say">{tx("Prefer not to say")}</option></select></label>
               <label className="pt-f"><span><T>{"Available from"}</T></span><input name="available" defaultValue={p.available} type="month" className="pt-in" /></label>
               <label className="pt-f"><span><T>{"Education"}</T></span><select name="education" defaultValue={p.education} className="pt-in"><option value="">—</option>{EDU.map((x) => <option key={x} value={x}>{tx(x)}</option>)}</select></label>
               <label className="pt-f"><span><T>{"Experience"}</T></span><select name="experience" defaultValue={p.experience} className="pt-in"><option value="">—</option>{EXP.map((x) => <option key={x} value={x}>{tx(x)}</option>)}</select></label>

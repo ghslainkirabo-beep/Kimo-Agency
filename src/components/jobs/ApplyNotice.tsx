@@ -58,6 +58,8 @@ export function ApplyNotice({ job, onClose, onApply, signedIn = false }: {
   const [email, setEmail] = useState("");
   const [profileExp, setProfileExp] = useState("");
   const [profileScore, setProfileScore] = useState(0);
+  const [profileGender, setProfileGender] = useState("");
+  const [profileEducation, setProfileEducation] = useState("");
   const [start, setStart] = useState<string>("");
   const [attached, setAttached] = useState<Record<string, Attached>>({});
   const [savedDocs, setSavedDocs] = useState<SavedDoc[]>([]);
@@ -77,6 +79,28 @@ export function ApplyNotice({ job, onClose, onApply, signedIn = false }: {
   // A gender requirement holds the listing: KIMO checks it before taking applications.
   const held = info.gender !== "everyone";
   const genderRule = info.gender === "female" ? "Female only" : "Male only";
+
+  // Gender mismatch: the job is for a specific gender and the signed-in user's profile says otherwise.
+  const genderMismatch = signedIn && !!profileGender && info.gender !== "everyone" &&
+    ((info.gender === "female" && profileGender !== "female") ||
+     (info.gender === "male" && profileGender !== "male"));
+  const genderMismatchMsg = info.gender === "female"
+    ? tx("This job is for female applicants only. Your profile says you are male, so you cannot apply.")
+    : tx("This job is for male applicants only. Your profile says you are female, so you cannot apply.");
+
+  // Education/qualification mismatch: the job asks for a diploma or degree the profile does not have.
+  const eduLevel = (s: string) => /doctor|phd/i.test(s) ? 5 : /master/i.test(s) ? 4 : /bachelor/i.test(s) ? 3 : /diploma|a1/i.test(s) ? 2 : /secondary|high school/i.test(s) ? 1 : 0;
+  const jobQualText = (info.qualifications || []).join(" ").toLowerCase();
+  const requiresDiploma = /diploma/i.test(jobQualText);
+  const requiresBachelor = /bachelor|degree/i.test(jobQualText);
+  const userEduLevel = eduLevel(profileEducation);
+  const eduMismatch = signedIn && profileEducation && (
+    (requiresBachelor && userEduLevel < 3) ||
+    (requiresDiploma && !requiresBachelor && userEduLevel < 2)
+  );
+  const eduMismatchMsg = requiresBachelor
+    ? tx("This job requires a Bachelor's degree. Your profile shows a lower education level, so you cannot apply.")
+    : tx("This job requires a diploma. Your profile does not show one, so you cannot apply.");
   const requiredDocs = info.mandatory;
   const requestedDocs = useMemo(() => {
     const list = Array.from(new Set([...info.documents, ...info.mandatory]));
@@ -149,6 +173,8 @@ export function ApplyNotice({ job, onClose, onApply, signedIn = false }: {
         if (c.p.full_name) setName(c.p.full_name);
         if (c.p.phone) setPhone(c.p.phone);
         if (c.p.experience) setProfileExp(c.p.experience);
+        if ((c.p as { gender?: string }).gender) setProfileGender(String((c.p as { gender?: string }).gender));
+        if ((c.p as { education?: string }).education) setProfileEducation(String((c.p as { education?: string }).education));
       }
       const d = JSON.parse(localStorage.getItem(`kimo-profile-docs-${user.id}`) || "[]") as SavedDoc[];
       if (Array.isArray(d)) setSavedDocs(d);
@@ -160,6 +186,8 @@ export function ApplyNotice({ job, onClose, onApply, signedIn = false }: {
       if (data.full_name) setName(data.full_name);
       if (data.phone) setPhone(data.phone);
       if (data.experience) setProfileExp(data.experience);
+      if (data.gender) setProfileGender(String(data.gender));
+      if (data.education) setProfileEducation(String(data.education));
       setProfileScore(computeProfileScore(data as Record<string, unknown>).score);
     });
     return () => { live = false; };
@@ -370,7 +398,8 @@ export function ApplyNotice({ job, onClose, onApply, signedIn = false }: {
     }
   };
 
-  const cur = held ? -1 : phase === "done" || phase === "sending" ? 3 : step;
+  const restricted = genderMismatch || eduMismatch;
+  const cur = (held || restricted) ? -1 : phase === "done" || phase === "sending" ? 3 : step;
   const eyebrow = held ? "Eligibility / Review" : ["01 / Profile", "02 / Documents", "03 / Review", "04 / Confirmation"][cur];
   const heading = held
     ? tx("Applications are on hold")
@@ -421,7 +450,28 @@ export function ApplyNotice({ job, onClose, onApply, signedIn = false }: {
             {/* ── Main column ── */}
             <div className="an-main">
               <div ref={paneRef} key={`${step}-${phase}`} className="an-v5-pane">
-                {held ? (
+                {(genderMismatch || eduMismatch) ? (
+                  <section className="an-v5card an-v5-hold" data-field>
+                    <span className="an-v5-tile an-v5-tile-warn"><Icon name="shield" size={20} /></span>
+                    <h3 className="an-v5-h2"><T>{"You cannot apply to this job"}</T></h3>
+                    <p className="an-v5-p">{genderMismatch ? genderMismatchMsg : eduMismatchMsg}</p>
+                    <div className="an-v5-warn">
+                      <Icon name="clock" size={16} />
+                      <div>
+                        <b><T>{"Application blocked"}</T></b>
+                        <span><T>{"Update your KIMO profile to match this listing, or explore other open jobs."}</T></span>
+                      </div>
+                    </div>
+                    <div className="an-v5-holddo">
+                      <b><T>{"What you can do"}</T></b>
+                      <p><T>{"Complete or update your profile, then try again."}</T></p>
+                    </div>
+                    <div className="an-v5-acts" style={{ marginTop: ".75rem" }}>
+                      <Link href="/portal/jobseeker#profile" className="an-v5btn an-v5btn-p"><T>{"Complete my profile"}</T><Icon name="arrow" size={13} /></Link>
+                      <button type="button" className="an-v5btn an-ghost" onClick={() => exit(onClose)}><T>{"Back to jobs"}</T></button>
+                    </div>
+                  </section>
+                ) : held ? (
                   <section className="an-v5card an-v5-hold" data-field>
                     <span className="an-v5-tile an-v5-tile-warn"><Icon name="shield" size={20} /></span>
                     <h3 className="an-v5-h2"><T>{"Listing requirement under review"}</T></h3>
@@ -458,6 +508,16 @@ export function ApplyNotice({ job, onClose, onApply, signedIn = false }: {
                               </span>
                             )}
                           </header>
+                                                        {signedIn && !scoreOk && (
+                            <div className="an-v5-warn" style={{ marginTop: ".5rem" }}>
+                              <Icon name="clock" size={16} />
+                              <div>
+                                <b><T>{"Profile needs to be 85% complete"}</T></b>
+                                <span><T vars={{ score: profileScore }}>{"Your profile is only {score}%. Complete it to at least 85% to apply for jobs."}</T></span>
+                              </div>
+                              <Link href="/portal/jobseeker#profile" className="an-v5-link"><T>{"Complete my profile"}</T><Icon name="arrow" size={13} /></Link>
+                            </div>
+                          )}
                           {signedIn && profileReady ? (
                             <>
                               <dl className="an-v5-grid2">
@@ -772,7 +832,9 @@ export function ApplyNotice({ job, onClose, onApply, signedIn = false }: {
                     <p><Icon name="pin" size={14} /><span>{locationLine}{info.employment.length > 0 ? `${locationLine ? " · " : ""}${info.employment.join(", ")}` : ""}</span></p>
                   )}
                   <p><Icon name="work" size={14} /><span>{job.salary || <T>{"Salary on request"}</T>}</span></p>
-                  {held ? (
+                  {restricted ? (
+                    <p><Icon name="shield" size={14} /><span><T>{"Application blocked"}</T></span></p>
+                  ) : held ? (
                     <p><Icon name="clock" size={14} /><span><T>{"Applications paused"}</T></span></p>
                   ) : phase === "done" ? (
                     <p><Icon name="check" size={14} /><span><T>{"Application received"}</T></span></p>
@@ -784,7 +846,14 @@ export function ApplyNotice({ job, onClose, onApply, signedIn = false }: {
                 </div>
               </div>
 
-              {held ? (
+              {restricted ? (
+                <div className="an-notecard">
+                  <span className="an-v5-info-ic" aria-hidden>i</span>
+                  <b><T>{"Profile mismatch"}</T></b>
+                  <p><T>{"Update your profile to match this listing's requirements."}</T></p>
+                  <Link href="/portal/jobseeker#profile" className="an-notecard-link"><T>{"Complete my profile"}</T><Icon name="arrow" size={13} /></Link>
+                </div>
+              ) : held ? (
                 <div className="an-notecard">
                   <span className="an-v5-info-ic" aria-hidden>i</span>
                   <b><T>{"Questions about this hold?"}</T></b>
