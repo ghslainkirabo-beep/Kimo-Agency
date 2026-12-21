@@ -219,7 +219,8 @@ export function ApplyNotice({ job, onClose, onApply, signedIn = false }: {
     });
   };
 
-  const profileReady = name.trim().length >= 2 && onlyDigits(phone).length >= 7;
+  const emailOk = !email.trim() || /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim());
+  const profileReady = name.trim().length >= 2 && onlyDigits(phone).length >= 7 && emailOk;
   const activeDoc = docPick && !attached[docPick]
     ? docPick
     : (requestedDocs.find((d) => requiredDocs.includes(d) && !attached[d]) ?? requestedDocs.find((d) => !attached[d]) ?? "");
@@ -468,7 +469,7 @@ export function ApplyNotice({ job, onClose, onApply, signedIn = false }: {
                           ) : (
                             <div className="an-v5-fields">
                               <label className="an-v5-f"><span><T>{"Full name"}</T></span><input className="an-v5-in" value={name} onChange={(e) => setName(e.target.value)} autoComplete="name" placeholder={tx("Your name")} /></label>
-                              <label className="an-v5-f"><span><T>{"Email (optional)"}</T></span><input className="an-v5-in" value={email} onChange={(e) => setEmail(e.target.value)} type="email" autoComplete="email" placeholder="name@email.com" /></label>
+                              <label className="an-v5-f"><span><T>{"Email (optional)"}</T></span><input className="an-v5-in" value={email} onChange={(e) => setEmail(e.target.value)} type="email" autoComplete="email" placeholder="name@email.com" /><span style={{ fontSize: ".72rem", color: emailOk ? "#16a34a" : "#dc2626", marginTop: ".2rem" }}>{email.trim() ? (emailOk ? tx("Valid email address") : tx("Enter a valid email address")) : tx("Optional but helps KIMO reach you")}</span></label>
                               <label className="an-v5-f"><span><T>{"Phone or WhatsApp"}</T></span><input className="an-v5-in" value={phone} onChange={(e) => setPhone(e.target.value)} type="tel" autoComplete="tel" placeholder="+250 7__ ___ ___" /></label>
                             </div>
                           )}
