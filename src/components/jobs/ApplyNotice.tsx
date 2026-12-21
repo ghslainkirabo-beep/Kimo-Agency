@@ -7,6 +7,7 @@ import { haptic } from "@/lib/haptics";
 import { sendEnquiry } from "@/lib/enquiry";
 import { timeLeft, useJobs } from "@/lib/jobs";
 import { parseJobDetails } from "@/lib/jobDetails";
+import { computeProfileScore } from "@/lib/profileScore";
 import { useAccount, supa } from "@/lib/supabase";
 import { company } from "@/content/site";
 
@@ -56,6 +57,7 @@ export function ApplyNotice({ job, onClose, onApply, signedIn = false }: {
   const [phone, setPhone] = useState("");
   const [email, setEmail] = useState("");
   const [profileExp, setProfileExp] = useState("");
+  const [profileScore, setProfileScore] = useState(0);
   const [start, setStart] = useState<string>("");
   const [attached, setAttached] = useState<Record<string, Attached>>({});
   const [savedDocs, setSavedDocs] = useState<SavedDoc[]>([]);
@@ -153,11 +155,12 @@ export function ApplyNotice({ job, onClose, onApply, signedIn = false }: {
     } catch {}
     // The account is the truth: use the name, phone and experience saved in the profile.
     let live = true;
-    supa().from("jobseeker_profiles").select("full_name,phone,experience").eq("user_id", user.id).maybeSingle().then(({ data }) => {
+    supa().from("jobseeker_profiles").select("*").eq("user_id", user.id).maybeSingle().then(({ data }) => {
       if (!live || !data) return;
       if (data.full_name) setName(data.full_name);
       if (data.phone) setPhone(data.phone);
       if (data.experience) setProfileExp(data.experience);
+      setProfileScore(computeProfileScore(data as Record<string, unknown>).score);
     });
     return () => { live = false; };
   }, [signedIn, user]);
@@ -223,7 +226,8 @@ export function ApplyNotice({ job, onClose, onApply, signedIn = false }: {
   const readyCount = requestedDocs.filter((d) => !!attached[d]).length;
   const attachedList = requestedDocs.filter((d) => attached[d]).map((d) => ({ doc: d, ...attached[d] }));
   const requiredLeft = requiredDocs.filter((d) => !attached[d]);
-  const canNext = step === 0 ? profileReady : step === 1 ? requiredLeft.length === 0 : consent;
+  const scoreOk = !signedIn || profileScore >= 85;
+  const canNext = step === 0 ? profileReady && scoreOk : step === 1 ? requiredLeft.length === 0 : consent;
 
   const next = () => {
     if (!canNext) return;
@@ -235,8 +239,8 @@ export function ApplyNotice({ job, onClose, onApply, signedIn = false }: {
   const attachFile = async (docName: string, file: File) => {
     if (!docName) return;
     if (file.size > 10 * 1024 * 1024) { setDocErr(tx("This file is larger than 10 MB.")); haptic("error"); return; }
-    if (!/\.(jpe?g|png|pdf)$/i.test(file.name) && !["image/jpeg", "image/png", "application/pdf"].includes(file.type)) {
-      setDocErr(tx("Choose a JPG, PNG or PDF file.")); haptic("error"); return;
+    if (!(file.type.startsWith("image/") || file.type === "application/pdf") && !/\.(jpe?g|png|gif|webp|bmp|svg|pdf)$/i.test(file.name)) {
+      setDocErr(tx("Choose an image or a PDF file.")); haptic("error"); return;
     }
     setDocErr("");
     setAttached((prev) => ({ ...prev, [docName]: { name: file.name, from: "upload" } }));
@@ -445,6 +449,11 @@ export function ApplyNotice({ job, onClose, onApply, signedIn = false }: {
                               <p className="an-v5-cs"><T>{signedIn ? "These details come from your KIMO account." : "KIMO staff use these details to contact you about this job."}</T></p>
                             </div>
                             {profileReady && <span className="an-v5-pill an-pill-ok"><T>{"Ready to use"}</T></span>}
+                            {signedIn && (
+                              <span className="an-v5-pill" style={{ background: profileScore >= 85 ? "#16a34a22" : profileScore >= 75 ? "#7aa8c722" : profileScore >= 65 ? "#03203D22" : profileScore >= 50 ? "#7c3aed22" : "#dc262622", color: profileScore >= 85 ? "#16a34a" : profileScore >= 75 ? "#7aa8c7" : profileScore >= 65 ? "#03203D" : profileScore >= 50 ? "#7c3aed" : "#dc2626", fontWeight: 700 }}>
+                                {profileScore}% <T>{"profile"}</T>
+                              </span>
+                            )}
                           </header>
                           {signedIn && profileReady ? (
                             <>
@@ -531,10 +540,10 @@ export function ApplyNotice({ job, onClose, onApply, signedIn = false }: {
                                         onDragLeave={() => setDragOver(false)}
                                         onDrop={(e) => { e.preventDefault(); setDragOver(false); const f = e.dataTransfer.files?.[0]; if (f) void attachFile(d, f); }}
                                       >
-                                        <input type="file" className="sr-only" accept=".jpg,.jpeg,.png,.pdf,image/jpeg,image/png,application/pdf" onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ""; if (f) void attachFile(d, f); }} />
+                                        <input type="file" className="sr-only" accept="image/*,.pdf,application/pdf" onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ""; if (f) void attachFile(d, f); }} />
                                         <Icon name="download" size={20} className="an-v5-upic" />
                                         <span className="an-v5-drop-t"><T>{"Choose files or drag them here"}</T></span>
-                                        <span className="an-v5-drop-s"><T>{"JPG, PNG or PDF · Up to 10 MB per file"}</T></span>
+                                        <span className="an-v5-drop-s"><T>{"Any image or PDF · Up to 10 MB per file"}</T></span>
                                       </label>
                                       {docErr && <p className="an-v5-err" role="alert">{docErr}</p>}
                                       {savedDocs.length > 0 && (
