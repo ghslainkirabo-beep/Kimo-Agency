@@ -640,15 +640,16 @@ export function JobseekerPortal() {
         <form onSubmit={save} className="pt-glass pt-card">
           <h2 className="pt-h"><T>{"My profile"}</T></h2>
           <p className="mb-3 text-[14px] text-white/75"><T>{"Filled once, used for every plan you send."}</T></p>
-          <div style={{ marginBottom: "1rem" }}>
-            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: ".35rem" }}>
-              <span style={{ fontSize: ".78rem", fontWeight: 600, color: "var(--pt-mute, #94a3b8)" }}><T>{"Profile completeness"}</T></span>
-              <span style={{ fontSize: ".78rem", fontWeight: 700, color: pct >= 85 ? "#16a34a" : pct >= 75 ? "#7aa8c7" : pct >= 65 ? "#03203D" : pct >= 50 ? "#7c3aed" : "#dc2626" }}>{pct}%</span>
+          <div style={{ marginBottom: "1.5rem" }}>
+            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: ".5rem" }}>
+              <span style={{ fontSize: "0.85rem", fontWeight: 600, color: "var(--pt-mute, #94a3b8)" }}><T>{"Profile completeness"}</T></span>
+              <span style={{ fontSize: "0.85rem", fontWeight: 600, color: pct >= 85 ? "#16a34a" : pct >= 75 ? "#7aa8c7" : pct >= 65 ? "#03203D" : pct >= 50 ? "#7c3aed" : "#dc2626" }}>{pct}%</span>
             </div>
-            <div style={{ height: "6px", borderRadius: "999px", background: "rgba(148,163,184,.18)", overflow: "hidden" }}>
+            <div style={{ height: "8px", borderRadius: "999px", background: "rgba(148,163,184,.2)", overflow: "hidden" }}>
               <div style={{ height: "100%", width: `${pct}%`, borderRadius: "999px", background: pct >= 85 ? "#16a34a" : pct >= 75 ? "#7aa8c7" : pct >= 65 ? "#03203D" : pct >= 50 ? "#7c3aed" : "#dc2626", transition: "width .4s ease" }} />
             </div>
-            <p style={{ fontSize: ".72rem", color: "var(--pt-mute, #94a3b8)", marginTop: ".35rem" }}><T>{pct >= 85 ? "Your profile is ready to apply for jobs." : "Reach at least 85% to apply for jobs."}</T></p>
+            <p style={{ fontSize: "0.78rem", color: "var(--pt-mute, #94a3b8)", marginTop: ".4rem" }}><T>{pct >= 85 ? "Ready to apply for jobs" : "Reach 85% to apply for jobs"}</T></p>
+
           </div>
           <div className="pt-photo-row">
             <button type="button" className="pt-photo-face" data-haptic onClick={() => { photoInput.current?.click(); }} aria-label={tx(savedPhoto ? "Change photo" : "Add photo")}>
@@ -666,9 +667,21 @@ export function JobseekerPortal() {
             </div>
             <input ref={photoInput} type="file" accept="image/jpeg,image/png,image/webp" className="sr-only" onChange={readPhoto} aria-label={tx("Choose a photo")} />
           </div>
-          <div className="pt-tabs" role="tablist">{["Basics", "Goals & countries", "Languages", "Documents", "References", "Contact & identity", "Skills & work", "About", "Education & work", "Travel & passport", "Health & family", "Verification & consent", "Availability"].map((l, i) => (
-            <button type="button" role="tab" key={l} aria-selected={ptab === i} onClick={() => { setPtab(i); haptic("tick"); }} className="pt-tab"><T>{l}</T></button>
-          ))}</div>
+          <div className="pt-tabs" role="tablist">
+            <button type="button" role="tab" aria-selected={ptab === 0} onClick={() => { setPtab(0); haptic("tick")}} className="pt-tab"><Icon name="users" size={16} /> <T>{"Basics"}</T></button>
+            <button type="button" role="tab" aria-selected={ptab === 1} onClick={() => { setPtab(1); haptic("tick")}} className="pt-tab"><Icon name="globe" size={16} /> <T>{"Goals & countries"}</T></button>
+            <button type="button" role="tab" aria-selected={ptab === 2} onClick={() => { setPtab(2); haptic("tick")}} className="pt-tab"><Icon name="chat" size={16} /> <T>{"Languages"}</T></button>
+            <button type="button" role="tab" aria-selected={ptab === 3} onClick={() => { setPtab(3); haptic("tick")}} className="pt-tab"><Icon name="doc" size={16} /> <T>{"Documents"}</T></button>
+            <button type="button" role="tab" aria-selected={ptab === 4} onClick={() => { setPtab(4); haptic("tick")}} className="pt-tab"><Icon name="users" size={16} /> <T>{"References"}</T></button>
+            <button type="button" role="tab" aria-selected={ptab === 5} onClick={() => { setPtab(5); haptic("tick")}} className="pt-tab"><Icon name="chat" size={16} /> <T>{"Contact & identity"}</T></button>
+            <button type="button" role="tab" aria-selected={ptab === 6} onClick={() => { setPtab(6); haptic("tick")}} className="pt-tab"><Icon name="work" size={16} /> <T>{"Skills & work"}</T></button>
+            <button type="button" role="tab" aria-selected={ptab === 7} onClick={() => { setPtab(7); haptic("tick")}} className="pt-tab"><Icon name="mail" size={16} /> <T>{"About"}</T></button>
+            <button type="button" role="tab" aria-selected={ptab === 8} onClick={() => { setPtab(8); haptic("tick")}} className="pt-tab"><Icon name="book" size={16} /> <T>{"Education & work"}</T></button>
+            <button type="button" role="tab" aria-selected={ptab === 9} onClick={() => { setPtab(9); haptic("tick")}} className="pt-tab"><Icon name="plane" size={16} /> <T>{"Travel & passport"}</T></button>
+            <button type="button" role="tab" aria-selected={ptab === 10} onClick={() => { setPtab(10); haptic("tick")}} className="pt-tab"><Icon name="heart" size={16} /> <T>{"Health & family"}</T></button>
+            <button type="button" role="tab" aria-selected={ptab === 11} onClick={() => { setPtab(11); haptic("tick")}} className="pt-tab"><Icon name="shield" size={16} /> <T>{"Verification"}</T></button>
+            <button type="button" role="tab" aria-selected={ptab === 12} onClick={() => { setPtab(12); haptic("tick")}} className="pt-tab"><Icon name="clock" size={16} /> <T>{"Availability"}</T></button>
+          </div>
           <div className="pt-pane">
             <div hidden={ptab !== 0} className="grid gap-3 sm:grid-cols-2">
               <label className="pt-f"><span><T>{"Full name"}</T></span><input name="full_name" defaultValue={p.full_name} maxLength={120} className="pt-in" autoComplete="name" /></label>
