@@ -4,6 +4,7 @@ import { T, useT } from "@/i18n/client";
 import { Icon } from "@/components/Icon";
 import { haptic } from "@/lib/haptics";
 import { supa, useAccount } from "@/lib/supabase";
+import { computeProfileScore } from "@/lib/profileScore";
 import { APP_STATUS, ago, type StaffData, type StaffApplication } from "./data";
 
 // Reuse the note parser from Views so the choose area shows every field.
@@ -180,6 +181,7 @@ export function Applications({ d, reload }: { d: StaffData; reload: () => void }
     : [];
   const selApp = selectedApp ? d.applications.find((a) => a.id === selectedApp) ?? null : null;
   const prof = selApp ? d.profiles.find((p) => p.user_id === selApp.user_id) : undefined;
+  const score = prof ? computeProfileScore(prof as Record<string, unknown>) : null;
   const note = selApp ? parseApplicationNote(selApp.cover_letter) : null;
   const st = (id: string) => APP_STATUS.find((x) => x.id === id) ?? APP_STATUS[0];
 
@@ -422,7 +424,14 @@ export function Applications({ d, reload }: { d: StaffData; reload: () => void }
               <>
                 <header className="sd-card-h">
                   <h2>{prof?.full_name ?? note?.name ?? "Applicant"}</h2>
-                  <span className="sd-chip"><T>{st(selApp.status).label}</T></span>
+                  <div className="flex items-center gap-2">
+                    {score && (
+                      <span className="sd-chip" style={{ background: score.score >= 85 ? "#16a34a22" : score.score >= 75 ? "#7aa8c722" : score.score >= 65 ? "#03203D22" : score.score >= 50 ? "#7c3aed22" : "#dc262622", color: score.score >= 85 ? "#16a34a" : score.score >= 75 ? "#7aa8c7" : score.score >= 65 ? "#03203D" : score.score >= 50 ? "#7c3aed" : "#dc2626", fontWeight: 700 }}>
+                        {score.score}% profile
+                      </span>
+                    )}
+                    <span className="sd-chip"><T>{st(selApp.status).label}</T></span>
+                  </div>
                 </header>
                 {/* progress track */}
                 <div className="al-appprog" style={{ gridTemplateColumns: `repeat(${(selApp.status === "rejected" ? 3 : selApp.status === "not_served" ? 4 : 4)}, 1fr)`, marginBottom: ".75rem" }}>
