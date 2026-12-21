@@ -652,9 +652,14 @@ export function JobseekerPortal() {
       )}
 
       {view === "profile" && (
-        <form onSubmit={save} className="pt-glass pt-card">
-          <h2 className="pt-h"><T>{"My profile"}</T></h2>
-          <p className="mb-3 text-[14px] text-white/75"><T>{"Filled once, used for every plan you send."}</T></p>
+        <form onSubmit={save} className="an-v5card" style={{ display: "grid", gap: "1rem", padding: "1.25rem 1.3rem" }}>
+          <header className="an-v5-chead">
+            <span className="an-v5-tile"><Icon name="users" size={18} /></span>
+            <div className="an-v5-ctxt">
+              <h2 className="an-v5-ct"><T>{"My profile"}</T></h2>
+              <p className="an-v5-cs"><T>{"Filled once, used for every plan you send."}</T></p>
+            </div>
+          </header>
           <div style={{ marginBottom: "1.5rem" }}>
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: ".5rem" }}>
               <span style={{ fontSize: "0.85rem", fontWeight: 600, color: "var(--pt-mute, #94a3b8)" }}><T>{"Profile completeness"}</T></span>
