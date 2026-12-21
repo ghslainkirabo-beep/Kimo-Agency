@@ -698,8 +698,11 @@ export function PostingStudio({ d, reload }: { d: StaffData; reload: () => void 
             <div className="flex flex-wrap gap-2">
               {part > 1 && <button type="button" className="sd-btn" onClick={() => { setPart(part - 1); haptic("tick"); }}><T>{"Back"}</T></button>}
               {part < 7 && <button type="button" className="sd-btn sd-btn-blue" onClick={() => { setPart(part + 1); haptic("tick"); }}><T>{"Next"}</T></button>}
-              {part === 7 && <button type="submit" className="sd-btn sd-btn-blue" disabled={busy || uploading}>{busy ? <T>{"Saving…"}</T> : <T>{editingId ? "Update job" : "Publish job"}</T>}</button>}
+              {part === 7 && <button type="submit" className="sd-btn sd-btn-blue" disabled={busy || uploading || !jobTitle || !category || !deadlineDate || photoUrls.length === 0}>{busy ? <T>{"Saving…"}</T> : <T>{editingId ? "Update job" : "Publish job"}</T>}</button>}
             </div>
+            {(part === 1 && (!jobTitle || !category)) && <p style={{ fontSize: ".75rem", color: "#B94A4A", marginTop: ".4rem" }}><T>{"Job title and category are required."}</T></p>}
+            {(part === 3 && (!deadlineDate)) && <p style={{ fontSize: ".75rem", color: "#B94A4A", marginTop: ".4rem" }}><T>{"Closing date is required."}</T></p>}
+            {(part === 6 && photoUrls.length === 0) && <p style={{ fontSize: ".75rem", color: "#B94A4A", marginTop: ".4rem" }}><T>{"Upload at least one job photo."}</T></p>}
           </form>
 
           {/* Right: live preview card */}
