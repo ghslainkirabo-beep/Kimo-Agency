@@ -85,6 +85,8 @@ const slug = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(
 
 /** The jobs that live in the code, for one region. The deadline counts from today. */
 export function seedJobs(region: "rwanda" | "abroad", now = Date.now()): Job[] {
+  // All seed jobs cleared so staff can post fresh jobs from the Posting Studio.
+  return [];
   const rows = region === "rwanda" ? RWANDA : ABROAD;
   const country = region === "rwanda" ? "rw" : "";
   return rows.map(([title, employer, city, category, kind, salary, days, summary, requirements]) => ({
