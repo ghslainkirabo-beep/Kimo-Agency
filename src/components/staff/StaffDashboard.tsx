@@ -71,7 +71,7 @@ export function StaffDashboard() {
   const hour = new Date().getHours();
   const hello = hour < 12 ? "Good morning, {n}" : hour < 18 ? "Good afternoon, {n}" : "Good evening, {n}";
   const first = (d.me?.full_name ?? "").split(/\s+/)[0] || "";
-  const can = (id: string) => id === "cvstudio" || d.rights.length === 0 || d.rights.includes(id === "tasks" ? "followups" : id);
+  const can = (id: string) => id === "cvstudio" || id === "posting" || d.rights.length === 0 || d.rights.includes(id === "tasks" ? "followups" : id);
   const nav = NAV.filter((n) => can(n.id));
   const man = MANAGE.filter((n) => can(n.id));
   const items = [...nav, ...man];

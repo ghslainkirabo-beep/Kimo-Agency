@@ -14,7 +14,7 @@ import { APP_STATUS, PURPOSE, STATUS, ago, type Enquiry, type StaffData } from "
 const COUNTRIES = [{ code: "rw", country: "Rwanda" }, ...destinations.map((d) => ({ code: d.code, country: d.country }))];
 
 const PURPOSE_CASE: Record<string, string> = { study: "study", work: "work", visit: "visit", live: "live", travel: "flight", flight: "flight", tour: "tour", fare: "flight" };
-const RIGHT_LABEL: Record<string, string> = { overview: "Overview", radar: "Radar", clients: "Clients", cases: "Cases", followups: "Follow-ups", enquiries: "Enquiries", applications: "Applications", jobs: "Jobs", jobseekers: "Jobseekers", reviews: "Reviews", tools: "Tools", data: "Data", activity: "Activity", team: "Team", pins: "Device PINs", cvstudio: "CV Studio" };
+const RIGHT_LABEL: Record<string, string> = { overview: "Overview", radar: "Radar", clients: "Clients", cases: "Cases", followups: "Follow-ups", enquiries: "Enquiries", applications: "Applications", jobs: "Jobs", posting: "Posting studio", jobseekers: "Jobseekers", reviews: "Reviews", tools: "Tools", data: "Data", activity: "Activity", team: "Team", pins: "Device PINs", cvstudio: "CV Studio" };
 
 export function Enquiries({ d, focus, reload, open }: { d: StaffData; focus?: number; reload: () => void; open: (view: string, id?: number) => void }) {
   const tx = useT();

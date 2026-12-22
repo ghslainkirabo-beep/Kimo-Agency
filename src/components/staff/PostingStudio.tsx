@@ -32,7 +32,7 @@ const STATUS = [
 const COUNTRIES = [{ code: "rw", country: "Rwanda" }, ...destinations.map((d) => ({ code: d.code, country: d.country }))];
 
 const CATEGORIES = [
-  "Hospitality", "Information technology", "Surveying", "Finance", "Healthcare", "Education",
+  "Hospitality", "Information technology", "Surveying", "Finance", "Healthcare", "Education", "Childcare",
   "Construction", "Agriculture", "Logistics", "Customer service", "Administration", "Engineering",
   "Marketing", "Legal", "Tourism", "Other",
 ];
@@ -56,7 +56,7 @@ const GENDERS = ["Everyone", "Male only", "Female only"];
 
 const WORKPLACES = ["Restaurant", "Motel / Hotel", "Bar", "Salon", "Company", "Shop / Supermarket", "Office", "Guest house", "School", "Hospital / Clinic", "Warehouse", "Factory", "Construction site", "Farm", "Family home", "Other"];
 
-const REQ_OPTS = ["ID card", "CV", "Certificate", "Diploma", "Degree", "References", "Experience 1+ yr", "Experience 3+ yr", "Driver's licence", "Passport", "Work permit", "Medical certificate"];
+const REQ_OPTS = ["Experience 1+ yr", "Experience 3+ yr", "Driver's licence", "Work permit"];
 
 const RESP_OPTS = ["Customer service", "Cleaning", "Cooking", "Driving", "Teaching", "Sales", "Administration", "IT support", "Security", "Warehouse work", "Caregiving", "Construction"];
 
@@ -149,6 +149,24 @@ const TPL: Record<string, Tpl> = {
     skills: ["Physical strength and stamina", "Knowledge of construction tools and safety", "Teamwork and following instructions", "Reliability and punctuality", "Attention to safety and detail"],
     about: "Supports construction work safely and efficiently on site.",
   },
+  Dentist: {
+    requirements: ["Dental degree or equivalent", "Professional registration / licence", "Clinical experience", "Patient care", "Hygiene & infection control"],
+    responsibilities: ["Patient Assessment", "Dental Procedures", "Treatment Planning", "Infection Control", "Record Keeping", "Patient Education"],
+    skills: ["Clinical dental skills and procedures", "Patient communication and empathy", "Attention to detail and precision", "Knowledge of infection control standards", "Ability to work under pressure"],
+    about: "Examines, diagnoses and treats dental conditions, and helps patients keep healthy teeth and gums.",
+  },
+  Doctor: {
+    requirements: ["Medical degree", "Medical council registration", "Clinical experience", "Patient care", "Confidentiality"],
+    responsibilities: ["Patient Diagnosis", "Treatment Planning", "Prescription & Medication", "Health Education", "Record Keeping", "Emergency Response"],
+    skills: ["Medical knowledge and diagnosis", "Patient communication and empathy", "Attention to detail in records", "Calm response in emergencies", "Team collaboration"],
+    about: "Diagnoses and treats illness, and promotes patient health and recovery.",
+  },
+  Nanny: {
+    requirements: ["Childcare experience", "First aid knowledge", "Patience", "Reliability", "Communication"],
+    responsibilities: ["Child Supervision", "Meal Preparation", "Hygiene & Safety", "Learning Support", "Household Help", "Parent Communication"],
+    skills: ["Warmth and patience with children", "Safety awareness and first aid", "Meal preparation and hygiene", "Organisation and routine", "Clear communication with parents"],
+    about: "Cares for children, keeps them safe and supports their daily routine and learning.",
+  },
 };
 
 export function PostingStudio({ d, reload }: { d: StaffData; reload: () => void }) {
@@ -193,6 +211,10 @@ export function PostingStudio({ d, reload }: { d: StaffData; reload: () => void 
   const [photoUrls, setPhotoUrls] = useState<string[]>([]);
   const [uploading, setUploading] = useState(false);
   const [about, setAbout] = useState("");
+  const [reqInput, setReqInput] = useState("");
+  const [respInput, setRespInput] = useState("");
+  const [qualInput, setQualInput] = useState("");
+  const [skillInput, setSkillInput] = useState("");
 
   // filters
   const [search, setSearch] = useState("");
@@ -228,8 +250,7 @@ export function PostingStudio({ d, reload }: { d: StaffData; reload: () => void 
     if (salaryMax && (isNaN(Number(salaryMax)) || Number(salaryMax) < 0)) e.salaryMax = tx("Salary max must be a positive number.");
     if (salaryMin && salaryMax && Number(salaryMax) < Number(salaryMin)) e.salaryMax = tx("Salary max must be greater than min.");
     if (fixedApplicants && (isNaN(Number(fixedApplicants)) || Number(fixedApplicants) < 1 || !Number.isInteger(Number(fixedApplicants)))) e.fixedApplicants = tx("Fixed applicants must be a positive whole number.");
-    if (photoUrls.length === 0) e.photos = tx("Upload at least one job photo.");
-    if (about && about.length > 240) e.about = tx("About must be 240 characters or fewer.");
+    if (about && about.length > 600) e.about = tx("About must be 600 characters or fewer.");
     if (requestedTips.some((t) => t.length > 60)) e.tips = tx("Each requested item must be 60 characters or fewer.");
     return e;
   };
@@ -239,7 +260,7 @@ export function PostingStudio({ d, reload }: { d: StaffData; reload: () => void 
     if (n === 1) return !e.title && !e.category;
     if (n === 2) return !e.salaryMin && !e.salaryMax;
     if (n === 3) return !e.country && !e.district && !e.sector && !e.fixedApplicants && !e.deadline;
-    if (n === 6) return !e.photos;
+    if (n === 6) return true;
     if (n === 7) return !e.about;
     return true;
   };
@@ -257,14 +278,27 @@ export function PostingStudio({ d, reload }: { d: StaffData; reload: () => void 
     experience: experience || null, district: district || null, sector: sector || null,
   };
 
-  // auto-fill templates when title changes
+  const appliedTplRef = useRef<string | null>(null);
+  // auto-fill templates when title changes; clear stale template content when switching to a custom title
   useEffect(() => {
     const tpl = TPL[jobTitle];
-    if (!tpl) return;
-    setRequirements((prev) => (prev.length ? prev : [...tpl.requirements]));
-    setResponsibilities((prev) => (prev.length ? prev : [...tpl.responsibilities]));
-    setSkills((prev) => (prev.length ? prev : [...tpl.skills]));
-    setAbout((prev) => (prev.trim() ? prev : tpl.about));
+    const prevTpl = appliedTplRef.current ? TPL[appliedTplRef.current] : null;
+    const sameArr = (a: string[], b: string[]) => a.length === b.length && a.every((v, i) => v === b[i]);
+    if (!tpl) {
+      if (prevTpl) {
+        setRequirements((cur) => (sameArr(cur, prevTpl.requirements) ? [] : cur));
+        setResponsibilities((cur) => (sameArr(cur, prevTpl.responsibilities) ? [] : cur));
+        setSkills((cur) => (sameArr(cur, prevTpl.skills) ? [] : cur));
+        setAbout((cur) => (cur.trim() === prevTpl.about.trim() ? "" : cur));
+      }
+      appliedTplRef.current = null;
+      return;
+    }
+    setRequirements((cur) => (cur.length === 0 || (prevTpl ? sameArr(cur, prevTpl.requirements) : false) ? [...tpl.requirements] : cur));
+    setResponsibilities((cur) => (cur.length === 0 || (prevTpl ? sameArr(cur, prevTpl.responsibilities) : false) ? [...tpl.responsibilities] : cur));
+    setSkills((cur) => (cur.length === 0 || (prevTpl ? sameArr(cur, prevTpl.skills) : false) ? [...tpl.skills] : cur));
+    setAbout((cur) => (cur.trim() === "" || (prevTpl ? cur.trim() === prevTpl.about.trim() : false) ? tpl.about : cur));
+    appliedTplRef.current = jobTitle;
   }, [jobTitle]);
 
   const toggleArr = (arr: string[], set: (v: string[]) => void, v: string) => {
@@ -305,6 +339,7 @@ export function PostingStudio({ d, reload }: { d: StaffData; reload: () => void 
     setCountry("rw"); setDistrict(""); setSector(""); setCity(""); setFixedApplicants(""); setGender("Everyone"); setWorkplace("");
     setDeadlineDate(""); setDeadlineHour("17"); setBenefits([]); setRequirements([]); setExperience("");
     setRequestedTips([]); setTipInput(""); setResponsibilities([]); setQualifications([]); setSkills([]);
+    setReqInput(""); setRespInput(""); setQualInput(""); setSkillInput("");
     setDocuments([]); setMandatoryMap({}); setPhotos([]); setPhotoUrls([]); setAbout(""); setEditingId(null); setMsg(""); setErrors({}); setTouched({});
   };
 
@@ -362,7 +397,6 @@ export function PostingStudio({ d, reload }: { d: StaffData; reload: () => void 
     if (!jt) { setMsg(tx("Job title is required.")); haptic("error"); return; }
     if (!category) { setMsg(tx("Category is required.")); haptic("error"); return; }
     if (!deadlineDate) { setMsg(tx("Closing date is required.")); haptic("error"); return; }
-    if (photoUrls.length === 0) { setMsg(tx("Please upload at least one job photo.")); haptic("error"); return; }
     setBusy(true); setMsg("");
     const region = country === "rw" ? "rwanda" : "abroad";
     const deadline = new Date(`${deadlineDate}T${deadlineHour.padStart(2, "0")}:00:00`).toISOString();
@@ -435,7 +469,7 @@ export function PostingStudio({ d, reload }: { d: StaffData; reload: () => void 
   }).sort((a, b) => +new Date(b.created_at) - +new Date(a.created_at));
 
   const chipBtn = (label: string, on: boolean, onClick: () => void) => (
-    <button type="button" aria-pressed={on} onClick={onClick}
+    <button key={label} type="button" aria-pressed={on} onClick={onClick}
       className="sd-btn" style={{ height: "2rem", padding: "0 .7rem", fontSize: ".8rem", background: on ? "var(--sd-blue, #1F6FA8)" : undefined, color: on ? "#fff" : undefined }}>
       {on ? "✓ " : ""}{label}
     </button>
@@ -455,11 +489,11 @@ export function PostingStudio({ d, reload }: { d: StaffData; reload: () => void 
   const stepHint = (n: number) => {
     const hints: Record<number, string> = {
       1: tx("Category and title are required to continue."),
-      2: tx("Employment type, salary and currency are required."),
+      2: tx("Employment type and salary are optional."),
       3: tx("Country, district and closing date are required."),
       4: tx("At least one benefit and one requirement are recommended."),
       5: tx("Responsibilities and at least one qualification help candidates apply."),
-      6: tx("Upload 2-3 job photos; mark mandatory documents."),
+      6: tx("Upload 2-3 job photos (optional); mark mandatory documents."),
       7: tx("A short description helps candidates understand the role."),
     };
     return hints[n] ?? "";
@@ -683,9 +717,22 @@ export function PostingStudio({ d, reload }: { d: StaffData; reload: () => void 
                   <div className="flex flex-wrap gap-2 mt-1 mb-2">
                     {REQ_OPTS.map((r) => chipBtn(r, requirements.includes(r), () => toggleArr(requirements, setRequirements, r)))}
                   </div>
-                  <ul style={{ margin: 0, paddingLeft: "1.2rem", fontSize: ".85rem" }}>
-                    {requirements.map((r, i) => <li key={i}>{r}</li>)}
-                  </ul>
+                  <div className="flex gap-2 mt-1">
+                    <input value={reqInput} onChange={(e) => setReqInput(e.target.value)} placeholder={tx("Type a requirement and add")} style={{ flex: 1 }} />
+                    <button type="button" className="sd-btn sd-btn-blue" onClick={() => { if (reqInput.trim()) { setRequirements([...requirements, reqInput.trim()]); setReqInput(""); haptic("tick"); } }}>
+                      <T>{"Add"}</T>
+                    </button>
+                  </div>
+                  {requirements.length > 0 && (
+                    <ul style={{ margin: ".4rem 0 0", paddingLeft: "1.2rem", fontSize: ".85rem" }}>
+                      {requirements.map((r, i) => (
+                        <li key={i} style={{ display: "flex", alignItems: "center", gap: ".4rem" }}>
+                          <span style={{ color: "var(--sd-blue, #1F6FA8)" }}>•</span> {r}
+                          <button type="button" onClick={() => setRequirements(requirements.filter((_, idx) => idx !== i))} style={{ border: "none", background: "transparent", cursor: "pointer", color: "var(--sd-mute)" }}>×</button>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
                 </div>
                 <label className="sd-f"><span><T>{"Experience required"}</T></span>
                   <select value={experience} onChange={(e) => setExperience(e.target.value)}>
@@ -705,7 +752,7 @@ export function PostingStudio({ d, reload }: { d: StaffData; reload: () => void 
                     <ul style={{ margin: ".4rem 0 0", paddingLeft: "1.2rem", fontSize: ".85rem" }}>
                       {requestedTips.map((t, i) => (
                         <li key={i} style={{ display: "flex", alignItems: "center", gap: ".4rem" }}>
-                          {t}
+                          <span style={{ color: "var(--sd-blue, #1F6FA8)" }}>•</span> {t}
                           <button type="button" onClick={() => setRequestedTips(requestedTips.filter((_, idx) => idx !== i))} style={{ border: "none", background: "transparent", cursor: "pointer", color: "var(--sd-mute)" }}>×</button>
                         </li>
                       ))}
@@ -728,24 +775,66 @@ export function PostingStudio({ d, reload }: { d: StaffData; reload: () => void 
                   <div className="flex flex-wrap gap-2 mt-1 mb-2">
                     {RESP_OPTS.map((r) => chipBtn(r, responsibilities.includes(r), () => toggleArr(responsibilities, setResponsibilities, r)))}
                   </div>
-                  <ul style={{ margin: 0, paddingLeft: "1.2rem", fontSize: ".85rem" }}>
-                    {responsibilities.map((r, i) => <li key={i}>{r}</li>)}
-                  </ul>
+                  <div className="flex gap-2 mt-1">
+                    <input value={respInput} onChange={(e) => setRespInput(e.target.value)} placeholder={tx("Type a responsibility and add")} style={{ flex: 1 }} />
+                    <button type="button" className="sd-btn sd-btn-blue" onClick={() => { if (respInput.trim()) { setResponsibilities([...responsibilities, respInput.trim()]); setRespInput(""); haptic("tick"); } }}>
+                      <T>{"Add"}</T>
+                    </button>
+                  </div>
+                  {responsibilities.length > 0 && (
+                    <ul style={{ margin: ".4rem 0 0", paddingLeft: "1.2rem", fontSize: ".85rem" }}>
+                      {responsibilities.map((r, i) => (
+                        <li key={i} style={{ display: "flex", alignItems: "center", gap: ".4rem" }}>
+                          <span style={{ color: "var(--sd-blue, #1F6FA8)" }}>•</span> {r}
+                          <button type="button" onClick={() => setResponsibilities(responsibilities.filter((_, idx) => idx !== i))} style={{ border: "none", background: "transparent", cursor: "pointer", color: "var(--sd-mute)" }}>×</button>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
                 </div>
                 <div className="sd-f">
                   <span><T>{"Qualifications (pick more than one)"}</T></span>
-                  <div className="flex flex-wrap gap-2 mt-1">
+                  <div className="flex flex-wrap gap-2 mt-1 mb-2">
                     {QUALS.map((q) => chipBtn(q, qualifications.includes(q), () => toggleArr(qualifications, setQualifications, q)))}
                   </div>
+                  <div className="flex gap-2 mt-1">
+                    <input value={qualInput} onChange={(e) => setQualInput(e.target.value)} placeholder={tx("Type a qualification and add")} style={{ flex: 1 }} />
+                    <button type="button" className="sd-btn sd-btn-blue" onClick={() => { if (qualInput.trim()) { setQualifications([...qualifications, qualInput.trim()]); setQualInput(""); haptic("tick"); } }}>
+                      <T>{"Add"}</T>
+                    </button>
+                  </div>
+                  {qualifications.length > 0 && (
+                    <ul style={{ margin: ".4rem 0 0", paddingLeft: "1.2rem", fontSize: ".85rem" }}>
+                      {qualifications.map((q, i) => (
+                        <li key={i} style={{ display: "flex", alignItems: "center", gap: ".4rem" }}>
+                          <span style={{ color: "var(--sd-blue, #1F6FA8)" }}>•</span> {q}
+                          <button type="button" onClick={() => setQualifications(qualifications.filter((_, idx) => idx !== i))} style={{ border: "none", background: "transparent", cursor: "pointer", color: "var(--sd-mute)" }}>×</button>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
                 </div>
                 <div className="sd-f">
                   <span><T>{"Skills (auto-filled by title, edit freely)"}</T></span>
                   <div className="flex flex-wrap gap-2 mt-1 mb-2">
                     {SKILL_OPTS.map((s) => chipBtn(s, skills.includes(s), () => toggleArr(skills, setSkills, s)))}
                   </div>
-                  <ul style={{ margin: 0, paddingLeft: "1.2rem", fontSize: ".85rem" }}>
-                    {skills.map((s, i) => <li key={i}>{s}</li>)}
-                  </ul>
+                  <div className="flex gap-2 mt-1">
+                    <input value={skillInput} onChange={(e) => setSkillInput(e.target.value)} placeholder={tx("Type a skill and add")} style={{ flex: 1 }} />
+                    <button type="button" className="sd-btn sd-btn-blue" onClick={() => { if (skillInput.trim()) { setSkills([...skills, skillInput.trim()]); setSkillInput(""); haptic("tick"); } }}>
+                      <T>{"Add"}</T>
+                    </button>
+                  </div>
+                  {skills.length > 0 && (
+                    <ul style={{ margin: ".4rem 0 0", paddingLeft: "1.2rem", fontSize: ".85rem" }}>
+                      {skills.map((s, i) => (
+                        <li key={i} style={{ display: "flex", alignItems: "center", gap: ".4rem" }}>
+                          <span style={{ color: "var(--sd-blue, #1F6FA8)" }}>•</span> {s}
+                          <button type="button" onClick={() => setSkills(skills.filter((_, idx) => idx !== i))} style={{ border: "none", background: "transparent", cursor: "pointer", color: "var(--sd-mute)" }}>×</button>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
                 </div>
               </div>
             )}
@@ -775,7 +864,7 @@ export function PostingStudio({ d, reload }: { d: StaffData; reload: () => void 
                     ))}
                   </div>
                 </div>
-                <label className="sd-f"><span><T>{"Upload job photos (2 or 3)"}</T> *</span>
+                <label className="sd-f"><span><T>{"Upload job photos (optional, 2 or 3)"}</T></span>
                   <input type="file" accept="image/*" multiple onChange={onPhotos} disabled={uploading} />
                   {(touched.all) && errors.photos && <small style={{ color: "#B94A4A", fontSize: ".75rem" }}>{errors.photos}</small>}
                   {uploading && <small>{tx("Uploading…")}</small>}
@@ -793,7 +882,7 @@ export function PostingStudio({ d, reload }: { d: StaffData; reload: () => void 
                   </div>
                 </header>
                 <label className="sd-f"><span><T>{"About the job"}</T></span>
-                  <textarea rows={3} value={about} onChange={(e) => { setAbout(e.target.value); touch("about"); }} maxLength={240} placeholder={tx("Short description of the job")} />
+                  <textarea rows={4} value={about} onChange={(e) => { setAbout(e.target.value); touch("about"); }} maxLength={600} placeholder={tx("Short description of the job")} />
                   {(touched.about || touched.all) && errors.about && <small style={{ color: "#B94A4A", fontSize: ".75rem" }}>{errors.about}</small>}
                 </label>
               </div>
@@ -806,7 +895,6 @@ export function PostingStudio({ d, reload }: { d: StaffData; reload: () => void 
             </div>
             {(part === 1 && (!jobTitle || !category)) && <p style={{ fontSize: ".75rem", color: "#B94A4A", marginTop: ".4rem" }}><T>{"Job title and category are required."}</T></p>}
             {(part === 3 && (!deadlineDate)) && <p style={{ fontSize: ".75rem", color: "#B94A4A", marginTop: ".4rem" }}><T>{"Closing date is required."}</T></p>}
-            {(part === 6 && photoUrls.length === 0) && <p style={{ fontSize: ".75rem", color: "#B94A4A", marginTop: ".4rem" }}><T>{"Upload at least one job photo."}</T></p>}
           </form>
 
           {/* Right: live preview card */}
