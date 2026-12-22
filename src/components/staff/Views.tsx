@@ -14,7 +14,7 @@ import { APP_STATUS, PURPOSE, STATUS, ago, type Enquiry, type StaffData } from "
 const COUNTRIES = [{ code: "rw", country: "Rwanda" }, ...destinations.map((d) => ({ code: d.code, country: d.country }))];
 
 const PURPOSE_CASE: Record<string, string> = { study: "study", work: "work", visit: "visit", live: "live", travel: "flight", flight: "flight", tour: "tour", fare: "flight" };
-const RIGHT_LABEL: Record<string, string> = { overview: "Overview", radar: "Radar", clients: "Clients", cases: "Cases", followups: "Follow-ups", enquiries: "Enquiries", applications: "Applications", jobs: "Jobs", jobseekers: "Jobseekers", reviews: "Reviews", tools: "Tools", data: "Data", activity: "Activity", team: "Team", pins: "Device PINs" };
+const RIGHT_LABEL: Record<string, string> = { overview: "Overview", radar: "Radar", clients: "Clients", cases: "Cases", followups: "Follow-ups", enquiries: "Enquiries", applications: "Applications", jobs: "Jobs", jobseekers: "Jobseekers", reviews: "Reviews", tools: "Tools", data: "Data", activity: "Activity", team: "Team", pins: "Device PINs", cvstudio: "CV Studio" };
 
 export function Enquiries({ d, focus, reload, open }: { d: StaffData; focus?: number; reload: () => void; open: (view: string, id?: number) => void }) {
   const tx = useT();
@@ -466,7 +466,7 @@ export function Team({ d, reload }: { d: StaffData; reload: () => void }) {
       {msg && <p role="status" className="sd-note">{msg}</p>}
       <section className="sd-card">
         <header className="sd-card-h"><h2><T>{"Tools for each position"}</T> <span className="sd-chip tnum">{d.positionList.length}</span></h2></header>
-        <p className="mb-3 text-[13px] text-[var(--sd-mute)]"><T>{"Each position sees only its own tools in the menu. A person with more than one position gets the tools of all of them."}</T></p>
+        <p className="mb-3 text-[13px] text-[var(--sd-mute)]"><T>{"Each position sees only its own tools in the menu. A person with more than one position gets the tools of all of them. CV Studio is open to every position."}</T></p>
         <div className="sd-tablewrap"><table className="sd-table">
           <thead><tr><th><T>{"Position"}</T></th><th><T>{"Tools"}</T></th></tr></thead>
           <tbody>{d.positionList.map((p) => (

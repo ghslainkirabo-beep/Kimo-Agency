@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { DM_Sans, Geist, Geist_Mono, Inter, Syne } from "next/font/google";
+import { DM_Sans, Geist, Geist_Mono, Instrument_Serif, Inter, Syne } from "next/font/google";
 import "flag-icons/css/flag-icons.min.css";
 import "./globals.css";
 import type { ReactNode } from "react";
@@ -23,6 +23,7 @@ const geistMono = Geist_Mono({ variable: "--font-geist-mono", subsets: ["latin"]
 const inter = Inter({ variable: "--font-inter", subsets: ["latin"], display: "swap", preload: false });
 const dmSans = DM_Sans({ variable: "--font-dm", subsets: ["latin"], weight: ["400", "500", "600", "700"] });
 const syne = Syne({ variable: "--font-display", subsets: ["latin"], weight: ["600", "700", "800"] });
+const kimoSerif = Instrument_Serif({ variable: "--font-kv-serif", subsets: ["latin"], weight: "400", display: "swap", preload: false });
 
 export const baseMetadata: Metadata = {
   metadataBase: new URL(SITE_URL),
@@ -57,7 +58,7 @@ const boot = `try{var u=navigator.userAgent,d=document.documentElement,p=navigat
 /** The page frame shared by every language. */
 export function Shell({ lang, children }: { lang: Locale; children: ReactNode }) {
   return (
-    <html lang={htmlLang[lang]} suppressHydrationWarning className={`${geistSans.variable} ${geistMono.variable} ${syne.variable} ${dmSans.variable} ${inter.variable} antialiased`}>
+    <html lang={htmlLang[lang]} suppressHydrationWarning className={`${geistSans.variable} ${geistMono.variable} ${syne.variable} ${dmSans.variable} ${inter.variable} ${kimoSerif.variable} antialiased`}>
       <head>
         <script dangerouslySetInnerHTML={{ __html: boot }} />
       </head>

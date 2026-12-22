@@ -11,6 +11,7 @@ import { Overview } from "./Overview";
 import { ActivityLog, Clients as Jobseekers, Enquiries, Jobs, Reviews, Team } from "./Views";
 import { Applications } from "./ApplicationsRoom";
 import { PostingStudio } from "./PostingStudio";
+import { CvStudio } from "./CvStudio";
 import { Clients } from "./Clients";
 import { DataCenter, Pipeline, Tasks } from "./Pipeline";
 import { CommandBar, Radar, Tools } from "./Radar";
@@ -29,6 +30,7 @@ const NAV = [
   { id: "applications", label: "Applications", icon: "doc" },
   { id: "jobs", label: "Jobs", icon: "work" },
   { id: "posting", label: "Posting studio", icon: "spark" },
+  { id: "cvstudio", label: "CV Studio", icon: "doc" },
   { id: "jobseekers", label: "Jobseekers", icon: "study" },
   { id: "reviews", label: "Reviews", icon: "heart" },
 ] as const;
@@ -69,7 +71,7 @@ export function StaffDashboard() {
   const hour = new Date().getHours();
   const hello = hour < 12 ? "Good morning, {n}" : hour < 18 ? "Good afternoon, {n}" : "Good evening, {n}";
   const first = (d.me?.full_name ?? "").split(/\s+/)[0] || "";
-  const can = (id: string) => d.rights.length === 0 || d.rights.includes(id === "tasks" ? "followups" : id);
+  const can = (id: string) => id === "cvstudio" || d.rights.length === 0 || d.rights.includes(id === "tasks" ? "followups" : id);
   const nav = NAV.filter((n) => can(n.id));
   const man = MANAGE.filter((n) => can(n.id));
   const items = [...nav, ...man];
@@ -134,6 +136,7 @@ export function StaffDashboard() {
           {view === "applications" && <Applications d={d} reload={reload} />}
           {view === "jobs" && <Jobs d={d} reload={reload} />}
           {view === "posting" && <PostingStudio d={d} reload={reload} />}
+          {view === "cvstudio" && <CvStudio />}
           {view === "jobseekers" && <Jobseekers d={d} />}
           {view === "reviews" && <Reviews d={d} reload={reload} />}
           {view === "activity" && <ActivityLog d={d} />}
