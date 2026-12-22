@@ -5,9 +5,10 @@ import { Icon } from "@/components/Icon";
 import { haptic } from "@/lib/haptics";
 
 // KIMO CV Studio for staff. Open to every position (no right needed).
-// 9 editorial formats in 5 categories, following the user's Figma CV reference.
+// 9 formats from the user's Figma reference (H7bl3VeXquFpyoXX6eZhBV).
+// Each format is distinct: different layout, colors, and structure.
 // Structured fields: each entry has its own inputs and an Add button.
-// Everything typed stays on this staff device (localStorage) and prints from the browser as an A4 PDF.
+// Everything typed stays on this staff device (localStorage) and prints as A4 PDF.
 
 export type EduEntry = { id: string; degree: string; institution: string; startYear: string; endYear: string; grade: string };
 export type ExpEntry = { id: string; position: string; company: string; startDate: string; endDate: string; achievements: string };
@@ -34,7 +35,6 @@ const EMPTY: StudioCv = {
 
 export const CATEGORIES = [
   { id: "all", label: "All formats" },
-  { id: "heritage", label: "Heritage" },
   { id: "classic", label: "Classic" },
   { id: "editorial", label: "Editorial" },
   { id: "modern", label: "Modern" },
@@ -42,24 +42,21 @@ export const CATEGORIES = [
 ] as const;
 
 export const FORMATS = [
-  { id: "imigongo", name: "Imigongo", cat: "heritage", note: "Rwanda chevron band in terracotta and navy" },
-  { id: "regent", name: "Regent", cat: "classic", note: "Centred serif, navy rules — executive" },
-  { id: "atelier", name: "Atelier", cat: "classic", note: "Burgundy serif on warm ivory" },
-  { id: "verdant", name: "Verdant", cat: "editorial", note: "Sage side column, serif headings" },
-  { id: "copperleaf", name: "Copperleaf", cat: "editorial", note: "Cream paper, copper accents, dark panel" },
-  { id: "marquee", name: "Marquee", cat: "modern", note: "Plum header, label column grid" },
-  { id: "cobalt", name: "Cobalt", cat: "modern", note: "Swiss grid in cobalt, mono labels" },
-  { id: "pivot", name: "Pivot", cat: "modern", note: "Forest header, numbered project cards" },
-  { id: "scholar", name: "Scholar", cat: "academic", note: "Academic CV with research and publications" },
+  { id: "executive", name: "Executive", cat: "classic", note: "Centred serif, navy rules, clean traditional layout" },
+  { id: "editorial", name: "Editorial", cat: "editorial", note: "Two-column, sage green sidebar, serif headings" },
+  { id: "modern", name: "Modern", cat: "modern", note: "Dark purple header, blue accents, grid layout" },
+  { id: "copper", name: "Copper & ink", cat: "editorial", note: "Cream paper, copper accents, dark brown panel" },
+  { id: "swiss", name: "Swiss", cat: "modern", note: "Light blue grid, mono labels, structured columns" },
+  { id: "ivory", name: "Ivory", cat: "classic", note: "Off-white, burgundy serif, two-column layout" },
+  { id: "pivot", name: "Pivot", cat: "modern", note: "Dark green header, numbered project cards" },
+  { id: "academic", name: "Academic", cat: "academic", note: "Full academic CV with publications" },
+  { id: "heritage", name: "Heritage", cat: "classic", note: "Rwanda chevron band, terracotta and navy" },
 ] as const;
 
 type TplId = (typeof FORMATS)[number]["id"];
 type CatId = (typeof CATEGORIES)[number]["id"];
 const KEY = "kimo-cv-studio";
 const FOOT = "Prepared with KIMO SAFARIS · kimotravelagency.com";
-
-const lines = (s: string) => s.split("\n").map((x) => x.trim()).filter(Boolean);
-const tags = (s: string) => s.split(/[,;\n]/).map((x) => x.trim()).filter(Boolean);
 
 type Entry = { title: string; org: string; meta: string; detail: string; ph?: boolean };
 type VM = {
@@ -84,7 +81,6 @@ const Inline = ({ items, ph }: { items: string[]; ph?: boolean }) => (
   <p className="kv-inline" data-ph={ph || undefined}>{items.join("  ·  ")}</p>
 );
 
-// Convert structured data to VM format for sheets
 function toVM(cv: StudioCv): VM {
   const expEntries: Entry[] = cv.experience
     .filter((e) => e.position.trim() || e.company.trim())
@@ -132,38 +128,14 @@ function toVM(cv: StudioCv): VM {
   };
 }
 
-/* ───────────── Format templates (9 distinct, Figma-aligned) ───────────── */
-function Imigongo({ v }: { v: VM }) {
+/* ───────────── Format 1: Executive — clean minimalist, centred, navy rules ───────────── */
+function Executive({ v }: { v: VM }) {
   return (
-    <div className="kv-sheet kv-imigongo">
-      <header className="kv-ig-head">
-        <p className="kv-ig-name">{v.name}</p>
-        <p className="kv-ig-role">{v.role}</p>
-        <p className="kv-ig-contact">{v.contact.length ? v.contact.join("  ·  ") : "city · email · phone"}</p>
-      </header>
-      <div className="kv-ig-body">
-        <div>
-          <Sec t="Profile"><p data-ph={v.summaryPh || undefined}>{v.summary}</p></Sec>
-          <Sec t="Experience"><EntryList items={v.exp} /></Sec>
-          <Sec t="Education"><EntryList items={v.edu} /></Sec>
-        </div>
-        <aside className="kv-ig-side">
-          <Sec t="Skills"><ul className="kv-line-list" data-ph={v.skillsPh || undefined}>{v.skills.map((s, i) => <li key={i}>{s}</li>)}</ul></Sec>
-          <Sec t="Languages"><ul className="kv-line-list" data-ph={v.langsPh || undefined}>{v.langs.map((s, i) => <li key={i}>{s}</li>)}</ul></Sec>
-          <Sec t="Certificates"><EntryList items={v.cert} /></Sec>
-        </aside>
-      </div>
-    </div>
-  );
-}
-
-function Regent({ v }: { v: VM }) {
-  return (
-    <div className="kv-sheet kv-regent">
-      <header className="kv-rg-head">
-        <p className="kv-rg-name">{v.name}</p>
-        <p className="kv-rg-role">{v.role}</p>
-        <p className="kv-rg-contact">{v.contact.length ? v.contact.join("  ·  ") : "city · email · phone"}</p>
+    <div className="kv-sheet kv-executive">
+      <header className="kv-ex-head">
+        <p className="kv-ex-name">{v.name}</p>
+        <p className="kv-ex-role">{v.role}</p>
+        <p className="kv-ex-contact">{v.contact.length ? v.contact.join("  ·  ") : "city · email · phone"}</p>
       </header>
       <Sec t="Profile"><p data-ph={v.summaryPh || undefined}>{v.summary}</p></Sec>
       <Sec t="Experience"><EntryList items={v.exp} /></Sec>
@@ -174,40 +146,19 @@ function Regent({ v }: { v: VM }) {
   );
 }
 
-function Atelier({ v }: { v: VM }) {
+/* ───────────── Format 2: Editorial — two-column, sage green sidebar ───────────── */
+function Editorial({ v }: { v: VM }) {
   return (
-    <div className="kv-sheet kv-atelier">
-      <header className="kv-al-head">
-        <p className="kv-al-name">{v.name}</p>
-        <p className="kv-al-role">{v.role}</p>
-        <p className="kv-al-contact">{v.contact.length ? v.contact.join("  /  ") : "city / email / phone"}</p>
-      </header>
-      <Sec t="Profile"><p data-ph={v.summaryPh || undefined}>{v.summary}</p></Sec>
-      <Sec t="Experience"><EntryList items={v.exp} /></Sec>
-      <div className="kv-al-grid">
-        <Sec t="Education"><EntryList items={v.edu} /></Sec>
-        <Sec t="Skills"><Inline items={v.skills} ph={v.skillsPh} /></Sec>
-      </div>
-      <div className="kv-al-grid">
-        <Sec t="Certificates"><EntryList items={v.cert} /></Sec>
-        <Sec t="Languages"><Inline items={v.langs} ph={v.langsPh} /></Sec>
-      </div>
-    </div>
-  );
-}
-
-function Verdant({ v }: { v: VM }) {
-  return (
-    <div className="kv-sheet kv-verdant">
-      <header className="kv-vd-head">
+    <div className="kv-sheet kv-editorial">
+      <header className="kv-ed-head">
         <div>
-          <p className="kv-vd-name">{v.name}</p>
-          <p className="kv-vd-role">{v.role}</p>
+          <p className="kv-ed-name">{v.name}</p>
+          <p className="kv-ed-role">{v.role}</p>
         </div>
-        <p className="kv-vd-contact">{v.contact.length ? v.contact.map((c, i) => <span key={i}>{c}</span>) : <span>city</span>}</p>
+        <p className="kv-ed-contact">{v.contact.length ? v.contact.map((c, i) => <span key={i}>{c}</span>) : <span>city</span>}</p>
       </header>
-      <div className="kv-vd-body">
-        <aside className="kv-vd-side">
+      <div className="kv-ed-body">
+        <aside className="kv-ed-side">
           <Sec t="Education">{v.edu.map((e, i) => (
             <article key={i} className="kv-entry" data-ph={e.ph || undefined}>
               <b>{e.title}</b>
@@ -224,7 +175,7 @@ function Verdant({ v }: { v: VM }) {
           ))}</Sec>
           <Sec t="Languages"><ul className="kv-line-list" data-ph={v.langsPh || undefined}>{v.langs.map((s, i) => <li key={i}>{s}</li>)}</ul></Sec>
         </aside>
-        <main className="kv-vd-main">
+        <main className="kv-ed-main">
           <Sec t="Profile"><p data-ph={v.summaryPh || undefined}>{v.summary}</p></Sec>
           <Sec t="Experience"><EntryList items={v.exp} /></Sec>
         </main>
@@ -233,9 +184,45 @@ function Verdant({ v }: { v: VM }) {
   );
 }
 
-function Copperleaf({ v }: { v: VM }) {
+/* ───────────── Format 3: Modern — dark purple header, blue accents, grid ───────────── */
+function Modern({ v }: { v: VM }) {
   return (
-    <div className="kv-sheet kv-copperleaf">
+    <div className="kv-sheet kv-modern">
+      <header className="kv-mo-head">
+        <div>
+          <p className="kv-mo-role">{v.role}</p>
+          <p className="kv-mo-name">{v.name}</p>
+          <p className="kv-mo-contact">{v.contact.length ? v.contact.join("  ·  ") : "city · email · phone"}</p>
+        </div>
+        <div className="kv-mo-profile">
+          <h3>Profile</h3>
+          <p data-ph={v.summaryPh || undefined}>{v.summary}</p>
+        </div>
+      </header>
+      <Sec t="Experience" className="kv-mo-exp">
+        {v.exp.map((e, i) => (
+          <article key={i} className="kv-mo-job" data-ph={e.ph || undefined}>
+            <span className="kv-mo-date">{e.meta || ""}</span>
+            <div><b>{e.title}</b>{e.org && <p>{e.org}</p>}</div>
+            {e.detail && <ul className="kv-list"><li>{e.detail}</li></ul>}
+          </article>
+        ))}
+      </Sec>
+      <div className="kv-mo-grid">
+        <Sec t="Education"><EntryList items={v.edu} /></Sec>
+        <Sec t="Skills">
+          <div className="kv-mo-skills">{v.skills.map((s, i) => <span key={i}>{s}</span>)}</div>
+        </Sec>
+      </div>
+      <footer className="kv-ft">{FOOT}</footer>
+    </div>
+  );
+}
+
+/* ───────────── Format 4: Copper & ink — cream paper, copper accents, dark panel ───────────── */
+function Copper({ v }: { v: VM }) {
+  return (
+    <div className="kv-sheet kv-copper">
       <div className="kv-cp-main">
         <span className="kv-cp-rule" aria-hidden />
         <header>
@@ -258,68 +245,35 @@ function Copperleaf({ v }: { v: VM }) {
   );
 }
 
-function Marquee({ v }: { v: VM }) {
+/* ───────────── Format 5: Swiss — light blue grid, mono labels, structured columns ───────────── */
+function Swiss({ v }: { v: VM }) {
   return (
-    <div className="kv-sheet kv-marquee">
-      <header className="kv-mq-head">
-        <p className="kv-mq-role">{v.role}</p>
-        <p className="kv-mq-name">{v.name}</p>
-        <p className="kv-mq-contact">{v.contact.length ? v.contact.join("  ·  ") : "city · email · phone"}</p>
-      </header>
-      <div className="kv-mq-body">
-        <div className="kv-mq-row">
-          <h3>Profile</h3>
-          <p data-ph={v.summaryPh || undefined}>{v.summary}</p>
-        </div>
-        <div className="kv-mq-row">
-          <h3>Experience</h3>
-          <div><EntryList items={v.exp} /></div>
-        </div>
-        <div className="kv-mq-row">
-          <h3>Education</h3>
-          <div><EntryList items={v.edu} /></div>
-        </div>
-        <div className="kv-mq-row">
-          <h3>Skills</h3>
-          <div><Inline items={v.skills} ph={v.skillsPh} /></div>
-        </div>
-        <div className="kv-mq-row">
-          <h3>Certificates</h3>
-          <div><EntryList items={v.cert} /></div>
-        </div>
-      </div>
-    </div>
-  );
-}
-
-function Cobalt({ v }: { v: VM }) {
-  return (
-    <div className="kv-sheet kv-cobalt">
-      <span className="kv-cb-top" aria-hidden />
-      <header className="kv-cb-head">
+    <div className="kv-sheet kv-swiss">
+      <span className="kv-sw-top" aria-hidden />
+      <header className="kv-sw-head">
         <div>
-          <p className="kv-cb-name">{v.name}</p>
-          <p className="kv-cb-role">{v.role}</p>
-          <div className="kv-cb-contact">{v.contact.length ? v.contact.map((c, i) => <span key={i}>{c}</span>) : <span>city</span>}</div>
+          <p className="kv-sw-name">{v.name}</p>
+          <p className="kv-sw-role">{v.role}</p>
+          <div className="kv-sw-contact">{v.contact.length ? v.contact.map((c, i) => <span key={i}>{c}</span>) : <span>city</span>}</div>
         </div>
-        <div className="kv-cb-profile">
+        <div className="kv-sw-profile">
           <h3>Profile</h3>
           <p data-ph={v.summaryPh || undefined}>{v.summary}</p>
         </div>
       </header>
-      <Sec t="Experience" className="kv-cb-exp">
+      <Sec t="Experience" className="kv-sw-exp">
         {v.exp.map((e, i) => (
-          <article key={i} className="kv-cb-job" data-ph={e.ph || undefined}>
-            <span className="kv-cb-date">{e.meta || ""}</span>
+          <article key={i} className="kv-sw-job" data-ph={e.ph || undefined}>
+            <span className="kv-sw-date">{e.meta || ""}</span>
             <div><b>{e.title}</b>{e.org && <p>{e.org}</p>}</div>
             {e.detail && <ul className="kv-list"><li>{e.detail}</li></ul>}
           </article>
         ))}
       </Sec>
-      <div className="kv-cb-grid">
+      <div className="kv-sw-grid">
         <Sec t="Education"><EntryList items={v.edu} /></Sec>
         <Sec t="Skills">
-          <div className="kv-cb-skills">{v.skills.map((s, i) => <span key={i}>{s}</span>)}</div>
+          <div className="kv-sw-skills">{v.skills.map((s, i) => <span key={i}>{s}</span>)}</div>
         </Sec>
       </div>
       <footer className="kv-ft">{FOOT}</footer>
@@ -327,6 +281,30 @@ function Cobalt({ v }: { v: VM }) {
   );
 }
 
+/* ───────────── Format 6: Ivory — off-white, burgundy serif, two-column layout ───────────── */
+function Ivory({ v }: { v: VM }) {
+  return (
+    <div className="kv-sheet kv-ivory">
+      <header className="kv-iv-head">
+        <p className="kv-iv-name">{v.name}</p>
+        <p className="kv-iv-role">{v.role}</p>
+        <p className="kv-iv-contact">{v.contact.length ? v.contact.join("  /  ") : "city / email / phone"}</p>
+      </header>
+      <Sec t="Profile"><p data-ph={v.summaryPh || undefined}>{v.summary}</p></Sec>
+      <Sec t="Experience"><EntryList items={v.exp} /></Sec>
+      <div className="kv-iv-grid">
+        <Sec t="Education"><EntryList items={v.edu} /></Sec>
+        <Sec t="Skills"><Inline items={v.skills} ph={v.skillsPh} /></Sec>
+      </div>
+      <div className="kv-iv-grid">
+        <Sec t="Certificates"><EntryList items={v.cert} /></Sec>
+        <Sec t="Languages"><Inline items={v.langs} ph={v.langsPh} /></Sec>
+      </div>
+    </div>
+  );
+}
+
+/* ───────────── Format 7: Pivot — dark green header, numbered project cards ───────────── */
 function Pivot({ v }: { v: VM }) {
   return (
     <div className="kv-sheet kv-pivot">
@@ -361,42 +339,68 @@ function Pivot({ v }: { v: VM }) {
   );
 }
 
-function Scholar({ v }: { v: VM }) {
+/* ───────────── Format 8: Academic — full academic CV with publications ───────────── */
+function Academic({ v }: { v: VM }) {
   return (
-    <div className="kv-sheet kv-scholar">
-      <span className="kv-sc-top" aria-hidden />
-      <header className="kv-sc-head">
-        <p className="kv-sc-label">Curriculum vitae</p>
-        <p className="kv-sc-name">{v.name}</p>
-        {v.role !== "The job you want" && <p className="kv-sc-field">{v.role}</p>}
-        <p className="kv-sc-contact">{v.contact.length ? v.contact.join("  ·  ") : "city · email · phone"}</p>
+    <div className="kv-sheet kv-academic">
+      <span className="kv-ac-top" aria-hidden />
+      <header className="kv-ac-head">
+        <p className="kv-ac-label">Curriculum vitae</p>
+        <p className="kv-ac-name">{v.name}</p>
+        {v.role !== "The job you want" && <p className="kv-ac-field">{v.role}</p>}
+        <p className="kv-ac-contact">{v.contact.length ? v.contact.join("  ·  ") : "city · email · phone"}</p>
       </header>
       <Sec t="Research interests"><p data-ph={v.summaryPh || undefined}>{v.summary}</p></Sec>
       <Sec t="Education"><EntryList items={v.edu} /></Sec>
       <Sec t="Academic appointments"><EntryList items={v.exp} /></Sec>
       <Sec t="Selected publications">
-        <ol className="kv-sc-pubs" data-ph={v.pubPh || undefined}>{v.pub.map((p, i) => <li key={i}>{p}</li>)}</ol>
+        <ol className="kv-ac-pubs" data-ph={v.pubPh || undefined}>{v.pub.map((p, i) => <li key={i}>{p}</li>)}</ol>
       </Sec>
-      <div className="kv-sc-cols">
+      <div className="kv-ac-cols">
         <Sec t="Skills"><p data-ph={v.skillsPh || undefined}>{v.skills.join(" · ")}</p></Sec>
         <Sec t="Languages"><p data-ph={v.langsPh || undefined}>{v.langs.join(" · ")}</p></Sec>
       </div>
-      <footer className="kv-sc-foot"><span>{FOOT}</span><b>01</b></footer>
+      <footer className="kv-ac-foot"><span>{FOOT}</span><b>01</b></footer>
+    </div>
+  );
+}
+
+/* ───────────── Format 9: Heritage — Rwanda chevron band, terracotta and navy ───────────── */
+function Heritage({ v }: { v: VM }) {
+  return (
+    <div className="kv-sheet kv-heritage">
+      <header className="kv-hg-head">
+        <p className="kv-hg-name">{v.name}</p>
+        <p className="kv-hg-role">{v.role}</p>
+        <p className="kv-hg-contact">{v.contact.length ? v.contact.join("  ·  ") : "city · email · phone"}</p>
+      </header>
+      <div className="kv-hg-body">
+        <div>
+          <Sec t="Profile"><p data-ph={v.summaryPh || undefined}>{v.summary}</p></Sec>
+          <Sec t="Experience"><EntryList items={v.exp} /></Sec>
+          <Sec t="Education"><EntryList items={v.edu} /></Sec>
+        </div>
+        <aside className="kv-hg-side">
+          <Sec t="Skills"><ul className="kv-line-list" data-ph={v.skillsPh || undefined}>{v.skills.map((s, i) => <li key={i}>{s}</li>)}</ul></Sec>
+          <Sec t="Languages"><ul className="kv-line-list" data-ph={v.langsPh || undefined}>{v.langs.map((s, i) => <li key={i}>{s}</li>)}</ul></Sec>
+          <Sec t="Certificates"><EntryList items={v.cert} /></Sec>
+        </aside>
+      </div>
     </div>
   );
 }
 
 export function KvSheet({ cv, tpl }: { cv: StudioCv; tpl: TplId }) {
   const v = toVM(cv);
-  if (tpl === "regent") return <Regent v={v} />;
-  if (tpl === "atelier") return <Atelier v={v} />;
-  if (tpl === "verdant") return <Verdant v={v} />;
-  if (tpl === "copperleaf") return <Copperleaf v={v} />;
-  if (tpl === "marquee") return <Marquee v={v} />;
-  if (tpl === "cobalt") return <Cobalt v={v} />;
+  if (tpl === "executive") return <Executive v={v} />;
+  if (tpl === "editorial") return <Editorial v={v} />;
+  if (tpl === "modern") return <Modern v={v} />;
+  if (tpl === "copper") return <Copper v={v} />;
+  if (tpl === "swiss") return <Swiss v={v} />;
+  if (tpl === "ivory") return <Ivory v={v} />;
   if (tpl === "pivot") return <Pivot v={v} />;
-  if (tpl === "scholar") return <Scholar v={v} />;
-  return <Imigongo v={v} />;
+  if (tpl === "academic") return <Academic v={v} />;
+  return <Heritage v={v} />;
 }
 
 function cvToText(cv: StudioCv) {
@@ -430,7 +434,7 @@ function cvToText(cv: StudioCv) {
 export function CvStudio() {
   const tx = useT();
   const [cv, setCv] = useState<StudioCv>(EMPTY);
-  const [tpl, setTpl] = useState<TplId>("imigongo");
+  const [tpl, setTpl] = useState<TplId>("executive");
   const [cat, setCat] = useState<CatId>("all");
   const [msg, setMsg] = useState("");
   const [ready, setReady] = useState(false);
