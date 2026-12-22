@@ -247,6 +247,9 @@ export function JobseekerPortal() {
   const [photoBusy, setPhotoBusy] = useState(false);
   const [photoMsg, setPhotoMsg] = useState("");
   const [docs, setDocs] = useState<DocItem[]>([]);
+  const [docTarget, setDocTarget] = useState<string | null>(null);
+  const [docBusy, setDocBusy] = useState(false);
+  const [docMsg, setDocMsg] = useState("");
   const [refs, setRefs] = useState<RefItem[]>([]);
   const [extra, setExtra] = useState<ExtraProfile>(EMPTY_EXTRA);
   const [eduRecords, setEduRecords] = useState<EduRecord[]>([]);
@@ -271,6 +274,7 @@ export function JobseekerPortal() {
   const [isPhone, setIsPhone] = useState(false);
   const userMenuRef = useRef<HTMLDivElement>(null);
   const photoInput = useRef<HTMLInputElement>(null);
+  const docInput = useRef<HTMLInputElement>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
   const planCardRef = useRef<HTMLDivElement>(null);
   useEffect(() => { const id = setInterval(() => setNow(new Date()), 30000); return () => clearInterval(id); }, []);
@@ -291,7 +295,7 @@ export function JobseekerPortal() {
     const el = scrollRef.current;
     if (!el) return;
     el.scrollTop = 0;
-    el.querySelectorAll<HTMLElement>(".pt-rooms, .pt-pane").forEach((r) => { r.scrollTop = 0; });
+    el.querySelectorAll<HTMLElement>(".pt-rooms, .pt-pane, .an-v5-pane").forEach((r) => { r.scrollTop = 0; });
   }, [view]);
 
   useEffect(() => {
@@ -404,6 +408,27 @@ export function JobseekerPortal() {
       return data?.publicUrl ?? null;
     } catch {
       return null;
+    }
+  };
+
+  // Upload the document chosen for one row, using the shared hidden file input.
+  const readDoc = async (e: ChangeEvent<HTMLInputElement>) => {
+    const target = e.target as HTMLInputElement;
+    const file = target.files?.[0];
+    target.value = "";
+    if (!file || !docTarget) return;
+    const id = docTarget;
+    setDocMsg("");
+    setDocBusy(true);
+    const url = await uploadFile(file);
+    setDocBusy(false);
+    setDocTarget(null);
+    if (url) {
+      setDocs((prev) => prev.map((d) => d.id === id ? { ...d, url, name: d.name || file.name } : d));
+      haptic("success");
+    } else {
+      setDocMsg(tx("Could not upload the document. Check the file type and your connection, then try again."));
+      haptic("error");
     }
   };
 
@@ -660,350 +685,333 @@ export function JobseekerPortal() {
               <p className="an-v5-cs"><T>{"Filled once, used for every plan you send."}</T></p>
             </div>
           </header>
-          <div style={{ marginBottom: "1.5rem" }}>
+          <div style={{ marginBottom: ".25rem" }}>
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: ".5rem" }}>
-              <span style={{ fontSize: "0.85rem", fontWeight: 600, color: "var(--pt-mute, #94a3b8)" }}><T>{"Profile completeness"}</T></span>
+              <span style={{ fontSize: "0.85rem", fontWeight: 600, color: "#52627b" }}><T>{"Profile completeness"}</T></span>
               <span style={{ fontSize: "0.85rem", fontWeight: 600, color: pct >= 85 ? "#16a34a" : pct >= 75 ? "#7aa8c7" : pct >= 65 ? "#03203D" : pct >= 50 ? "#7c3aed" : "#dc2626" }}>{pct}%</span>
             </div>
             <div style={{ height: "8px", borderRadius: "999px", background: "rgba(148,163,184,.2)", overflow: "hidden" }}>
               <div style={{ height: "100%", width: `${pct}%`, borderRadius: "999px", background: pct >= 85 ? "#16a34a" : pct >= 75 ? "#7aa8c7" : pct >= 65 ? "#03203D" : pct >= 50 ? "#7c3aed" : "#dc2626", transition: "width .4s ease" }} />
             </div>
-            <p style={{ fontSize: "0.78rem", color: "var(--pt-mute, #94a3b8)", marginTop: ".4rem" }}><T>{pct >= 85 ? "Ready to apply for jobs" : "Reach 85% to apply for jobs"}</T></p>
+            <p style={{ fontSize: "0.78rem", color: "#52627b", marginTop: ".4rem" }}><T>{pct >= 85 ? "Ready to apply for jobs" : "Reach 85% to apply for jobs"}</T></p>
 
           </div>
-          <div className="pt-photo-row">
-            <button type="button" className="pt-photo-face" data-haptic onClick={() => { photoInput.current?.click(); }} aria-label={tx(savedPhoto ? "Change photo" : "Add photo")}>
-              {savedPhoto ? (/* eslint-disable-next-line @next/next/no-img-element -- the person's own profile photo */ <img src={savedPhoto} alt="" />) : <span className="pt-photo-initials">{initials}</span>}
-              <span className="pt-photo-cam" aria-hidden><Icon name="users" size={14} /></span>
+          <div className="an-v5-photo">
+            <button type="button" className="an-v5-photo-face" data-haptic onClick={() => { photoInput.current?.click(); }} aria-label={tx(savedPhoto ? "Change photo" : "Add photo")}>
+              {savedPhoto ? (/* eslint-disable-next-line @next/next/no-img-element -- the person's own profile photo */ <img src={savedPhoto} alt="" />) : <span className="an-v5-photo-initials">{initials}</span>}
+              <span className="an-v5-photo-cam" aria-hidden><Icon name="users" size={14} /></span>
             </button>
             <div className="min-w-0">
-              <p className="pt-photo-title"><T>{savedPhoto ? "Profile photo" : "Add your photo"}</T></p>
-              <p className="pt-photo-note"><T>{"JPG, PNG or WebP. It shows on your profile."}</T></p>
+              <p className="an-v5-photo-title"><T>{savedPhoto ? "Profile photo" : "Add your photo"}</T></p>
+              <p className="an-v5-photo-note"><T>{"JPG, PNG or WebP. It shows on your profile."}</T></p>
               <div className="mt-2 flex flex-wrap gap-2">
-                <button type="button" className="pt-btn pt-photo-btn" disabled={photoBusy} onClick={() => { photoInput.current?.click(); }}><Icon name="users" size={15} /><T>{photoBusy ? "Uploading…" : savedPhoto ? "Change photo" : "Add photo"}</T></button>
-                {savedPhoto && <button type="button" className="pt-btn pt-btn-ghost pt-remove-btn" disabled={photoBusy} onClick={() => { void removePhoto(); }}><T>{"Remove"}</T></button>}
+                <button type="button" className="an-v5btn an-v5btn-p an-v5-btn-sm" disabled={photoBusy} onClick={() => { photoInput.current?.click(); }}><Icon name="users" size={15} /><T>{photoBusy ? "Uploading…" : savedPhoto ? "Change photo" : "Add photo"}</T></button>
+                {savedPhoto && <button type="button" className="an-v5btn an-ghost an-v5-btn-sm" disabled={photoBusy} onClick={() => { void removePhoto(); }}><T>{"Remove"}</T></button>}
               </div>
-              {photoMsg && <p role="status" className="pt-photo-msg">{photoMsg}</p>}
+              {photoMsg && <p role="status" className="an-v5-photo-msg">{photoMsg}</p>}
             </div>
             <input ref={photoInput} type="file" accept="image/jpeg,image/png,image/webp" className="sr-only" onChange={readPhoto} aria-label={tx("Choose a photo")} />
           </div>
-          <div className="pt-tabs" role="tablist">
-            <button type="button" role="tab" aria-selected={ptab === 0} onClick={() => { setPtab(0); haptic("tick")}} className="pt-tab"><Icon name="users" size={16} /> <T>{"Basics"}</T>{p.full_name && p.phone ? <span style={{ marginLeft: "0.3rem", color: "#16a34a" }}>✓</span> : null}</button>
-            <button type="button" role="tab" aria-selected={ptab === 1} onClick={() => { setPtab(1); haptic("tick")}} className="pt-tab"><Icon name="globe" size={16} /> <T>{"Goals & countries"}</T>{p.goals.length > 0 && p.countries.length > 0 ? <span style={{ marginLeft: "0.3rem", color: "#16a34a" }}>✓</span> : null}</button>
-            <button type="button" role="tab" aria-selected={ptab === 2} onClick={() => { setPtab(2); haptic("tick")}} className="pt-tab"><Icon name="chat" size={16} /> <T>{"Languages"}</T>{p.languages.length > 0 ? <span style={{ marginLeft: "0.3rem", color: "#16a34a" }}>✓</span> : null}</button>
-            <button type="button" role="tab" aria-selected={ptab === 3} onClick={() => { setPtab(3); haptic("tick")}} className="pt-tab"><Icon name="doc" size={16} /> <T>{"Documents"}</T>{docs.length > 0 ? <span style={{ marginLeft: "0.3rem", color: "#16a34a" }}>✓</span> : null}</button>
-            <button type="button" role="tab" aria-selected={ptab === 4} onClick={() => { setPtab(4); haptic("tick")}} className="pt-tab"><Icon name="users" size={16} /> <T>{"References"}</T>{refs.length >= 2 ? <span style={{ marginLeft: "0.3rem", color: "#16a34a" }}>✓</span> : null}</button>
-            <button type="button" role="tab" aria-selected={ptab === 5} onClick={() => { setPtab(5); haptic("tick")}} className="pt-tab"><Icon name="chat" size={16} /> <T>{"Contact & identity"}</T>{extra.city && extra.idNumber ? <span style={{ marginLeft: "0.3rem", color: "#16a34a" }}>✓</span> : null}</button>
-            <button type="button" role="tab" aria-selected={ptab === 6} onClick={() => { setPtab(6); haptic("tick")}} className="pt-tab"><Icon name="work" size={16} /> <T>{"Skills & work"}</T>{extra.skills.length > 0 ? <span style={{ marginLeft: "0.3rem", color: "#16a34a" }}>✓</span> : null}</button>
-            <button type="button" role="tab" aria-selected={ptab === 7} onClick={() => { setPtab(7); haptic("tick")}} className="pt-tab"><Icon name="mail" size={16} /> <T>{"About"}</T>{p.about ? <span style={{ marginLeft: "0.3rem", color: "#16a34a" }}>✓</span> : null}</button>
-            <button type="button" role="tab" aria-selected={ptab === 8} onClick={() => { setPtab(8); haptic("tick")}} className="pt-tab"><Icon name="book" size={16} /> <T>{"Education & work"}</T>{eduRecords.length > 0 || workRecords.length > 0 ? <span style={{ marginLeft: "0.3rem", color: "#16a34a" }}>✓</span> : null}</button>
-            <button type="button" role="tab" aria-selected={ptab === 9} onClick={() => { setPtab(9); haptic("tick")}} className="pt-tab"><Icon name="plane" size={16} /> <T>{"Travel & passport"}</T>{travel.hasPassport || travel.passportNumber ? <span style={{ marginLeft: "0.3rem", color: "#16a34a" }}>✓</span> : null}</button>
-            <button type="button" role="tab" aria-selected={ptab === 10} onClick={() => { setPtab(10); haptic("tick")}} className="pt-tab"><Icon name="heart" size={16} /> <T>{"Health & family"}</T>{health.vaccinations || health.insurance ? <span style={{ marginLeft: "0.3rem", color: "#16a34a" }}>✓</span> : null}</button>
-            <button type="button" role="tab" aria-selected={ptab === 11} onClick={() => { setPtab(11); haptic("tick")}} className="pt-tab"><Icon name="shield" size={16} /> <T>{"Verification"}</T>{verify.termsAccepted && verify.dataConsent ? <span style={{ marginLeft: "0.3rem", color: "#16a34a" }}>✓</span> : null}</button>
-            <button type="button" role="tab" aria-selected={ptab === 12} onClick={() => { setPtab(12); haptic("tick")}} className="pt-tab"><Icon name="clock" size={16} /> <T>{"Availability"}</T>{avail.startDate ? <span style={{ marginLeft: "0.3rem", color: "#16a34a" }}>✓</span> : null}</button>
+          <div className="an-v5-tabs" role="tablist">
+            <button type="button" role="tab" aria-selected={ptab === 0} onClick={() => { setPtab(0); haptic("tick")}} className="an-v5-tab"><Icon name="users" size={16} /> <T>{"Basics"}</T>{p.full_name && p.phone ? <span className="an-v5-tabok">✓</span> : null}</button>
+            <button type="button" role="tab" aria-selected={ptab === 1} onClick={() => { setPtab(1); haptic("tick")}} className="an-v5-tab"><Icon name="globe" size={16} /> <T>{"Goals & countries"}</T>{p.goals.length > 0 && p.countries.length > 0 ? <span className="an-v5-tabok">✓</span> : null}</button>
+            <button type="button" role="tab" aria-selected={ptab === 2} onClick={() => { setPtab(2); haptic("tick")}} className="an-v5-tab"><Icon name="chat" size={16} /> <T>{"Languages"}</T>{p.languages.length > 0 ? <span className="an-v5-tabok">✓</span> : null}</button>
+            <button type="button" role="tab" aria-selected={ptab === 3} onClick={() => { setPtab(3); haptic("tick")}} className="an-v5-tab"><Icon name="doc" size={16} /> <T>{"Documents"}</T>{docs.length > 0 ? <span className="an-v5-tabok">✓</span> : null}</button>
+            <button type="button" role="tab" aria-selected={ptab === 4} onClick={() => { setPtab(4); haptic("tick")}} className="an-v5-tab"><Icon name="users" size={16} /> <T>{"References"}</T>{refs.length >= 2 ? <span className="an-v5-tabok">✓</span> : null}</button>
+            <button type="button" role="tab" aria-selected={ptab === 5} onClick={() => { setPtab(5); haptic("tick")}} className="an-v5-tab"><Icon name="chat" size={16} /> <T>{"Contact & identity"}</T>{extra.city && extra.idNumber ? <span className="an-v5-tabok">✓</span> : null}</button>
+            <button type="button" role="tab" aria-selected={ptab === 6} onClick={() => { setPtab(6); haptic("tick")}} className="an-v5-tab"><Icon name="work" size={16} /> <T>{"Skills & work"}</T>{extra.skills.length > 0 ? <span className="an-v5-tabok">✓</span> : null}</button>
+            <button type="button" role="tab" aria-selected={ptab === 7} onClick={() => { setPtab(7); haptic("tick")}} className="an-v5-tab"><Icon name="mail" size={16} /> <T>{"About"}</T>{p.about ? <span className="an-v5-tabok">✓</span> : null}</button>
+            <button type="button" role="tab" aria-selected={ptab === 8} onClick={() => { setPtab(8); haptic("tick")}} className="an-v5-tab"><Icon name="book" size={16} /> <T>{"Education & work"}</T>{eduRecords.length > 0 || workRecords.length > 0 ? <span className="an-v5-tabok">✓</span> : null}</button>
+            <button type="button" role="tab" aria-selected={ptab === 9} onClick={() => { setPtab(9); haptic("tick")}} className="an-v5-tab"><Icon name="plane" size={16} /> <T>{"Travel & passport"}</T>{travel.hasPassport || travel.passportNumber ? <span className="an-v5-tabok">✓</span> : null}</button>
+            <button type="button" role="tab" aria-selected={ptab === 10} onClick={() => { setPtab(10); haptic("tick")}} className="an-v5-tab"><Icon name="heart" size={16} /> <T>{"Health & family"}</T>{health.vaccinations || health.insurance ? <span className="an-v5-tabok">✓</span> : null}</button>
+            <button type="button" role="tab" aria-selected={ptab === 11} onClick={() => { setPtab(11); haptic("tick")}} className="an-v5-tab"><Icon name="shield" size={16} /> <T>{"Verification"}</T>{verify.termsAccepted && verify.dataConsent ? <span className="an-v5-tabok">✓</span> : null}</button>
+            <button type="button" role="tab" aria-selected={ptab === 12} onClick={() => { setPtab(12); haptic("tick")}} className="an-v5-tab"><Icon name="clock" size={16} /> <T>{"Availability"}</T>{avail.startDate ? <span className="an-v5-tabok">✓</span> : null}</button>
           </div>
-          <div className="pt-pane">
-            <div hidden={ptab !== 0} className="grid gap-3 sm:grid-cols-2">
-              <label className="pt-f"><span><T>{"Full name"}</T></span><input name="full_name" defaultValue={p.full_name} maxLength={120} className="pt-in" autoComplete="name" /></label>
-              <label className="pt-f"><span><T>{"Phone (WhatsApp)"}</T></span><input name="phone" defaultValue={p.phone} maxLength={40} className="pt-in" type="tel" autoComplete="tel" /></label>
-              <label className="pt-f"><span><T>{"Work or studies you want"}</T></span><input name="field" defaultValue={p.field} maxLength={80} className="pt-in" placeholder={tx("e.g. Nursing, IT, Hotel work")} /></label>
-              <label className="pt-f"><span><T>{"Gender"}</T></span><select name="gender" defaultValue={p.gender} className="pt-in"><option value="">—</option><option value="female">{tx("Female")}</option><option value="male">{tx("Male")}</option><option value="other">{tx("Other")}</option><option value="prefer_not_to_say">{tx("Prefer not to say")}</option></select></label>
-              <label className="pt-f"><span><T>{"Available from"}</T></span><input name="available" defaultValue={p.available} type="month" className="pt-in" /></label>
-              <label className="pt-f"><span><T>{"Education"}</T></span><select name="education" defaultValue={p.education} className="pt-in"><option value="">—</option>{EDU.map((x) => <option key={x} value={x}>{tx(x)}</option>)}</select></label>
-              <label className="pt-f"><span><T>{"Experience"}</T></span><select name="experience" defaultValue={p.experience} className="pt-in"><option value="">—</option>{EXP.map((x) => <option key={x} value={x}>{tx(x)}</option>)}</select></label>
+          <div className="an-v5-pane">
+            <div hidden={ptab !== 0} className="an-v5-fields">
+              <label className="an-v5-f"><span><T>{"Full name"}</T></span><input name="full_name" defaultValue={p.full_name} maxLength={120} className="an-v5-in" autoComplete="name" /></label>
+              <label className="an-v5-f"><span><T>{"Phone (WhatsApp)"}</T></span><input name="phone" defaultValue={p.phone} maxLength={40} className="an-v5-in" type="tel" autoComplete="tel" /></label>
+              <label className="an-v5-f"><span><T>{"Work or studies you want"}</T></span><input name="field" defaultValue={p.field} maxLength={80} className="an-v5-in" placeholder={tx("e.g. Nursing, IT, Hotel work")} /></label>
+              <label className="an-v5-f"><span><T>{"Gender"}</T></span><select name="gender" defaultValue={p.gender} className="an-v5-in"><option value="">—</option><option value="female">{tx("Female")}</option><option value="male">{tx("Male")}</option><option value="other">{tx("Other")}</option><option value="prefer_not_to_say">{tx("Prefer not to say")}</option></select></label>
+              <label className="an-v5-f"><span><T>{"Available from"}</T></span><input name="available" defaultValue={p.available} type="month" className="an-v5-in" /></label>
+              <label className="an-v5-f"><span><T>{"Education"}</T></span><select name="education" defaultValue={p.education} className="an-v5-in"><option value="">—</option>{EDU.map((x) => <option key={x} value={x}>{tx(x)}</option>)}</select></label>
+              <label className="an-v5-f"><span><T>{"Experience"}</T></span><select name="experience" defaultValue={p.experience} className="an-v5-in"><option value="">—</option>{EXP.map((x) => <option key={x} value={x}>{tx(x)}</option>)}</select></label>
             </div>
-            <fieldset hidden={ptab !== 1}><legend className="pt-tl mb-2"><T>{"What I want (choose all that fit)"}</T></legend>
+            <fieldset hidden={ptab !== 1}><legend className="an-v5-lab mb-2"><T>{"What I want (choose all that fit)"}</T></legend>
               {(["Rwanda", "Abroad"] as const).map((w) => (
                 <div key={w} className="mb-2 flex flex-wrap items-center gap-2">
-                  <span className="w-20 text-[13px] font-semibold text-white/55"><T>{w === "Rwanda" ? "In Rwanda" : "Abroad"}</T></span>
+                  <span className="an-v5-lab w-20"><T>{w === "Rwanda" ? "In Rwanda" : "Abroad"}</T></span>
                   {GOALS.filter((g) => g.where === w).map((g) => (
-                    <button type="button" key={g.id} aria-pressed={p.goals.includes(g.id)} onClick={() => toggle("goals", g.id, 6)} className="pt-pick"><T>{g.label}</T></button>
+                    <button type="button" key={g.id} aria-pressed={p.goals.includes(g.id)} onClick={() => toggle("goals", g.id, 6)} className="an-v5-chip"><T>{g.label}</T></button>
                   ))}
                 </div>
               ))}
-              <legend className="pt-tl mb-2 mt-3"><T vars={{ n: p.countries.length }}>{"Countries (up to 5) · {n} chosen"}</T></legend>
+              <legend className="an-v5-lab mb-2 mt-3"><T vars={{ n: p.countries.length }}>{"Countries (up to 5) · {n} chosen"}</T></legend>
               <div className="flex flex-wrap gap-2">{destinations.map((d) => (
-                <button type="button" key={d.code} aria-pressed={p.countries.includes(d.code)} onClick={() => toggle("countries", d.code, 5)} className="pt-pick"><span className={`fi fi-${d.code} rounded-[2px]`} /> <T>{d.country}</T></button>
+                <button type="button" key={d.code} aria-pressed={p.countries.includes(d.code)} onClick={() => toggle("countries", d.code, 5)} className="an-v5-chip"><span className={`fi fi-${d.code} rounded-[2px]`} /> <T>{d.country}</T></button>
               ))}</div>
             </fieldset>
             <div hidden={ptab !== 2}>
-              <fieldset><legend className="pt-tl mb-2"><T>{"Languages I speak"}</T></legend>
+              <fieldset><legend className="an-v5-lab mb-2"><T>{"Languages I speak"}</T></legend>
                 <div className="flex flex-wrap gap-2">{LANGS.map((l) => (
-                  <button type="button" key={l} aria-pressed={p.languages.includes(l)} onClick={() => toggle("languages", l, 8)} className="pt-pick"><T>{l}</T></button>
+                  <button type="button" key={l} aria-pressed={p.languages.includes(l)} onClick={() => toggle("languages", l, 8)} className="an-v5-chip"><T>{l}</T></button>
                 ))}</div>
               </fieldset>
               <div className="mt-4 flex flex-wrap gap-2">
-                <p className="text-[12px] text-white/55 mb-2 w-full"><T>{"Set your level for each language"}</T></p>
+                <p className="an-v5-cs mb-2 w-full"><T>{"Set your level for each language"}</T></p>
                 {LANGS.map((l) => (
-                  <div key={`${l}-levels`} className="flex items-center gap-1 text-[12px]">
-                    <span className="text-white/75 font-semibold w-20"><T>{l}</T></span>
+                  <div key={`${l}-levels`} className="flex flex-wrap items-center gap-1 text-[12px] mb-1">
+                    <span className="an-v5-lab w-20"><T>{l}</T></span>
                     {LANGFTS.map((f) => (
                       <button type="button" key={`${l}-${f}`} onClick={() => {
                         const others = p.languages.filter((x) => !x.includes(l + " "));
                         setP({ ...p, languages: [...others, `${l} ${f}`] });
                         haptic("tick");
-                      }} className={`pt-pick px-1.5 py-0.5 text-[11px] ${p.languages.includes(`${l} ${f}`) ? "pt-pick-on" : ""}`}><T>{f}</T></button>
+                      }} className={`an-v5-chip an-v5-chip-sm ${p.languages.includes(`${l} ${f}`) ? "an-v5-chip-on" : ""}`}><T>{f}</T></button>
                     ))}
                   </div>
                 ))}
               </div>
             </div>
                         <div hidden={ptab !== 3}>
-                <fieldset><legend className="pt-tl mb-2"><T>{"Documents"}</T></legend>
-                <p className="text-[12px] text-white/55 mb-2"><T>{"Add your CV, certificates, diplomas and any other document. KIMO uses them for your applications."}</T></p>
-                <div className="flex flex-wrap gap-2 mb-3">
+                <fieldset><legend className="an-v5-lab mb-2"><T>{"Documents"}</T></legend>
+                <p className="an-v5-cs mb-2"><T>{"Add your CV, certificates, diplomas and any other document. KIMO uses them for your applications."}</T></p>
+                <div className="an-v5-chips mb-3">
                   {["CV", "Certificate", "Diploma", "Other"].map((kind) => (
-                    <button key={kind} type="button" className="pt-pick" onClick={() => {
-                      const newDoc: DocItem = { id: Date.now().toString(), kind, name: "", addedAt: new Date().toISOString() };
+                    <button key={kind} type="button" className="an-v5-chip" data-haptic onClick={() => {
+                      const newDoc: DocItem = { id: `${Date.now()}-${Math.random().toString(36).slice(2, 6)}`, kind, name: "", addedAt: new Date().toISOString() };
                       setDocs([...docs, newDoc]);
                       haptic("tick");
                     }}><T>{kind}</T></button>
                   ))}
                 </div>
-                {docs.length === 0 && <p className="text-[12px] text-white/55"><T>{"No documents yet. Tap a type above to add one."}</T></p>}
-
-                {docs.map((doc) => {
-                  const hasUrl = doc.url && doc.url.trim().length > 0;
-                  return (
-                    <div key={doc.id} className="flex flex-wrap items-center gap-2 mb-2 text-[12px]">
-                      <span className="pt-pick pt-pick-on px-2 py-0.5 text-[11px]">{doc.kind}</span>
-                      {hasUrl ? (
-                        <div>
-                          <a href={doc.url} target="_blank" rel="noopener noreferrer" className="pt-in text-blue-600 hover:text-blue-800"><T>{"Open"}</T></a>
-                          <button type="button" className="pt-btn-ghost pt-btn-xs" onClick={() => {
-                            setDocs(docs.map((d) => d.id === doc.id ? { ...d, url: undefined } : d));
+                {docs.length === 0 && <p className="an-v5-cs"><T>{"No documents yet. Tap a type above to add one."}</T></p>}
+                {docs.length > 0 && (
+                  <div className="an-v5-taglist">
+                    {docs.map((doc) => {
+                      const hasUrl = !!doc.url && doc.url.trim().length > 0;
+                      const uploading = docBusy && docTarget === doc.id;
+                      return (
+                        <div key={doc.id} className="an-v5-docrow text-[12px]">
+                          <span className="an-v5-pill an-pill-info">{doc.kind}</span>
+                          {hasUrl ? (
+                            <>
+                              <a href={doc.url} target="_blank" rel="noopener noreferrer" className="an-v5-change"><T>{"Open document"}</T></a>
+                              <span className="an-v5-pill an-pill-ok"><T>{"Uploaded"}</T></span>
+                            </>
+                          ) : (
+                            <>
+                              <input type="text" defaultValue={doc.name} placeholder={tx("Document name")} className="an-v5-in" aria-label={tx("Document name")} onChange={(e) => {
+                                setDocs(docs.map((d) => d.id === doc.id ? { ...d, name: e.target.value } : d));
+                              }} />
+                              <button type="button" className="an-v5btn an-v5btn-p an-v5-btn-sm" data-haptic disabled={docBusy} onClick={() => {
+                                setDocTarget(doc.id);
+                                docInput.current?.click();
+                              }}><T>{uploading ? "Uploading…" : "Upload"}</T></button>
+                            </>
+                          )}
+                          <button type="button" className="an-v5btn an-ghost an-v5-btn-xs" data-haptic onClick={() => {
+                            setDocs(docs.filter((d) => d.id !== doc.id));
                             haptic("tick");
-                          }}><T>{"Remove link"}</T></button>
+                          }} aria-label={tx("Remove document")}>×</button>
                         </div>
-                      ) : (
-                        <div className="flex gap-2">
-                          <input type="text" defaultValue={doc.name} placeholder={"Document name"} className="pt-in flex-1" onChange={(e) => {
-                            setDocs(docs.map((d) => d.id === doc.id ? { ...d, name: e.target.value } : d));
-                          }} />
-                          <button type="button" className="pt-btn pt-btn-sm" data-haptic onClick={() => {
-                            const fileInput = document.createElement("input");
-                            fileInput.type = "file";
-                            fileInput.accept = "image/*,.pdf,application/pdf";
-                            fileInput.click();
-                            fileInput.onchange = async (e) => {
-                              const target = e.target as HTMLInputElement;
-                              const f = target.files?.[0];
-                              if (!f) return;
-                              target.value = "";
-                              const url = await uploadFile(f);
-                              if (url) {
-                                setDocs(docs.map((d) => d.id === doc.id ? { ...d, url } : d));
-                                haptic("success");
-                              } else {
-                                haptic("error");
-                              }
-                            };
-                          }}><T>{"Upload"}</T></button>
-                        </div>
-                      )}
-                      {hasUrl && (
-                        <button type="button" className="pt-btn-ghost pt-btn-xs" onClick={() => {
-                          setDocs(docs.map((d) => d.id === doc.id ? { ...d, url: undefined } : d));
-                          haptic("tick");
-                        }}><T>{"Remove"}</T></button>
-                      )}
-                      <button type="button" className="pt-btn-ghost pt-btn-xs" onClick={() => {
-                        setDocs(docs.filter((d) => d.id !== doc.id));
-                        haptic("tick");
-                                             }}>×</button>
-                    </div>
-                  );
-                })}
+                      );
+                    })}
+                  </div>
+                )}
+                {docMsg && <p role="status" className="an-v5-err">{docMsg}</p>}
+                <p className="an-v5-cs mt-2"><T>{"You can upload a PDF or an image."}</T></p>
+                <input ref={docInput} type="file" accept="image/*,application/pdf" className="sr-only" onChange={readDoc} aria-label={tx("Choose a document")} />
               </fieldset>
             </div>
             <div hidden={ptab !== 4}>
-                <fieldset><legend className="pt-tl mb-2"><T>{"References (2 or more required)"}</T></legend>
-                <p className="text-[12px] text-white/55 mb-2"><T>{"Add people who can vouch for you. KIMO may contact them by email, phone or WhatsApp."}</T></p>
-                {refs.length === 0 && <p className="text-[12px] text-white/55 mb-2"><T>{"No references yet. Add at least 2."}</T></p>}
+                <fieldset><legend className="an-v5-lab mb-2"><T>{"References (2 or more required)"}</T></legend>
+                <p className="an-v5-cs mb-2"><T>{"Add people who can vouch for you. KIMO may contact them by email, phone or WhatsApp."}</T></p>
+                {refs.length === 0 && <p className="an-v5-cs mb-2"><T>{"No references yet. Add at least 2."}</T></p>}
                 {refs.map((r, i) => (
-                  <div key={r.id} className="mb-3 p-2 rounded-lg border border-white/10">
-                    <p className="text-[12px] text-white/75 font-semibold mb-1"><T vars={{ n: i + 1 }}>{"Person {n}"}</T></p>
+                  <div key={r.id} className="an-v5-rowbox mb-3">
+                    <p className="an-v5-rowhead mb-1"><T vars={{ n: i + 1 }}>{"Person {n}"}</T></p>
                     <div className="grid gap-2 sm:grid-cols-2">
-                      <input type="text" value={r.name} placeholder={"Name"} className="pt-in" onChange={(e) => setRefs(refs.map((x) => x.id === r.id ? { ...x, name: e.target.value } : x))} />
-                      <input type="email" value={r.email} placeholder={"Email"} className="pt-in" onChange={(e) => setRefs(refs.map((x) => x.id === r.id ? { ...x, email: e.target.value } : x))} />
-                      <input type="text" value={r.job} placeholder={"Job title"} className="pt-in" onChange={(e) => setRefs(refs.map((x) => x.id === r.id ? { ...x, job: e.target.value } : x))} />
-                      <input type="tel" value={r.phone} placeholder={"Phone"} className="pt-in" onChange={(e) => setRefs(refs.map((x) => x.id === r.id ? { ...x, phone: e.target.value } : x))} />
-                      <label className="flex items-center gap-2 text-[12px] text-white/75"><input type="checkbox" checked={r.whatsapp} onChange={(e) => setRefs(refs.map((x) => x.id === r.id ? { ...x, whatsapp: e.target.checked } : x))} /><T>{"Can reach on WhatsApp"}</T></label>
+                      <input type="text" value={r.name} placeholder={"Name"} className="an-v5-in" onChange={(e) => setRefs(refs.map((x) => x.id === r.id ? { ...x, name: e.target.value } : x))} />
+                      <input type="email" value={r.email} placeholder={"Email"} className="an-v5-in" onChange={(e) => setRefs(refs.map((x) => x.id === r.id ? { ...x, email: e.target.value } : x))} />
+                      <input type="text" value={r.job} placeholder={"Job title"} className="an-v5-in" onChange={(e) => setRefs(refs.map((x) => x.id === r.id ? { ...x, job: e.target.value } : x))} />
+                      <input type="tel" value={r.phone} placeholder={"Phone"} className="an-v5-in" onChange={(e) => setRefs(refs.map((x) => x.id === r.id ? { ...x, phone: e.target.value } : x))} />
+                      <label className="an-v5-consent"><input type="checkbox" checked={r.whatsapp} onChange={(e) => setRefs(refs.map((x) => x.id === r.id ? { ...x, whatsapp: e.target.checked } : x))} /><T>{"Can reach on WhatsApp"}</T></label>
                     </div>
-                    <button type="button" className="pt-btn-ghost pt-btn-xs mt-1" onClick={() => { setRefs(refs.filter((x) => x.id !== r.id)); haptic("tick"); }}>×</button>
+                    <button type="button" className="an-v5btn an-ghost an-v5-btn-xs mt-1" onClick={() => { setRefs(refs.filter((x) => x.id !== r.id)); haptic("tick"); }}>×</button>
                   </div>
                 ))}
-                <button type="button" className="pt-btn pt-btn-sm" data-haptic onClick={() => { setRefs([...refs, { id: Date.now().toString(), name: "", email: "", job: "", phone: "", whatsapp: false }]); haptic("tick"); }}><T>{"Add reference"}</T></button>
+                <button type="button" className="an-v5btn an-v5btn-p an-v5-btn-sm" data-haptic onClick={() => { setRefs([...refs, { id: Date.now().toString(), name: "", email: "", job: "", phone: "", whatsapp: false }]); haptic("tick"); }}><T>{"Add reference"}</T></button>
               </fieldset>
             </div>
             <div hidden={ptab !== 5}>
-                <fieldset><legend className="pt-tl mb-2"><T>{"Contact & identity"}</T></legend>
-                <div className="grid gap-3 sm:grid-cols-2">
-                  <label className="pt-f"><span><T>{"WhatsApp number"}</T></span><input name="extra-whatsapp" defaultValue={extra.whatsapp} type="tel" className="pt-in" /></label>
-                  <label className="pt-f"><span><T>{"Emergency name"}</T></span><input name="extra-emergency-name" defaultValue={extra.emergencyName} className="pt-in" /></label>
-                  <label className="pt-f"><span><T>{"Emergency phone"}</T></span><input name="extra-emergency-phone" defaultValue={extra.emergencyPhone} className="pt-in" /></label>
-                  <label className="pt-f"><span><T>{"ID or passport"}</T></span><input name="extra-id-number" defaultValue={extra.idNumber} className="pt-in" /></label>
-                  <label className="pt-f"><span><T>{"Date of birth"}</T></span><input name="extra-date-of-birth" defaultValue={extra.dateOfBirth} type="date" className="pt-in" /></label>
-                  <label className="pt-f"><span><T>{"Nationality"}</T></span><input name="extra-nationality" defaultValue={extra.nationality} className="pt-in" /></label>
-                  <label className="pt-f"><span><T>{"City or district"}</T></span><input name="extra-city" defaultValue={extra.city || ""} className="pt-in" /></label>
-                  <label className="pt-f"><span><T>{"Preferred language"}</T></span><select name="extra-pref-lang" defaultValue={extra.prefLang || ""} className="pt-in"><option value="">—</option>{LANGS.map((l) => <option key={l} value={l}>{l}</option>)}</select></label>
+                <fieldset><legend className="an-v5-lab mb-2"><T>{"Contact & identity"}</T></legend>
+                <div className="an-v5-fields">
+                  <label className="an-v5-f"><span><T>{"WhatsApp number"}</T></span><input name="extra-whatsapp" defaultValue={extra.whatsapp} type="tel" className="an-v5-in" /></label>
+                  <label className="an-v5-f"><span><T>{"Emergency name"}</T></span><input name="extra-emergency-name" defaultValue={extra.emergencyName} className="an-v5-in" /></label>
+                  <label className="an-v5-f"><span><T>{"Emergency phone"}</T></span><input name="extra-emergency-phone" defaultValue={extra.emergencyPhone} className="an-v5-in" /></label>
+                  <label className="an-v5-f"><span><T>{"ID or passport"}</T></span><input name="extra-id-number" defaultValue={extra.idNumber} className="an-v5-in" /></label>
+                  <label className="an-v5-f"><span><T>{"Date of birth"}</T></span><input name="extra-date-of-birth" defaultValue={extra.dateOfBirth} type="date" className="an-v5-in" /></label>
+                  <label className="an-v5-f"><span><T>{"Nationality"}</T></span><input name="extra-nationality" defaultValue={extra.nationality} className="an-v5-in" /></label>
+                  <label className="an-v5-f"><span><T>{"City or district"}</T></span><input name="extra-city" defaultValue={extra.city || ""} className="an-v5-in" /></label>
+                  <label className="an-v5-f"><span><T>{"Preferred language"}</T></span><select name="extra-pref-lang" defaultValue={extra.prefLang || ""} className="an-v5-in"><option value="">—</option>{LANGS.map((l) => <option key={l} value={l}>{l}</option>)}</select></label>
                 </div>
               </fieldset>
             </div>
             <div hidden={ptab !== 6}>
-                <fieldset><legend className="pt-tl mb-2"><T>{"Skills & work"}</T></legend>
-                <div className="grid gap-3 sm:grid-cols-2">
-                  <label className="pt-f"><span><T>{"Current job"}</T></span><input name="extra-current-job" defaultValue={extra.currentJob} className="pt-in" /></label>
-                  <label className="pt-f"><span><T>{"Current employer"}</T></span><input name="extra-current-employer" defaultValue={extra.currentEmployer} className="pt-in" /></label>
-                  <label className="pt-f"><span><T>{"Notice period"}</T></span><input name="extra-notice-period" defaultValue={extra.noticePeriod} className="pt-in" placeholder={"e.g. 1 month"} /></label>
-                  <div className="pt-f"><span><T>{"Shift preference (tick all that fit)"}</T></span>
+                <fieldset><legend className="an-v5-lab mb-2"><T>{"Skills & work"}</T></legend>
+                <div className="an-v5-fields">
+                  <label className="an-v5-f"><span><T>{"Current job"}</T></span><input name="extra-current-job" defaultValue={extra.currentJob} className="an-v5-in" /></label>
+                  <label className="an-v5-f"><span><T>{"Current employer"}</T></span><input name="extra-current-employer" defaultValue={extra.currentEmployer} className="an-v5-in" /></label>
+                  <label className="an-v5-f"><span><T>{"Notice period"}</T></span><input name="extra-notice-period" defaultValue={extra.noticePeriod} className="an-v5-in" placeholder={"e.g. 1 month"} /></label>
+                  <div className="an-v5-f"><span><T>{"Shift preference (tick all that fit)"}</T></span>
                     <div className="flex flex-wrap gap-2 mt-1">
                       {(["morning", "afternoon", "evening", "night"] as const).map((s) => (
-                        <label key={s} className="flex items-center gap-1.5 text-[12px] text-white/75"><input type="checkbox" name="extra-shift" value={s} defaultChecked={extra.shiftPref.split(",").map((x) => x.trim()).includes(s)} className="pt-chk" /><T>{s.charAt(0).toUpperCase() + s.slice(1)}</T></label>
+                        <label key={s} className="an-v5-chkrow"><input type="checkbox" name="extra-shift" value={s} defaultChecked={extra.shiftPref.split(",").map((x) => x.trim()).includes(s)} className="an-v5-chk" /><T>{s.charAt(0).toUpperCase() + s.slice(1)}</T></label>
                       ))}
                     </div>
                   </div>
-                  <label className="pt-f"><span><T>{"Salary expectation"}</T></span><input name="extra-salary" defaultValue={extra.salaryExpect} className="pt-in" /></label>
-                  <label className="pt-f"><span><T>{"LinkedIn"}</T></span><input name="extra-linkedin" defaultValue={extra.linkedin} className="pt-in" /></label>
-                  <label className="pt-f"><span><T>{"Portfolio"}</T></span><input name="extra-portfolio" defaultValue={extra.portfolio} className="pt-in" /></label>
-                  <label className="pt-f"><span><T>{"Skills (comma separated)"}</T></span><input name="extra-skills" defaultValue={extra.skills.join(", ")} className="pt-in" placeholder={"e.g. Excel, Nursing, Driving"} /></label>
-                  <label className="pt-f"><span><T>{"Best time to call"}</T></span><input name="extra-best-time" defaultValue={extra.bestTime} className="pt-in" placeholder={"e.g. Morning"} /></label>
-                  <div className="pt-f"><span><T>{"Contact method (tick all that fit)"}</T></span>
+                  <label className="an-v5-f"><span><T>{"Salary expectation"}</T></span><input name="extra-salary" defaultValue={extra.salaryExpect} className="an-v5-in" /></label>
+                  <label className="an-v5-f"><span><T>{"LinkedIn"}</T></span><input name="extra-linkedin" defaultValue={extra.linkedin} className="an-v5-in" /></label>
+                  <label className="an-v5-f"><span><T>{"Portfolio"}</T></span><input name="extra-portfolio" defaultValue={extra.portfolio} className="an-v5-in" /></label>
+                  <label className="an-v5-f"><span><T>{"Skills (comma separated)"}</T></span><input name="extra-skills" defaultValue={extra.skills.join(", ")} className="an-v5-in" placeholder={"e.g. Excel, Nursing, Driving"} /></label>
+                  <label className="an-v5-f"><span><T>{"Best time to call"}</T></span><input name="extra-best-time" defaultValue={extra.bestTime} className="an-v5-in" placeholder={"e.g. Morning"} /></label>
+                  <div className="an-v5-f"><span><T>{"Contact method (tick all that fit)"}</T></span>
                     <div className="flex flex-wrap gap-2 mt-1">
                       {(["whatsapp", "phone", "email"] as const).map((m) => (
-                        <label key={m} className="flex items-center gap-1.5 text-[12px] text-white/75"><input type="checkbox" name="extra-contact-method" value={m} defaultChecked={extra.contactMethod.split(",").map((x) => x.trim()).includes(m)} className="pt-chk" /><T>{m === "whatsapp" ? "WhatsApp" : m === "phone" ? "Phone call" : "Email"}</T></label>
+                        <label key={m} className="an-v5-chkrow"><input type="checkbox" name="extra-contact-method" value={m} defaultChecked={extra.contactMethod.split(",").map((x) => x.trim()).includes(m)} className="an-v5-chk" /><T>{m === "whatsapp" ? "WhatsApp" : m === "phone" ? "Phone call" : "Email"}</T></label>
                       ))}
                     </div>
                   </div>
-                  <label className="pt-f flex items-center gap-2"><input type="checkbox" name="extra-willing-to-relocate" defaultChecked={extra.willingToRelocate} className="pt-chk" /><span><T>{"Willing to relocate"}</T></span></label>
+                  <label className="an-v5-consent"><input type="checkbox" name="extra-willing-to-relocate" defaultChecked={extra.willingToRelocate} className="an-v5-chk" /><span><T>{"Willing to relocate"}</T></span></label>
                 </div>
               </fieldset>
             </div>
             <div hidden={ptab !== 7}>
-                <label className="pt-f mt-4"><span><T>{"About me (optional)"}</T></span><textarea name="about" defaultValue={p.about} maxLength={1200} rows={3} className="pt-in" /></label>
+                <label className="an-v5-f mt-4"><span><T>{"About me (optional)"}</T></span><textarea name="about" defaultValue={p.about} maxLength={1200} rows={3} className="an-v5-in" /></label>
               </div>
             <div hidden={ptab !== 8}>
-                <fieldset><legend className="pt-tl mb-2"><T>{"Education history"}</T></legend>
-                <p className="text-[12px] text-white/55 mb-2"><T>{"Add each school or university you attended. KIMO uses this for study and work plans."}</T></p>
+                <fieldset><legend className="an-v5-lab mb-2"><T>{"Education history"}</T></legend>
+                <p className="an-v5-cs mb-2"><T>{"Add each school or university you attended. KIMO uses this for study and work plans."}</T></p>
                 {eduRecords.map((ed, i) => (
-                  <div key={ed.id} className="mb-2 p-2 rounded-lg border border-white/10 text-[12px]">
-                    <div className="flex items-center justify-between mb-1"><span className="text-white/75 font-semibold"><T vars={{ n: i + 1 }}>{"Record {n}"}</T></span><button type="button" className="pt-btn-ghost pt-btn-xs" onClick={() => { setEduRecords(eduRecords.filter((x) => x.id !== ed.id)); haptic("tick"); }}>×</button></div>
-                    <p className="text-white/60">{ed.institution} · {ed.degree} · {ed.field} · {ed.yearFrom}–{ed.yearTo} {ed.grade && `· ${ed.grade}`}</p>
+                  <div key={ed.id} className="an-v5-rowbox mb-2 text-[12px]">
+                    <div className="an-v5-rowhead mb-1"><span><T vars={{ n: i + 1 }}>{"Record {n}"}</T></span><button type="button" className="an-v5btn an-ghost an-v5-btn-xs" onClick={() => { setEduRecords(eduRecords.filter((x) => x.id !== ed.id)); haptic("tick"); }}>×</button></div>
+                    <p className="an-v5-cs">{ed.institution} · {ed.degree} · {ed.field} · {ed.yearFrom}–{ed.yearTo} {ed.grade && `· ${ed.grade}`}</p>
                   </div>
                 ))}
                 {!showAddEdu ? (
-                  <button type="button" className="pt-btn pt-btn-sm" data-haptic onClick={() => { setShowAddEdu(true); setNewEdu({ id: Date.now().toString(), institution: "", degree: "", field: "", yearFrom: "", yearTo: "", grade: "" }); haptic("tick"); }}><T>{"Add education"}</T></button>
+                  <button type="button" className="an-v5btn an-v5btn-p an-v5-btn-sm" data-haptic onClick={() => { setShowAddEdu(true); setNewEdu({ id: Date.now().toString(), institution: "", degree: "", field: "", yearFrom: "", yearTo: "", grade: "" }); haptic("tick"); }}><T>{"Add education"}</T></button>
                 ) : (
                   <div className="grid gap-2 sm:grid-cols-2 mt-2">
-                    <input type="text" placeholder={"Institution"} className="pt-in" value={newEdu.institution} onChange={(e) => setNewEdu({ ...newEdu, institution: e.target.value })} />
-                    <input type="text" placeholder={"Degree"} className="pt-in" value={newEdu.degree} onChange={(e) => setNewEdu({ ...newEdu, degree: e.target.value })} />
-                    <input type="text" placeholder={"Field of study"} className="pt-in" value={newEdu.field} onChange={(e) => setNewEdu({ ...newEdu, field: e.target.value })} />
-                    <input type="text" placeholder={"From year"} className="pt-in" value={newEdu.yearFrom} onChange={(e) => setNewEdu({ ...newEdu, yearFrom: e.target.value })} />
-                    <input type="text" placeholder={"To year"} className="pt-in" value={newEdu.yearTo} onChange={(e) => setNewEdu({ ...newEdu, yearTo: e.target.value })} />
-                    <input type="text" placeholder={"Grade / GPA"} className="pt-in" value={newEdu.grade} onChange={(e) => setNewEdu({ ...newEdu, grade: e.target.value })} />
+                    <input type="text" placeholder={"Institution"} className="an-v5-in" value={newEdu.institution} onChange={(e) => setNewEdu({ ...newEdu, institution: e.target.value })} />
+                    <input type="text" placeholder={"Degree"} className="an-v5-in" value={newEdu.degree} onChange={(e) => setNewEdu({ ...newEdu, degree: e.target.value })} />
+                    <input type="text" placeholder={"Field of study"} className="an-v5-in" value={newEdu.field} onChange={(e) => setNewEdu({ ...newEdu, field: e.target.value })} />
+                    <input type="text" placeholder={"From year"} className="an-v5-in" value={newEdu.yearFrom} onChange={(e) => setNewEdu({ ...newEdu, yearFrom: e.target.value })} />
+                    <input type="text" placeholder={"To year"} className="an-v5-in" value={newEdu.yearTo} onChange={(e) => setNewEdu({ ...newEdu, yearTo: e.target.value })} />
+                    <input type="text" placeholder={"Grade / GPA"} className="an-v5-in" value={newEdu.grade} onChange={(e) => setNewEdu({ ...newEdu, grade: e.target.value })} />
                     <div className="flex gap-2 sm:col-span-2">
-                      <button type="button" className="pt-btn pt-btn-sm" data-haptic onClick={() => { if (newEdu.institution) { setEduRecords([...eduRecords, newEdu]); setShowAddEdu(false); haptic("success"); } }}><T>{"Save record"}</T></button>
-                      <button type="button" className="pt-btn pt-btn-ghost pt-btn-sm" data-haptic onClick={() => setShowAddEdu(false)}><T>{"Cancel"}</T></button>
+                      <button type="button" className="an-v5btn an-v5btn-p an-v5-btn-sm" data-haptic onClick={() => { if (newEdu.institution) { setEduRecords([...eduRecords, newEdu]); setShowAddEdu(false); haptic("success"); } }}><T>{"Save record"}</T></button>
+                      <button type="button" className="an-v5btn an-ghost an-v5-btn-sm" data-haptic onClick={() => setShowAddEdu(false)}><T>{"Cancel"}</T></button>
                     </div>
                   </div>
                 )}
               </fieldset>
-              <fieldset className="mt-4"><legend className="pt-tl mb-2"><T>{"Work experience"}</T></legend>
-                <p className="text-[12px] text-white/55 mb-2"><T>{"Add each job you have held. KIMO uses this to match you to roles."}</T></p>
+              <fieldset className="mt-4"><legend className="an-v5-lab mb-2"><T>{"Work experience"}</T></legend>
+                <p className="an-v5-cs mb-2"><T>{"Add each job you have held. KIMO uses this to match you to roles."}</T></p>
                 {workRecords.map((w, i) => (
-                  <div key={w.id} className="mb-2 p-2 rounded-lg border border-white/10 text-[12px]">
-                    <div className="flex items-center justify-between mb-1"><span className="text-white/75 font-semibold"><T vars={{ n: i + 1 }}>{"Job {n}"}</T></span><button type="button" className="pt-btn-ghost pt-btn-xs" onClick={() => { setWorkRecords(workRecords.filter((x) => x.id !== w.id)); haptic("tick"); }}>×</button></div>
-                    <p className="text-white/60">{w.title} at {w.employer} · {w.from}–{w.current ? "present" : w.to}</p>
-                    {w.description && <p className="text-white/40 mt-1">{w.description}</p>}
+                  <div key={w.id} className="an-v5-rowbox mb-2 text-[12px]">
+                    <div className="an-v5-rowhead mb-1"><span><T vars={{ n: i + 1 }}>{"Job {n}"}</T></span><button type="button" className="an-v5btn an-ghost an-v5-btn-xs" onClick={() => { setWorkRecords(workRecords.filter((x) => x.id !== w.id)); haptic("tick"); }}>×</button></div>
+                    <p className="an-v5-cs">{w.title} at {w.employer} · {w.from}–{w.current ? "present" : w.to}</p>
+                    {w.description && <p className="an-v5-cs mt-1">{w.description}</p>}
                   </div>
                 ))}
                 {!showAddWork ? (
-                  <button type="button" className="pt-btn pt-btn-sm" data-haptic onClick={() => { setShowAddWork(true); setNewWork({ id: Date.now().toString(), employer: "", title: "", from: "", to: "", description: "", current: false }); haptic("tick"); }}><T>{"Add work"}</T></button>
+                  <button type="button" className="an-v5btn an-v5btn-p an-v5-btn-sm" data-haptic onClick={() => { setShowAddWork(true); setNewWork({ id: Date.now().toString(), employer: "", title: "", from: "", to: "", description: "", current: false }); haptic("tick"); }}><T>{"Add work"}</T></button>
                 ) : (
                   <div className="grid gap-2 sm:grid-cols-2 mt-2">
-                    <input type="text" placeholder={"Job title"} className="pt-in" value={newWork.title} onChange={(e) => setNewWork({ ...newWork, title: e.target.value })} />
-                    <input type="text" placeholder={"Employer"} className="pt-in" value={newWork.employer} onChange={(e) => setNewWork({ ...newWork, employer: e.target.value })} />
-                    <input type="text" placeholder={"From"} className="pt-in" value={newWork.from} onChange={(e) => setNewWork({ ...newWork, from: e.target.value })} />
-                    <input type="text" placeholder={"To"} className="pt-in" value={newWork.to} disabled={newWork.current} onChange={(e) => setNewWork({ ...newWork, to: e.target.value })} />
-                    <label className="flex items-center gap-2 text-[12px] text-white/75 sm:col-span-2"><input type="checkbox" checked={newWork.current} onChange={(e) => setNewWork({ ...newWork, current: e.target.checked })} /><T>{"I still work here"}</T></label>
-                    <textarea placeholder={"Description"} className="pt-in sm:col-span-2" rows={2} value={newWork.description} onChange={(e) => setNewWork({ ...newWork, description: e.target.value })} />
+                    <input type="text" placeholder={"Job title"} className="an-v5-in" value={newWork.title} onChange={(e) => setNewWork({ ...newWork, title: e.target.value })} />
+                    <input type="text" placeholder={"Employer"} className="an-v5-in" value={newWork.employer} onChange={(e) => setNewWork({ ...newWork, employer: e.target.value })} />
+                    <input type="text" placeholder={"From"} className="an-v5-in" value={newWork.from} onChange={(e) => setNewWork({ ...newWork, from: e.target.value })} />
+                    <input type="text" placeholder={"To"} className="an-v5-in" value={newWork.to} disabled={newWork.current} onChange={(e) => setNewWork({ ...newWork, to: e.target.value })} />
+                    <label className="an-v5-consent an-v5-span2"><input type="checkbox" checked={newWork.current} onChange={(e) => setNewWork({ ...newWork, current: e.target.checked })} /><T>{"I still work here"}</T></label>
+                    <textarea placeholder={"Description"} className="an-v5-in an-v5-span2" rows={2} value={newWork.description} onChange={(e) => setNewWork({ ...newWork, description: e.target.value })} />
                     <div className="flex gap-2 sm:col-span-2">
-                      <button type="button" className="pt-btn pt-btn-sm" data-haptic onClick={() => { if (newWork.title && newWork.employer) { setWorkRecords([...workRecords, newWork]); setShowAddWork(false); haptic("success"); } }}><T>{"Save record"}</T></button>
-                      <button type="button" className="pt-btn pt-btn-ghost pt-btn-sm" data-haptic onClick={() => setShowAddWork(false)}><T>{"Cancel"}</T></button>
+                      <button type="button" className="an-v5btn an-v5btn-p an-v5-btn-sm" data-haptic onClick={() => { if (newWork.title && newWork.employer) { setWorkRecords([...workRecords, newWork]); setShowAddWork(false); haptic("success"); } }}><T>{"Save record"}</T></button>
+                      <button type="button" className="an-v5btn an-ghost an-v5-btn-sm" data-haptic onClick={() => setShowAddWork(false)}><T>{"Cancel"}</T></button>
                     </div>
                   </div>
                 )}
               </fieldset>
             </div>
             <div hidden={ptab !== 9}>
-                <fieldset><legend className="pt-tl mb-2"><T>{"Travel & passport"}</T></legend>
-                <div className="grid gap-3 sm:grid-cols-2">
-                  <label className="pt-f flex items-center gap-2"><input type="checkbox" checked={travel.hasPassport} onChange={(e) => setTravel({ ...travel, hasPassport: e.target.checked })} className="pt-chk" /><span><T>{"I have a passport"}</T></span></label>
-                  <label className="pt-f"><span><T>{"Passport number"}</T></span><input className="pt-in" value={travel.passportNumber} onChange={(e) => setTravel({ ...travel, passportNumber: e.target.value })} /></label>
-                  <label className="pt-f"><span><T>{"Passport country"}</T></span><input className="pt-in" value={travel.passportCountry} onChange={(e) => setTravel({ ...travel, passportCountry: e.target.value })} /></label>
-                  <label className="pt-f"><span><T>{"Passport expiry"}</T></span><input type="date" className="pt-in" value={travel.passportExpiry} onChange={(e) => setTravel({ ...travel, passportExpiry: e.target.value })} /></label>
-                  <label className="pt-f"><span><T>{"Visa history"}</T></span><textarea className="pt-in" rows={2} value={travel.visaHistory} onChange={(e) => setTravel({ ...travel, visaHistory: e.target.value })} placeholder={"List visas you have held"} /></label>
-                  <label className="pt-f"><span><T>{"Travel experience"}</T></span><select className="pt-in" value={travel.travelExperience} onChange={(e) => setTravel({ ...travel, travelExperience: e.target.value })}><option value="">—</option><option value="none">Never travelled abroad</option><option value="some">Travelled 1–2 times</option><option value="frequent">Travelled often</option></select></label>
-                  <label className="pt-f sm:col-span-2"><span><T>{"Countries visited"}</T></span><input className="pt-in" value={travel.countriesVisited} onChange={(e) => setTravel({ ...travel, countriesVisited: e.target.value })} placeholder={"e.g. Kenya, Uganda, UAE"} /></label>
+                <fieldset><legend className="an-v5-lab mb-2"><T>{"Travel & passport"}</T></legend>
+                <div className="an-v5-fields">
+                  <label className="an-v5-consent"><input type="checkbox" checked={travel.hasPassport} onChange={(e) => setTravel({ ...travel, hasPassport: e.target.checked })} className="an-v5-chk" /><span><T>{"I have a passport"}</T></span></label>
+                  <label className="an-v5-f"><span><T>{"Passport number"}</T></span><input className="an-v5-in" value={travel.passportNumber} onChange={(e) => setTravel({ ...travel, passportNumber: e.target.value })} /></label>
+                  <label className="an-v5-f"><span><T>{"Passport country"}</T></span><input className="an-v5-in" value={travel.passportCountry} onChange={(e) => setTravel({ ...travel, passportCountry: e.target.value })} /></label>
+                  <label className="an-v5-f"><span><T>{"Passport expiry"}</T></span><input type="date" className="an-v5-in" value={travel.passportExpiry} onChange={(e) => setTravel({ ...travel, passportExpiry: e.target.value })} /></label>
+                  <label className="an-v5-f"><span><T>{"Visa history"}</T></span><textarea className="an-v5-in" rows={2} value={travel.visaHistory} onChange={(e) => setTravel({ ...travel, visaHistory: e.target.value })} placeholder={"List visas you have held"} /></label>
+                  <label className="an-v5-f"><span><T>{"Travel experience"}</T></span><select className="an-v5-in" value={travel.travelExperience} onChange={(e) => setTravel({ ...travel, travelExperience: e.target.value })}><option value="">—</option><option value="none">Never travelled abroad</option><option value="some">Travelled 1–2 times</option><option value="frequent">Travelled often</option></select></label>
+                  <label className="an-v5-f an-v5-span2"><span><T>{"Countries visited"}</T></span><input className="an-v5-in" value={travel.countriesVisited} onChange={(e) => setTravel({ ...travel, countriesVisited: e.target.value })} placeholder={"e.g. Kenya, Uganda, UAE"} /></label>
                 </div>
               </fieldset>
             </div>
             <div hidden={ptab !== 10}>
-                <fieldset><legend className="pt-tl mb-2"><T>{"Health & family"}</T></legend>
-                <div className="grid gap-3 sm:grid-cols-2">
-                  <label className="pt-f"><span><T>{"Vaccinations"}</T></span><textarea className="pt-in" rows={2} value={health.vaccinations} onChange={(e) => setHealth({ ...health, vaccinations: e.target.value })} placeholder={"e.g. Yellow fever, COVID-19, Hepatitis B"} /></label>
-                  <label className="pt-f"><span><T>{"Medical conditions"}</T></span><textarea className="pt-in" rows={2} value={health.medicalConditions} onChange={(e) => setHealth({ ...health, medicalConditions: e.target.value })} placeholder={"None, or list them"} /></label>
-                  <label className="pt-f"><span><T>{"Allergies"}</T></span><input className="pt-in" value={health.allergies} onChange={(e) => setHealth({ ...health, allergies: e.target.value })} /></label>
-                  <label className="pt-f"><span><T>{"Blood group"}</T></span><select className="pt-in" value={health.bloodGroup} onChange={(e) => setHealth({ ...health, bloodGroup: e.target.value })}><option value="">—</option><option>A+</option><option>A-</option><option>B+</option><option>B-</option><option>AB+</option><option>AB-</option><option>O+</option><option>O-</option></select></label>
-                  <label className="pt-f"><span><T>{"Health insurance"}</T></span><input className="pt-in" value={health.insurance} onChange={(e) => setHealth({ ...health, insurance: e.target.value })} placeholder={"Provider or none"} /></label>
-                  <label className="pt-f"><span><T>{"Disability or special needs"}</T></span><input className="pt-in" value={health.disability} onChange={(e) => setHealth({ ...health, disability: e.target.value })} placeholder={"None, or describe"} /></label>
+                <fieldset><legend className="an-v5-lab mb-2"><T>{"Health & family"}</T></legend>
+                <div className="an-v5-fields">
+                  <label className="an-v5-f"><span><T>{"Vaccinations"}</T></span><textarea className="an-v5-in" rows={2} value={health.vaccinations} onChange={(e) => setHealth({ ...health, vaccinations: e.target.value })} placeholder={"e.g. Yellow fever, COVID-19, Hepatitis B"} /></label>
+                  <label className="an-v5-f"><span><T>{"Medical conditions"}</T></span><textarea className="an-v5-in" rows={2} value={health.medicalConditions} onChange={(e) => setHealth({ ...health, medicalConditions: e.target.value })} placeholder={"None, or list them"} /></label>
+                  <label className="an-v5-f"><span><T>{"Allergies"}</T></span><input className="an-v5-in" value={health.allergies} onChange={(e) => setHealth({ ...health, allergies: e.target.value })} /></label>
+                  <label className="an-v5-f"><span><T>{"Blood group"}</T></span><select className="an-v5-in" value={health.bloodGroup} onChange={(e) => setHealth({ ...health, bloodGroup: e.target.value })}><option value="">—</option><option>A+</option><option>A-</option><option>B+</option><option>B-</option><option>AB+</option><option>AB-</option><option>O+</option><option>O-</option></select></label>
+                  <label className="an-v5-f"><span><T>{"Health insurance"}</T></span><input className="an-v5-in" value={health.insurance} onChange={(e) => setHealth({ ...health, insurance: e.target.value })} placeholder={"Provider or none"} /></label>
+                  <label className="an-v5-f"><span><T>{"Disability or special needs"}</T></span><input className="an-v5-in" value={health.disability} onChange={(e) => setHealth({ ...health, disability: e.target.value })} placeholder={"None, or describe"} /></label>
                 </div>
               </fieldset>
-              <fieldset className="mt-4"><legend className="pt-tl mb-2"><T>{"Family & guarantor"}</T></legend>
-                <div className="grid gap-3 sm:grid-cols-2">
-                  <label className="pt-f"><span><T>{"Marital status"}</T></span><select className="pt-in" value={family.maritalStatus} onChange={(e) => setFamily({ ...family, maritalStatus: e.target.value })}><option value="">—</option><option>Single</option><option>Married</option><option>Divorced</option><option>Widowed</option></select></label>
-                  <label className="pt-f"><span><T>{"Children"}</T></span><input className="pt-in" value={family.children} onChange={(e) => setFamily({ ...family, children: e.target.value })} placeholder={"Number"} /></label>
-                  <label className="pt-f"><span><T>{"Dependents"}</T></span><input className="pt-in" value={family.dependents} onChange={(e) => setFamily({ ...family, dependents: e.target.value })} placeholder={"Number"} /></label>
-                  <label className="pt-f"><span><T>{"Sponsor"}</T></span><input className="pt-in" value={family.sponsor} onChange={(e) => setFamily({ ...family, sponsor: e.target.value })} placeholder={"Who funds your trip"} /></label>
-                  <label className="pt-f"><span><T>{"Guarantor name"}</T></span><input className="pt-in" value={family.guarantorName} onChange={(e) => setFamily({ ...family, guarantorName: e.target.value })} /></label>
-                  <label className="pt-f"><span><T>{"Guarantor phone"}</T></span><input className="pt-in" value={family.guarantorPhone} onChange={(e) => setFamily({ ...family, guarantorPhone: e.target.value })} /></label>
-                  <label className="pt-f"><span><T>{"Guarantor email"}</T></span><input className="pt-in" value={family.guarantorEmail} onChange={(e) => setFamily({ ...family, guarantorEmail: e.target.value })} /></label>
-                  <label className="pt-f"><span><T>{"Guarantor relation"}</T></span><input className="pt-in" value={family.guarantorRelation} onChange={(e) => setFamily({ ...family, guarantorRelation: e.target.value })} placeholder={"e.g. Parent, Employer"} /></label>
+              <fieldset className="mt-4"><legend className="an-v5-lab mb-2"><T>{"Family & guarantor"}</T></legend>
+                <div className="an-v5-fields">
+                  <label className="an-v5-f"><span><T>{"Marital status"}</T></span><select className="an-v5-in" value={family.maritalStatus} onChange={(e) => setFamily({ ...family, maritalStatus: e.target.value })}><option value="">—</option><option>Single</option><option>Married</option><option>Divorced</option><option>Widowed</option></select></label>
+                  <label className="an-v5-f"><span><T>{"Children"}</T></span><input className="an-v5-in" value={family.children} onChange={(e) => setFamily({ ...family, children: e.target.value })} placeholder={"Number"} /></label>
+                  <label className="an-v5-f"><span><T>{"Dependents"}</T></span><input className="an-v5-in" value={family.dependents} onChange={(e) => setFamily({ ...family, dependents: e.target.value })} placeholder={"Number"} /></label>
+                  <label className="an-v5-f"><span><T>{"Sponsor"}</T></span><input className="an-v5-in" value={family.sponsor} onChange={(e) => setFamily({ ...family, sponsor: e.target.value })} placeholder={"Who funds your trip"} /></label>
+                  <label className="an-v5-f"><span><T>{"Guarantor name"}</T></span><input className="an-v5-in" value={family.guarantorName} onChange={(e) => setFamily({ ...family, guarantorName: e.target.value })} /></label>
+                  <label className="an-v5-f"><span><T>{"Guarantor phone"}</T></span><input className="an-v5-in" value={family.guarantorPhone} onChange={(e) => setFamily({ ...family, guarantorPhone: e.target.value })} /></label>
+                  <label className="an-v5-f"><span><T>{"Guarantor email"}</T></span><input className="an-v5-in" value={family.guarantorEmail} onChange={(e) => setFamily({ ...family, guarantorEmail: e.target.value })} /></label>
+                  <label className="an-v5-f"><span><T>{"Guarantor relation"}</T></span><input className="an-v5-in" value={family.guarantorRelation} onChange={(e) => setFamily({ ...family, guarantorRelation: e.target.value })} placeholder={"e.g. Parent, Employer"} /></label>
                 </div>
               </fieldset>
             </div>
             <div hidden={ptab !== 11}>
-                <fieldset><legend className="pt-tl mb-2"><T>{"Verification & consent"}</T></legend>
-                <div className="grid gap-2 text-[13px] text-white/80">
-                  <label className="flex items-center gap-2"><input type="checkbox" checked={verify.idVerified} onChange={(e) => setVerify({ ...verify, idVerified: e.target.checked })} className="pt-chk" /><span><T>{"My ID or passport is verified by KIMO"}</T></span></label>
-                  <label className="flex items-center gap-2"><input type="checkbox" checked={verify.photoVerified} onChange={(e) => setVerify({ ...verify, photoVerified: e.target.checked })} className="pt-chk" /><span><T>{"My profile photo is verified"}</T></span></label>
-                  <label className="flex items-center gap-2"><input type="checkbox" checked={verify.refsVerified} onChange={(e) => setVerify({ ...verify, refsVerified: e.target.checked })} className="pt-chk" /><span><T>{"My references are verified"}</T></span></label>
-                  <label className="flex items-center gap-2"><input type="checkbox" checked={verify.backgroundConsent} onChange={(e) => setVerify({ ...verify, backgroundConsent: e.target.checked })} className="pt-chk" /><span><T>{"I consent to a background check"}</T></span></label>
-                  <label className="flex items-center gap-2"><input type="checkbox" checked={verify.termsAccepted} onChange={(e) => setVerify({ ...verify, termsAccepted: e.target.checked })} className="pt-chk" /><span><T>{"I accept the terms and conditions"}</T></span></label>
-                  <label className="flex items-center gap-2"><input type="checkbox" checked={verify.dataConsent} onChange={(e) => setVerify({ ...verify, dataConsent: e.target.checked })} className="pt-chk" /><span><T>{"I consent to data processing (Rwanda law 058/2021)"}</T></span></label>
-                  <label className="flex items-center gap-2"><input type="checkbox" checked={verify.interviewReady} onChange={(e) => setVerify({ ...verify, interviewReady: e.target.checked })} className="pt-chk" /><span><T>{"I am ready for interviews at short notice"}</T></span></label>
+                <fieldset><legend className="an-v5-lab mb-2"><T>{"Verification & consent"}</T></legend>
+                <div className="grid gap-2">
+                  <label className="an-v5-consent"><input type="checkbox" checked={verify.idVerified} onChange={(e) => setVerify({ ...verify, idVerified: e.target.checked })} className="an-v5-chk" /><span><T>{"My ID or passport is verified by KIMO"}</T></span></label>
+                  <label className="an-v5-consent"><input type="checkbox" checked={verify.photoVerified} onChange={(e) => setVerify({ ...verify, photoVerified: e.target.checked })} className="an-v5-chk" /><span><T>{"My profile photo is verified"}</T></span></label>
+                  <label className="an-v5-consent"><input type="checkbox" checked={verify.refsVerified} onChange={(e) => setVerify({ ...verify, refsVerified: e.target.checked })} className="an-v5-chk" /><span><T>{"My references are verified"}</T></span></label>
+                  <label className="an-v5-consent"><input type="checkbox" checked={verify.backgroundConsent} onChange={(e) => setVerify({ ...verify, backgroundConsent: e.target.checked })} className="an-v5-chk" /><span><T>{"I consent to a background check"}</T></span></label>
+                  <label className="an-v5-consent"><input type="checkbox" checked={verify.termsAccepted} onChange={(e) => setVerify({ ...verify, termsAccepted: e.target.checked })} className="an-v5-chk" /><span><T>{"I accept the terms and conditions"}</T></span></label>
+                  <label className="an-v5-consent"><input type="checkbox" checked={verify.dataConsent} onChange={(e) => setVerify({ ...verify, dataConsent: e.target.checked })} className="an-v5-chk" /><span><T>{"I consent to data processing (Rwanda law 058/2021)"}</T></span></label>
+                  <label className="an-v5-consent"><input type="checkbox" checked={verify.interviewReady} onChange={(e) => setVerify({ ...verify, interviewReady: e.target.checked })} className="an-v5-chk" /><span><T>{"I am ready for interviews at short notice"}</T></span></label>
                 </div>
-                <p className="text-[11px] text-white/40 mt-2"><T>{"Tick a box only after KIMO confirms it. These build your trust score."}</T></p>
+                <p className="an-v5-cs mt-2"><T>{"Tick a box only after KIMO confirms it. These build your trust score."}</T></p>
               </fieldset>
             </div>
             <div hidden={ptab !== 12}>
-                <fieldset><legend className="pt-tl mb-2"><T>{"Availability"}</T></legend>
-                <div className="grid gap-3 sm:grid-cols-2">
-                  <label className="pt-f"><span><T>{"Start date"}</T></span><input type="date" className="pt-in" value={avail.startDate} onChange={(e) => setAvail({ ...avail, startDate: e.target.value })} /></label>
-                  <label className="pt-f"><span><T>{"Timezone"}</T></span><input className="pt-in" value={avail.timezone} onChange={(e) => setAvail({ ...avail, timezone: e.target.value })} placeholder={"e.g. Africa/Kigali"} /></label>
-                  <label className="pt-f"><span><T>{"Preferred interview days"}</T></span><input className="pt-in" value={avail.preferredDays} onChange={(e) => setAvail({ ...avail, preferredDays: e.target.value })} placeholder={"e.g. Mon–Fri"} /></label>
-                  <label className="pt-f"><span><T>{"Preferred interview time"}</T></span><input className="pt-in" value={avail.preferredTime} onChange={(e) => setAvail({ ...avail, preferredTime: e.target.value })} placeholder={"e.g. Morning"} /></label>
-                  <label className="pt-f sm:col-span-2"><span><T>{"Interview slots"}</T></span><textarea className="pt-in" rows={2} value={avail.interviewSlots} onChange={(e) => setAvail({ ...avail, interviewSlots: e.target.value })} placeholder={"e.g. Mon 9–12, Wed 14–17"} /></label>
-                  <label className="flex items-center gap-2 text-[12px] text-white/75 sm:col-span-2"><input type="checkbox" checked={avail.flexible} onChange={(e) => setAvail({ ...avail, flexible: e.target.checked })} className="pt-chk" /><span><T>{"I am flexible with dates"}</T></span></label>
+                <fieldset><legend className="an-v5-lab mb-2"><T>{"Availability"}</T></legend>
+                <div className="an-v5-fields">
+                  <label className="an-v5-f"><span><T>{"Start date"}</T></span><input type="date" className="an-v5-in" value={avail.startDate} onChange={(e) => setAvail({ ...avail, startDate: e.target.value })} /></label>
+                  <label className="an-v5-f"><span><T>{"Timezone"}</T></span><input className="an-v5-in" value={avail.timezone} onChange={(e) => setAvail({ ...avail, timezone: e.target.value })} placeholder={"e.g. Africa/Kigali"} /></label>
+                  <label className="an-v5-f"><span><T>{"Preferred interview days"}</T></span><input className="an-v5-in" value={avail.preferredDays} onChange={(e) => setAvail({ ...avail, preferredDays: e.target.value })} placeholder={"e.g. Mon–Fri"} /></label>
+                  <label className="an-v5-f"><span><T>{"Preferred interview time"}</T></span><input className="an-v5-in" value={avail.preferredTime} onChange={(e) => setAvail({ ...avail, preferredTime: e.target.value })} placeholder={"e.g. Morning"} /></label>
+                  <label className="an-v5-f an-v5-span2"><span><T>{"Interview slots"}</T></span><textarea className="an-v5-in" rows={2} value={avail.interviewSlots} onChange={(e) => setAvail({ ...avail, interviewSlots: e.target.value })} placeholder={"e.g. Mon 9–12, Wed 14–17"} /></label>
+                  <label className="an-v5-consent an-v5-span2"><input type="checkbox" checked={avail.flexible} onChange={(e) => setAvail({ ...avail, flexible: e.target.checked })} className="an-v5-chk" /><span><T>{"I am flexible with dates"}</T></span></label>
                 </div>
               </fieldset>
             </div>
           </div>
           {!p.consent_at && (
-            <label className="mt-4 flex items-start gap-2 text-[14px] text-white/80"><input type="checkbox" name="consent" className="mt-1" />
+            <label className="an-v5-consent mt-4"><input type="checkbox" name="consent" />
               <span><T>{"I agree that KIMO keeps my details to help with my plans, as in the"}</T> <button type="button" className="underline" onClick={(e) => { e.preventDefault(); go("privacy"); }}><T>{"privacy notice"}</T></button>.</span></label>
           )}
-          <div className="mt-5 flex items-center gap-3"><button className="pt-btn" disabled={busy}>{busy ? <T>{"Saving…"}</T> : <T>{"Save"}</T>}</button>{msg && <span role="status" className="text-[14px] text-[#D9C9B2]">{msg}</span>}</div>
+          <div className="mt-1 flex items-center gap-3"><button className="an-v5btn an-v5btn-p" disabled={busy}>{busy ? <T>{"Saving…"}</T> : <T>{"Save"}</T>}</button>{msg && <span role="status" className="an-v5-err">{msg}</span>}</div>
         </form>
       )}
 
