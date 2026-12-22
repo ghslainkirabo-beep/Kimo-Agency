@@ -167,7 +167,91 @@ const TPL: Record<string, Tpl> = {
     skills: ["Warmth and patience with children", "Safety awareness and first aid", "Meal preparation and hygiene", "Organisation and routine", "Clear communication with parents"],
     about: "Cares for children, keeps them safe and supports their daily routine and learning.",
   },
+  "Software developer": {
+    requirements: ["Relevant degree or equivalent experience", "Programming skills", "Problem solving", "Teamwork", "Communication"],
+    responsibilities: ["Software Development", "Code Review", "Testing & Debugging", "Documentation", "Collaboration"],
+    skills: ["Proficiency in one or more programming languages", "Analytical thinking and problem solving", "Version control (Git)", "Attention to detail", "Ability to learn new technologies"],
+    about: "Designs, builds and maintains software to meet user and business needs.",
+  },
+  "Electrician": {
+    requirements: ["Trade certificate or equivalent", "Electrical safety knowledge", "Hands-on experience", "Problem solving", "Reliability"],
+    responsibilities: ["Installation", "Maintenance & Repair", "Safety Inspection", "Troubleshooting", "Documentation"],
+    skills: ["Electrical installation and repair", "Reading wiring diagrams", "Safety and compliance awareness", "Problem solving", "Physical stamina"],
+    about: "Installs, maintains and repairs electrical systems safely and reliably.",
+  },
+  "Plumber": {
+    requirements: ["Trade certificate or equivalent", "Plumbing experience", "Problem solving", "Physical fitness", "Reliability"],
+    responsibilities: ["Pipe Installation", "Leak Repair", "Fixture Fitting", "Maintenance", "Customer Service"],
+    skills: ["Pipe fitting and repair", "Reading blueprints", "Troubleshooting", "Physical stamina", "Customer communication"],
+    about: "Installs and repairs water, drainage and heating systems.",
+  },
+  "Cashier": {
+    requirements: ["Basic numeracy", "Customer service", "Attention to detail", "Reliability", "Communication"],
+    responsibilities: ["Transaction Handling", "Customer Service", "Cash Reconciliation", "Stock Support", "Record Keeping"],
+    skills: ["Accuracy with money and numbers", "Friendly customer interaction", "Attention to detail", "Honesty and reliability", "Basic computer use"],
+    about: "Handles payments and supports customers at the point of sale.",
+  },
+  "Receptionist": {
+    requirements: ["Communication skills", "Organisation", "Customer service", "Computer literacy", "Professionalism"],
+    responsibilities: ["Greeting Visitors", "Phone & Email Handling", "Appointment Scheduling", "Record Keeping", "Administrative Support"],
+    skills: ["Clear and polite communication", "Organisation and multitasking", "Basic office software", "Customer service", "Attention to detail"],
+    about: "Welcomes visitors and supports front-desk and office operations.",
+  },
+  "Marketing officer": {
+    requirements: ["Marketing knowledge", "Communication", "Creativity", "Analytical thinking", "Teamwork"],
+    responsibilities: ["Campaign Planning", "Content Creation", "Market Research", "Performance Tracking", "Brand Promotion"],
+    skills: ["Communication and copywriting", "Digital marketing tools", "Data analysis", "Creativity", "Project management"],
+    about: "Plans and runs marketing activities to grow awareness and sales.",
+  },
+  "Human resources officer": {
+    requirements: ["HR knowledge", "Communication", "Confidentiality", "Organisation", "Problem solving"],
+    responsibilities: ["Recruitment", "Employee Records", "Onboarding", "Policy Support", "Communication"],
+    skills: ["Interpersonal communication", "Confidentiality and discretion", "Organisation", "Basic labour law awareness", "Problem solving"],
+    about: "Supports hiring, employee records and workplace policies.",
+  },
 };
+
+// Resolve a template for any job title: exact, then case-insensitive, then keyword match, then a generic fallback.
+function resolveTpl(title: string): Tpl | null {
+  const t = (title || "").trim();
+  if (t.length < 3) return null;
+  if (TPL[t]) return TPL[t];
+  const lower = t.toLowerCase();
+  for (const k of Object.keys(TPL)) {
+    if (k.toLowerCase() === lower) return TPL[k];
+  }
+  for (const k of Object.keys(TPL)) {
+    const kl = k.toLowerCase();
+    if (lower.includes(kl) || kl.includes(lower)) return TPL[k];
+  }
+  // keyword family match
+  const families: Array<[RegExp, string]> = [
+    [/nurs|doctor|dentist|medic|clinic|health/i, "Nurse"],
+    [/teach|lectur|instructor/i, "Teacher"],
+    [/cook|chef|kitchen/i, "Cook"],
+    [/clean|housekeep/i, "Cleaner"],
+    [/driver|chauffeur/i, "Driver"],
+    [/guard|security/i, "Security guard"],
+    [/account|finance/i, "Accountant"],
+    [/sales|marketing/i, "Sales officer"],
+    [/warehouse/i, "Warehouse worker"],
+    [/hotel|hospitality/i, "Hotel staff"],
+    [/construct|builder|mason/i, "Construction worker"],
+    [/it |tech|developer|programmer|software/i, "IT Technician"],
+    [/waiter|waitress|barista/i, "Waiter"],
+    [/nanny|babysit|childcare/i, "Nanny"],
+  ];
+  for (const [re, key] of families) {
+    if (re.test(t) && TPL[key]) return TPL[key];
+  }
+  // generic fallback built from the title
+  return {
+    requirements: ["Relevant experience", "Good communication", "Reliability", "Teamwork", "Attention to detail"],
+    responsibilities: ["Core Duties", "Planning & Execution", "Quality & Safety", "Record Keeping", "Team Coordination"],
+    skills: ["Role-specific knowledge and skills", "Communication and teamwork", "Problem solving", "Time management", "Attention to detail"],
+    about: `We are looking for a ${t} to join our team and contribute to our goals.`,
+  };
+}
 
 export function PostingStudio({ d, reload }: { d: StaffData; reload: () => void }) {
   const tx = useT();
@@ -279,10 +363,10 @@ export function PostingStudio({ d, reload }: { d: StaffData; reload: () => void 
   };
 
   const appliedTplRef = useRef<string | null>(null);
-  // auto-fill templates when title changes; clear stale template content when switching to a custom title
+  // auto-fill templates when title changes; clear stale template content when switching to a different title
   useEffect(() => {
-    const tpl = TPL[jobTitle];
-    const prevTpl = appliedTplRef.current ? TPL[appliedTplRef.current] : null;
+    const tpl = resolveTpl(jobTitle);
+    const prevTpl = appliedTplRef.current ? resolveTpl(appliedTplRef.current) : null;
     const sameArr = (a: string[], b: string[]) => a.length === b.length && a.every((v, i) => v === b[i]);
     if (!tpl) {
       if (prevTpl) {
