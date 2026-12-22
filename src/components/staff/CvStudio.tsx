@@ -18,7 +18,7 @@ export type PubEntry = { id: string; citation: string };
 export type StudioCv = {
   name: string; role: string; email: string; phone: string; city: string; summary: string;
   experience: ExpEntry[]; education: EduEntry[]; certificates: CertEntry[]; publications: PubEntry[];
-  skills: string[]; languages: string[];
+  skills: string[]; languages: string[]; langLevels: string[];
 };
 
 const uid = () => Math.random().toString(36).slice(2, 9);
@@ -31,6 +31,7 @@ const EMPTY: StudioCv = {
   name: "", role: "", email: "", phone: "", city: "Kigali, Rwanda", summary: "",
   experience: [mkExp()], education: [mkEdu()], certificates: [], publications: [],
   skills: [""], languages: ["Kinyarwanda", "English", "French"],
+  langLevels: ["fluent", "fluent", "fluent"],
 };
 
 export const CATEGORIES = [
@@ -123,8 +124,8 @@ function toVM(cv: StudioCv): VM {
     pubPh: !pubLines.length,
     skills: cv.skills.filter((s) => s.trim()).length ? cv.skills.filter((s) => s.trim()) : ["Your strongest skills"],
     skillsPh: !cv.skills.some((s) => s.trim()),
-    langs: cv.languages.filter((s) => s.trim()).length ? cv.languages.filter((s) => s.trim()) : ["Kinyarwanda, English, French"],
-    langsPh: !cv.languages.some((s) => s.trim()),
+        langs: cv.languages.filter((s) => s.trim()).length ? cv.languages.map((lang, i) => lang.trim() ? `${lang.trim()} (${cv.langLevels[i] ?? "fluent"})` : "").filter(Boolean) : ["Kinyarwanda, English, French"],
+    langsPh: !cv.languages.some((s) => s.trim()),
   };
 }
 
@@ -419,7 +420,7 @@ function cvToText(cv: StudioCv) {
   const certLines = cv.certificates.filter((e) => e.name.trim()).map((e) => [e.name.trim(), e.institution.trim(), e.year.trim()].filter(Boolean).join(" — "));
   const pubLines = cv.publications.map((e) => e.citation.trim()).filter(Boolean);
   const skillTags = cv.skills.filter((s) => s.trim());
-  const langTags = cv.languages.filter((s) => s.trim());
+  const langTags = cv.languages.filter((s) => s.trim()).map((lang, i) => { const level = cv.langLevels[i] ?? "fluent"; return level && level !== "fluent" ? `${lang.trim()} (${level})` : lang.trim(); });
   return [
     cv.name.trim() || "Your Name", cv.role.trim(), contact,
     block("PROFILE", cv.summary.trim() ? [cv.summary.trim()] : []),
@@ -438,7 +439,7 @@ export function CvStudio() {
   const [cat, setCat] = useState<CatId>("all");
   const [msg, setMsg] = useState("");
   const [ready, setReady] = useState(false);
-  useEffect(() => { try { const s = localStorage.getItem(KEY); if (s) { const parsed = JSON.parse(s); if (parsed && typeof parsed === "object") { setCv({ ...EMPTY, ...parsed, experience: Array.isArray(parsed.experience) ? parsed.experience : [mkExp()], education: Array.isArray(parsed.education) ? parsed.education : [mkEdu()], certificates: Array.isArray(parsed.certificates) ? parsed.certificates : [], publications: Array.isArray(parsed.publications) ? parsed.publications : [], skills: Array.isArray(parsed.skills) ? parsed.skills : [""], languages: Array.isArray(parsed.languages) ? parsed.languages : ["Kinyarwanda", "English", "French"] }); } } } catch {} setReady(true); }, []);
+  useEffect(() => { try { const s = localStorage.getItem(KEY); if (s) { const parsed = JSON.parse(s); if (parsed && typeof parsed === "object") { setCv({ ...EMPTY, ...parsed, experience: Array.isArray(parsed.experience) ? parsed.experience : [mkExp()], education: Array.isArray(parsed.education) ? parsed.education : [mkEdu()], certificates: Array.isArray(parsed.certificates) ? parsed.certificates : [], publications: Array.isArray(parsed.publications) ? parsed.publications : [], skills: Array.isArray(parsed.skills) ? parsed.skills : [""], languages: Array.isArray(parsed.languages) ? parsed.languages : ["Kinyarwanda", "English", "French"], langLevels: Array.isArray(parsed.langLevels) ? parsed.langLevels : (Array.isArray(parsed.languages) ? parsed.languages.map(() => "fluent") : ["fluent", "fluent", "fluent"]) }); } } } catch {} setReady(true); }, []);
   useEffect(() => { if (!ready) return; try { localStorage.setItem(KEY, JSON.stringify(cv)); } catch {} }, [cv, ready]);
   const active = FORMATS.find((f) => f.id === tpl) ?? FORMATS[0];
   const shown = FORMATS.filter((f) => cat === "all" || f.cat === cat);
@@ -467,8 +468,9 @@ export function CvStudio() {
   const rmSkill = (i: number) => { setCv({ ...cv, skills: cv.skills.filter((_, j) => j !== i) }); haptic("tap"); };
 
   const updLang = (i: number) => (e: React.ChangeEvent<HTMLInputElement>) => setCv({ ...cv, languages: cv.languages.map((x, j) => (j === i ? e.target.value : x)) });
-  const addLang = () => { setCv({ ...cv, languages: [...cv.languages, ""] }); haptic("tap"); };
-  const rmLang = (i: number) => { setCv({ ...cv, languages: cv.languages.filter((_, j) => j !== i) }); haptic("tap"); };
+  const updLangLevel = (i: number, level: string) => setCv({ ...cv, langLevels: cv.langLevels.map((x, j) => (j === i ? level : x)) });
+  const addLang = () => { setCv({ ...cv, languages: [...cv.languages, ""], langLevels: [...cv.langLevels, "fluent"] }); haptic("tap"); };
+  const rmLang = (i: number) => { setCv({ ...cv, languages: cv.languages.filter((_, j) => j !== i), langLevels: cv.langLevels.filter((_, j) => j !== i) }); haptic("tap"); };
 
   const print = () => {
     haptic("tap");
@@ -629,6 +631,12 @@ export function CvStudio() {
           {cv.languages.map((lang, i) => (
             <div key={i} className="kvs-tag-row">
               <input value={lang} onChange={updLang(i)} className="kvs-in" placeholder={i === 0 ? tx("Kinyarwanda") : ""} />
+              <select className="kvs-in kvs-select" value={cv.langLevels[i] ?? "fluent"} onChange={(e) => updLangLevel(i, e.target.value)}>
+                <option value="native">{tx("Native")}</option>
+                <option value="fluent">{tx("Fluent")}</option>
+                <option value="intermediate">{tx("Intermediate")}</option>
+                <option value="beginner">{tx("Beginner")}</option>
+              </select>
               {cv.languages.length > 1 && <button type="button" className="kvs-rm" onClick={() => rmLang(i)} aria-label={tx("Remove")}><Icon name="x" size={12} /></button>}
             </div>
           ))}
