@@ -2567,7 +2567,8 @@ body:has(.sd-stage) .site-header, body:has(.sd-stage) nav[data-haze], body:has(.
 .sd-bento { display: grid; gap: .9rem; }
 @media (min-width: 768px) { .sd-bento { grid-template-columns: 1fr 1fr; } .sd-queue { grid-row: span 2; } }
 @media (min-width: 1200px) { .sd-bento { grid-template-columns: 1.05fr 1fr 1fr; grid-template-rows: auto auto; } .sd-queue { grid-row: span 2; } }
-.sd-card { position: relative; min-width: 0; padding: 1rem 1.05rem 1.1rem; border-radius: 18px; background: var(--sd-card); box-shadow: 0 1px 2px rgb(16 24 40 / .04), 0 0 0 1px var(--sd-line); animation: sd-card .6s cubic-bezier(.22,1,.36,1) both; animation-delay: calc(var(--i, 0) * 70ms); }
+.sd-card { position: relative; min-width: 0; padding: 1.1rem 1.15rem 1.2rem; border-radius: 20px; background: var(--sd-card); box-shadow: 0 2px 4px rgb(16 24 40 / .04), 0 0 0 1px var(--sd-line); animation: sd-card .6s cubic-bezier(.22,1,.36,1) both; animation-delay: calc(var(--i, 0) * 70ms); }
+.sd-card:hover { box-shadow: 0 4px 12px rgb(3 32 61 / .08), 0 0 0 1px var(--sd-line); }
 @keyframes sd-card { from { opacity: 0; transform: translateY(10px) scale(.985); } }
 .sd-card-h { display: flex; align-items: center; justify-content: space-between; gap: .5rem; margin-bottom: .8rem; }
 .sd-card-h h2 { display: flex; align-items: center; gap: .4rem; font-family: var(--ap-font) !important; font-size: 14px; font-weight: 600; letter-spacing: 0; }
