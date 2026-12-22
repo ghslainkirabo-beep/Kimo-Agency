@@ -531,7 +531,7 @@ export function JobseekerPortal() {
     };
     // Build the extra fields object for localStorage.
     const extraSave: ExtraProfile = extraFromForm;
-    const docsToSave = docs.map((d) => ({ id: d.id, kind: d.kind, name: d.name, addedAt: d.addedAt }));
+    const docsToSave = docs.map((d) => ({ id: d.id, kind: d.kind, name: d.name, addedAt: d.addedAt, url: d.url }));
     const refsToSave = refs.map((r) => ({ id: r.id, name: r.name, email: r.email, job: r.job, phone: r.phone, whatsapp: r.whatsapp }));
     setBusy(true);
     const { error } = await supa().from("jobseeker_profiles").upsert(row);
