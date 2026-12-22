@@ -499,11 +499,12 @@ export function JobseekerPortal() {
     const f = new FormData(e.currentTarget);
     const consent = p.consent_at ?? (f.get("consent") === "on" ? new Date().toISOString() : null);
     if (!consent) { setMsg(tx("Please accept the privacy notice to save your profile.")); haptic("error"); return; }
+    const genderChoice = String(f.get("gender") || "").trim();
     const row = {
       user_id: user.id, consent_at: consent, updated_at: new Date().toISOString(),
       full_name: String(f.get("full_name") || "").trim().slice(0, 120), phone: String(f.get("phone") || "").trim().slice(0, 40),
       field: String(f.get("field") || "").trim().slice(0, 80), education: String(f.get("education") || ""), experience: String(f.get("experience") || ""),
-      available: String(f.get("available") || ""), gender: String(f.get("gender") || "").trim(), about: String(f.get("about") || "").trim().slice(0, 1200),
+      available: String(f.get("available") || ""), gender: genderChoice || null, about: String(f.get("about") || "").trim().slice(0, 1200),
       goals: p.goals.slice(0, 6), countries: p.countries.slice(0, 5), languages: p.languages.slice(0, 8), avatar_url: p.avatar_url || null,
     };
     // Read extra fields from the form.
@@ -549,7 +550,7 @@ export function JobseekerPortal() {
     try { localStorage.setItem(`kimo-profile-verify-${user.id}`, JSON.stringify(verify)); } catch {}
     try { localStorage.setItem(`kimo-profile-avail-${user.id}`, JSON.stringify(avail)); } catch {}
     setExtra(extraSave);
-    setP({ ...p, ...row, avatar_url: row.avatar_url ?? "" }); setMsg(tx("Saved")); haptic("success");
+    setP({ ...p, ...row, gender: genderChoice, avatar_url: row.avatar_url ?? "" }); setMsg(tx("Saved")); haptic("success");
     setTimeout(() => setMsg(""), 2200);
   };
 
