@@ -188,6 +188,8 @@ export function ApplyNotice({ job, onClose, onApply, signedIn = false }: {
       if (data.experience) setProfileExp(data.experience);
       if (data.gender) setProfileGender(String(data.gender));
       if (data.education) setProfileEducation(String(data.education));
+      const accountDocs = (data as { details?: { docs?: SavedDoc[] } }).details?.docs;
+      if (Array.isArray(accountDocs)) setSavedDocs(accountDocs);
       setProfileScore(computeProfileScore(data as Record<string, unknown>).score);
     });
     return () => { live = false; };

@@ -114,6 +114,53 @@ function keepProfile(uid: string, p: Profile) {
   try { localStorage.setItem(PROFILE_CACHE, JSON.stringify({ id: uid, p })); } catch {}
 }
 
+// Extra profile data kept in jobseeker_profiles.details, so it follows the person to every device.
+type ProfileDetails = {
+  docs: DocItem[]; refs: RefItem[]; extra: ExtraProfile; edu: EduRecord[]; work: WorkRecord[];
+  travel: TravelInfo; health: HealthInfo; family: FamilyInfo; verify: VerifyInfo; avail: AvailInfo;
+};
+const EMPTY_DETAILS: ProfileDetails = {
+  docs: [], refs: [], extra: EMPTY_EXTRA, edu: [], work: [], travel: EMPTY_TRAVEL,
+  health: EMPTY_HEALTH, family: EMPTY_FAMILY, verify: EMPTY_VERIFY, avail: EMPTY_AVAIL,
+};
+// Older copies kept in this browser only. They are a fallback until the account row has its own details.
+function localDetails(uid: string): ProfileDetails {
+  try {
+    const list = <T,>(key: string, fallback: T[]): T[] => { const v = JSON.parse(localStorage.getItem(key) || "null"); return Array.isArray(v) ? (v as T[]) : fallback; };
+    const obj = <T,>(key: string, base: T, fallback: T): T => { const v = JSON.parse(localStorage.getItem(key) || "null"); return v && typeof v === "object" && !Array.isArray(v) ? ({ ...base, ...(v as Record<string, unknown>) } as T) : fallback; };
+    return {
+      docs: list<DocItem>(`kimo-profile-docs-${uid}`, EMPTY_DETAILS.docs),
+      refs: list<RefItem>(`kimo-profile-refs-${uid}`, EMPTY_DETAILS.refs),
+      extra: obj<ExtraProfile>(`kimo-profile-extra-${uid}`, EMPTY_EXTRA, EMPTY_DETAILS.extra),
+      edu: list<EduRecord>(`kimo-profile-edu-${uid}`, EMPTY_DETAILS.edu),
+      work: list<WorkRecord>(`kimo-profile-work-${uid}`, EMPTY_DETAILS.work),
+      travel: obj<TravelInfo>(`kimo-profile-travel-${uid}`, EMPTY_TRAVEL, EMPTY_DETAILS.travel),
+      health: obj<HealthInfo>(`kimo-profile-health-${uid}`, EMPTY_HEALTH, EMPTY_DETAILS.health),
+      family: obj<FamilyInfo>(`kimo-profile-family-${uid}`, EMPTY_FAMILY, EMPTY_DETAILS.family),
+      verify: obj<VerifyInfo>(`kimo-profile-verify-${uid}`, EMPTY_VERIFY, EMPTY_DETAILS.verify),
+      avail: obj<AvailInfo>(`kimo-profile-avail-${uid}`, EMPTY_AVAIL, EMPTY_DETAILS.avail),
+    };
+  } catch { return EMPTY_DETAILS; }
+}
+// Read the account row's details; any part missing falls back to this browser's old copy.
+function detailsFromRow(details: unknown, fallback: ProfileDetails): ProfileDetails {
+  const d = details && typeof details === "object" && !Array.isArray(details) ? (details as Record<string, unknown>) : {};
+  const list = <T,>(v: unknown, fb: T[]): T[] => Array.isArray(v) ? (v as T[]) : fb;
+  const obj = <T,>(v: unknown, base: T, fb: T): T => v && typeof v === "object" && !Array.isArray(v) ? ({ ...base, ...(v as Record<string, unknown>) } as T) : fb;
+  return {
+    docs: list<DocItem>(d.docs, fallback.docs),
+    refs: list<RefItem>(d.refs, fallback.refs),
+    extra: obj<ExtraProfile>(d.extra, EMPTY_EXTRA, fallback.extra),
+    edu: list<EduRecord>(d.edu, fallback.edu),
+    work: list<WorkRecord>(d.work, fallback.work),
+    travel: obj<TravelInfo>(d.travel, EMPTY_TRAVEL, fallback.travel),
+    health: obj<HealthInfo>(d.health, EMPTY_HEALTH, fallback.health),
+    family: obj<FamilyInfo>(d.family, EMPTY_FAMILY, fallback.family),
+    verify: obj<VerifyInfo>(d.verify, EMPTY_VERIFY, fallback.verify),
+    avail: obj<AvailInfo>(d.avail, EMPTY_AVAIL, fallback.avail),
+  };
+}
+
 const parts = (p: Profile, photo = "", docs: DocItem[] = [], refs: RefItem[] = [], extra: ExtraProfile = EMPTY_EXTRA,
   edu: EduRecord[] = [], work: WorkRecord[] = [], travel: TravelInfo = EMPTY_TRAVEL,
   health: HealthInfo = EMPTY_HEALTH, family: FamilyInfo = EMPTY_FAMILY,
@@ -347,34 +394,23 @@ export function JobseekerPortal() {
     // A profile this device already knows shows at once, with no wait for the network.
     const kept = cachedProfile(user.id);
     if (kept) { setP(kept); setLoaded(true); }
-    supa().from("jobseeker_profiles").select("*").eq("user_id", user.id).maybeSingle().then(({ data }) => {
-      setP(data ? { ...EMPTY, ...Object.fromEntries(Object.entries(data).map(([k, v]) => [k, v ?? (Array.isArray((EMPTY as Record<string, unknown>)[k]) ? [] : "")])) } as Profile
+    const uid = user.id;
+    supa().from("jobseeker_profiles").select("*").eq("user_id", uid).maybeSingle().then(({ data }) => {
+      setP(data ? { ...EMPTY, ...Object.fromEntries(Object.entries(data).filter(([k]) => k !== "details").map(([k, v]) => [k, v ?? (Array.isArray((EMPTY as Record<string, unknown>)[k]) ? [] : "")])) } as Profile
         : { ...EMPTY, full_name: String(meta.full_name ?? meta.name ?? ""), phone: String(meta.phone ?? ""), consent_at: (meta.consent_at as string) ?? null });
       setLoaded(true);
+      // Documents, references and the extra profile fields come from the account row (details), so they follow
+      // the person to every device. Old browser-only data is a fallback and is copied into the account once.
+      const old = localDetails(uid);
+      const all = detailsFromRow(data?.details, old);
+      setDocs(all.docs); setRefs(all.refs); setExtra(all.extra); setEduRecords(all.edu); setWorkRecords(all.work);
+      setTravel(all.travel); setHealth(all.health); setFamily(all.family); setVerify(all.verify); setAvail(all.avail);
+      const rowDetails = data?.details;
+      const hasRowDetails = !!rowDetails && typeof rowDetails === "object" && Object.keys(rowDetails as object).length > 0;
+      if (data && !hasRowDetails && JSON.stringify(old) !== JSON.stringify(EMPTY_DETAILS)) {
+        void supa().from("jobseeker_profiles").update({ details: all }).eq("user_id", uid);
+      }
     });
-    // Load documents, references and extra profile from local storage (DB has no columns for them).
-    try {
-      const d = JSON.parse(localStorage.getItem(`kimo-profile-docs-${user.id}`) || "[]");
-      if (Array.isArray(d)) setDocs(d);
-      const r = JSON.parse(localStorage.getItem(`kimo-profile-refs-${user.id}`) || "[]");
-      if (Array.isArray(r)) setRefs(r);
-      const e = JSON.parse(localStorage.getItem(`kimo-profile-extra-${user.id}`) || "null");
-      if (e) setExtra({ ...EMPTY_EXTRA, ...e });
-      const ed = JSON.parse(localStorage.getItem(`kimo-profile-edu-${user.id}`) || "[]");
-      if (Array.isArray(ed)) setEduRecords(ed);
-      const w = JSON.parse(localStorage.getItem(`kimo-profile-work-${user.id}`) || "[]");
-      if (Array.isArray(w)) setWorkRecords(w);
-      const t = JSON.parse(localStorage.getItem(`kimo-profile-travel-${user.id}`) || "null");
-      if (t) setTravel({ ...EMPTY_TRAVEL, ...t });
-      const h = JSON.parse(localStorage.getItem(`kimo-profile-health-${user.id}`) || "null");
-      if (h) setHealth({ ...EMPTY_HEALTH, ...h });
-      const f = JSON.parse(localStorage.getItem(`kimo-profile-family-${user.id}`) || "null");
-      if (f) setFamily({ ...EMPTY_FAMILY, ...f });
-      const v = JSON.parse(localStorage.getItem(`kimo-profile-verify-${user.id}`) || "null");
-      if (v) setVerify({ ...EMPTY_VERIFY, ...v });
-      const a = JSON.parse(localStorage.getItem(`kimo-profile-avail-${user.id}`) || "null");
-      if (a) setAvail({ ...EMPTY_AVAIL, ...a });
-    } catch {}
   }, [user]);
 
   // Requests sent from this account: progress steps and KIMO's replies.
@@ -535,15 +571,16 @@ export function JobseekerPortal() {
       city: String(f.get("extra-city") || "").trim().slice(0, 80),
       prefLang: String(f.get("extra-pref-lang") || "").trim().slice(0, 30),
     };
-    // Build the extra fields object for localStorage.
+    // Build the extra fields object for the account row (details) and the local copy.
     const extraSave: ExtraProfile = extraFromForm;
     const docsToSave = docs.map((d) => ({ id: d.id, kind: d.kind, name: d.name, addedAt: d.addedAt, url: d.url }));
     const refsToSave = refs.map((r) => ({ id: r.id, name: r.name, email: r.email, job: r.job, phone: r.phone, whatsapp: r.whatsapp }));
+    const detailsToSave: ProfileDetails = { docs: docsToSave, refs: refsToSave, extra: extraSave, edu: eduRecords, work: workRecords, travel, health, family, verify, avail };
     setBusy(true);
-    const { error } = await supa().from("jobseeker_profiles").upsert(row);
+    const { error } = await supa().from("jobseeker_profiles").upsert({ ...row, details: detailsToSave });
     setBusy(false);
     if (error) { setMsg(tx("Could not save. Check your connection and try again.")); haptic("error"); return; }
-    // Save docs, refs, extra to localStorage.
+    // Keep a copy in this browser as a fast fallback. The account row is the source of truth.
     try { localStorage.setItem(`kimo-profile-docs-${user.id}`, JSON.stringify(docsToSave)); } catch {}
     try { localStorage.setItem(`kimo-profile-refs-${user.id}`, JSON.stringify(refsToSave)); } catch {}
     try { localStorage.setItem(`kimo-profile-extra-${user.id}`, JSON.stringify(extraSave)); } catch {}
