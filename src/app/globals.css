@@ -6508,6 +6508,7 @@ ul.an-v5-reqt { padding-left: 1.1rem; list-style: disc; display: grid; gap: .15r
 }
 
 /* Jobseeker profile form: an-v5 classes (Figma-style white card). */
+.an-v5card { color-scheme: light; }
 .an-v5-tabs { display: flex; flex-wrap: wrap; gap: .4rem; }
 .an-v5-tab { display: inline-flex; align-items: center; gap: .4rem; min-height: 2.3rem; padding: 0 .9rem; border-radius: 999px; font-size: .84rem; font-weight: 600; color: #52627b; background: #f6f8fc; border: 1px solid #d9e1ee; cursor: pointer; transition: background .2s, color .2s, border-color .2s; }
 .an-v5-tab:hover { background: #fff; }
@@ -6537,3 +6538,8 @@ ul.an-v5-reqt { padding-left: 1.1rem; list-style: disc; display: grid; gap: .15r
 .an-v5-taglist { display: grid; gap: .4rem; }
 .an-v5-rowbox { display: grid; gap: .6rem; padding: .75rem .85rem; border-radius: 12px; background: #f6f8fc; box-shadow: inset 0 0 0 1px #e8ecf3; }
 .an-v5-rowhead { display: flex; align-items: center; justify-content: space-between; gap: .5rem; font-size: .84rem; font-weight: 700; color: #13203a; }
+@media (max-width: 640px) {
+  .an-v5-tabs { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; padding-bottom: .25rem; scroll-snap-type: x proximity; }
+  .an-v5-tabs::-webkit-scrollbar { display: none; }
+  .an-v5-tab { flex: none; scroll-snap-align: start; }
+}
