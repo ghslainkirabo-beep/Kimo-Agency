@@ -275,6 +275,9 @@ export function JobseekerPortal() {
   const userMenuRef = useRef<HTMLDivElement>(null);
   const photoInput = useRef<HTMLInputElement>(null);
   const docInput = useRef<HTMLInputElement>(null);
+  // Load the saved profile once per signed-in user. A token refresh gives a new user object with the same id;
+  // without this guard the loader would re-run and overwrite unsaved documents and extra fields from local storage.
+  const profileUserRef = useRef<string | null>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
   const planCardRef = useRef<HTMLDivElement>(null);
   useEffect(() => { const id = setInterval(() => setNow(new Date()), 30000); return () => clearInterval(id); }, []);
@@ -338,6 +341,8 @@ export function JobseekerPortal() {
 
   useEffect(() => {
     if (!user) return;
+    if (profileUserRef.current === user.id) return;
+    profileUserRef.current = user.id;
     const meta = user.user_metadata ?? {};
     // A profile this device already knows shows at once, with no wait for the network.
     const kept = cachedProfile(user.id);
