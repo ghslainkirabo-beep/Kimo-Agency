@@ -4,19 +4,34 @@ import { T, useT } from "@/i18n/client";
 import { Icon } from "@/components/Icon";
 import { haptic } from "@/lib/haptics";
 
-// KIMO CV Studio for staff (22 Dec 2026). Open to every position (no right needed).
-// 9 editorial formats in 5 categories, following the user's Figma CV reference (22 Dec 2026):
-// serif mastheads, mono section labels, thin typographic rules, restrained colour, cream/ivory paper (less white).
+// KIMO CV Studio for staff. Open to every position (no right needed).
+// 9 editorial formats in 5 categories, following the user's Figma CV reference.
+// Structured fields: each entry has its own inputs and an Add button.
 // Everything typed stays on this staff device (localStorage) and prints from the browser as an A4 PDF.
+
+export type EduEntry = { id: string; degree: string; institution: string; startYear: string; endYear: string; grade: string };
+export type ExpEntry = { id: string; position: string; company: string; startDate: string; endDate: string; achievements: string };
+export type CertEntry = { id: string; name: string; institution: string; year: string };
+export type PubEntry = { id: string; citation: string };
 
 export type StudioCv = {
   name: string; role: string; email: string; phone: string; city: string; summary: string;
-  experience: string; education: string; certificates: string; publications: string; skills: string; languages: string;
+  experience: ExpEntry[]; education: EduEntry[]; certificates: CertEntry[]; publications: PubEntry[];
+  skills: string[]; languages: string[];
 };
+
+const uid = () => Math.random().toString(36).slice(2, 9);
+const mkEdu = (): EduEntry => ({ id: uid(), degree: "", institution: "", startYear: "", endYear: "", grade: "" });
+const mkExp = (): ExpEntry => ({ id: uid(), position: "", company: "", startDate: "", endDate: "", achievements: "" });
+const mkCert = (): CertEntry => ({ id: uid(), name: "", institution: "", year: "" });
+const mkPub = (): PubEntry => ({ id: uid(), citation: "" });
+
 const EMPTY: StudioCv = {
   name: "", role: "", email: "", phone: "", city: "Kigali, Rwanda", summary: "",
-  experience: "", education: "", certificates: "", publications: "", skills: "", languages: "Kinyarwanda, English, French",
+  experience: [mkExp()], education: [mkEdu()], certificates: [], publications: [],
+  skills: [""], languages: ["Kinyarwanda", "English", "French"],
 };
+
 export const CATEGORIES = [
   { id: "all", label: "All formats" },
   { id: "heritage", label: "Heritage" },
@@ -25,6 +40,7 @@ export const CATEGORIES = [
   { id: "modern", label: "Modern" },
   { id: "academic", label: "Academic" },
 ] as const;
+
 export const FORMATS = [
   { id: "imigongo", name: "Imigongo", cat: "heritage", note: "Rwanda chevron band in terracotta and navy" },
   { id: "regent", name: "Regent", cat: "classic", note: "Centred serif, navy rules — executive" },
@@ -36,6 +52,7 @@ export const FORMATS = [
   { id: "pivot", name: "Pivot", cat: "modern", note: "Forest header, numbered project cards" },
   { id: "scholar", name: "Scholar", cat: "academic", note: "Academic CV with research and publications" },
 ] as const;
+
 type TplId = (typeof FORMATS)[number]["id"];
 type CatId = (typeof CATEGORIES)[number]["id"];
 const KEY = "kimo-cv-studio";
@@ -50,21 +67,6 @@ type VM = {
   exp: Entry[]; edu: Entry[]; cert: Entry[]; pub: string[]; pubPh: boolean;
   skills: string[]; skillsPh: boolean; langs: string[]; langsPh: boolean;
 };
-
-/** "Role — Employer, City (2022–now): what you achieved" → title / org / dates / detail */
-function parseEntry(line: string): Entry {
-  const cut = line.search(/:\s+/);
-  const head = (cut > -1 ? line.slice(0, cut) : line).trim();
-  const detail = cut > -1 ? line.slice(cut).replace(/^:\s+/, "").trim() : "";
-  let h = head; let meta = "";
-  const p = h.match(/^(.*?)\s*\(([^()]*\d[^()]*)\)\s*$/);
-  if (p) { h = p[1].trim(); meta = p[2].trim(); }
-  else { const y = h.match(/^(.*?)[,·]\s*((?:19|20)\d{2}[^,]*)$/); if (y) { h = y[1].trim(); meta = y[2].trim(); } }
-  const parts = h.split(/\s+[—–-]\s+/);
-  const title = (parts.shift() ?? "").trim();
-  const org = parts.join(" — ").trim();
-  return { title: title || head, org, meta, detail };
-}
 
 const Sec = ({ t, children, className = "" }: { t: string; children: React.ReactNode; className?: string }) => (
   <section className={`kv-sec ${className}`}><h3>{t}</h3>{children}</section>
@@ -82,7 +84,55 @@ const Inline = ({ items, ph }: { items: string[]; ph?: boolean }) => (
   <p className="kv-inline" data-ph={ph || undefined}>{items.join("  ·  ")}</p>
 );
 
-/* ───────────── 1 · Imigongo (Heritage) ───────────── */
+// Convert structured data to VM format for sheets
+function toVM(cv: StudioCv): VM {
+  const expEntries: Entry[] = cv.experience
+    .filter((e) => e.position.trim() || e.company.trim())
+    .map((e) => {
+      const title = e.position.trim() || "Position";
+      const org = [e.company.trim(), e.achievements.trim()].filter(Boolean).join(" — ");
+      const meta = [e.startDate.trim(), e.endDate.trim()].filter(Boolean).join(" – ");
+      const detail = e.achievements.trim();
+      return { title, org, meta, detail };
+    });
+  const eduEntries: Entry[] = cv.education
+    .filter((e) => e.degree.trim() || e.institution.trim())
+    .map((e) => {
+      const title = e.degree.trim() || "Degree";
+      const org = e.institution.trim();
+      const meta = [e.startYear.trim(), e.endYear.trim()].filter(Boolean).join(" – ");
+      const detail = e.grade.trim() ? `Grade: ${e.grade.trim()}` : "";
+      return { title, org, meta, detail };
+    });
+  const certEntries: Entry[] = cv.certificates
+    .filter((e) => e.name.trim())
+    .map((e) => {
+      const title = e.name.trim();
+      const org = e.institution.trim();
+      const meta = e.year.trim();
+      return { title, org, meta, detail: "" };
+    });
+  const pubLines: string[] = cv.publications.map((e) => e.citation.trim()).filter(Boolean);
+
+  return {
+    name: cv.name.trim() || "Your Name",
+    role: cv.role.trim() || "The job you want",
+    contact: [cv.city, cv.email, cv.phone].map((x) => x.trim()).filter(Boolean),
+    summary: cv.summary.trim() || "Two or three sentences about who you are, what you are good at and what you want next.",
+    summaryPh: !cv.summary.trim(),
+    exp: expEntries.length ? expEntries : [{ title: "Position", org: "Company, City", meta: "2022–now", detail: "What you achieved in this role.", ph: true }],
+    edu: eduEntries.length ? eduEntries : [{ title: "Degree", org: "University", meta: "Year", detail: "", ph: true }],
+    cert: certEntries.length ? certEntries : [{ title: "Certificate", org: "Institution", meta: "Year", detail: "", ph: true }],
+    pub: pubLines.length ? pubLines : ["Author. (Year). Title of the paper. Journal or Conference, volume(issue), pages."],
+    pubPh: !pubLines.length,
+    skills: cv.skills.filter((s) => s.trim()).length ? cv.skills.filter((s) => s.trim()) : ["Your strongest skills"],
+    skillsPh: !cv.skills.some((s) => s.trim()),
+    langs: cv.languages.filter((s) => s.trim()).length ? cv.languages.filter((s) => s.trim()) : ["Kinyarwanda, English, French"],
+    langsPh: !cv.languages.some((s) => s.trim()),
+  };
+}
+
+/* ───────────── Format templates (9 distinct, Figma-aligned) ───────────── */
 function Imigongo({ v }: { v: VM }) {
   return (
     <div className="kv-sheet kv-imigongo">
@@ -107,7 +157,6 @@ function Imigongo({ v }: { v: VM }) {
   );
 }
 
-/* ───────────── 2 · Regent (Classic, after 01 Executive classic) ───────────── */
 function Regent({ v }: { v: VM }) {
   return (
     <div className="kv-sheet kv-regent">
@@ -125,7 +174,6 @@ function Regent({ v }: { v: VM }) {
   );
 }
 
-/* ───────────── 3 · Atelier (Classic, after 06 Ivory atelier) ───────────── */
 function Atelier({ v }: { v: VM }) {
   return (
     <div className="kv-sheet kv-atelier">
@@ -148,7 +196,6 @@ function Atelier({ v }: { v: VM }) {
   );
 }
 
-/* ───────────── 4 · Verdant (Editorial, after 02 Editorial profile) ───────────── */
 function Verdant({ v }: { v: VM }) {
   return (
     <div className="kv-sheet kv-verdant">
@@ -186,7 +233,6 @@ function Verdant({ v }: { v: VM }) {
   );
 }
 
-/* ───────────── 5 · Copperleaf (Editorial, after 04 Copper & ink) ───────────── */
 function Copperleaf({ v }: { v: VM }) {
   return (
     <div className="kv-sheet kv-copperleaf">
@@ -212,7 +258,6 @@ function Copperleaf({ v }: { v: VM }) {
   );
 }
 
-/* ───────────── 6 · Marquee (Modern, after 03 Modern grid) ───────────── */
 function Marquee({ v }: { v: VM }) {
   return (
     <div className="kv-sheet kv-marquee">
@@ -247,7 +292,6 @@ function Marquee({ v }: { v: VM }) {
   );
 }
 
-/* ───────────── 7 · Cobalt (Modern, after 05 Swiss cobalt) ───────────── */
 function Cobalt({ v }: { v: VM }) {
   return (
     <div className="kv-sheet kv-cobalt">
@@ -283,7 +327,6 @@ function Cobalt({ v }: { v: VM }) {
   );
 }
 
-/* ───────────── 8 · Pivot (Modern, after 07 Career pivot) ───────────── */
 function Pivot({ v }: { v: VM }) {
   return (
     <div className="kv-sheet kv-pivot">
@@ -318,7 +361,6 @@ function Pivot({ v }: { v: VM }) {
   );
 }
 
-/* ───────────── 9 · Scholar (Academic, after 08 Academic CV) ───────────── */
 function Scholar({ v }: { v: VM }) {
   return (
     <div className="kv-sheet kv-scholar">
@@ -345,24 +387,7 @@ function Scholar({ v }: { v: VM }) {
 }
 
 export function KvSheet({ cv, tpl }: { cv: StudioCv; tpl: TplId }) {
-  const rawExp = lines(cv.experience), rawEdu = lines(cv.education), rawCert = lines(cv.certificates), rawPub = lines(cv.publications);
-  const skills = tags(cv.skills), langs = tags(cv.languages);
-  const v: VM = {
-    name: cv.name.trim() || "Your Name",
-    role: cv.role.trim() || "The job you want",
-    contact: [cv.city, cv.email, cv.phone].map((x) => x.trim()).filter(Boolean),
-    summary: cv.summary.trim() || "Two or three sentences about who you are, what you are good at and what you want next.",
-    summaryPh: !cv.summary.trim(),
-    exp: rawExp.length ? rawExp.map(parseEntry) : [{ title: "Job title", org: "Employer, City", meta: "2022–now", detail: "What you achieved in this role.", ph: true }],
-    edu: rawEdu.length ? rawEdu.map(parseEntry) : [{ title: "Degree", org: "University", meta: "Year", detail: "", ph: true }],
-    cert: rawCert.length ? rawCert.map(parseEntry) : [{ title: "Certificate", org: "Institution", meta: "Year", detail: "", ph: true }],
-    pub: rawPub.length ? rawPub : ["Author. (Year). Title of the paper. Journal or Conference, volume(issue), pages."],
-    pubPh: !rawPub.length,
-    skills: skills.length ? skills : ["Your strongest skills"],
-    skillsPh: !skills.length,
-    langs: langs.length ? langs : ["Kinyarwanda, English, French"],
-    langsPh: !langs.length,
-  };
+  const v = toVM(cv);
   if (tpl === "regent") return <Regent v={v} />;
   if (tpl === "atelier") return <Atelier v={v} />;
   if (tpl === "verdant") return <Verdant v={v} />;
@@ -377,13 +402,27 @@ export function KvSheet({ cv, tpl }: { cv: StudioCv; tpl: TplId }) {
 function cvToText(cv: StudioCv) {
   const block = (title: string, body: string[]) => body.length ? `${title}\n${body.map((x) => `• ${x}`).join("\n")}` : "";
   const contact = [cv.city, cv.email, cv.phone].map((x) => x.trim()).filter(Boolean).join(" · ");
+  const expLines = cv.experience.filter((e) => e.position.trim()).map((e) => {
+    const parts = [e.position.trim(), e.company.trim(), [e.startDate, e.endDate].filter(Boolean).join("–")].filter(Boolean);
+    const ach = e.achievements.trim();
+    return ach ? `${parts.join(" — ")}: ${ach}` : parts.join(" — ");
+  });
+  const eduLines = cv.education.filter((e) => e.degree.trim()).map((e) => {
+    const parts = [e.degree.trim(), e.institution.trim(), [e.startYear, e.endYear].filter(Boolean).join("–")].filter(Boolean);
+    const g = e.grade.trim() ? `Grade: ${e.grade.trim()}` : "";
+    return g ? `${parts.join(" — ")} (${g})` : parts.join(" — ");
+  });
+  const certLines = cv.certificates.filter((e) => e.name.trim()).map((e) => [e.name.trim(), e.institution.trim(), e.year.trim()].filter(Boolean).join(" — "));
+  const pubLines = cv.publications.map((e) => e.citation.trim()).filter(Boolean);
+  const skillTags = cv.skills.filter((s) => s.trim());
+  const langTags = cv.languages.filter((s) => s.trim());
   return [
     cv.name.trim() || "Your Name", cv.role.trim(), contact,
     block("PROFILE", cv.summary.trim() ? [cv.summary.trim()] : []),
-    block("EXPERIENCE", lines(cv.experience)), block("EDUCATION", lines(cv.education)),
-    block("CERTIFICATES", lines(cv.certificates)), block("PUBLICATIONS", lines(cv.publications)),
-    block("SKILLS", tags(cv.skills).length ? [tags(cv.skills).join(", ")] : []),
-    block("LANGUAGES", tags(cv.languages).length ? [tags(cv.languages).join(", ")] : []),
+    block("EXPERIENCE", expLines), block("EDUCATION", eduLines),
+    block("CERTIFICATES", certLines), block("PUBLICATIONS", pubLines),
+    block("SKILLS", skillTags.length ? [skillTags.join(", ")] : []),
+    block("LANGUAGES", langTags.length ? [langTags.join(", ")] : []),
     FOOT,
   ].filter(Boolean).join("\n\n");
 }
@@ -395,12 +434,37 @@ export function CvStudio() {
   const [cat, setCat] = useState<CatId>("all");
   const [msg, setMsg] = useState("");
   const [ready, setReady] = useState(false);
-  useEffect(() => { try { const s = localStorage.getItem(KEY); if (s) setCv({ ...EMPTY, ...JSON.parse(s) }); } catch {} setReady(true); }, []);
+  useEffect(() => { try { const s = localStorage.getItem(KEY); if (s) { const parsed = JSON.parse(s); if (parsed && typeof parsed === "object") { setCv({ ...EMPTY, ...parsed, experience: Array.isArray(parsed.experience) ? parsed.experience : [mkExp()], education: Array.isArray(parsed.education) ? parsed.education : [mkEdu()], certificates: Array.isArray(parsed.certificates) ? parsed.certificates : [], publications: Array.isArray(parsed.publications) ? parsed.publications : [], skills: Array.isArray(parsed.skills) ? parsed.skills : [""], languages: Array.isArray(parsed.languages) ? parsed.languages : ["Kinyarwanda", "English", "French"] }); } } } catch {} setReady(true); }, []);
   useEffect(() => { if (!ready) return; try { localStorage.setItem(KEY, JSON.stringify(cv)); } catch {} }, [cv, ready]);
   const active = FORMATS.find((f) => f.id === tpl) ?? FORMATS[0];
   const shown = FORMATS.filter((f) => cat === "all" || f.cat === cat);
   const catLabel = (id: string) => CATEGORIES.find((c) => c.id === id)?.label ?? id;
+
   const set = (k: keyof StudioCv) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => setCv({ ...cv, [k]: e.target.value });
+
+  const updExp = (id: string, field: keyof ExpEntry) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => setCv({ ...cv, experience: cv.experience.map((x) => x.id === id ? { ...x, [field]: e.target.value } : x) });
+  const addExp = () => { setCv({ ...cv, experience: [...cv.experience, mkExp()] }); haptic("tap"); };
+  const rmExp = (id: string) => { setCv({ ...cv, experience: cv.experience.filter((x) => x.id !== id) }); haptic("tap"); };
+
+  const updEdu = (id: string, field: keyof EduEntry) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => setCv({ ...cv, education: cv.education.map((x) => x.id === id ? { ...x, [field]: e.target.value } : x) });
+  const addEdu = () => { setCv({ ...cv, education: [...cv.education, mkEdu()] }); haptic("tap"); };
+  const rmEdu = (id: string) => { setCv({ ...cv, education: cv.education.filter((x) => x.id !== id) }); haptic("tap"); };
+
+  const updCert = (id: string, field: keyof CertEntry) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => setCv({ ...cv, certificates: cv.certificates.map((x) => x.id === id ? { ...x, [field]: e.target.value } : x) });
+  const addCert = () => { setCv({ ...cv, certificates: [...cv.certificates, mkCert()] }); haptic("tap"); };
+  const rmCert = (id: string) => { setCv({ ...cv, certificates: cv.certificates.filter((x) => x.id !== id) }); haptic("tap"); };
+
+  const updPub = (id: string) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => setCv({ ...cv, publications: cv.publications.map((x) => x.id === id ? { ...x, citation: e.target.value } : x) });
+  const addPub = () => { setCv({ ...cv, publications: [...cv.publications, mkPub()] }); haptic("tap"); };
+  const rmPub = (id: string) => { setCv({ ...cv, publications: cv.publications.filter((x) => x.id !== id) }); haptic("tap"); };
+
+  const updSkill = (i: number) => (e: React.ChangeEvent<HTMLInputElement>) => setCv({ ...cv, skills: cv.skills.map((x, j) => (j === i ? e.target.value : x)) });
+  const addSkill = () => { setCv({ ...cv, skills: [...cv.skills, ""] }); haptic("tap"); };
+  const rmSkill = (i: number) => { setCv({ ...cv, skills: cv.skills.filter((_, j) => j !== i) }); haptic("tap"); };
+
+  const updLang = (i: number) => (e: React.ChangeEvent<HTMLInputElement>) => setCv({ ...cv, languages: cv.languages.map((x, j) => (j === i ? e.target.value : x)) });
+  const addLang = () => { setCv({ ...cv, languages: [...cv.languages, ""] }); haptic("tap"); };
+  const rmLang = (i: number) => { setCv({ ...cv, languages: cv.languages.filter((_, j) => j !== i) }); haptic("tap"); };
 
   const print = () => {
     haptic("tap");
@@ -473,14 +537,98 @@ export function CvStudio() {
           </div>
           <label className="kvs-f"><span><T>{"City, country"}</T></span><input value={cv.city} onChange={set("city")} className="kvs-in" /></label>
           <label className="kvs-f"><span><T>{"Profile (2–3 sentences)"}</T></span><textarea value={cv.summary} onChange={set("summary")} rows={3} className="kvs-in kvs-ta" /></label>
-          <label className="kvs-f"><span><T>{"Experience — one job per line"}</T></span><textarea value={cv.experience} onChange={set("experience")} rows={4} className="kvs-in kvs-ta" placeholder={tx("Sales officer — Bank of Kigali, Kigali (2022–now): grew new accounts by 30%")} /></label>
-          <label className="kvs-f"><span><T>{"Education — one per line"}</T></span><textarea value={cv.education} onChange={set("education")} rows={3} className="kvs-in kvs-ta" placeholder={tx("BSc Accounting — University of Rwanda, 2021")} /></label>
-          <label className="kvs-f"><span><T>{"Certificates — one per line"}</T></span><textarea value={cv.certificates} onChange={set("certificates")} rows={2} className="kvs-in kvs-ta" placeholder={tx("Customer care certificate — Kepler, 2023")} /></label>
-          <label className="kvs-f"><span><T>{"Publications — one per line (Scholar format)"}</T></span><textarea value={cv.publications} onChange={set("publications")} rows={2} className="kvs-in kvs-ta" placeholder={tx("Uwase, A. (2025). Digital services in Rwanda. Journal of Development, 8(2), 41–59.")} /></label>
-          <div className="kvs-row2">
-            <label className="kvs-f"><span><T>{"Skills (comma separated)"}</T></span><input value={cv.skills} onChange={set("skills")} className="kvs-in" /></label>
-            <label className="kvs-f"><span><T>{"Languages"}</T></span><input value={cv.languages} onChange={set("languages")} className="kvs-in" /></label>
-          </div>
+
+          {/* Experience */}
+          <div className="kvs-sec-head"><h4><T>{"Experience"}</T></h4></div>
+          {cv.experience.map((exp, idx) => (
+            <div key={exp.id} className="kvs-entry-card">
+              <div className="kvs-entry-head">
+                <span><T>{"Job"}</T> {idx + 1}</span>
+                {cv.experience.length > 1 && <button type="button" className="kvs-rm" onClick={() => rmExp(exp.id)} aria-label={tx("Remove")}><Icon name="x" size={12} /></button>}
+              </div>
+              <div className="kvs-row2">
+                <label className="kvs-f"><span><T>{"Position / job title"}</T></span><input value={exp.position} onChange={updExp(exp.id, "position")} className="kvs-in" /></label>
+                <label className="kvs-f"><span><T>{"Company / place"}</T></span><input value={exp.company} onChange={updExp(exp.id, "company")} className="kvs-in" /></label>
+              </div>
+              <div className="kvs-row2">
+                <label className="kvs-f"><span><T>{"Start date"}</T></span><input value={exp.startDate} onChange={updExp(exp.id, "startDate")} className="kvs-in" placeholder={tx("2022")} /></label>
+                <label className="kvs-f"><span><T>{"End date"}</T></span><input value={exp.endDate} onChange={updExp(exp.id, "endDate")} className="kvs-in" placeholder={tx("now")} /></label>
+              </div>
+              <label className="kvs-f"><span><T>{"What you achieved"}</T></span><textarea value={exp.achievements} onChange={updExp(exp.id, "achievements")} rows={2} className="kvs-in kvs-ta" /></label>
+            </div>
+          ))}
+          <button type="button" className="kvs-add" onClick={addExp}><Icon name="plus" size={14} /> <T>{"Add another job"}</T></button>
+
+          {/* Education */}
+          <div className="kvs-sec-head"><h4><T>{"Education"}</T></h4></div>
+          {cv.education.map((edu, idx) => (
+            <div key={edu.id} className="kvs-entry-card">
+              <div className="kvs-entry-head">
+                <span><T>{"Education"}</T> {idx + 1}</span>
+                {cv.education.length > 1 && <button type="button" className="kvs-rm" onClick={() => rmEdu(edu.id)} aria-label={tx("Remove")}><Icon name="x" size={12} /></button>}
+              </div>
+              <div className="kvs-row2">
+                <label className="kvs-f"><span><T>{"Degree / diploma / certificate"}</T></span><input value={edu.degree} onChange={updEdu(edu.id, "degree")} className="kvs-in" /></label>
+                <label className="kvs-f"><span><T>{"School / university"}</T></span><input value={edu.institution} onChange={updEdu(edu.id, "institution")} className="kvs-in" /></label>
+              </div>
+              <div className="kvs-row3">
+                <label className="kvs-f"><span><T>{"Start year"}</T></span><input value={edu.startYear} onChange={updEdu(edu.id, "startYear")} className="kvs-in" placeholder={tx("2017")} /></label>
+                <label className="kvs-f"><span><T>{"End year"}</T></span><input value={edu.endYear} onChange={updEdu(edu.id, "endYear")} className="kvs-in" placeholder={tx("2021")} /></label>
+                <label className="kvs-f"><span><T>{"Grade"}</T></span><input value={edu.grade} onChange={updEdu(edu.id, "grade")} className="kvs-in" placeholder={tx("First class")} /></label>
+              </div>
+            </div>
+          ))}
+          <button type="button" className="kvs-add" onClick={addEdu}><Icon name="plus" size={14} /> <T>{"Add another education"}</T></button>
+
+          {/* Certificates */}
+          <div className="kvs-sec-head"><h4><T>{"Certificates"}</T></h4></div>
+          {cv.certificates.map((cert, idx) => (
+            <div key={cert.id} className="kvs-entry-card">
+              <div className="kvs-entry-head">
+                <span><T>{"Certificate"}</T> {idx + 1}</span>
+                <button type="button" className="kvs-rm" onClick={() => rmCert(cert.id)} aria-label={tx("Remove")}><Icon name="x" size={12} /></button>
+              </div>
+              <div className="kvs-row2">
+                <label className="kvs-f"><span><T>{"Certificate name"}</T></span><input value={cert.name} onChange={updCert(cert.id, "name")} className="kvs-in" /></label>
+                <label className="kvs-f"><span><T>{"Institution"}</T></span><input value={cert.institution} onChange={updCert(cert.id, "institution")} className="kvs-in" /></label>
+              </div>
+              <label className="kvs-f"><span><T>{"Year"}</T></span><input value={cert.year} onChange={updCert(cert.id, "year")} className="kvs-in" placeholder={tx("2023")} /></label>
+            </div>
+          ))}
+          <button type="button" className="kvs-add" onClick={addCert}><Icon name="plus" size={14} /> <T>{"Add certificate"}</T></button>
+
+          {/* Publications */}
+          <div className="kvs-sec-head"><h4><T>{"Publications"}</T></h4></div>
+          {cv.publications.map((pub, idx) => (
+            <div key={pub.id} className="kvs-entry-card">
+              <div className="kvs-entry-head">
+                <span><T>{"Publication"}</T> {idx + 1}</span>
+                <button type="button" className="kvs-rm" onClick={() => rmPub(pub.id)} aria-label={tx("Remove")}><Icon name="x" size={12} /></button>
+              </div>
+              <label className="kvs-f"><span><T>{"Citation"}</T></span><textarea value={pub.citation} onChange={updPub(pub.id)} rows={2} className="kvs-in kvs-ta" placeholder={tx("Uwase, A. (2025). Digital services in Rwanda. Journal of Development, 8(2), 41–59.")} /></label>
+            </div>
+          ))}
+          <button type="button" className="kvs-add" onClick={addPub}><Icon name="plus" size={14} /> <T>{"Add publication"}</T></button>
+
+          {/* Skills */}
+          <div className="kvs-sec-head"><h4><T>{"Skills"}</T></h4></div>
+          {cv.skills.map((skill, i) => (
+            <div key={i} className="kvs-tag-row">
+              <input value={skill} onChange={updSkill(i)} className="kvs-in" placeholder={i === 0 ? tx("Customer service") : ""} />
+              {cv.skills.length > 1 && <button type="button" className="kvs-rm" onClick={() => rmSkill(i)} aria-label={tx("Remove")}><Icon name="x" size={12} /></button>}
+            </div>
+          ))}
+          <button type="button" className="kvs-add" onClick={addSkill}><Icon name="plus" size={14} /> <T>{"Add skill"}</T></button>
+
+          {/* Languages */}
+          <div className="kvs-sec-head"><h4><T>{"Languages"}</T></h4></div>
+          {cv.languages.map((lang, i) => (
+            <div key={i} className="kvs-tag-row">
+              <input value={lang} onChange={updLang(i)} className="kvs-in" placeholder={i === 0 ? tx("Kinyarwanda") : ""} />
+              {cv.languages.length > 1 && <button type="button" className="kvs-rm" onClick={() => rmLang(i)} aria-label={tx("Remove")}><Icon name="x" size={12} /></button>}
+            </div>
+          ))}
+          <button type="button" className="kvs-add" onClick={addLang}><Icon name="plus" size={14} /> <T>{"Add language"}</T></button>
         </form>
 
         <div className="kvs-preview">

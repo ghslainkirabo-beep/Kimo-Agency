@@ -6627,6 +6627,17 @@ ul.an-v5-reqt { padding-left: 1.1rem; list-style: disc; display: grid; gap: .15r
 .kvs-in::placeholder { color: #8F8978; }
 .kvs-in:focus { background: #F8F2E7; border-color: var(--kvs-navy-2); box-shadow: 0 0 0 3px rgb(10 61 110 / .16); }
 .kvs-ta { height: auto; padding-top: .6rem; padding-bottom: .6rem; resize: vertical; line-height: 1.5; }
+.kvs-sec-head { margin-top: .4rem; padding: .35rem 0 .2rem; border-top: 1px solid rgb(3 32 61 / .12); }
+.kvs-sec-head h4 { margin: 0; font-family: var(--font-geist-mono), monospace; font-size: .72rem; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; color: var(--kvs-navy); }
+.kvs-entry-card { display: grid; gap: .55rem; padding: .7rem .75rem .75rem; border-radius: 14px; background: rgb(255 251 243 / .5); box-shadow: inset 0 0 0 1px rgb(3 32 61 / .1); }
+.kvs-entry-head { display: flex; align-items: center; justify-content: space-between; gap: .5rem; font-size: .72rem; font-weight: 700; color: #6A5A3C; }
+.kvs-rm { display: grid; place-items: center; flex: none; width: 1.7rem; height: 1.7rem; border-radius: 999px; cursor: pointer; color: #8A4636; background: rgb(201 111 79 / .14); transition: background .2s; }
+.kvs-rm:hover { background: rgb(201 111 79 / .28); }
+.kvs-add { display: inline-flex; align-items: center; justify-content: center; gap: .35rem; min-height: 2.3rem; margin-top: .2rem; padding: 0 .85rem; border-radius: 999px; font-size: .78rem; font-weight: 750; color: var(--kvs-navy); cursor: pointer; background: transparent; border: 1.5px dashed rgb(3 32 61 / .32); transition: background .2s; }
+.kvs-add:hover { background: rgb(3 32 61 / .06); }
+.kvs-row3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .7rem; }
+.kvs-tag-row { display: flex; align-items: center; gap: .4rem; }
+.kvs-tag-row .kvs-in { flex: 1; }
 .kvs-preview { position: relative; display: grid; gap: .75rem; padding: .85rem; border-radius: 20px;
   background: linear-gradient(160deg, rgb(6 26 47 / .72), rgb(22 56 86 / .56)); box-shadow: inset 0 1px 0 rgb(244 238 225 / .14), 0 24px 46px -28px rgb(0 0 0 / .75); }
 .kvs-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem; }
