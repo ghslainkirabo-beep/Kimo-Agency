@@ -408,7 +408,7 @@ export function JobseekerPortal() {
       const rowDetails = data?.details;
       const hasRowDetails = !!rowDetails && typeof rowDetails === "object" && Object.keys(rowDetails as object).length > 0;
       if (data && !hasRowDetails && JSON.stringify(old) !== JSON.stringify(EMPTY_DETAILS)) {
-        void supa().from("jobseeker_profiles").update({ details: all }).eq("user_id", uid);
+        void supa().from("jobseeker_profiles").update({ details: all }).eq("user_id", uid).then(() => {});
       }
     });
   }, [user]);
@@ -910,7 +910,10 @@ export function JobseekerPortal() {
                   <div className="an-v5-f"><span><T>{"Shift preference (tick all that fit)"}</T></span>
                     <div className="flex flex-wrap gap-2 mt-1">
                       {(["morning", "afternoon", "evening", "night"] as const).map((s) => (
-                        <label key={s} className="an-v5-chkrow"><input type="checkbox" name="extra-shift" value={s} defaultChecked={extra.shiftPref.split(",").map((x) => x.trim()).includes(s)} className="an-v5-chk" /><T>{s.charAt(0).toUpperCase() + s.slice(1)}</T></label>
+                        <label key={s} className="an-v5-chkrow"><input type="checkbox" name="extra-shift" value={s} checked={extra.shiftPref.split(",").map((x) => x.trim()).includes(s)} onChange={(e) => {
+                          const cur = extra.shiftPref.split(",").map((x) => x.trim()).filter((x) => x && x !== s);
+                          setExtra({ ...extra, shiftPref: (e.target.checked ? [...cur, s] : cur).join(", ") });
+                        }} className="an-v5-chk" /><T>{s.charAt(0).toUpperCase() + s.slice(1)}</T></label>
                       ))}
                     </div>
                   </div>
@@ -922,11 +925,14 @@ export function JobseekerPortal() {
                   <div className="an-v5-f"><span><T>{"Contact method (tick all that fit)"}</T></span>
                     <div className="flex flex-wrap gap-2 mt-1">
                       {(["whatsapp", "phone", "email"] as const).map((m) => (
-                        <label key={m} className="an-v5-chkrow"><input type="checkbox" name="extra-contact-method" value={m} defaultChecked={extra.contactMethod.split(",").map((x) => x.trim()).includes(m)} className="an-v5-chk" /><T>{m === "whatsapp" ? "WhatsApp" : m === "phone" ? "Phone call" : "Email"}</T></label>
+                        <label key={m} className="an-v5-chkrow"><input type="checkbox" name="extra-contact-method" value={m} checked={extra.contactMethod.split(",").map((x) => x.trim()).includes(m)} onChange={(e) => {
+                          const cur = extra.contactMethod.split(",").map((x) => x.trim()).filter((x) => x && x !== m);
+                          setExtra({ ...extra, contactMethod: (e.target.checked ? [...cur, m] : cur).join(", ") });
+                        }} className="an-v5-chk" /><T>{m === "whatsapp" ? "WhatsApp" : m === "phone" ? "Phone call" : "Email"}</T></label>
                       ))}
                     </div>
                   </div>
-                  <label className="an-v5-consent"><input type="checkbox" name="extra-willing-to-relocate" defaultChecked={extra.willingToRelocate} className="an-v5-chk" /><span><T>{"Willing to relocate"}</T></span></label>
+                  <label className="an-v5-consent"><input type="checkbox" name="extra-willing-to-relocate" checked={extra.willingToRelocate} onChange={(e) => setExtra({ ...extra, willingToRelocate: e.target.checked })} className="an-v5-chk" /><span><T>{"Willing to relocate"}</T></span></label>
                 </div>
               </fieldset>
             </div>
