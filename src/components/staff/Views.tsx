@@ -421,8 +421,8 @@ export function Team({ d, reload }: { d: StaffData; reload: () => void }) {
   const [editId, setEditId] = useState<string | null>(null);
   const isAdmin = d.isAdmin;
   const now = Date.now(); // eslint-disable-line react-hooks/purity
-  const dormant = (m: { status?: string | null; active: boolean; password_expires_at?: string | null; role: string }) =>
-    m.status === "suspended" || !m.active || (m.role !== "admin" && !!m.password_expires_at && +new Date(m.password_expires_at) < now);
+  const dormant = (m: { status?: string | null; active: boolean; role: string }) =>
+    m.status === "suspended" || !m.active;
   const call = async (fn: string, args: Record<string, unknown>, okMsg: string) => {
     setBusy(true); setMsg("");
     const { error } = await supa().rpc(fn, args);
@@ -490,7 +490,7 @@ export function Team({ d, reload }: { d: StaffData; reload: () => void }) {
                   <span className="min-w-0 flex-1">
                     <b>{m.full_name}</b>
                     <small>{m.email ?? "—"}{sex ? " · " + sex : ""} · <T>{posLabels || m.role}</T>{isMe ? " · " + tx("You") : ""}</small>
-                    <small>{isDormant ? <T>{"Dormant / paused"}</T> : <T>{"Active"}</T>}{m.password_expires_at && m.role !== "admin" ? " · " + tx("Password pauses") + ": " + new Date(m.password_expires_at).toLocaleString() : ""}</small>
+                    <small>{<T>{"Active"}</T>}</small>
                     {isAdmin && m.password && (
                       <span className="sd-pwrow">
                         <code>{showPw[m.user_id] ? m.password : "••••••••••"}</code>
