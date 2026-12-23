@@ -1794,6 +1794,28 @@ const fr: Record<string, string> = {
   "Start year": "Année de début",
   "What you achieved": "Ce que vous avez accompli",
   "Year": "Année",
+  "Plan sent": "Plan envoyé",
+  "Served": "Servi",
+  "Not served": "Non servi",
+  "Closed by the client": "Fermé par le client",
+  "Result": "Résultat",
+  "Result: Served": "Résultat : Servi",
+  "Result: Not served": "Résultat : Non servi",
+  "KIMO replied to your request": "KIMO a répondu à votre demande",
+  "Your request is now: {s}": "Votre demande est maintenant : {s}",
+  "Open My requests to see the result.": "Ouvrez Mes demandes pour voir le résultat.",
+  "Write your reply to the client first, then choose Served or Not served.": "Écrivez d'abord votre réponse au client, puis choisissez Servi ou Non servi.",
+  "Reply to the client (required before Served or Not served)": "Réponse au client (obligatoire avant Servi ou Non servi)",
+  "No account: no notification is sent. Reply by phone or WhatsApp.": "Pas de compte : aucune notification n'est envoyée. Répondez par téléphone ou WhatsApp.",
+  "Saved. The client got a notification.": "Enregistré. Le client a reçu une notification.",
+  "Saved. This client has no account, so no notification was sent.": "Enregistré. Ce client n'a pas de compte, donc aucune notification n'a été envoyée.",
+  "Reply sent. The client got a notification.": "Réponse envoyée. Le client a reçu une notification.",
+  "Reply saved. This client has no account, so no notification was sent.": "Réponse enregistrée. Ce client n'a pas de compte, donc aucune notification n'a été envoyée.",
+  "Write a reply first.": "Écrivez d'abord une réponse.",
+  "A final result needs a reply. Write the reply and send it.": "Un résultat final exige une réponse. Écrivez-la et envoyez-la.",
+  "The client closed this request. Only open requests can move.": "Le client a fermé cette demande. Seules les demandes ouvertes peuvent avancer.",
+  "KIMO served your request. Read the reply below.": "KIMO a servi votre demande. Lisez la réponse ci-dessous.",
+  "KIMO could not serve this request. Read the reply below.": "KIMO n'a pas pu servir cette demande. Lisez la réponse ci-dessous."
 };
 
 export default fr;

@@ -21,18 +21,18 @@ export function Overview({ d, days, open }: { d: StaffData; days: number; open: 
   const prev = d.enquiries.filter((e) => +new Date(e.created_at) >= from - days * DAY && +new Date(e.created_at) < from);
   const waiting = d.enquiries.filter((e) => e.status === "new").sort((a, b) => +new Date(a.created_at) - +new Date(b.created_at));
   const late = waiting.filter((e) => now - +new Date(e.created_at) > DAY);
-  const mine = d.me ? d.enquiries.filter((e) => e.assigned_to === d.me!.full_name && e.status !== "closed") : [];
+  const mine = d.me ? d.enquiries.filter((e) => e.assigned_to === d.me!.full_name && !["closed", "served", "not-served"].includes(e.status)) : [];
   const groups = useMemo(() => {
     const g = new Map<string, Enquiry[]>();
-    d.enquiries.filter((e) => e.status !== "closed").forEach((e) => { const k = e.purpose ?? e.kind; g.set(k, [...(g.get(k) ?? []), e]); });
+    d.enquiries.filter((e) => !["closed", "served", "not-served"].includes(e.status)).forEach((e) => { const k = e.purpose ?? e.kind; g.set(k, [...(g.get(k) ?? []), e]); });
     return [...g.entries()].sort((a, b) => b[1].length - a[1].length);
   }, [d.enquiries]);
   const [openGroup, setOpenGroup] = useState<string | null>(null);
 
   // flow
   const nNew = d.enquiries.filter((e) => e.status === "new").length;
-  const nWork = d.enquiries.filter((e) => e.status === "contacted" || e.status === "in-progress").length;
-  const nClosed = inRange.filter((e) => e.status === "closed").length;
+  const nWork = d.enquiries.filter((e) => e.status === "contacted" || e.status === "in-progress" || e.status === "offer").length;
+  const nClosed = inRange.filter((e) => e.status === "closed" || e.status === "served" || e.status === "not-served").length;
   const flowMax = Math.max(1, nNew, nWork, nClosed);
 
   // jobs gauge: the jobs jobseekers see = the KIMO list in the code + the database rows (SAMPLE rows hidden on the site)
@@ -74,7 +74,7 @@ export function Overview({ d, days, open }: { d: StaffData; days: number; open: 
             <span className="sd-hero-rail"><span>{waiting.length > 1 ? `+${waiting.length - 1}` : "1"}</span></span>
             <span className="sd-hero-in">
               <span className="flex items-start justify-between gap-2"><span><b>{first.name}</b><small>{PURPOSE[first.purpose ?? first.kind] ?? first.kind}{first.destination ? ` · ${first.destination}` : ""}</small></span>{late.includes(first) && <span className="sd-urgent"><T>{"Late"}</T></span>}</span>
-              <span className="sd-gates" aria-label={`${gate(first.status)} / 4`}>{STATUS.map((s, i) => <i key={s.id} data-on={i < gate(first.status) || undefined} />)}</span>
+              <span className="sd-gates" aria-label={`${gate(first.status)} / ${STATUS.length}`}>{STATUS.map((s, i) => <i key={s.id} data-on={i < gate(first.status) || undefined} />)}</span>
               <span className="flex justify-between text-[11.5px] text-[var(--sd-mute)]"><span>{first.ref ?? `#${first.id}`}</span><span><T vars={{ t: ago(first.created_at, now) }}>{"waiting {t}"}</T></span></span>
             </span>
           </button>

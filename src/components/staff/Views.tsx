@@ -1,5 +1,5 @@
 "use client";
-import { useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import { T, useT } from "@/i18n/client";
 import { Icon } from "@/components/Icon";
 import { haptic } from "@/lib/haptics";
@@ -9,6 +9,7 @@ import { timeLeft, type Job } from "@/lib/jobs";
 import { publicEmployer } from "@/lib/jobDetails";
 import { seedJobs } from "@/content/jobs";
 import { svc } from "./lifecycle";
+import { PLAN_STATUSES, planProgress, planStatusLabel, planTime } from "@/lib/planProgress";
 import { APP_STATUS, PURPOSE, STATUS, ago, type Enquiry, type StaffData } from "./data";
 
 const COUNTRIES = [{ code: "rw", country: "Rwanda" }, ...destinations.map((d) => ({ code: d.code, country: d.country }))];
@@ -21,12 +22,67 @@ export function Enquiries({ d, focus, reload, open }: { d: StaffData; focus?: nu
   const [filter, setFilter] = useState<Enquiry["status"] | "all">("all");
   const [sel, setSel] = useState<number | undefined>(focus);
   const [busy, setBusy] = useState(false);
+  const [replyDraft, setReplyDraft] = useState("");
+  const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
+  const replyRef = useRef<HTMLTextAreaElement>(null);
   const list = d.enquiries.filter((e) => filter === "all" || e.status === filter);
   const e = d.enquiries.find((x) => x.id === sel);
-  const save = async (patch: Partial<Enquiry>) => {
-    if (!e) return; setBusy(true);
+  const eId = e?.id, eReply = e?.reply;
+  useEffect(() => { setReplyDraft(eReply ?? ""); setMsg(null); /* eslint-disable-next-line react-hooks/exhaustive-deps -- only when another enquiry opens */ }, [eId]);
+  useEffect(() => { setReplyDraft(eReply ?? ""); }, [eReply]);
+
+  const update = async (patch: Partial<Enquiry>) => {
+    if (!e) return false;
+    setBusy(true); setMsg(null);
     const { error } = await supa().from("enquiries").update(patch).eq("id", e.id);
-    setBusy(false); haptic(error ? "error" : "success"); if (!error) reload();
+    setBusy(false); haptic(error ? "error" : "success");
+    if (error) { setMsg({ ok: false, text: error.message }); return false; }
+    reload();
+    return true;
+  };
+
+  // Best effort: tell the client in their account. Clients without an account get a call or WhatsApp message instead.
+  const notify = async (title: string, body: string | null) => {
+    if (!e?.user_id) return;
+    try { await supa().from("notifications").insert({ user_id: e.user_id, kind: "status", title, body, ref: e.ref ?? `#${e.id}` }); } catch { /* keep the save */ }
+  };
+  const statusTitle = (next: Enquiry["status"]) =>
+    next === "served" ? tx("Result: Served") : next === "not-served" ? tx("Result: Not served") : tx("Your request is now: {s}", { s: tx(planStatusLabel(next)) });
+  const savedNote = () => e?.user_id ? tx("Saved. The client got a notification.") : tx("Saved. This client has no account, so no notification was sent.");
+
+  const changeStatus = async (next: Enquiry["status"]) => {
+    if (!e || next === e.status) return;
+    const final = next === "served" || next === "not-served";
+    const draft = replyDraft.trim();
+    if (final && !draft) {
+      setMsg({ ok: false, text: tx("Write your reply to the client first, then choose Served or Not served.") });
+      haptic("error"); replyRef.current?.focus(); return;
+    }
+    const replyChanged = draft !== (e.reply ?? "").trim();
+    const patch: Partial<Enquiry> = { status: next };
+    if (draft && replyChanged) Object.assign(patch, { reply: draft, replied_at: new Date().toISOString(), replied_by: d.me?.full_name ?? null });
+    if (!await update(patch)) return;
+    if (draft && replyChanged) await notify(tx("KIMO replied to your request"), draft);
+    await notify(statusTitle(next), final ? tx("Open My requests to see the result.") : null);
+    setMsg({ ok: true, text: savedNote() });
+  };
+
+  const sendReply = async (ev: FormEvent<HTMLFormElement>) => {
+    ev.preventDefault();
+    if (!e) return;
+    const final = e.status === "served" || e.status === "not-served";
+    const draft = replyDraft.trim();
+    if (!draft) {
+      setMsg({ ok: false, text: final ? tx("A final result needs a reply. Write the reply and send it.") : tx("Write a reply first.") });
+      haptic("error"); replyRef.current?.focus(); return;
+    }
+    const next: Enquiry["status"] = e.status === "new" ? "contacted" : e.status;
+    const patch: Partial<Enquiry> = { reply: draft, replied_at: new Date().toISOString(), replied_by: d.me?.full_name ?? null };
+    if (next !== e.status) patch.status = next;
+    if (!await update(patch)) return;
+    await notify(tx("KIMO replied to your request"), draft);
+    if (next !== e.status) await notify(statusTitle(next), null);
+    setMsg({ ok: true, text: e.user_id ? tx("Reply sent. The client got a notification.") : tx("Reply saved. This client has no account, so no notification was sent.") });
   };
   return (
     <div className="sd-split">
@@ -54,6 +110,13 @@ export function Enquiries({ d, focus, reload, open }: { d: StaffData; focus?: nu
         {!e ? <p className="sd-empty"><T>{"Choose an enquiry to see it here."}</T></p> : (
           <>
             <header className="sd-card-h"><h2>{e.name}</h2><span className="sd-chip">{e.ref ?? `#${e.id}`}</span></header>
+            <ol className="sd-plansteps" aria-label={tx("Progress")}>
+              {planProgress(e).steps.map((s, n, all) => (
+                <li key={s.key} data-done={s.done || undefined} data-now={s.now || undefined} data-result={n === all.length - 1 ? planProgress(e).final ?? undefined : undefined}>
+                  <i /><span><T>{s.label}</T></span>{s.at && <time dateTime={s.at}>{planTime(s.at, true)}</time>}
+                </li>
+              ))}
+            </ol>
             <dl className="sd-dl">
               <div><dt><T>{"Wants"}</T></dt><dd>{PURPOSE[e.purpose ?? e.kind] ?? e.kind}{e.destination ? ` · ${e.destination}` : ""}{e.travel_month ? ` · ${e.travel_month}` : ""}</dd></div>
               <div><dt><T>{"Came from"}</T></dt><dd><T>{e.source === "account" ? "Jobseeker account" : "Website form"}</T></dd></div>
@@ -87,18 +150,27 @@ export function Enquiries({ d, focus, reload, open }: { d: StaffData; focus?: nu
             })()}
             <div className="mt-5 grid gap-3 sm:grid-cols-2">
               <label className="sd-f"><span><T>{"Status"}</T></span>
-                <select disabled={busy} value={e.status} onChange={(ev) => save({ status: ev.target.value as Enquiry["status"] })}>{STATUS.map((s) => <option key={s.id} value={s.id}>{tx(s.label)}</option>)}</select></label>
+                <select disabled={busy || e.status === "closed"} value={e.status} onChange={(ev) => void changeStatus(ev.target.value as Enquiry["status"])}>
+                  {e.status === "closed" && <option value="closed">{tx(planStatusLabel("closed"))}</option>}
+                  {PLAN_STATUSES.map((s) => <option key={s.id} value={s.id}>{tx(s.label)}</option>)}
+                </select></label>
               <label className="sd-f"><span><T>{"Who has it"}</T></span>
-                <select disabled={busy} value={e.assigned_to ?? ""} onChange={(ev) => save({ assigned_to: ev.target.value || null })}><option value="">—</option>{d.team.filter((m) => m.active).map((m) => <option key={m.user_id} value={m.full_name}>{m.full_name}</option>)}</select></label>
+                <select disabled={busy} value={e.assigned_to ?? ""} onChange={(ev) => void update({ assigned_to: ev.target.value || null })}><option value="">—</option>{d.team.filter((m) => m.active).map((m) => <option key={m.user_id} value={m.full_name}>{m.full_name}</option>)}</select></label>
             </div>
-            <form className="mt-3" onSubmit={(ev: FormEvent<HTMLFormElement>) => { ev.preventDefault(); save({ note: String(new FormData(ev.currentTarget).get("note") || "") || null }); }}>
+            <form className="mt-3" onSubmit={(ev: FormEvent<HTMLFormElement>) => { ev.preventDefault(); void update({ note: String(new FormData(ev.currentTarget).get("note") || "") || null }); }}>
               <label className="sd-f"><span><T>{"Note for the team (only staff see this)"}</T></span><textarea name="note" rows={2} defaultValue={e.note ?? ""} key={e.id} /></label>
               <button className="sd-btn mt-2" disabled={busy}><T>{"Save note"}</T></button>
             </form>
-            <form className="mt-4" onSubmit={(ev: FormEvent<HTMLFormElement>) => { ev.preventDefault(); const reply = String(new FormData(ev.currentTarget).get("reply") || "").trim(); save({ reply: reply || null, replied_at: reply ? new Date().toISOString() : null, replied_by: reply ? d.me?.full_name ?? null : null, ...(reply && e.status === "new" ? { status: "contacted" as const } : {}) }); }}>
-              <label className="sd-f"><span><T>{"Reply to the client (shows in their account)"}</T></span><textarea name="reply" rows={3} defaultValue={e.reply ?? ""} key={`${e.id}-reply`} /></label>
-              <button className="sd-btn sd-btn-blue mt-2" disabled={busy}><Icon name="chat" size={15} /><T>{"Send reply"}</T></button>
+            {e.status === "closed" && <p className="mt-2 text-[12.5px] text-[var(--sd-mute)]"><T>{"The client closed this request. Only open requests can move."}</T></p>}
+            <form className="mt-4" onSubmit={(ev) => void sendReply(ev)}>
+              <label className="sd-f"><span><T>{"Reply to the client (required before Served or Not served)"}</T></span>
+                <textarea ref={replyRef} name="reply" rows={3} value={replyDraft} onChange={(ev) => setReplyDraft(ev.target.value)} key={`${e.id}-reply`} /></label>
+              <div className="mt-2 flex flex-wrap items-center gap-2">
+                <button className="sd-btn sd-btn-blue" disabled={busy}><Icon name="chat" size={15} /><T>{"Send reply"}</T></button>
+                {!e.user_id && <span className="text-[12px] text-[var(--sd-mute)]"><T>{"No account: no notification is sent. Reply by phone or WhatsApp."}</T></span>}
+              </div>
             </form>
+            {msg && <p role={msg.ok ? "status" : "alert"} className={`${msg.ok ? "sd-note" : "sd-note sd-note-err"} mt-2`}>{msg.text}</p>}
           </>
         )}
       </section>

@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useState, type FormEvent } from "react";
+import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { useSearchParams } from "next/navigation";
 import { Link, T, useT } from "@/i18n/client";
 import { Icon } from "./Icon";
@@ -7,20 +7,21 @@ import { Field, inputCls, phoneStart, tidyPhone } from "./forms";
 import { supa } from "@/lib/supabase";
 import { company } from "@/content/site";
 import { haptic } from "@/lib/haptics";
+import { planProgress, planStatusClientLabel, planTime, type PlanStatus } from "@/lib/planProgress";
 
 type Tracked = {
   ref: string; kind: string; purpose: string | null; destination: string | null; travel_month: string | null;
-  status: "new" | "contacted" | "in-progress" | "closed";
+  status: PlanStatus;
   reply: string | null; replied_at: string | null; created_at: string; updated_at: string | null;
+  contacted_at?: string | null; in_progress_at?: string | null; offer_at?: string | null;
+  served_at?: string | null; not_served_at?: string | null; closed_at?: string | null;
 };
 
 const PURPOSE: Record<string, string> = { "job-rw": "Job in Rwanda", study: "Study", work: "Work", visit: "Visit", travel: "Travel", live: "Live", flight: "Flight", contact: "General question", plan: "Journey plan", review: "Review", "safety-report": "Safety report" };
-const STEPS = ["Received", "Contacted", "In progress", "Closed"] as const;
-const stepIndex = (s: Tracked["status"]) => (s === "new" ? 0 : s === "contacted" ? 1 : s === "in-progress" ? 2 : 3);
 const fmt = new Intl.DateTimeFormat(undefined, { day: "numeric", month: "short", year: "numeric" });
 const when = (iso: string) => fmt.format(new Date(iso));
 
-/** Track a request with the KIMO reference and phone number. Works without an account. */
+/** Track a request with the KIMO reference and phone number. Works without an account. Shows the 5 steps, their times and the final result. */
 export function TrackRequest() {
   const tx = useT();
   const sp = useSearchParams();
@@ -38,32 +39,46 @@ export function TrackRequest() {
     } catch {}
   }, [sp]);
 
+  const lookup = useCallback(async (r: string, ph: string, silent = false) => {
+    if (!silent) { setState("loading"); setReq(null); }
+    try {
+      const { data, error } = await supa().rpc("track_enquiry", { p_ref: r, p_phone: ph });
+      if (error) { if (!silent) { setState("error"); haptic("error"); } return; }
+      if (!data) { if (!silent) { setState("missing"); haptic("error"); } return; }
+      setReq(data as Tracked);
+      setState("done");
+      if (!silent) haptic("success");
+    } catch {
+      if (!silent) { setState("error"); haptic("error"); }
+    }
+  }, []);
+
   async function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     const r = ref.trim().toUpperCase();
     if (!r || phone.replace(/\D/g, "").length < 7) return;
-    setState("loading");
-    setReq(null);
-    try {
-      const { data, error } = await supa().rpc("track_enquiry", { p_ref: r, p_phone: phone });
-      if (error) { setState("error"); haptic("error"); return; }
-      if (!data) { setState("missing"); haptic("error"); return; }
-      setReq(data as Tracked);
-      setState("done");
-      haptic("success");
-    } catch {
-      setState("error");
-      haptic("error");
-    }
+    await lookup(r, phone);
   }
+
+  // New status or reply appears as soon as the person comes back to this tab or window.
+  useEffect(() => {
+    if (state !== "done" || !req) return;
+    const r = ref.trim().toUpperCase();
+    const refresh = () => { if (document.visibilityState !== "hidden") void lookup(r, phone, true); };
+    window.addEventListener("focus", refresh);
+    document.addEventListener("visibilitychange", refresh);
+    return () => { window.removeEventListener("focus", refresh); document.removeEventListener("visibilitychange", refresh); };
+  }, [state, req, ref, phone, lookup]);
 
   const reset = () => { setState("idle"); setReq(null); };
 
   if (state === "done" && req) {
-    const i = stepIndex(req.status);
+    const prog = planProgress(req);
+    const served = prog.final === "served";
+    const notServed = prog.final === "not-served";
     return (
       <div className="card p-5 sm:p-8">
-        <div className="flex flex-wrap items-start justify-between gap-3">
+        <div className="trk-head">
           <div className="min-w-0">
             <p className="eyebrow"><T>{"Your request"}</T></p>
             <h3 className="mt-2 text-2xl font-semibold tracking-tight">
@@ -73,25 +88,30 @@ export function TrackRequest() {
               <span className="tnum font-mono font-semibold text-ink-2">{req.ref}</span> · <T>{"Sent"}</T> {when(req.created_at)}{req.travel_month ? ` · ${req.travel_month}` : ""}
             </p>
           </div>
-          <span className="inline-flex items-center gap-1.5 rounded-full border border-line bg-bg-2 px-3 py-1.5 text-sm font-semibold">
-            <Icon name={req.status === "closed" ? "check" : "clock"} size={14} />
-            <T>{req.status === "new" ? "Received" : req.status === "contacted" ? "Contacted" : req.status === "in-progress" ? "In progress" : "Closed"}</T>
+          <span className="trk-badge" data-result={prog.final ?? undefined} data-s={req.status}>
+            <Icon name={req.status === "served" || req.status === "closed" ? "check" : req.status === "not-served" ? "x" : "clock"} size={14} />
+            <T>{planStatusClientLabel(req.status)}</T>
           </span>
         </div>
 
-        <ol className="mt-6 grid grid-cols-4 gap-2" aria-label={tx("Progress")}>
-          {STEPS.map((s, n) => {
-            const on = n <= i, now = n === i;
-            return (
-              <li key={s} className="flex flex-col items-center gap-2 text-center">
-                <span aria-hidden className={`grid size-8 place-items-center rounded-full border-2 text-xs font-bold ${on ? "border-[var(--teal)] bg-[var(--teal)] text-white" : "border-line bg-card text-ink-3"} ${now ? "ring-4 ring-[color-mix(in_oklch,var(--teal)_22%,transparent)]" : ""}`}>
-                  {on ? <Icon name="check" size={14} strokeWidth={3} /> : n + 1}
-                </span>
-                <span className={`text-xs font-semibold sm:text-sm ${on ? "text-ink" : "text-ink-3"}`}><T>{s}</T></span>
-              </li>
-            );
-          })}
+        <ol className="trk-track" aria-label={tx("Progress")}>
+          {prog.steps.map((s, n) => (
+            <li key={s.key} data-on={s.done || undefined} data-now={s.now || undefined} data-result={n === prog.steps.length - 1 ? prog.final ?? undefined : undefined}>
+              <span className="trk-dot" /><span><T>{s.label}</T></span>
+              {s.at && <time className="trk-time tnum" dateTime={s.at}>{planTime(s.at)}</time>}
+            </li>
+          ))}
         </ol>
+
+        {(served || notServed) && (
+          <div className="trk-result" data-result={prog.final ?? undefined} role="status">
+            <span className="trk-result-ic"><Icon name={served ? "check" : "x"} size={17} strokeWidth={2.6} /></span>
+            <div>
+              <b><T>{served ? "Result: Served" : "Result: Not served"}</T></b>
+              <p><T>{served ? "KIMO served your request. Read the reply below." : "KIMO could not serve this request. Read the reply below."}</T></p>
+            </div>
+          </div>
+        )}
 
         {req.reply ? (
           <div className="mt-6 rounded-2xl border border-line bg-bg-2 p-4 sm:p-5" role="note">

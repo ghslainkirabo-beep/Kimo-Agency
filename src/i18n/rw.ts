@@ -1796,6 +1796,28 @@ const rw: Record<string, string> = {
   "Start year": "Umwaka wo gutangira",
   "What you achieved": "Ibyo wagezeho",
   "Year": "Umwaka",
+  "Plan sent": "Gahunda yoherejwe",
+  "Served": "Yakorewe",
+  "Not served": "Ntabwo yakorewe",
+  "Closed by the client": "Yafunzwe n'umukiriya",
+  "Result": "Igisubizo",
+  "Result: Served": "Igisubizo: Yakorewe",
+  "Result: Not served": "Igisubizo: Ntabwo yakorewe",
+  "KIMO replied to your request": "KIMO yasubije icyifuzo cyawe",
+  "Your request is now: {s}": "Icyifuzo cyawe ubu kiri: {s}",
+  "Open My requests to see the result.": "Fungura Ibyasabwe byanjye urebe igisubizo.",
+  "Write your reply to the client first, then choose Served or Not served.": "Banza wandikire umukiriya igisubizo, hanyuma uhitemo Yakorewe cyangwa Ntabwo yakorewe.",
+  "Reply to the client (required before Served or Not served)": "Igisubizo ku mukiriya (ngombwa mbere ya Yakorewe cyangwa Ntabwo yakorewe)",
+  "No account: no notification is sent. Reply by phone or WhatsApp.": "Nta konti: nta butumwa bwoherezwa. Subiza kuri telefoni cyangwa WhatsApp.",
+  "Saved. The client got a notification.": "Byabitswe. Umukiriya yabonye ubutumwa.",
+  "Saved. This client has no account, so no notification was sent.": "Byabitswe. Uyu mukiriya nta konti afite, nta butumwa bwoherejwe.",
+  "Reply sent. The client got a notification.": "Igisubizo cyoherejwe. Umukiriya yabonye ubutumwa.",
+  "Reply saved. This client has no account, so no notification was sent.": "Igisubizo cyabitswe. Uyu mukiriya nta konti afite, nta butumwa bwoherejwe.",
+  "Write a reply first.": "Banza wandike igisubizo.",
+  "A final result needs a reply. Write the reply and send it.": "Igisubizo cyanyuma gisaba igisubizo ku mukiriya. Kirandike kandi ukiohereze.",
+  "The client closed this request. Only open requests can move.": "Umukiriya yafunze icyifuzo. Gusa ibyifuzo bifunguye bishobora gutera imbere.",
+  "KIMO served your request. Read the reply below.": "KIMO yakoreye icyifuzo cyawe. Soma igisubizo hepfo.",
+  "KIMO could not serve this request. Read the reply below.": "KIMO ntiyashoboye gukora iki cyifuzo. Soma igisubizo hepfo."
 };
 
 export default rw;

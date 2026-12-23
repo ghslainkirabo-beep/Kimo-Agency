@@ -5,21 +5,22 @@ import { Icon } from "@/components/Icon";
 import { supa, useAccount } from "@/lib/supabase";
 import { haptic } from "@/lib/haptics";
 import { sendEnquiry } from "@/lib/enquiry";
+import { planIsFinal, planProgress, planStatusClientLabel, planTime } from "@/lib/planProgress";
 
 export type MyRequest = {
   id: number; ref: string | null; kind: string; purpose: string | null; destination: string | null; travel_month: string | null;
-  message: string | null; status: "new" | "contacted" | "in-progress" | "closed";
+  message: string | null; status: "new" | "contacted" | "in-progress" | "offer" | "served" | "not-served" | "closed";
   reply: string | null; replied_at: string | null; replied_by: string | null; created_at: string; source: string | null;
+  contacted_at?: string | null; in_progress_at?: string | null; offer_at?: string | null;
+  served_at?: string | null; not_served_at?: string | null; closed_at?: string | null;
 };
 
 const PURPOSE: Record<string, string> = { "job-rw": "Job in Rwanda", study: "Study", work: "Work", visit: "Visit", travel: "Travel", live: "Live", flight: "Flight", contact: "General question", plan: "Journey plan", review: "Review", "safety-report": "Safety report" };
-const STEPS = ["Received", "Contacted", "In progress", "Closed"];
-const stepIndex = (s: MyRequest["status"]) => (s === "new" ? 0 : s === "contacted" ? 1 : s === "in-progress" ? 2 : 3);
 
 const fmt = new Intl.DateTimeFormat(undefined, { day: "numeric", month: "short", year: "numeric" });
 const when = (iso: string) => fmt.format(new Date(iso));
 
-/** My requests: every plan or question sent from this account, with its progress and KIMO's reply. */
+/** My requests: every plan or question sent from this account, with its 5 steps, step times, KIMO's reply and the final result. */
 export function MyRequests({ requests, reload, onPlan }: { requests: MyRequest[]; reload: () => void; onPlan: () => void }) {
   const tx = useT();
   const user = useAccount();
@@ -36,6 +37,14 @@ export function MyRequests({ requests, reload, onPlan }: { requests: MyRequest[]
       setProfile({ name: data?.full_name || user.email?.split("@")[0] || "Account holder", phone: data?.phone || "", email: user.email || "" });
     });
   }, [user]);
+
+  // A fresh look at the requests when the person comes back to this tab or window.
+  useEffect(() => {
+    const refresh = () => { if (document.visibilityState !== "hidden") reload(); };
+    window.addEventListener("focus", refresh);
+    document.addEventListener("visibilitychange", refresh);
+    return () => { window.removeEventListener("focus", refresh); document.removeEventListener("visibilitychange", refresh); };
+  }, [reload]);
 
   const close = async (id: number) => {
     setBusy(id);
@@ -90,9 +99,9 @@ export function MyRequests({ requests, reload, onPlan }: { requests: MyRequest[]
       ) : (
         <ul className="pt-reqs">
           {requests.map((r) => {
-            const i = stepIndex(r.status);
+            const prog = planProgress(r);
             return (
-              <li key={r.id} className="pt-reqcard">
+              <li key={r.id} className="pt-reqcard" data-result={prog.final ?? undefined}>
                 <div className="pt-reqhead">
                   <div className="min-w-0">
                     <p className="pt-app-h">{tx(PURPOSE[r.purpose ?? r.kind] ?? r.kind)}{r.destination ? ` · ${r.destination}` : ""}</p>
@@ -100,21 +109,33 @@ export function MyRequests({ requests, reload, onPlan }: { requests: MyRequest[]
                       {r.ref ?? `#${r.id}`} · <T>{"Sent"}</T> {when(r.created_at)}{r.travel_month ? ` · ${r.travel_month}` : ""}
                     </p>
                   </div>
-                  <span className="pt-status" data-s={r.status === "closed" ? "withdrawn" : r.status === "new" ? "submitted" : "progress"}>
-                    <Icon name={r.status === "closed" ? "check" : "clock"} size={11} /><T>{r.status === "new" ? "Received" : r.status === "contacted" ? "Contacted" : r.status === "in-progress" ? "In progress" : "Closed"}</T>
+                  <span className="pt-status" data-s={r.status === "closed" || r.status === "not-served" ? "withdrawn" : r.status === "new" ? "submitted" : "progress"} data-result={prog.final ?? undefined}>
+                    <Icon name={r.status === "served" || r.status === "closed" ? "check" : r.status === "not-served" ? "x" : "clock"} size={11} /><T>{planStatusClientLabel(r.status)}</T>
                   </span>
                 </div>
                 {r.message && <p className="pt-reqmsg">{r.message}</p>}
                 <ol className="pt-reqtrack" aria-label={tx("Progress")}>
-                  {STEPS.map((s, n) => (
-                    <li key={s} data-on={n <= i || undefined} data-now={n === i || undefined}><span className="pt-reqdot" /><span><T>{s}</T></span></li>
+                  {prog.steps.map((s, n) => (
+                    <li key={s.key} data-on={s.done || undefined} data-now={s.now || undefined} data-result={n === prog.steps.length - 1 ? prog.final ?? undefined : undefined}>
+                      <span className="pt-reqdot" /><span><T>{s.label}</T></span>
+                      {s.at && <time className="pt-reqtime tnum" dateTime={s.at}>{planTime(s.at)}</time>}
+                    </li>
                   ))}
                 </ol>
+                {(prog.final === "served" || prog.final === "not-served") && (
+                  <div className="pt-reqresult" data-result={prog.final} role="status">
+                    <span className="pt-reqresult-ic"><Icon name={prog.final === "served" ? "check" : "x"} size={16} strokeWidth={2.6} /></span>
+                    <div>
+                      <b><T>{prog.final === "served" ? "Result: Served" : "Result: Not served"}</T></b>
+                      <p><T>{prog.final === "served" ? "KIMO served your request. Read the reply below." : "KIMO could not serve this request. Read the reply below."}</T></p>
+                    </div>
+                  </div>
+                )}
                 {r.reply ? (
                   <div className="pt-reqreply" role="note">
                     <p className="pt-tl"><Icon name="chat" size={13} /> <T>{"KIMO reply"}</T>{r.replied_by ? ` · ${r.replied_by}` : ""}{r.replied_at ? ` · ${when(r.replied_at)}` : ""}</p>
                     <p className="whitespace-pre-wrap">{r.reply}</p>
-                    {r.status !== "closed" && (
+                    {r.status !== "closed" && !planIsFinal(r.status) && (
                       <div className="pt-reqacts" style={{ marginTop: ".5rem" }}>
                         {replying === r.id ? (
                           <div style={{ display: "grid", gap: ".4rem", width: "100%" }}>
@@ -135,7 +156,7 @@ export function MyRequests({ requests, reload, onPlan }: { requests: MyRequest[]
                 ) : (
                   <p className="pt-reqwait"><Icon name="clock" size={12} /><T>{"An advisor is looking at your request. The reply will appear here."}</T></p>
                 )}
-                {r.status !== "closed" && (
+                {!planIsFinal(r.status) && (
                   <div className="pt-reqacts">
                     <button type="button" className="pt-mini" disabled={busy === r.id} data-haptic onClick={() => void close(r.id)}><T>{busy === r.id ? "Closing…" : "Close this request"}</T></button>
                   </div>

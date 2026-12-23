@@ -6,7 +6,8 @@ import type { Job } from "@/lib/jobs";
 export type Enquiry = {
   id: number; ref: string | null; kind: string; purpose: string | null; destination: string | null; travel_month: string | null;
   name: string; phone: string | null; email: string | null; contact_via: string | null; message: string | null; details: Record<string, unknown> | null;
-  status: "new" | "contacted" | "in-progress" | "closed"; created_at: string; assigned_to: string | null; note: string | null; updated_at: string | null;
+  status: "new" | "contacted" | "in-progress" | "offer" | "served" | "not-served" | "closed"; created_at: string; assigned_to: string | null; note: string | null; updated_at: string | null;
+  contacted_at?: string | null; in_progress_at?: string | null; offer_at?: string | null; served_at?: string | null; not_served_at?: string | null; closed_at?: string | null;
   user_id?: string | null; source?: string | null; reply?: string | null; replied_at?: string | null; replied_by?: string | null;
 };
 export type Review = { id: number; name: string; country: string | null; service: string; rating: number; body: string; status: "pending" | "approved" | "rejected"; created_at: string; topic: string | null };
@@ -107,7 +108,8 @@ export const APP_STATUS: { id: string; label: string; dot: string }[] = [
 ];
 export const PURPOSE: Record<string, string> = {"job-rw": "Job in Rwanda",  study: "Study", work: "Work", visit: "Visit", travel: "Travel", live: "Live", flight: "Flight", contact: "General question", plan: "Journey plan", review: "Review", fare: "Flight fare", tour: "Rwanda trip" };
 export const STATUS: { id: Enquiry["status"]; label: string }[] = [
-  { id: "new", label: "New" }, { id: "contacted", label: "Contacted" }, { id: "in-progress", label: "In progress" }, { id: "closed", label: "Closed" },
+  { id: "new", label: "New" }, { id: "contacted", label: "Contacted" }, { id: "in-progress", label: "In progress" },
+  { id: "offer", label: "Plan sent" }, { id: "served", label: "Served" }, { id: "not-served", label: "Not served" },
 ];
 
 export function toCsv(rows: Record<string, unknown>[]) {

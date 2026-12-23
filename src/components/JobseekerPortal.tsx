@@ -20,6 +20,7 @@ import { ApplicationsRoom } from "./portal/ApplicationsRoom";
 import { MyRequests, type MyRequest } from "./portal/MyRequests";
 import { InsidePlan } from "./portal/InsidePlan";
 import { InsideGuide } from "./portal/InsideGuide";
+import { planIsFinal, planProgress, planStatusClientLabel, planStatusTone } from "@/lib/planProgress";
 
 type Profile = {
   full_name: string; phone: string; field: string; goals: string[]; countries: string[]; languages: string[];
@@ -70,11 +71,7 @@ const VIEWS = [
 ] as const;
 type View = (typeof VIEWS)[number]["id"] | "privacy";
 
-// Request progress (same four steps as "My requests") and application progress, for the dashboard.
-const REQ_STEPS = ["Received", "Contacted", "In progress", "Closed"] as const;
-const REQ_STEP = (s: string) => (s === "new" ? 0 : s === "contacted" ? 1 : s === "in-progress" ? 2 : 3);
-const REQ_TEXT: Record<string, string> = { new: "In review", contacted: "Contacted", "in-progress": "In progress", closed: "Closed" };
-const REQ_TONE: Record<string, string> = { new: "need", contacted: "work", "in-progress": "work", closed: "good" };
+// Application progress, for the dashboard.
 
 // Application progress: path-aware stages. Rejected stops at "Not selected"; withdrawn stops at "Withdrawn".
 const appProgress = (s: string): { steps: string[]; current: number } => {
@@ -237,20 +234,23 @@ function AppRow({ app, label }: { app: Application; label: string }) {
   );
 }
 
-/** One request line with its four-step progress track. */
+/** One request line with its five-step progress track and final result. */
 function ReqBlock({ r }: { r: MyRequest }) {
-  const i = REQ_STEP(r.status);
+  const prog = planProgress(r);
   return (
     <div className="al-req">
       <div className="al-reqhead">
         <strong>{r.ref ?? `#${r.id}`} · <T>{PURPOSE[r.purpose ?? r.kind] ?? r.kind}</T>{r.destination ? <> · {r.destination}</> : null}</strong>
-        <span className={`al-pill al-pill-${REQ_TONE[r.status] ?? "idle"}`}><T>{REQ_TEXT[r.status] ?? r.status}</T></span>
+        <span className={`al-pill al-pill-${planStatusTone(r.status)}`}><T>{planStatusClientLabel(r.status)}</T></span>
       </div>
       <div className="al-reqtrack">
-        {REQ_STEPS.map((s, n) => (
-          <span key={s} data-on={n <= i || undefined} data-now={n === i || undefined}><i /><T>{s}</T></span>
+        {prog.steps.map((s, n) => (
+          <span key={s.key} data-on={s.done || undefined} data-now={s.now || undefined} data-result={n === prog.steps.length - 1 ? prog.final ?? undefined : undefined}><i /><T>{s.label}</T></span>
         ))}
       </div>
+      {(prog.final === "served" || prog.final === "not-served") && (
+        <p className="al-reqresult" data-result={prog.final}><T>{prog.final === "served" ? "Result: Served" : "Result: Not served"}</T></p>
+      )}
       {r.reply && <p className="al-reqmsg">{r.reply}</p>}
     </div>
   );
@@ -417,11 +417,23 @@ export function JobseekerPortal() {
   const loadMine = useCallback(async () => {
     if (!user) return;
     const { data } = await supa().from("enquiries")
-      .select("id, ref, kind, purpose, destination, travel_month, message, status, reply, replied_at, replied_by, created_at, source")
+      .select("id, ref, kind, purpose, destination, travel_month, message, status, reply, replied_at, replied_by, created_at, source, contacted_at, in_progress_at, offer_at, served_at, not_served_at, closed_at")
       .eq("user_id", user.id).order("created_at", { ascending: false }).limit(200);
     if (data) setMine(data as MyRequest[]);
   }, [user]);
   useEffect(() => { if (user && (view === "overview" || view === "requests" || view === "messages")) void loadMine(); }, [user, view, loadMine]);
+  // Back in this tab or window: refresh requests, replies and notifications without a reload.
+  useEffect(() => {
+    if (!user) return;
+    const refresh = () => {
+      if (document.visibilityState === "hidden") return;
+      if (view === "overview" || view === "requests" || view === "messages") void loadMine();
+      if (view === "overview" || view === "messages" || view === "applications") void loadNotifs();
+    };
+    window.addEventListener("focus", refresh);
+    document.addEventListener("visibilitychange", refresh);
+    return () => { window.removeEventListener("focus", refresh); document.removeEventListener("visibilitychange", refresh); };
+  }, [user, view, loadMine, loadNotifs]);
   const replies = mine.filter((r) => r.reply);
 
   // Keep the fast copy in step with every change the person makes.
@@ -651,7 +663,7 @@ export function JobseekerPortal() {
   // Live figures for the dashboard and the app.
   const openCount = apps.items.filter((a) => ["submitted", "contacted", "in_progress", "offer"].includes(a.status)).length;
   const offerCount = apps.items.filter((a) => a.status === "offer").length;
-  const waiting = mine.filter((r) => r.status !== "closed" && !r.reply).length;
+  const waiting = mine.filter((r) => !planIsFinal(r.status) && !r.reply).length;
   const countriesSaved = saved.filter((x) => x.kind === "place").length;
   const tripsSaved = saved.filter((x) => x.kind === "tour").length;
   const hasNews = replies.length > 0 || notifs.some((n) => !n.read) || apps.items.some((a) => a.status !== "submitted" && a.status !== "withdrawn");
@@ -1136,13 +1148,29 @@ export function JobseekerPortal() {
                   {!n.read && <button type="button" className="pt-mini mt-1" onClick={() => void markNotifRead(n.id)}><T>{"Mark read"}</T></button>}
                 </li>
               ))}
-              {replies.map((r) => (
-                <li key={`r${r.id}`} className="pt-reqreply">
-                  <p className="pt-tl"><Icon name="chat" size={13} /> <T>{"KIMO reply"}</T>{r.replied_by ? ` · ${r.replied_by}` : ""}{r.replied_at ? ` · ${when(r.replied_at)}` : ""}</p>
-                  <p className="whitespace-pre-wrap">{r.reply}</p>
-                  <p className="mt-1 text-[12px] text-white/55">{r.ref ?? `#${r.id}`} · {tx(PURPOSE[r.purpose ?? r.kind] ?? r.kind)}</p>
-                </li>
-              ))}
+              {replies.map((r) => {
+                const prog = planProgress(r);
+                return (
+                  <li key={`r${r.id}`} className="pt-reqreply">
+                    <p className="pt-tl"><Icon name="chat" size={13} /> <T>{"KIMO reply"}</T>{r.replied_by ? ` · ${r.replied_by}` : ""}{r.replied_at ? ` · ${when(r.replied_at)}` : ""}</p>
+                    <p className="whitespace-pre-wrap">{r.reply}</p>
+                    <ol className="pt-reqtrack pt-reqtrack-msg" aria-label={tx("Progress")}>
+                      {prog.steps.map((s, n) => (
+                        <li key={s.key} data-on={s.done || undefined} data-now={s.now || undefined} data-result={n === prog.steps.length - 1 ? prog.final ?? undefined : undefined}>
+                          <span className="pt-reqdot" /><span><T>{s.label}</T></span>
+                        </li>
+                      ))}
+                    </ol>
+                    {(prog.final === "served" || prog.final === "not-served") && (
+                      <div className="pt-reqresult" data-result={prog.final} role="status">
+                        <span className="pt-reqresult-ic"><Icon name={prog.final === "served" ? "check" : "x"} size={15} strokeWidth={2.6} /></span>
+                        <div><b><T>{prog.final === "served" ? "Result: Served" : "Result: Not served"}</T></b></div>
+                      </div>
+                    )}
+                    <p className="mt-1 text-[12px] text-white/55">{r.ref ?? `#${r.id}`} · {tx(PURPOSE[r.purpose ?? r.kind] ?? r.kind)} · <T>{planStatusClientLabel(r.status)}</T></p>
+                  </li>
+                );
+              })}
               {apps.items.filter((a) => a.status !== "submitted" && a.status !== "withdrawn").map((a) => (
                 <li key={`a${a.id}`} className="pt-reqreply">
                   <p className="pt-tl"><Icon name="doc" size={13} /> <T>{"Application update"}</T> · {when(a.appliedAt)}</p>
@@ -1209,8 +1237,8 @@ export function JobseekerPortal() {
       pill: tx("Offer sent"), tone: "good", title: `${a.title} · ${a.employer}`,
       text: tx("KIMO sent your file to the employer. Read the offer in My applications."), label: tx("View all"), act: () => go("applications"),
     }));
-    mine.filter((r) => !r.reply && r.status !== "closed").slice(0, 1).forEach((r) => liveCards.push({
-      pill: tx(REQ_TEXT[r.status] ?? r.status), tone: "need",
+    mine.filter((r) => !r.reply && !planIsFinal(r.status)).slice(0, 1).forEach((r) => liveCards.push({
+      pill: tx(planStatusClientLabel(r.status)), tone: "need",
       title: `${r.ref ?? `#${r.id}`} · ${tx(PURPOSE[r.purpose ?? r.kind] ?? r.kind)}${r.destination ? ` · ${r.destination}` : ""}`,
       text: tx("An advisor is looking at your request. The reply will appear here."), label: tx("Track my requests"), act: () => go("requests"),
     }));
@@ -1487,7 +1515,7 @@ export function JobseekerPortal() {
                       <p className="al-ct" style={{ fontSize: ".78rem" }}><T>{"Latest request"}</T></p>
                       <div className="al-okrow">
                         <span className="al-ric al-ric-gold"><Icon name="clock" size={16} /></span>
-                        <p>{mine[0].ref ?? `#${mine[0].id}`} · {tx(PURPOSE[mine[0].purpose ?? mine[0].kind] ?? mine[0].kind)}<small>{tx(REQ_TEXT[mine[0].status] ?? mine[0].status)} · {when(mine[0].created_at)}</small></p>
+                        <p>{mine[0].ref ?? `#${mine[0].id}`} · {tx(PURPOSE[mine[0].purpose ?? mine[0].kind] ?? mine[0].kind)}<small>{tx(planStatusClientLabel(mine[0].status))} · {when(mine[0].created_at)}</small></p>
                         <button type="button" className="al-btn al-btn-sm" data-haptic onClick={() => go("requests")}><T>{"Open"}</T></button>
                       </div>
                     </>
