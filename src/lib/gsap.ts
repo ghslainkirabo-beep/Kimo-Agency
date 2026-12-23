@@ -8,7 +8,17 @@ let pending: Promise<{ gsap: GsapLib }> | null = null;
 
 export function loadGsap(): Promise<{ gsap: GsapLib }> {
   if (!pending) {
-    pending = import("gsap").then((g) => ({ gsap: g.default }));
+    pending = import("gsap")
+      .then((g) => {
+        const gsap = (g?.default ?? g?.gsap ?? g) as GsapLib;
+        if (!gsap) throw new Error("gsap not found");
+        return { gsap };
+      })
+      .catch((err) => {
+        // Allow retry if loading failed (e.g. on Apple/Safari transient issues).
+        pending = null;
+        throw err;
+      });
   }
   return pending;
 }

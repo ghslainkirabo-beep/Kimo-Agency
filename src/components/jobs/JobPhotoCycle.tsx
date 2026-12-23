@@ -2,8 +2,10 @@
 import { useEffect, useRef, useState } from "react";
 import { loadGsap } from "@/lib/gsap";
 
-/** Job photos that replace each other with a GSAP grow motion.
- *  Each new photo fades in and grows from scale 1 to 1.12, then the next one takes its place.
+/** Job photos that replace each other at a set interval, with a GSAP grow motion.
+ *  The swap itself is instant (inline opacity), so it works even if GSAP loads late,
+ *  fails, or the device slows the animation clock (Apple/Safari low power or background).
+ *  GSAP adds the grow: each new photo grows from scale 1 to 1.12 while it is shown.
  *  The cycle pauses while the card is off screen and when the user asked for less motion. */
 export function JobPhotoCycle({ srcs, alt = "", interval = 3200 }: { srcs: string[]; alt?: string; interval?: number }) {
   const list = srcs.filter(Boolean);
@@ -12,13 +14,11 @@ export function JobPhotoCycle({ srcs, alt = "", interval = 3200 }: { srcs: strin
   const [visible, setVisible] = useState(true);
   const root = useRef<HTMLDivElement>(null);
   const imgs = useRef<(HTMLImageElement | null)[]>([]);
-  const shown = useRef(-1);
 
   // Start again when the photo list changes.
   useEffect(() => {
     setIdx(0);
-    shown.current = -1;
-    imgs.current = [];
+    // Keep the ref slots; React fills them as images mount/unmount.
   }, [key]);
 
   // Pause the cycle when the card is off screen.
@@ -30,55 +30,44 @@ export function JobPhotoCycle({ srcs, alt = "", interval = 3200 }: { srcs: strin
     return () => io.disconnect();
   }, []);
 
-  // Move to the next photo every few seconds.
+  // Move to the next photo at the set interval.
   useEffect(() => {
     if (list.length <= 1 || !visible) return;
     const id = window.setInterval(() => setIdx((i) => (i + 1) % list.length), interval);
     return () => window.clearInterval(id);
   }, [key, list.length, interval, visible]);
 
-  // GSAP grow motion: the new photo fades in and grows, the old one fades away.
+  // Swap the photo now, then let GSAP grow it. The visible photo never depends on GSAP or rAF.
   useEffect(() => {
     const nodes = imgs.current.filter(Boolean) as HTMLImageElement[];
     if (!nodes.length) return;
     const target = ((idx % nodes.length) + nodes.length) % nodes.length;
-    const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const calm = typeof window.matchMedia === "function" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    nodes.forEach((el, i) => {
+      el.style.transition = calm ? "none" : "";
+      el.style.opacity = i === target ? "1" : "0";
+      el.style.zIndex = i === target ? "2" : "0";
+    });
+    const el = nodes[target];
 
     if (calm) {
-      nodes.forEach((el, i) => {
-        el.style.opacity = i === target ? "1" : "0";
-        el.style.transform = "none";
-        el.style.zIndex = i === target ? "2" : "0";
-      });
-      shown.current = target;
+      nodes.forEach((x) => { x.style.transform = "none"; });
       return;
     }
 
     let dead = false;
+    let tw: { kill: () => void } | undefined;
     loadGsap().then(({ gsap }) => {
       if (dead) return;
-      const el = nodes[target];
-      const from = shown.current >= 0 && shown.current !== target ? nodes[shown.current] : null;
       gsap.killTweensOf(nodes);
-      nodes.forEach((x) => {
-        if (x !== el && x !== from) gsap.set(x, { opacity: 0, scale: 1, zIndex: 0 });
-      });
-      gsap.set(el, { zIndex: 2 });
-      const tl = gsap.timeline();
-      tl.fromTo(el, { opacity: 0, scale: 1 }, { opacity: 1, duration: 0.75, ease: "power2.out" }, 0);
-      tl.to(el, { scale: 1.12, duration: 3.4, ease: "power1.out" }, 0);
-      if (from) {
-        gsap.set(from, { zIndex: 1 });
-        gsap.to(from, { opacity: 0, scale: 1, duration: 0.9, ease: "power2.out" });
-      }
-      shown.current = target;
+      nodes.forEach((x) => gsap.set(x, { scale: 1 }));
+      tw = gsap.fromTo(el, { scale: 1 }, { scale: 1.12, duration: 3.4, ease: "power1.out" });
     }).catch(() => {
-      // No GSAP: swap the photo straight away.
-      nodes.forEach((el, i) => { el.style.opacity = i === target ? "1" : "0"; });
-      shown.current = target;
+      // No GSAP: the photo already changed, so nothing more is needed.
     });
 
-    return () => { dead = true; };
+    return () => { dead = true; tw?.kill(); };
   }, [idx, key]);
 
   if (!list.length) return null;
