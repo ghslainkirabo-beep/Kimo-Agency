@@ -6,7 +6,7 @@ import { Icon } from "@/components/Icon";
 import { Checklist, CtaBand, Faq, Feature, PageHero, Section } from "@/components/ui";
 
 export const metadata: Metadata = {
-  alternates: { canonical: "/study", languages: languages("/study") }, title: "Study abroad & in Rwanda", description: "University choice, admission, scholarships search and the student visa — planned with you in Kigali." };
+  alternates: { canonical: "/study", languages: languages("/study") }, openGraph: { url: "/study", images: ["/opengraph-image"] }, title: "Study abroad & in Rwanda", description: "University choice, admission, scholarships search and the student visa — planned with you in Kigali." };
 
 export default function Study() {
   return (

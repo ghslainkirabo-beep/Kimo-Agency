@@ -1,5 +1,5 @@
 import { Link, T } from "@/i18n/client";
-import { company } from "@/content/site";
+import { company, google } from "@/content/site";
 import { Logo } from "./Logo";
 import { Icon } from "./Icon";
 import { Socials } from "./Socials";
@@ -26,6 +26,7 @@ export function Footer() {
                 <li key={e} className="flex items-center gap-2.5"><Icon name="mail" className="text-teal-ink" /><a href={`mailto:${e}`} className="inline-block py-1 hover:underline"><T>{e}</T></a></li>
               )) : null}
               {company.hours && <li className="flex items-center gap-2.5"><Icon name="clock" className="text-teal-ink" /><T>{company.hours}</T></li>}
+            <li className="flex items-center gap-2.5"><Icon name="chat" className="text-teal-ink" /><a href={google.review} target="_blank" rel="noopener noreferrer" className="inline-block py-1 hover:underline"><T>{"Review us on Google"}</T></a></li>
             </ul>
             <Socials labels />
             <div className="flex flex-wrap items-center gap-3">

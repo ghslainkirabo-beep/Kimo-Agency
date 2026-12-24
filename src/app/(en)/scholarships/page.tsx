@@ -5,7 +5,7 @@ import { Icon } from "@/components/Icon";
 import { PageHero } from "@/components/ui";
 import { scholarships } from "@/content/pathways";
 
-export const metadata: Metadata = { alternates: { canonical: "/scholarships", languages: languages("/scholarships") }, title: "Scholarships & study abroad", description: "Full and partial scholarships around the world, each linked to its official page — and help preparing a strong application." };
+export const metadata: Metadata = { alternates: { canonical: "/scholarships", languages: languages("/scholarships") }, openGraph: { url: "/scholarships", images: ["/opengraph-image"] }, title: "Scholarships & study abroad", description: "Full and partial scholarships around the world, each linked to its official page — and help preparing a strong application." };
 
 export default function Scholarships() {
   return (

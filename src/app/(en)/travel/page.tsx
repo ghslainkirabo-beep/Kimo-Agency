@@ -8,7 +8,7 @@ import { CtaBand, Feature, PageHero, Section } from "@/components/ui";
 import { rwandaTrips } from "@/content/site";
 
 export const metadata: Metadata = {
-  alternates: { canonical: "/travel", languages: languages("/travel") }, title: "Flights, stays & Rwanda safaris", description: "Best-fare flights, hotels and stays worldwide, and gorilla trekking, Akagera and Nyungwe trips in Rwanda." };
+  alternates: { canonical: "/travel", languages: languages("/travel") }, openGraph: { url: "/travel", images: ["/opengraph-image"] }, title: "Flights, stays & Rwanda safaris", description: "Best-fare flights, hotels and stays worldwide, and gorilla trekking, Akagera and Nyungwe trips in Rwanda." };
 
 export default function Travel() {
   return (

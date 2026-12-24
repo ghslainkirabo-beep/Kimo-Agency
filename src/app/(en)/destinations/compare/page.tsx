@@ -5,7 +5,7 @@ import { CountryCompare } from "@/components/CountryCompare";
 import { PageHero, Section } from "@/components/ui";
 
 export const metadata: Metadata = {
-  alternates: { canonical: "/destinations/compare", languages: languages("/destinations/compare") },
+  alternates: { canonical: "/destinations/compare", languages: languages("/destinations/compare") }, openGraph: { url: "/destinations/compare", images: ["/opengraph-image"] },
   title: "Compare countries side by side",
   description: "Two or three countries in columns: time, money, language, what we help with, visa types and the official page.",
 };

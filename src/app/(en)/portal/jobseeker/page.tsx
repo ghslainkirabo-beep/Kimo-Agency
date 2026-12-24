@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import { JobseekerPortal } from "@/components/JobseekerPortal";
 
 export const metadata: Metadata = {
-  alternates: { canonical: "/portal/jobseeker", languages: languages("/portal/jobseeker") },
+  alternates: { canonical: "/portal/jobseeker", languages: languages("/portal/jobseeker") }, openGraph: { url: "/portal/jobseeker", images: ["/opengraph-image"] },
   title: "Jobseeker portal — KIMO",
   description: "Your profile, your countries and every step of your journey abroad.",
   robots: { index: false, follow: false },

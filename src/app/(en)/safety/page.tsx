@@ -6,7 +6,7 @@ import { Checklist, PageHero, Section } from "@/components/ui";
 import { StrikeSwap } from "@/components/TextFx";
 
 export const metadata: Metadata = {
-  alternates: { canonical: "/safety", languages: languages("/safety") }, title: "Real offer or scam?", description: "Check any job, school or visa offer in one minute. Free, private, no sign-up." };
+  alternates: { canonical: "/safety", languages: languages("/safety") }, openGraph: { url: "/safety", images: ["/opengraph-image"] }, title: "Real offer or scam?", description: "Check any job, school or visa offer in one minute. Free, private, no sign-up." };
 
 export default function Safety() {
   return (

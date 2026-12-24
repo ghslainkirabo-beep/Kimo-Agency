@@ -6,7 +6,7 @@ import { VisaFinder } from "@/components/VisaFinder";
 import { Checklist, CtaBand, Faq, Feature, PageHero, Section } from "@/components/ui";
 
 export const metadata: Metadata = {
-  alternates: { canonical: "/visas", languages: languages("/visas") }, title: "Visas", description: "Tourist, business, family-visit, student and work visas — the right documents, forms and appointments." };
+  alternates: { canonical: "/visas", languages: languages("/visas") }, openGraph: { url: "/visas", images: ["/opengraph-image"] }, title: "Visas — documents, forms & appointments", description: "Tourist, business, family-visit, student and work visas — the right documents, forms and appointments." };
 
 const types = [
   { icon: "plane", t: "Tourist visa", d: "Holidays, events and sightseeing — including Schengen (Europe), UK, USA, Canada, UAE and more." },

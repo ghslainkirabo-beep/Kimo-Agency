@@ -5,7 +5,7 @@ import { Icon } from "@/components/Icon";
 import { PageHero } from "@/components/ui";
 import { JobsBoard } from "@/components/jobs/JobsBoard";
 
-export const metadata: Metadata = { alternates: { canonical: "/jobs", languages: languages("/jobs") }, title: "Jobs in Rwanda", description: "Open jobs in Rwanda posted by KIMO staff after the employer confirms them — with the time left before each one closes." };
+export const metadata: Metadata = { alternates: { canonical: "/jobs", languages: languages("/jobs") }, openGraph: { url: "/jobs", images: ["/opengraph-image"] }, title: "Jobs in Rwanda", description: "Open jobs in Rwanda posted by KIMO staff after the employer confirms them — with the time left before each one closes." };
 
 export default function Jobs() {
   return (
@@ -15,7 +15,7 @@ export default function Jobs() {
         <Link href="/jobs/abroad" className="btn btn-ghost"><Icon name="globe" size={18} /><T>{"Jobs abroad"}</T></Link>
         <Link href="/safety" className="btn btn-ghost"><Icon name="shield" size={18} /><T>{"Is this offer real?"}</T></Link>
       </PageHero>
-      <section id="gigs" className="mx-auto max-w-6xl px-5 pb-20 pt-8"><JobsBoard region="rwanda" /></section>
+      <section id="gigs" className="mx-auto max-w-6xl px-5 pb-20 pt-8"><h2 className="sr-only"><T>{"Open jobs in Rwanda"}</T></h2><JobsBoard region="rwanda" /></section>
     </div>
   );
 }

@@ -4,7 +4,7 @@ import { PageHero, Section } from "@/components/ui";
 import { Link, T } from "@/i18n/client";
 
 export const metadata: Metadata = {
-  alternates: { canonical: "/portal/employer", languages: languages("/portal/employer") },
+  alternates: { canonical: "/portal/employer", languages: languages("/portal/employer") }, openGraph: { url: "/portal/employer", images: ["/opengraph-image"] },
   title: "Employers portal — opening soon",
   description: "A place for employers to post checked jobs and follow candidates. Tell us what you need and we will call you when it opens.",
 };

@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import { Feature, PageHero, Section } from "@/components/ui";
 
 export const metadata: Metadata = {
-  alternates: { canonical: "/opportunities", languages: languages("/opportunities") },
+  alternates: { canonical: "/opportunities", languages: languages("/opportunities") }, openGraph: { url: "/opportunities", images: ["/opengraph-image"] },
   title: "Opportunities — jobs abroad and portals",
   description: "Checked jobs abroad, and one portal each for jobseekers, employers and partners.",
 };

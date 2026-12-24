@@ -3,7 +3,7 @@ import DestPage, { generateMetadata as enMeta } from "@/app/(en)/destinations/[s
 import { destinations, destSlug } from "@/content/site";
 import { tr } from "@/i18n/books";
 import { isLocale, localePath } from "@/i18n/config";
-import { languages, localizeMeta } from "@/i18n/meta";
+import { clampDesc, fitTitle, languages, localizeMeta } from "@/i18n/meta";
 
 export const dynamicParams = false;
 export const generateStaticParams = () => destinations.map((d) => ({ slug: destSlug(d.country) }));
@@ -21,9 +21,10 @@ export async function generateMetadata({ params }: P): Promise<Metadata> {
   const vars = { country: tr(lang, d.country) };
   return {
     ...m,
-    title: tr(lang, "{country} from Rwanda — study, work and visit", vars),
-    description: tr(lang, "Going to {country} from Rwanda: local time, money and language, the visa you need with the official link, documents and a plan with a written price.", vars),
+    title: fitTitle(tr(lang, "{country} from Rwanda — study, work and visit", vars)),
+    description: clampDesc(tr(lang, "Going to {country} from Rwanda: local time, money and language, the visa you need with the official link, documents and a plan with a written price.", vars)),
     alternates: { canonical: localePath(lang, path), languages: languages(path) },
+    openGraph: { images: ["/opengraph-image"], ...(m.openGraph ?? {}), url: localePath(lang, path) },
   };
 }
 

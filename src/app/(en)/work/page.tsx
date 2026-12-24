@@ -7,7 +7,7 @@ import { Checklist, CtaBand, Feature, PageHero, Section } from "@/components/ui"
 import { company } from "@/content/site";
 
 export const metadata: Metadata = {
-  alternates: { canonical: "/work", languages: languages("/work") }, title: "Work abroad & in Rwanda", description: "Work permits, checked job offers, CV and interview preparation — and a contract you understand before you travel." };
+  alternates: { canonical: "/work", languages: languages("/work") }, openGraph: { url: "/work", images: ["/opengraph-image"] }, title: "Work abroad & in Rwanda", description: "Work permits, checked job offers, CV and interview preparation — and a contract you understand before you travel." };
 
 export default function Work() {
   return (

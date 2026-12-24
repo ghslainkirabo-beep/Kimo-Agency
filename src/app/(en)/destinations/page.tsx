@@ -7,7 +7,7 @@ import { CtaBand, PageHero, Section } from "@/components/ui";
 import { destinations, destRegion, destSlug, regions } from "@/content/site";
 
 export const metadata: Metadata = {
-  alternates: { canonical: "/destinations", languages: languages("/destinations") },
+  alternates: { canonical: "/destinations", languages: languages("/destinations") }, openGraph: { url: "/destinations", images: ["/opengraph-image"] },
   title: "Destinations from Rwanda",
   description: "Every country we help with, region by region: live local time, money, language, the visa you need and a plan with a written price.",
 };

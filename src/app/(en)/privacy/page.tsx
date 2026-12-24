@@ -5,7 +5,7 @@ import { PageHero } from "@/components/ui";
 import { company } from "@/content/site";
 
 export const metadata: Metadata = {
-  alternates: { canonical: "/privacy", languages: languages("/privacy") }, title: "Privacy notice",
+  alternates: { canonical: "/privacy", languages: languages("/privacy") }, openGraph: { url: "/privacy", images: ["/opengraph-image"] }, title: "Privacy notice",
   description: "What data KIMO Travel Agency keeps, why, how long it stays, who can see it, and how to have it deleted.",
 };
 

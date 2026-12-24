@@ -5,8 +5,9 @@
 - Office: Prince House, 2nd floor, Remera, Kigali, Rwanda
 - Phone / WhatsApp: +250 736 151 515
 - Email: kimoagency0@gmail.com
-- Opening hours: 09:00–18:00 (Kigali time, UTC+2)
+- Opening hours: Monday to Saturday, 09:00–18:00 (Kigali time, UTC+2). Closed on Sunday.
 - Languages: English, French, Kinyarwanda
+- Google Business Profile: KIMO Travel Agency, Prince House, Remera, Kigali (https://maps.google.com/?cid=2772036548636523150)
 
 ## Main pages
 - [Study abroad & in Rwanda](https://kimotravelagency.com/study): course and school choice, admission, scholarships search, student visa file
@@ -14,9 +15,31 @@
 - [Visas](https://kimotravelagency.com/visas): visa finder with links to official government portals for 19 destinations
 - [Flights, stays & Rwanda](https://kimotravelagency.com/travel): fare requests, hotels, business travel, insurance and transfers
 - [Tours & safaris](https://kimotravelagency.com/tours): gorilla trekking, Akagera, Nyungwe, Lake Kivu, Bwindi (Uganda), Masai Mara (Kenya), Serengeti & Ngorongoro (Tanzania); estimated prices from official 2026 permit and park fees, final price in writing
+- [Destinations](https://kimotravelagency.com/destinations): 16 countries, each with time, money, language, visa type and the official immigration page
+- [Compare countries](https://kimotravelagency.com/destinations/compare) and [compare tours](https://kimotravelagency.com/tours/compare) side by side
+- [Scholarships & study abroad](https://kimotravelagency.com/scholarships): full and partial scholarships, each linked to its official page
+- [Live & relocate abroad](https://kimotravelagency.com/relocate): countries to settle in, what they offer and the documents you need
+- [Visa, passport, CV & documents](https://kimotravelagency.com/documents): police clearance, translations, CV builder and a free cover-letter template
+- [Jobs in Rwanda](https://kimotravelagency.com/jobs) and [jobs abroad](https://kimotravelagency.com/jobs/abroad): jobs posted by KIMO staff after the employer confirms them
 - [Real offer or scam?](https://kimotravelagency.com/safety): free 8-question check for job, school and visa offers
 - [Plan my journey](https://kimotravelagency.com/plan): free request; an advisor replies with a plan and written price
+- [Track a request](https://kimotravelagency.com/track): follow any request with its KIMO reference and phone number, with or without an account
 - [Contact](https://kimotravelagency.com/contact)
+
+## Countries we cover
+Canada, United States, United Kingdom, France, Germany, Belgium, Poland, Malta, Cyprus, Türkiye, United Arab Emirates, Qatar, Malaysia, Mauritius, China, Australia.
+Each country page is at https://kimotravelagency.com/destinations/<country> (for example /destinations/canada, /destinations/germany, /destinations/united-arab-emirates).
+
+## Tours & safaris
+- Rwanda: Gorilla trekking (Volcanoes National Park), Akagera Big Five safari, Nyungwe canopy walk and chimps, Lake Kivu, Kigali city day
+- Cross-border: Bwindi gorillas (Uganda), Masai Mara (Kenya), Serengeti & Ngorongoro (Tanzania), Rwanda & Uganda gorillas, East Africa grand tour
+Each tour page is at https://kimotravelagency.com/tours/<slug>.
+
+## Common questions
+- How long does a visa take? It depends on the country and the visa type. Tourist visas can take days to weeks; student visas and work permits often take several weeks. KIMO tells you the expected time for your case before you pay anything.
+- Do you guarantee my visa? No. The embassy or immigration office decides. KIMO checks your documents, prepares the file with you and follows it until the decision.
+- Do I pay to reserve a job? No. A real employer never asks for money to reserve a job. KIMO only posts jobs confirmed by the employer.
+- How are prices given? Every client gets a written price before paying. Tour prices on the site are estimates from official permit and park fees; the final price is in writing.
 
 ## Other languages
 - French: https://kimotravelagency.com/fr

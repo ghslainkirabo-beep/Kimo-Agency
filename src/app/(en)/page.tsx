@@ -16,7 +16,7 @@ import { company } from "@/content/site";
 
 
 
-export const metadata: Metadata = { alternates: { canonical: "/", languages: languages("/") } };
+export const metadata: Metadata = { alternates: { canonical: "/", languages: languages("/") }, openGraph: { url: "/", images: ["/opengraph-image"] } };
 
 export function HomeView({ lang }: { lang: Locale }) {
   return (

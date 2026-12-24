@@ -7,7 +7,7 @@ import { docServices } from "@/content/pathways";
 import { CvBuilder } from "@/components/docs/CvBuilder";
 import { CoverLetter } from "@/components/docs/CoverLetter";
 
-export const metadata: Metadata = { alternates: { canonical: "/documents", languages: languages("/documents") }, title: "Visa, passport, CV & documents", description: "Visa and passport applications, police clearance, translations — plus a CV builder and a free cover-letter template." };
+export const metadata: Metadata = { alternates: { canonical: "/documents", languages: languages("/documents") }, openGraph: { url: "/documents", images: ["/opengraph-image"] }, title: "Visa, passport, CV & documents", description: "Visa and passport applications, police clearance, translations — plus a CV builder and a free cover-letter template." };
 
 export default function Documents() {
   const svc = docServices.filter((d) => d.id !== "cv" && d.id !== "cover");

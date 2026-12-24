@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import { StaffDashboard } from "@/components/staff/StaffDashboard";
 
 export const metadata: Metadata = {
-  alternates: { canonical: "/portal/staff", languages: languages("/portal/staff") },
+  alternates: { canonical: "/portal/staff", languages: languages("/portal/staff") }, openGraph: { url: "/portal/staff", images: ["/opengraph-image"] },
   title: "Staff workspace",
   robots: { index: false, follow: false },
 };

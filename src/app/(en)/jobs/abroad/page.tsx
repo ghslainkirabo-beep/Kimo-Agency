@@ -6,7 +6,7 @@ import { PageHero } from "@/components/ui";
 import { JobsBoard } from "@/components/jobs/JobsBoard";
 import { destinations, destSlug } from "@/content/site";
 
-export const metadata: Metadata = { alternates: { canonical: "/jobs/abroad", languages: languages("/jobs/abroad") }, title: "Jobs abroad", description: "Checked jobs abroad posted by KIMO staff, and the countries where we help with work permits." };
+export const metadata: Metadata = { alternates: { canonical: "/jobs/abroad", languages: languages("/jobs/abroad") }, openGraph: { url: "/jobs/abroad", images: ["/opengraph-image"] }, title: "Jobs abroad", description: "Checked jobs abroad posted by KIMO staff, and the countries where we help with work permits." };
 
 export default function JobsAbroad() {
   const work = destinations.filter((d) => d.for.includes("work"));

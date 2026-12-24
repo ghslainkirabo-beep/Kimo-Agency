@@ -5,7 +5,7 @@ import type { Metadata } from "next";
 import { SavedBoard } from "@/components/SavedBoard";
 
 export const metadata: Metadata = {
-  alternates: { canonical: "/saved", languages: languages("/saved") }, title: "My Dream Board",
+  alternates: { canonical: "/saved", languages: languages("/saved") }, openGraph: { url: "/saved", images: ["/opengraph-image"] }, title: "My Dream Board",
   // A personal board with no fixed text: keep it out of search results.
   robots: { index: false, follow: true },
 };

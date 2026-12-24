@@ -4,7 +4,7 @@ import { PageHero, Section } from "@/components/ui";
 import { Link, T } from "@/i18n/client";
 
 export const metadata: Metadata = {
-  alternates: { canonical: "/portal/partner", languages: languages("/portal/partner") },
+  alternates: { canonical: "/portal/partner", languages: languages("/portal/partner") }, openGraph: { url: "/portal/partner", images: ["/opengraph-image"] },
   title: "Partners portal — opening soon",
   description: "A place for schools, agencies and travel partners to share programmes and follow students. Tell us about your organisation.",
 };

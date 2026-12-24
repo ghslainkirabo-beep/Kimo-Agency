@@ -5,7 +5,7 @@ import { Icon } from "@/components/Icon";
 import { Checklist, PageHero } from "@/components/ui";
 import { relocate, relocateDocs } from "@/content/pathways";
 
-export const metadata: Metadata = { alternates: { canonical: "/relocate", languages: languages("/relocate") }, title: "Live & relocate abroad", description: "Countries to live and settle in, what they offer, and the documents you will need — with each country's official immigration page." };
+export const metadata: Metadata = { alternates: { canonical: "/relocate", languages: languages("/relocate") }, openGraph: { url: "/relocate", images: ["/opengraph-image"] }, title: "Live & relocate abroad", description: "Countries to live and settle in, what they offer, and the documents you will need — with each country's official immigration page." };
 
 export default function Relocate() {
   return (

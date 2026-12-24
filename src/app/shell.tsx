@@ -27,7 +27,7 @@ const kimoSerif = Instrument_Serif({ variable: "--font-kv-serif", subsets: ["lat
 
 export const baseMetadata: Metadata = {
   metadataBase: new URL(SITE_URL),
-  title: { default: "KIMO Travel Agency — Study, work, visit & travel from Rwanda", template: "%s · KIMO Travel Agency" },
+  title: { default: "KIMO Travel Agency — Study, work, visit & travel from Rwanda", template: "%s · KIMO" },
   description:
     "Study abroad, work permits, visas, flights, hotels and Rwanda safaris — planned with you in Kigali, priced in writing, tracked step by step.",
   applicationName: "KIMO Travel Agency",
@@ -41,7 +41,8 @@ export const baseMetadata: Metadata = {
     ],
     apple: [{ url: "/apple-touch-icon.png?v=2", sizes: "180x180", type: "image/png" }],
   },
-  openGraph: { title: "KIMO Travel Agency", description: "From Rwanda to the world — study, work, visit and travel.", type: "website", url: SITE_URL, siteName: "KIMO Travel Agency" },
+  openGraph: { type: "website", siteName: "KIMO Travel Agency", images: [{ url: "/opengraph-image", width: 1200, height: 630, alt: "KIMO Travel Agency — Study, work, visit and travel from Rwanda" }] },
+  twitter: { card: "summary_large_image", images: ["/opengraph-image"] },
 };
 
 export const viewport: Viewport = {

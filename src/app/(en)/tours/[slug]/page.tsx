@@ -1,4 +1,4 @@
-import { languages } from "@/i18n/meta";
+import { clampDesc, fitTitle, languages } from "@/i18n/meta";
 import type { Metadata } from "next";
 import { Link, T } from "@/i18n/client";
 import { notFound } from "next/navigation";
@@ -23,7 +23,7 @@ export function generateStaticParams() {
 export async function generateMetadata({ params }: PageProps<"/tours/[slug]">): Promise<Metadata> {
   const { slug } = await params;
   const t = tours.find((x) => x.slug === slug);
-  return t ? { title: t.name, description: t.summary, alternates: { canonical: `/tours/${t.slug}`, languages: languages(`/tours/${t.slug}`) } } : {};
+  return t ? { title: fitTitle(t.name), description: clampDesc(t.summary), alternates: { canonical: `/tours/${t.slug}`, languages: languages(`/tours/${t.slug}`) }, openGraph: { url: `/tours/${t.slug}`, images: ["/opengraph-image"] } } : {};
 }
 
 export default async function TourPage({ params }: PageProps<"/tours/[slug]">) {

@@ -1,4 +1,4 @@
-import { languages } from "@/i18n/meta";
+import { clampDesc, fitTitle, languages } from "@/i18n/meta";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Link, T } from "@/i18n/client";
@@ -23,9 +23,10 @@ export async function generateMetadata({ params }: PageProps<"/destinations/[slu
   if (!d) return {};
   const path = `/destinations/${slug}`;
   return {
-    title: `${d.country} from Rwanda — study, work and visit`,
-    description: `Going to ${d.country} from Rwanda: local time, money and language, the visa you need with the official link, documents and a plan with a written price.`,
+    title: fitTitle(`${d.country} from Rwanda — study, work and visit`),
+    description: clampDesc(`Going to ${d.country} from Rwanda: local time, money and language, the visa you need with the official link, documents and a plan with a written price.`),
     alternates: { canonical: path, languages: languages(path) },
+    openGraph: { url: path, images: ["/opengraph-image"] },
   };
 }
 

@@ -4,7 +4,7 @@ import { Compass } from "@/components/Compass";
 import { PageHero, Section } from "@/components/ui";
 
 export const metadata: Metadata = {
-  alternates: { canonical: "/compass", languages: languages("/compass") },
+  alternates: { canonical: "/compass", languages: languages("/compass") }, openGraph: { url: "/compass", images: ["/opengraph-image"] },
   title: "Journey Compass — find your way abroad",
   description: "Three taps: what you want to do, where and when. See the countries where we help, the usual steps and start a plan already filled in.",
 };

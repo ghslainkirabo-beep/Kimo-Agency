@@ -6,7 +6,7 @@ import { TrackRequest } from "@/components/TrackRequest";
 import { PageHero, Section } from "@/components/ui";
 
 export const metadata: Metadata = {
-  alternates: { canonical: "/track", languages: languages("/track") },
+  alternates: { canonical: "/track", languages: languages("/track") }, openGraph: { url: "/track", images: ["/opengraph-image"] },
   title: "Track your request",
   description: "Follow your KIMO request with your reference and phone number — with or without an account.",
 };

@@ -10,7 +10,7 @@ import { Socials } from "@/components/Socials";
 import { company, google } from "@/content/site";
 
 export const metadata: Metadata = {
-  alternates: { canonical: "/contact", languages: languages("/contact") }, title: "Contact", description: "Visit our office in Kigali, call, WhatsApp or write to KIMO Travel Agency." };
+  alternates: { canonical: "/contact", languages: languages("/contact") }, openGraph: { url: "/contact", images: ["/opengraph-image"] }, title: "Contact KIMO — Kigali office", description: "Visit our office in Kigali, call, WhatsApp or write to KIMO Travel Agency." };
 
 export default function Contact() {
   const address = company.address ?? "Kigali, Rwanda";
