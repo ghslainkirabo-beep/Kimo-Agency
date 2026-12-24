@@ -605,14 +605,42 @@ export function JobseekerPortal() {
     </div>
   ) : null;
 
+  // What each score item needs, which step it sits in, and its points (same weights as computeProfileScore).
+  const guideItems: { key: string; step: number; label: string; pts: number; done: boolean }[] = [
+    { key: "full_name", step: 0, label: "Full name", pts: 10, done: !!p.full_name.trim() },
+    { key: "phone", step: 0, label: "Phone (WhatsApp)", pts: 10, done: !!p.phone.trim() },
+    { key: "field", step: 0, label: "Work or studies you want", pts: 8, done: !!p.field.trim() },
+    { key: "photo", step: 0, label: "Profile photo", pts: 5, done: !!(p.avatar_url || photo) },
+    { key: "goals", step: 1, label: "What I want", pts: 10, done: p.goals.length > 0 },
+    { key: "countries", step: 1, label: "Countries", pts: 8, done: p.countries.length > 0 },
+    { key: "languages", step: 2, label: "Languages I speak", pts: 8, done: p.languages.length > 0 },
+    { key: "education", step: 3, label: "Education", pts: 8, done: !!p.education },
+    { key: "experience", step: 3, label: "Experience", pts: 8, done: !!p.experience },
+    { key: "available", step: 3, label: "Available from", pts: 8, done: !!p.available },
+    { key: "docs", step: 4, label: "CV or certificate", pts: 0, done: docs.length > 0 },
+    { key: "about", step: 5, label: "About me (20 characters or more)", pts: 10, done: p.about.trim().length >= 20 },
+    { key: "consent", step: 5, label: "Privacy consent", pts: 7, done: !!p.consent_at },
+  ];
+  const missingItems = guideItems.filter((g) => !g.done);
+  const missingIn = (step: number) => missingItems.filter((g) => g.step === step);
+  const need = Math.max(0, 85 - pct);
+  const nextItem = missingItems[0];
+  // The fastest way to 85%: the missing items with the most points first.
+  const fastItems: typeof guideItems = [];
+  let fastSum = 0;
+  for (const g of [...missingItems].filter((x) => x.pts > 0).sort((a, b) => b.pts - a.pts)) {
+    if (fastSum >= need) break;
+    fastItems.push(g);
+    fastSum += g.pts;
+  }
   // Profile form steps: one clear list for the stepper, the step header and the Next/Back buttons.
-  const profileSteps: { title: string; icon: string; done: boolean }[] = [
-    { title: "Basics", icon: "users", done: !!(p.full_name && p.phone) },
-    { title: "Goals & countries", icon: "globe", done: p.goals.length > 0 && p.countries.length > 0 },
-    { title: "Languages & skills", icon: "chat", done: p.languages.length > 0 && extra.skills.length > 0 },
-    { title: "Education & work", icon: "book", done: !!(p.education && p.experience) },
-    { title: "Documents", icon: "doc", done: docs.length > 0 },
-    { title: "About you", icon: "mail", done: !!p.about },
+  const profileSteps: { title: string; icon: string; done: boolean; miss: number }[] = [
+    { title: "Basics", icon: "users", done: missingIn(0).length === 0, miss: missingIn(0).length },
+    { title: "Goals & countries", icon: "globe", done: missingIn(1).length === 0, miss: missingIn(1).length },
+    { title: "Languages & skills", icon: "chat", done: missingIn(2).length === 0, miss: missingIn(2).length },
+    { title: "Education & work", icon: "book", done: missingIn(3).length === 0, miss: missingIn(3).length },
+    { title: "Documents", icon: "doc", done: missingIn(4).length === 0, miss: missingIn(4).length },
+    { title: "About you", icon: "mail", done: missingIn(5).length === 0, miss: missingIn(5).length },
   ];
   const goStep = (n: number) => {
     const next = Math.max(0, Math.min(profileSteps.length - 1, n));
@@ -693,6 +721,40 @@ export function JobseekerPortal() {
             <div className="pf-bar" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={pct} aria-label={tx("Profile completeness")}><i style={{ width: `${pct}%` }} /></div>
           </div>
           <div className="pf-body">
+            <div className="pf-guide" data-ok={pct >= 85 || undefined}>
+              <div className="pf-guide-head">
+                <span className="pf-guide-ic"><Icon name={pct >= 85 ? "check" : "spark"} size={16} /></span>
+                <div className="pf-guide-txt">
+                  {pct >= 85 ? (
+                    <>
+                      <p className="pf-guide-title"><T>{"You are ready to apply for jobs."}</T></p>
+                      <p className="pf-guide-sub"><T>{"You can still add more details."}</T></p>
+                    </>
+                  ) : (
+                    <>
+                      <p className="pf-guide-title"><T vars={{ need }}>{"You need {need} more points to reach 85%."}</T></p>
+                      {nextItem && <p className="pf-guide-sub"><T vars={{ label: tx(nextItem.label) }}>{"Next: {label}"}</T></p>}
+                    </>
+                  )}
+                </div>
+                {pct < 85 && nextItem && (
+                  <button type="button" className="pf-guide-go" data-haptic onClick={() => goStep(nextItem.step)}><T>{"Go"}</T><Icon name="arrow" size={14} /></button>
+                )}
+              </div>
+              {pct < 85 && fastItems.length > 0 && (
+                <div className="pf-guide-fast">
+                  <p className="pf-guide-fast-t"><T>{"Reach 85% faster: do these first"}</T></p>
+                  <div className="pf-guide-list">
+                    {fastItems.map((g) => (
+                      <button key={g.key} type="button" className="pf-guide-item" data-haptic onClick={() => goStep(g.step)}>
+                        <span className="pf-guide-item-l"><T>{g.label}</T></span>
+                        <span className="pf-guide-item-p"><T vars={{ n: g.pts }}>{"+{n} points"}</T></span>
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              )}
+            </div>
             <div className="pf-stepper">
               <div className="pf-stepper-head">
                 <p className="pf-stepper-title"><T>{"Profile sections"}</T></p>
@@ -704,6 +766,7 @@ export function JobseekerPortal() {
                     <span className="pf-tab-n">{s.done && ptab !== i ? <Icon name="check" size={13} strokeWidth={2.6} /> : i + 1}</span>
                     <span className="pf-tab-l"><T>{s.title}</T></span>
                     {s.done && ptab !== i ? <span className="pf-tab-ok" aria-hidden>✓</span> : null}
+                    {!s.done && s.miss > 0 && ptab !== i ? <span className="pf-tab-miss" aria-hidden>{s.miss}</span> : null}
                   </button>
                 ))}
               </div>
@@ -718,13 +781,21 @@ export function JobseekerPortal() {
                 {profileSteps.map((s, i) => <span key={s.title} data-on={i <= ptab || undefined} data-now={i === ptab || undefined} />)}
               </div>
             </div>
+            <p className={`pf-step-guide${missingIn(ptab).length === 0 ? " pf-step-guide-ok" : ""}`}>
+              <Icon name={missingIn(ptab).length === 0 ? "check" : "spark"} size={14} />
+              {missingIn(ptab).length === 0 ? (
+                <span><T>{"This step is complete."}</T></span>
+              ) : (
+                <span><T>{"Still missing in this step:"}</T> {missingIn(ptab).map((g, i) => <b key={g.key}>{i > 0 ? ", " : ""}<T>{g.label}</T></b>)}</span>
+              )}
+            </p>
             <div id="pf-pane" ref={paneRef} className="an-v5-pane pf-pane" role="tabpanel" onTouchStart={onPaneTouchStart} onTouchEnd={onPaneTouchEnd}>
 
             <div hidden={ptab !== 0} className="an-v5-fields">
-              <label className="an-v5-f"><span><T>{"Full name"}</T></span><input name="full_name" defaultValue={p.full_name} maxLength={120} className="an-v5-in" autoComplete="name" /></label>
-              <label className="an-v5-f"><span><T>{"Phone (WhatsApp)"}</T></span><input name="phone" defaultValue={p.phone} maxLength={40} className="an-v5-in" type="tel" autoComplete="tel" /></label>
+              <label className="an-v5-f"><span><T>{"Full name"}</T></span><input name="full_name" defaultValue={p.full_name} maxLength={120} className={`an-v5-in${!p.full_name.trim() ? " pf-missing" : ""}`} autoComplete="name" /></label>
+              <label className="an-v5-f"><span><T>{"Phone (WhatsApp)"}</T></span><input name="phone" defaultValue={p.phone} maxLength={40} className={`an-v5-in${!p.phone.trim() ? " pf-missing" : ""}`} type="tel" autoComplete="tel" /></label>
               <label className="an-v5-f"><span><T>{"City or district"}</T></span><input name="extra-city" defaultValue={extra.city} maxLength={80} className="an-v5-in" placeholder={tx("e.g. Kigali, Huye")} /></label>
-              <label className="an-v5-f"><span><T>{"Work or studies you want"}</T></span><input name="field" defaultValue={p.field} maxLength={80} className="an-v5-in" placeholder={tx("e.g. Nursing, IT, Hotel work")} /></label>
+              <label className="an-v5-f"><span><T>{"Work or studies you want"}</T></span><input name="field" defaultValue={p.field} maxLength={80} className={`an-v5-in${!p.field.trim() ? " pf-missing" : ""}`} placeholder={tx("e.g. Nursing, IT, Hotel work")} /></label>
               <label className="an-v5-f"><span><T>{"Gender"}</T></span><select name="gender" defaultValue={p.gender} className="an-v5-in"><option value="">—</option><option value="female">{tx("Female")}</option><option value="male">{tx("Male")}</option><option value="other">{tx("Other")}</option><option value="prefer_not_to_say">{tx("Prefer not to say")}</option></select></label>
             </div>
             <fieldset hidden={ptab !== 1}><legend className="an-v5-lab mb-2"><T>{"What I want (choose all that fit)"}</T></legend>
@@ -801,7 +872,7 @@ export function JobseekerPortal() {
               </fieldset>
             </div>
             <div hidden={ptab !== 5}>
-                <label className="an-v5-f"><span><T>{"About me (optional)"}</T></span><textarea name="about" defaultValue={p.about} maxLength={1200} rows={3} className="an-v5-in" /></label>
+                <label className="an-v5-f"><span><T>{"About me (20 characters or more)"}</T></span><textarea name="about" defaultValue={p.about} maxLength={1200} rows={3} className={`an-v5-in${!p.about.trim() ? " pf-missing" : ""}`} /></label>
                 <div className="an-v5-fields mt-4">
                   <label className="an-v5-f"><span><T>{"Salary expectation (optional)"}</T></span><input name="extra-salary" defaultValue={extra.salaryExpect} maxLength={60} className="an-v5-in" placeholder={tx("e.g. 300,000 RWF")} /></label>
                   <label className="an-v5-consent"><input type="checkbox" name="extra-willing-to-relocate" checked={extra.willingToRelocate} onChange={(e) => setExtra({ ...extra, willingToRelocate: e.target.checked })} className="an-v5-chk" /><span><T>{"Willing to relocate"}</T></span></label>
@@ -809,9 +880,9 @@ export function JobseekerPortal() {
               </div>
             <div hidden={ptab !== 3}>
                 <div className="an-v5-fields">
-                  <label className="an-v5-f"><span><T>{"Education"}</T></span><select name="education" defaultValue={p.education} className="an-v5-in"><option value="">—</option>{EDU.map((x) => <option key={x} value={x}>{tx(x)}</option>)}</select></label>
-                  <label className="an-v5-f"><span><T>{"Experience"}</T></span><select name="experience" defaultValue={p.experience} className="an-v5-in"><option value="">—</option>{EXP.map((x) => <option key={x} value={x}>{tx(x)}</option>)}</select></label>
-                  <label className="an-v5-f"><span><T>{"Available from"}</T></span><input name="available" defaultValue={p.available} type="month" className="an-v5-in" /></label>
+                  <label className="an-v5-f"><span><T>{"Education"}</T></span><select name="education" defaultValue={p.education} className={`an-v5-in${!p.education ? " pf-missing" : ""}`}><option value="">—</option>{EDU.map((x) => <option key={x} value={x}>{tx(x)}</option>)}</select></label>
+                  <label className="an-v5-f"><span><T>{"Experience"}</T></span><select name="experience" defaultValue={p.experience} className={`an-v5-in${!p.experience ? " pf-missing" : ""}`}><option value="">—</option>{EXP.map((x) => <option key={x} value={x}>{tx(x)}</option>)}</select></label>
+                  <label className="an-v5-f"><span><T>{"Available from"}</T></span><input name="available" defaultValue={p.available} type="month" className={`an-v5-in${!p.available ? " pf-missing" : ""}`} /></label>
                 </div>
                 <fieldset className="mt-4"><legend className="an-v5-lab mb-2"><T>{"Education history"}</T></legend>
                 <p className="an-v5-cs mb-2"><T>{"Add each school or university you attended. KIMO uses this for study and work plans."}</T></p>

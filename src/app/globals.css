@@ -6743,6 +6743,31 @@ ul.an-v5-reqt { padding-left: 1.1rem; list-style: disc; display: grid; gap: .15r
 .pf-tab-n { display: grid; place-items: center; width: 1.55rem; height: 1.55rem; border-radius: 50%; border: 1px solid #d9e1ee; background: #fff; color: #52627b; font-size: .7rem; font-weight: 800; }
 .pf-tab[data-done] .pf-tab-n { border-color: #bbf7d0; background: #dcfce7; color: #15803d; }
 .pf-tab-ok { display: none; }
+.pf-tab-miss { display: grid; place-items: center; min-width: 1.2rem; height: 1.2rem; padding: 0 .3rem; border-radius: 999px; background: #fde8e8; color: #b42318; font-size: .66rem; font-weight: 800; }
+.pf-guide { display: grid; gap: .65rem; padding: .8rem .9rem; border-radius: 16px; border: 1px solid #f0d9a8; background: linear-gradient(120deg, #fff9ec, #fff); }
+.pf-guide[data-ok] { border-color: #bbf7d0; background: linear-gradient(120deg, #f0fdf4, #fff); }
+.pf-guide-head { display: flex; align-items: center; gap: .6rem; }
+.pf-guide-ic { display: grid; place-items: center; flex: none; width: 2rem; height: 2rem; border-radius: 10px; background: #03203D; color: #E4B55C; }
+.pf-guide[data-ok] .pf-guide-ic { background: #15803d; color: #fff; }
+.pf-guide-txt { flex: 1 1 auto; min-width: 0; }
+.pf-guide-title { font-size: .84rem; font-weight: 800; color: #13203a; }
+.pf-guide-sub { margin-top: .1rem; font-size: .76rem; font-weight: 600; color: #52627b; }
+.pf-guide-go { display: inline-flex; align-items: center; gap: .25rem; flex: none; min-height: 2.1rem; padding: 0 .8rem; border-radius: 999px; border: 1px solid #0c3b66; background: linear-gradient(135deg, #03203D, #174ccb); color: #F8F6EE; font-size: .76rem; font-weight: 750; cursor: pointer; }
+.pf-guide-go:active { transform: scale(.97); }
+.pf-guide-fast { display: grid; gap: .4rem; padding-top: .6rem; border-top: 1px dashed #ecd9b0; }
+.pf-guide[data-ok] .pf-guide-fast { border-top-color: #cdebd8; }
+.pf-guide-fast-t { font-size: .72rem; font-weight: 750; letter-spacing: .03em; text-transform: uppercase; color: #9a7238; }
+.pf-guide-list { display: flex; flex-wrap: wrap; gap: .4rem; }
+.pf-guide-item { display: inline-flex; align-items: center; gap: .4rem; min-height: 2rem; padding: 0 .65rem; border-radius: 999px; border: 1px solid #d9e1ee; background: #fff; color: #13203a; font-size: .74rem; font-weight: 700; cursor: pointer; }
+.pf-guide-item:hover { border-color: #174ccb; }
+.pf-guide-item-p { padding: .1rem .35rem; border-radius: 999px; background: #fef3d6; font-size: .66rem; font-weight: 800; color: #8a5a12; }
+.pf-step-guide { display: flex; align-items: flex-start; gap: .4rem; padding: .5rem .7rem; border-radius: 12px; border: 1px solid #f3d9d9; background: #fff6f6; font-size: .76rem; line-height: 1.4; color: #7a2a2a; }
+.pf-step-guide svg { flex: none; margin-top: .1rem; color: #b42318; }
+.pf-step-guide b { font-weight: 750; }
+.pf-step-guide-ok { border-color: #cdebd8; background: #f3fcf6; color: #166534; }
+.pf-step-guide-ok svg { color: #15803d; }
+.pf-card .an-v5-in.pf-missing { border-color: #f1b5b5; background: #fffafa; }
+.pf-guide-go:focus-visible, .pf-guide-item:focus-visible { outline: 2px solid #E4B55C; outline-offset: 2px; }
 .pf-tab[aria-selected="true"] { color: #F8F6EE; background: linear-gradient(135deg, #03203D, #174ccb); border-color: #0c3b66; box-shadow: 0 10px 22px -12px rgb(3 32 61 / .7); }
 .pf-tab[aria-selected="true"] .pf-tab-n { border-color: #E4B55C; background: #E4B55C; color: #03203D; }
 .pf-stephead { display: flex; align-items: center; gap: .75rem; padding: .9rem 1rem; border-radius: 16px; border: 1px solid #e6ecf5; background: linear-gradient(120deg, #F8F6EE, #eef4fb); }
@@ -6792,11 +6817,16 @@ ul.an-v5-reqt { padding-left: 1.1rem; list-style: disc; display: grid; gap: .15r
   .pf-step-title { font-size: .98rem; }
   .pf-tab-l { font-size: .76rem; }
   .pf-pane { scroll-margin-top: 70px; }
+  .pf-guide { padding: .7rem .75rem; }
+  .pf-guide-title { font-size: .8rem; }
+  .pf-guide-sub { font-size: .72rem; }
+  .pf-guide-item { font-size: .72rem; }
+  .pf-step-guide { font-size: .72rem; }
 }
 .al-portal[data-mode="phone"] .pf-foot { bottom: 0; margin-bottom: .25rem; border: 1px solid #e8edf5; border-radius: 18px; box-shadow: 0 -12px 28px -18px rgb(3 32 61 / .45); }
 .al-portal[data-mode="phone"] .pf-body { gap: .85rem; }
 @media (prefers-reduced-motion: reduce) {
-  .pf-tab, .pf-btn, .pf-chipbtn, .pf-bar i { transition: none !important; }
+  .pf-tab, .pf-btn, .pf-chipbtn, .pf-bar i, .pf-guide-go { transition: none !important; }
 }
 
 /* ═════════ CV Studio (staff, 22 Dec 2026): KIMO design — 6 top-tier formats, glass blur, tinted cream/navy paper (less white). ═════════ */
