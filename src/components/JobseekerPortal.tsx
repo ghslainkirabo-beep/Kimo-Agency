@@ -1,5 +1,5 @@
 "use client";
-import { useCallback, useEffect, useMemo, useRef, useState, type ChangeEvent, type FormEvent } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type ChangeEvent, type FormEvent, type TouchEvent as RTouchEvent } from "react";
 import gsap from "gsap";
 import { Link, T, useLang, useLocaleRouter, useT } from "@/i18n/client";
 import { usePathname } from "next/navigation";
@@ -290,6 +290,9 @@ export function JobseekerPortal() {
   const [recover, setRecover] = useState(false);
   const [now, setNow] = useState(() => new Date());
   const [ptab, setPtab] = useState(0);
+  const tabsRef = useRef<HTMLDivElement>(null);
+  const paneRef = useRef<HTMLDivElement>(null);
+  const touchRef = useRef<{ x: number; y: number } | null>(null);
   const [photo, setPhoto] = useState("");
   const [photoBusy, setPhotoBusy] = useState(false);
   const [photoMsg, setPhotoMsg] = useState("");
@@ -722,6 +725,56 @@ export function JobseekerPortal() {
     </div>
   ) : null;
 
+  // Profile form steps: one clear list for the stepper, the step header and the Next/Back buttons.
+  const profileSteps: { title: string; icon: string; done: boolean }[] = [
+    { title: "Basics", icon: "users", done: !!(p.full_name && p.phone) },
+    { title: "Goals & countries", icon: "globe", done: p.goals.length > 0 && p.countries.length > 0 },
+    { title: "Languages", icon: "chat", done: p.languages.length > 0 },
+    { title: "Documents", icon: "doc", done: docs.length > 0 },
+    { title: "References", icon: "users", done: refs.length >= 2 },
+    { title: "Contact & identity", icon: "chat", done: !!(extra.city && extra.idNumber) },
+    { title: "Skills & work", icon: "work", done: extra.skills.length > 0 },
+    { title: "About", icon: "mail", done: !!p.about },
+    { title: "Education & work", icon: "book", done: eduRecords.length > 0 || workRecords.length > 0 },
+    { title: "Travel & passport", icon: "plane", done: !!(travel.hasPassport || travel.passportNumber) },
+    { title: "Health & family", icon: "heart", done: !!(health.vaccinations || health.insurance) },
+    { title: "Verification", icon: "shield", done: !!(verify.termsAccepted && verify.dataConsent) },
+    { title: "Availability", icon: "clock", done: !!avail.startDate },
+  ];
+  const goStep = (n: number) => {
+    const next = Math.max(0, Math.min(profileSteps.length - 1, n));
+    if (next === ptab) return;
+    setPtab(next);
+    haptic("tick");
+    window.setTimeout(() => {
+      try {
+        tabsRef.current?.querySelector<HTMLElement>(`[data-step="${next}"]`)?.scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" });
+        const pane = paneRef.current;
+        if (pane) {
+          const r = pane.getBoundingClientRect();
+          if (r.top < 70 || r.bottom > window.innerHeight - 40) pane.scrollIntoView({ behavior: "smooth", block: "start" });
+        }
+      } catch {}
+    }, 30);
+  };
+  const onPaneTouchStart = (e: RTouchEvent<HTMLDivElement>) => {
+    const t = e.touches[0];
+    touchRef.current = t ? { x: t.clientX, y: t.clientY } : null;
+  };
+  const onPaneTouchEnd = (e: RTouchEvent<HTMLDivElement>) => {
+    const s = touchRef.current;
+    touchRef.current = null;
+    if (!s) return;
+    const t = e.changedTouches[0];
+    if (!t) return;
+    const dx = t.clientX - s.x;
+    const dy = t.clientY - s.y;
+    if (Math.abs(dx) < 64 || Math.abs(dx) < Math.abs(dy) * 1.4) return;
+    const tag = (e.target as HTMLElement | null)?.tagName;
+    if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
+    goStep(ptab + (dx < 0 ? 1 : -1));
+  };
+
   const room = (
     <>
       {recover && (
@@ -732,57 +785,68 @@ export function JobseekerPortal() {
       )}
 
       {view === "profile" && (
-        <form onSubmit={save} className="an-v5card" style={{ display: "grid", gap: "1rem", padding: "1.25rem 1.3rem" }}>
-          <header className="an-v5-chead">
-            <span className="an-v5-tile"><Icon name="users" size={18} /></span>
-            <div className="an-v5-ctxt">
-              <h2 className="an-v5-ct"><T>{"My profile"}</T></h2>
-              <p className="an-v5-cs"><T>{"Filled once, used for every plan you send."}</T></p>
-            </div>
-          </header>
-          <div style={{ marginBottom: ".25rem" }}>
-            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: ".5rem" }}>
-              <span style={{ fontSize: "0.85rem", fontWeight: 600, color: "#52627b" }}><T>{"Profile completeness"}</T></span>
-              <span style={{ fontSize: "0.85rem", fontWeight: 600, color: pct >= 85 ? "#16a34a" : pct >= 75 ? "#7aa8c7" : pct >= 65 ? "#03203D" : pct >= 50 ? "#7c3aed" : "#dc2626" }}>{pct}%</span>
-            </div>
-            <div style={{ height: "8px", borderRadius: "999px", background: "rgba(148,163,184,.2)", overflow: "hidden" }}>
-              <div style={{ height: "100%", width: `${pct}%`, borderRadius: "999px", background: pct >= 85 ? "#16a34a" : pct >= 75 ? "#7aa8c7" : pct >= 65 ? "#03203D" : pct >= 50 ? "#7c3aed" : "#dc2626", transition: "width .4s ease" }} />
-            </div>
-            <p style={{ fontSize: "0.78rem", color: "#52627b", marginTop: ".4rem" }}><T>{pct >= 85 ? "Ready to apply for jobs" : "Reach 85% to apply for jobs"}</T></p>
-
-          </div>
-          <div className="an-v5-photo">
-            <button type="button" className="an-v5-photo-face" data-haptic onClick={() => { photoInput.current?.click(); }} aria-label={tx(savedPhoto ? "Change photo" : "Add photo")}>
-              {savedPhoto ? (/* eslint-disable-next-line @next/next/no-img-element -- the person's own profile photo */ <img src={savedPhoto} alt="" />) : <span className="an-v5-photo-initials">{initials}</span>}
-              <span className="an-v5-photo-cam" aria-hidden><Icon name="users" size={14} /></span>
-            </button>
-            <div className="min-w-0">
-              <p className="an-v5-photo-title"><T>{savedPhoto ? "Profile photo" : "Add your photo"}</T></p>
-              <p className="an-v5-photo-note"><T>{"JPG, PNG or WebP. It shows on your profile."}</T></p>
-              <div className="mt-2 flex flex-wrap gap-2">
-                <button type="button" className="an-v5btn an-v5btn-p an-v5-btn-sm" disabled={photoBusy} onClick={() => { photoInput.current?.click(); }}><Icon name="users" size={15} /><T>{photoBusy ? "Uploading…" : savedPhoto ? "Change photo" : "Add photo"}</T></button>
-                {savedPhoto && <button type="button" className="an-v5btn an-ghost an-v5-btn-sm" disabled={photoBusy} onClick={() => { void removePhoto(); }}><T>{"Remove"}</T></button>}
+        <form onSubmit={save} className="pf-card">
+          <div className="pf-hero">
+            <div className="pf-hero-glow" aria-hidden />
+            <div className="pf-hero-main">
+              <div className="pf-id">
+                <button type="button" className="an-v5-photo-face pf-avatar" data-haptic onClick={() => { photoInput.current?.click(); }} aria-label={tx(savedPhoto ? "Change photo" : "Add photo")}>
+                  {savedPhoto ? (/* eslint-disable-next-line @next/next/no-img-element -- the person's own profile photo */ <img src={savedPhoto} alt="" />) : <span className="an-v5-photo-initials">{initials}</span>}
+                  <span className="an-v5-photo-cam" aria-hidden><Icon name="users" size={14} /></span>
+                </button>
+                <div className="min-w-0">
+                  <p className="pf-eyebrow"><Icon name="spark" size={13} /> <T>{"My profile"}</T></p>
+                  <h2 className="pf-name">{p.full_name || user.email}</h2>
+                  <p className="pf-sub"><T>{"Filled once, used for every plan you send."}</T></p>
+                  <div className="pf-photo-actions">
+                    <button type="button" className="pf-chipbtn" disabled={photoBusy} onClick={() => { photoInput.current?.click(); }}><Icon name="users" size={14} /><T>{photoBusy ? "Uploading…" : savedPhoto ? "Change photo" : "Add photo"}</T></button>
+                    {savedPhoto && <button type="button" className="pf-chipbtn pf-chipbtn-ghost" disabled={photoBusy} onClick={() => { void removePhoto(); }}><T>{"Remove"}</T></button>}
+                  </div>
+                  {photoMsg && <p role="status" className="pf-photo-msg">{photoMsg}</p>}
+                  <p className="pf-note"><T>{"JPG, PNG or WebP. It shows on your profile."}</T></p>
+                </div>
+                <input ref={photoInput} type="file" accept="image/jpeg,image/png,image/webp" className="sr-only" onChange={readPhoto} aria-label={tx("Choose a photo")} />
               </div>
-              {photoMsg && <p role="status" className="an-v5-photo-msg">{photoMsg}</p>}
+              <div className="pf-score">
+                <div className="pf-ring" style={{ background: `conic-gradient(#E4B55C ${pct * 3.6}deg, rgba(255,255,255,.16) 0deg)` }}>
+                  <div className="pf-ring-in"><b>{pct}%</b><span><T>{"Profile completeness"}</T></span></div>
+                </div>
+                <p className="pf-ready" data-ok={pct >= 85 || undefined}>
+                  <Icon name={pct >= 85 ? "check" : "spark"} size={14} />
+                  <T>{pct >= 85 ? "Ready to apply for jobs" : "Reach 85% to apply for jobs"}</T>
+                </p>
+              </div>
             </div>
-            <input ref={photoInput} type="file" accept="image/jpeg,image/png,image/webp" className="sr-only" onChange={readPhoto} aria-label={tx("Choose a photo")} />
+            <div className="pf-bar" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={pct} aria-label={tx("Profile completeness")}><i style={{ width: `${pct}%` }} /></div>
           </div>
-          <div className="an-v5-tabs" role="tablist">
-            <button type="button" role="tab" aria-selected={ptab === 0} onClick={() => { setPtab(0); haptic("tick")}} className="an-v5-tab"><Icon name="users" size={16} /> <T>{"Basics"}</T>{p.full_name && p.phone ? <span className="an-v5-tabok">✓</span> : null}</button>
-            <button type="button" role="tab" aria-selected={ptab === 1} onClick={() => { setPtab(1); haptic("tick")}} className="an-v5-tab"><Icon name="globe" size={16} /> <T>{"Goals & countries"}</T>{p.goals.length > 0 && p.countries.length > 0 ? <span className="an-v5-tabok">✓</span> : null}</button>
-            <button type="button" role="tab" aria-selected={ptab === 2} onClick={() => { setPtab(2); haptic("tick")}} className="an-v5-tab"><Icon name="chat" size={16} /> <T>{"Languages"}</T>{p.languages.length > 0 ? <span className="an-v5-tabok">✓</span> : null}</button>
-            <button type="button" role="tab" aria-selected={ptab === 3} onClick={() => { setPtab(3); haptic("tick")}} className="an-v5-tab"><Icon name="doc" size={16} /> <T>{"Documents"}</T>{docs.length > 0 ? <span className="an-v5-tabok">✓</span> : null}</button>
-            <button type="button" role="tab" aria-selected={ptab === 4} onClick={() => { setPtab(4); haptic("tick")}} className="an-v5-tab"><Icon name="users" size={16} /> <T>{"References"}</T>{refs.length >= 2 ? <span className="an-v5-tabok">✓</span> : null}</button>
-            <button type="button" role="tab" aria-selected={ptab === 5} onClick={() => { setPtab(5); haptic("tick")}} className="an-v5-tab"><Icon name="chat" size={16} /> <T>{"Contact & identity"}</T>{extra.city && extra.idNumber ? <span className="an-v5-tabok">✓</span> : null}</button>
-            <button type="button" role="tab" aria-selected={ptab === 6} onClick={() => { setPtab(6); haptic("tick")}} className="an-v5-tab"><Icon name="work" size={16} /> <T>{"Skills & work"}</T>{extra.skills.length > 0 ? <span className="an-v5-tabok">✓</span> : null}</button>
-            <button type="button" role="tab" aria-selected={ptab === 7} onClick={() => { setPtab(7); haptic("tick")}} className="an-v5-tab"><Icon name="mail" size={16} /> <T>{"About"}</T>{p.about ? <span className="an-v5-tabok">✓</span> : null}</button>
-            <button type="button" role="tab" aria-selected={ptab === 8} onClick={() => { setPtab(8); haptic("tick")}} className="an-v5-tab"><Icon name="book" size={16} /> <T>{"Education & work"}</T>{eduRecords.length > 0 || workRecords.length > 0 ? <span className="an-v5-tabok">✓</span> : null}</button>
-            <button type="button" role="tab" aria-selected={ptab === 9} onClick={() => { setPtab(9); haptic("tick")}} className="an-v5-tab"><Icon name="plane" size={16} /> <T>{"Travel & passport"}</T>{travel.hasPassport || travel.passportNumber ? <span className="an-v5-tabok">✓</span> : null}</button>
-            <button type="button" role="tab" aria-selected={ptab === 10} onClick={() => { setPtab(10); haptic("tick")}} className="an-v5-tab"><Icon name="heart" size={16} /> <T>{"Health & family"}</T>{health.vaccinations || health.insurance ? <span className="an-v5-tabok">✓</span> : null}</button>
-            <button type="button" role="tab" aria-selected={ptab === 11} onClick={() => { setPtab(11); haptic("tick")}} className="an-v5-tab"><Icon name="shield" size={16} /> <T>{"Verification"}</T>{verify.termsAccepted && verify.dataConsent ? <span className="an-v5-tabok">✓</span> : null}</button>
-            <button type="button" role="tab" aria-selected={ptab === 12} onClick={() => { setPtab(12); haptic("tick")}} className="an-v5-tab"><Icon name="clock" size={16} /> <T>{"Availability"}</T>{avail.startDate ? <span className="an-v5-tabok">✓</span> : null}</button>
-          </div>
-          <div className="an-v5-pane">
+          <div className="pf-body">
+            <div className="pf-stepper">
+              <div className="pf-stepper-head">
+                <p className="pf-stepper-title"><T>{"Profile sections"}</T></p>
+                <p className="pf-stepper-count"><T vars={{ n: ptab + 1, t: profileSteps.length }}>{"Step {n} of {t}"}</T></p>
+              </div>
+              <div className="pf-tabs" role="tablist" aria-label={tx("Profile sections")} ref={tabsRef}>
+                {profileSteps.map((s, i) => (
+                  <button key={s.title} type="button" role="tab" data-step={i} data-done={s.done || undefined} aria-selected={ptab === i} aria-controls="pf-pane" onClick={() => goStep(i)} className="pf-tab">
+                    <span className="pf-tab-n">{s.done && ptab !== i ? <Icon name="check" size={13} strokeWidth={2.6} /> : i + 1}</span>
+                    <span className="pf-tab-l"><T>{s.title}</T></span>
+                    {s.done && ptab !== i ? <span className="pf-tab-ok" aria-hidden>✓</span> : null}
+                  </button>
+                ))}
+              </div>
+            </div>
+            <div className="pf-stephead">
+              <span className="pf-step-ic"><Icon name={profileSteps[ptab].icon} size={20} /></span>
+              <div className="min-w-0">
+                <p className="pf-eyebrow pf-eyebrow-dark"><T vars={{ n: ptab + 1, t: profileSteps.length }}>{"Step {n} of {t}"}</T></p>
+                <h3 className="pf-step-title"><T>{profileSteps[ptab].title}</T></h3>
+              </div>
+              <div className="pf-dots" aria-hidden>
+                {profileSteps.map((s, i) => <span key={s.title} data-on={i <= ptab || undefined} data-now={i === ptab || undefined} />)}
+              </div>
+            </div>
+            <div id="pf-pane" ref={paneRef} className="an-v5-pane pf-pane" role="tabpanel" onTouchStart={onPaneTouchStart} onTouchEnd={onPaneTouchEnd}>
+
             <div hidden={ptab !== 0} className="an-v5-fields">
               <label className="an-v5-f"><span><T>{"Full name"}</T></span><input name="full_name" defaultValue={p.full_name} maxLength={120} className="an-v5-in" autoComplete="name" /></label>
               <label className="an-v5-f"><span><T>{"Phone (WhatsApp)"}</T></span><input name="phone" defaultValue={p.phone} maxLength={40} className="an-v5-in" type="tel" autoComplete="tel" /></label>
@@ -1068,11 +1132,23 @@ export function JobseekerPortal() {
               </fieldset>
             </div>
           </div>
-          {!p.consent_at && (
-            <label className="an-v5-consent mt-4"><input type="checkbox" name="consent" />
-              <span><T>{"I agree that KIMO keeps my details to help with my plans, as in the"}</T> <button type="button" className="underline" onClick={(e) => { e.preventDefault(); go("privacy"); }}><T>{"privacy notice"}</T></button>.</span></label>
-          )}
-          <div className="mt-1 flex items-center gap-3"><button className="an-v5btn an-v5btn-p" disabled={busy}>{busy ? <T>{"Saving…"}</T> : <T>{"Save"}</T>}</button>{msg && <span role="status" className="an-v5-err">{msg}</span>}</div>
+            {!p.consent_at && (
+              <label className="an-v5-consent"><input type="checkbox" name="consent" />
+                <span><T>{"I agree that KIMO keeps my details to help with my plans, as in the"}</T> <button type="button" className="underline" onClick={(e) => { e.preventDefault(); go("privacy"); }}><T>{"privacy notice"}</T></button>.</span></label>
+            )}
+            <div className="pf-foot">
+              <button type="button" className="pf-btn pf-btn-ghost" disabled={ptab === 0} onClick={() => goStep(ptab - 1)}><Icon name="arrow" size={16} className="rotate-180" /><T>{"Back"}</T></button>
+              <div className="pf-foot-mid">
+                {msg ? <span role="status" className="pf-msg">{msg}</span> : <span className="pf-foot-hint"><T>{"Your answers save to your account."}</T></span>}
+              </div>
+              <div className="pf-foot-actions">
+                <button type="submit" className="pf-btn pf-btn-save" disabled={busy}><Icon name="check" size={16} /><T>{busy ? "Saving…" : "Save"}</T></button>
+                {ptab < profileSteps.length - 1 && (
+                  <button type="button" className="pf-btn pf-btn-next" onClick={() => goStep(ptab + 1)}><T>{"Next"}</T><Icon name="arrow" size={16} /></button>
+                )}
+              </div>
+            </div>
+          </div>
         </form>
       )}
 
