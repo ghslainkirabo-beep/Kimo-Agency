@@ -6784,6 +6784,7 @@ ul.an-v5-reqt { padding-left: 1.1rem; list-style: disc; display: grid; gap: .15r
   .pf-body { padding: .9rem .9rem 1rem; }
   .pf-foot { margin: 0 -.9rem -1rem; padding: .7rem .9rem calc(.7rem + env(safe-area-inset-bottom, 0px)); gap: .5rem; }
   .pf-foot-mid { display: none; }
+  .pf-foot-mid:has(.pf-msg) { display: block; flex: 1 1 100%; }
   .pf-foot-actions { flex: 1 1 100%; }
   .pf-btn { flex: 1 1 0; min-height: 2.9rem; }
   .pf-dots { display: none; }
@@ -6792,7 +6793,7 @@ ul.an-v5-reqt { padding-left: 1.1rem; list-style: disc; display: grid; gap: .15r
   .pf-tab-l { font-size: .76rem; }
   .pf-pane { scroll-margin-top: 70px; }
 }
-.al-portal[data-mode="phone"] .pf-foot { bottom: calc(68px + env(safe-area-inset-bottom, 0px)); margin-bottom: .25rem; border: 1px solid #e8edf5; border-radius: 18px; box-shadow: 0 -12px 28px -18px rgb(3 32 61 / .45); }
+.al-portal[data-mode="phone"] .pf-foot { bottom: 0; margin-bottom: .25rem; border: 1px solid #e8edf5; border-radius: 18px; box-shadow: 0 -12px 28px -18px rgb(3 32 61 / .45); }
 .al-portal[data-mode="phone"] .pf-body { gap: .85rem; }
 @media (prefers-reduced-motion: reduce) {
   .pf-tab, .pf-btn, .pf-chipbtn, .pf-bar i { transition: none !important; }
