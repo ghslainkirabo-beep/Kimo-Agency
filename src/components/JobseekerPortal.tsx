@@ -21,6 +21,7 @@ import { MyRequests, type MyRequest } from "./portal/MyRequests";
 import { InsidePlan } from "./portal/InsidePlan";
 import { InsideGuide } from "./portal/InsideGuide";
 import { planIsFinal, planProgress, planStatusClientLabel, planStatusTone } from "@/lib/planProgress";
+import { computeProfileScore } from "@/lib/profileScore";
 
 type Profile = {
   full_name: string; phone: string; field: string; goals: string[]; countries: string[]; languages: string[];
@@ -29,32 +30,12 @@ type Profile = {
 };
 
 type DocItem = { id: string; kind: string; name: string; addedAt: string; url?: string };
-type RefItem = { id: string; name: string; email: string; job: string; phone: string; whatsapp: boolean };
 type ExtraProfile = {
-  skills: string[]; whatsapp: string; contactMethod: string; bestTime: string;
-  emergencyName: string; emergencyPhone: string; idNumber: string; nationality: string;
-  dateOfBirth: string; currentJob: string; currentEmployer: string; noticePeriod: string;
-  willingToRelocate: boolean; shiftPref: string; salaryExpect: string;
-  linkedin: string; portfolio: string; bio: string; city: string; prefLang: string;
+  skills: string[]; city: string; salaryExpect: string; willingToRelocate: boolean;
 };
 type EduRecord = { id: string; institution: string; degree: string; field: string; yearFrom: string; yearTo: string; grade: string };
 type WorkRecord = { id: string; employer: string; title: string; from: string; to: string; description: string; current: boolean };
-type TravelInfo = { passportNumber: string; passportCountry: string; passportExpiry: string; visaHistory: string; travelExperience: string; countriesVisited: string; hasPassport: boolean };
-type HealthInfo = { vaccinations: string; medicalConditions: string; allergies: string; bloodGroup: string; insurance: string; disability: string };
-type FamilyInfo = { maritalStatus: string; children: string; dependents: string; guarantorName: string; guarantorPhone: string; guarantorEmail: string; guarantorRelation: string; sponsor: string };
-type VerifyInfo = { idVerified: boolean; photoVerified: boolean; refsVerified: boolean; backgroundConsent: boolean; termsAccepted: boolean; dataConsent: boolean; interviewReady: boolean };
-type AvailInfo = { startDate: string; flexible: boolean; timezone: string; interviewSlots: string; preferredDays: string; preferredTime: string };
-const EMPTY_EXTRA: ExtraProfile = {
-  skills: [], whatsapp: "", contactMethod: "", bestTime: "", emergencyName: "", emergencyPhone: "",
-  idNumber: "", nationality: "", dateOfBirth: "", currentJob: "", currentEmployer: "",
-  noticePeriod: "", willingToRelocate: false, shiftPref: "", salaryExpect: "",
-  linkedin: "", portfolio: "", bio: "", city: "", prefLang: "",
-};
-const EMPTY_TRAVEL: TravelInfo = { passportNumber: "", passportCountry: "", passportExpiry: "", visaHistory: "", travelExperience: "", countriesVisited: "", hasPassport: false };
-const EMPTY_HEALTH: HealthInfo = { vaccinations: "", medicalConditions: "", allergies: "", bloodGroup: "", insurance: "", disability: "" };
-const EMPTY_FAMILY: FamilyInfo = { maritalStatus: "", children: "", dependents: "", guarantorName: "", guarantorPhone: "", guarantorEmail: "", guarantorRelation: "", sponsor: "" };
-const EMPTY_VERIFY: VerifyInfo = { idVerified: false, photoVerified: false, refsVerified: false, backgroundConsent: false, termsAccepted: false, dataConsent: false, interviewReady: false };
-const EMPTY_AVAIL: AvailInfo = { startDate: "", flexible: false, timezone: "", interviewSlots: "", preferredDays: "", preferredTime: "" };
+const EMPTY_EXTRA: ExtraProfile = { skills: [], city: "", salaryExpect: "", willingToRelocate: false };
 const EMPTY: Profile = { full_name: "", phone: "", field: "", goals: [], countries: [], languages: [], education: "", experience: "", available: "", about: "", consent_at: null, avatar_url: "", gender: "" };
 const PURPOSE: Record<string, string> = { "job-rw": "Job in Rwanda", study: "Study", work: "Work", visit: "Visit", travel: "Travel", live: "Live", flight: "Flight", contact: "General question", plan: "Journey plan", review: "Review", "safety-report": "Safety report" };
 const when = (iso: string) => new Intl.DateTimeFormat(undefined, { day: "numeric", month: "short", year: "numeric" }).format(new Date(iso));
@@ -99,7 +80,6 @@ const GOALS = [
 const LANGS = ["English", "French", "Kinyarwanda", "Swahili", "German", "Arabic"];
 const EDU = ["Secondary school", "Diploma (A1)", "Bachelor's degree", "Master's degree", "Doctorate"];
 const EXP = ["No experience yet", "Less than 1 year", "1–3 years", "3–5 years", "More than 5 years"];
-const LANGFTS = ["fluent", "intermediate", "beginner", "conversational"];
 
 // The last profile this device saw. It paints the account at once on the next visit,
 // then the copy from Supabase takes its place. Only the signed-in person's own row is kept.
@@ -113,12 +93,10 @@ function keepProfile(uid: string, p: Profile) {
 
 // Extra profile data kept in jobseeker_profiles.details, so it follows the person to every device.
 type ProfileDetails = {
-  docs: DocItem[]; refs: RefItem[]; extra: ExtraProfile; edu: EduRecord[]; work: WorkRecord[];
-  travel: TravelInfo; health: HealthInfo; family: FamilyInfo; verify: VerifyInfo; avail: AvailInfo;
+  docs: DocItem[]; extra: ExtraProfile; edu: EduRecord[]; work: WorkRecord[];
 };
 const EMPTY_DETAILS: ProfileDetails = {
-  docs: [], refs: [], extra: EMPTY_EXTRA, edu: [], work: [], travel: EMPTY_TRAVEL,
-  health: EMPTY_HEALTH, family: EMPTY_FAMILY, verify: EMPTY_VERIFY, avail: EMPTY_AVAIL,
+  docs: [], extra: EMPTY_EXTRA, edu: [], work: [],
 };
 // Older copies kept in this browser only. They are a fallback until the account row has its own details.
 function localDetails(uid: string): ProfileDetails {
@@ -127,15 +105,9 @@ function localDetails(uid: string): ProfileDetails {
     const obj = <T,>(key: string, base: T, fallback: T): T => { const v = JSON.parse(localStorage.getItem(key) || "null"); return v && typeof v === "object" && !Array.isArray(v) ? ({ ...base, ...(v as Record<string, unknown>) } as T) : fallback; };
     return {
       docs: list<DocItem>(`kimo-profile-docs-${uid}`, EMPTY_DETAILS.docs),
-      refs: list<RefItem>(`kimo-profile-refs-${uid}`, EMPTY_DETAILS.refs),
       extra: obj<ExtraProfile>(`kimo-profile-extra-${uid}`, EMPTY_EXTRA, EMPTY_DETAILS.extra),
       edu: list<EduRecord>(`kimo-profile-edu-${uid}`, EMPTY_DETAILS.edu),
       work: list<WorkRecord>(`kimo-profile-work-${uid}`, EMPTY_DETAILS.work),
-      travel: obj<TravelInfo>(`kimo-profile-travel-${uid}`, EMPTY_TRAVEL, EMPTY_DETAILS.travel),
-      health: obj<HealthInfo>(`kimo-profile-health-${uid}`, EMPTY_HEALTH, EMPTY_DETAILS.health),
-      family: obj<FamilyInfo>(`kimo-profile-family-${uid}`, EMPTY_FAMILY, EMPTY_DETAILS.family),
-      verify: obj<VerifyInfo>(`kimo-profile-verify-${uid}`, EMPTY_VERIFY, EMPTY_DETAILS.verify),
-      avail: obj<AvailInfo>(`kimo-profile-avail-${uid}`, EMPTY_AVAIL, EMPTY_DETAILS.avail),
     };
   } catch { return EMPTY_DETAILS; }
 }
@@ -146,70 +118,11 @@ function detailsFromRow(details: unknown, fallback: ProfileDetails): ProfileDeta
   const obj = <T,>(v: unknown, base: T, fb: T): T => v && typeof v === "object" && !Array.isArray(v) ? ({ ...base, ...(v as Record<string, unknown>) } as T) : fb;
   return {
     docs: list<DocItem>(d.docs, fallback.docs),
-    refs: list<RefItem>(d.refs, fallback.refs),
     extra: obj<ExtraProfile>(d.extra, EMPTY_EXTRA, fallback.extra),
     edu: list<EduRecord>(d.edu, fallback.edu),
     work: list<WorkRecord>(d.work, fallback.work),
-    travel: obj<TravelInfo>(d.travel, EMPTY_TRAVEL, fallback.travel),
-    health: obj<HealthInfo>(d.health, EMPTY_HEALTH, fallback.health),
-    family: obj<FamilyInfo>(d.family, EMPTY_FAMILY, fallback.family),
-    verify: obj<VerifyInfo>(d.verify, EMPTY_VERIFY, fallback.verify),
-    avail: obj<AvailInfo>(d.avail, EMPTY_AVAIL, fallback.avail),
   };
 }
-
-const parts = (p: Profile, photo = "", docs: DocItem[] = [], refs: RefItem[] = [], extra: ExtraProfile = EMPTY_EXTRA,
-  edu: EduRecord[] = [], work: WorkRecord[] = [], travel: TravelInfo = EMPTY_TRAVEL,
-  health: HealthInfo = EMPTY_HEALTH, family: FamilyInfo = EMPTY_FAMILY,
-  verify: VerifyInfo = EMPTY_VERIFY, avail: AvailInfo = EMPTY_AVAIL) => [
-  { k: "Name", ok: !!p.full_name }, { k: "My goals", ok: p.goals.length > 0 }, { k: "Phone", ok: !!p.phone }, { k: "Work or studies", ok: !!p.field },
-  { k: "Countries", ok: p.countries.length > 0 }, { k: "Languages", ok: p.languages.length > 0 },
-  { k: "Education", ok: !!p.education }, { k: "Experience", ok: !!p.experience }, { k: "Available from", ok: !!p.available }, { k: "Profile photo", ok: !!(p.avatar_url || photo) },
-  { k: "CV", ok: docs.some((d) => d.kind === "CV") },
-  { k: "Certificate", ok: docs.some((d) => d.kind === "Certificate") },
-  { k: "Diploma", ok: docs.some((d) => d.kind === "Diploma") },
-  { k: "References (2+ required)", ok: refs.length >= 2 },
-  { k: "WhatsApp number", ok: !!extra.whatsapp },
-  { k: "Emergency contact", ok: !!extra.emergencyName && !!extra.emergencyPhone },
-  { k: "ID or passport number", ok: !!extra.idNumber },
-  { k: "Date of birth", ok: !!extra.dateOfBirth },
-  { k: "Nationality", ok: !!extra.nationality },
-  { k: "Current job", ok: !!extra.currentJob },
-  { k: "Skills", ok: extra.skills.length > 0 },
-  { k: "Preferred contact method", ok: !!extra.contactMethod },
-  { k: "Willing to relocate", ok: extra.willingToRelocate !== undefined },
-  { k: "LinkedIn or portfolio", ok: !!extra.linkedin || !!extra.portfolio },
-  { k: "City or district", ok: !!extra.city },
-  { k: "Preferred language", ok: !!extra.prefLang },
-  { k: "Shift preference", ok: !!extra.shiftPref },
-  { k: "Salary expectation", ok: !!extra.salaryExpect },
-  { k: "Notice period", ok: !!extra.noticePeriod },
-  { k: "About me", ok: !!p.about },
-  { k: "Consent given", ok: !!p.consent_at },
-  { k: "Education history (1+ record)", ok: edu.length > 0 },
-  { k: "Work experience (1+ record)", ok: work.length > 0 },
-  { k: "Passport details", ok: !!travel.passportNumber || travel.hasPassport === false },
-  { k: "Visa history", ok: !!travel.visaHistory },
-  { k: "Travel experience", ok: !!travel.travelExperience },
-  { k: "Vaccinations", ok: !!health.vaccinations },
-  { k: "Medical conditions", ok: !!health.medicalConditions.trim() },
-  { k: "Health insurance", ok: !!health.insurance },
-  { k: "Marital status", ok: !!family.maritalStatus },
-  { k: "Dependents", ok: !!family.dependents },
-  { k: "Guarantor", ok: !!family.guarantorName && !!family.guarantorPhone },
-  { k: "Sponsor", ok: !!family.sponsor },
-  { k: "ID verified", ok: verify.idVerified },
-  { k: "Photo verified", ok: verify.photoVerified },
-  { k: "References verified", ok: verify.refsVerified },
-  { k: "Background check consent", ok: verify.backgroundConsent },
-  { k: "Terms accepted", ok: verify.termsAccepted },
-  { k: "Data consent", ok: verify.dataConsent },
-  { k: "Interview ready", ok: verify.interviewReady },
-  { k: "Start date", ok: !!avail.startDate },
-  { k: "Interview slots", ok: !!avail.interviewSlots },
-  { k: "Timezone", ok: !!avail.timezone },
-  { k: "Preferred interview days", ok: !!avail.preferredDays },
-];
 
 /** One application line in the dashboard look. */
 function AppRow({ app, label }: { app: Application; label: string }) {
@@ -300,23 +213,15 @@ export function JobseekerPortal() {
   const [docTarget, setDocTarget] = useState<string | null>(null);
   const [docBusy, setDocBusy] = useState(false);
   const [docMsg, setDocMsg] = useState("");
-  const [refs, setRefs] = useState<RefItem[]>([]);
   const [extra, setExtra] = useState<ExtraProfile>(EMPTY_EXTRA);
   const [eduRecords, setEduRecords] = useState<EduRecord[]>([]);
   const [workRecords, setWorkRecords] = useState<WorkRecord[]>([]);
-  const [travel, setTravel] = useState<TravelInfo>(EMPTY_TRAVEL);
-  const [health, setHealth] = useState<HealthInfo>(EMPTY_HEALTH);
-  const [family, setFamily] = useState<FamilyInfo>(EMPTY_FAMILY);
-  const [verify, setVerify] = useState<VerifyInfo>(EMPTY_VERIFY);
-  const [avail, setAvail] = useState<AvailInfo>(EMPTY_AVAIL);
   const [newDocKind, setNewDocKind] = useState("CV");
   const [newEdu, setNewEdu] = useState<EduRecord>({ id: "", institution: "", degree: "", field: "", yearFrom: "", yearTo: "", grade: "" });
   const [newWork, setNewWork] = useState<WorkRecord>({ id: "", employer: "", title: "", from: "", to: "", description: "", current: false });
   const [showAddEdu, setShowAddEdu] = useState(false);
   const [showAddWork, setShowAddWork] = useState(false);
   const [newDocName, setNewDocName] = useState("");
-  const [newRef, setNewRef] = useState<RefItem>({ id: "", name: "", email: "", job: "", phone: "", whatsapp: false });
-  const [showAddRef, setShowAddRef] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const [menuView, setMenuView] = useState<"main" | "privacy">("main");
   const [confirmDelete, setConfirmDelete] = useState(false);
@@ -406,8 +311,7 @@ export function JobseekerPortal() {
       // the person to every device. Old browser-only data is a fallback and is copied into the account once.
       const old = localDetails(uid);
       const all = detailsFromRow(data?.details, old);
-      setDocs(all.docs); setRefs(all.refs); setExtra(all.extra); setEduRecords(all.edu); setWorkRecords(all.work);
-      setTravel(all.travel); setHealth(all.health); setFamily(all.family); setVerify(all.verify); setAvail(all.avail);
+      setDocs(all.docs); setExtra(all.extra); setEduRecords(all.edu); setWorkRecords(all.work);
       const rowDetails = data?.details;
       const hasRowDetails = !!rowDetails && typeof rowDetails === "object" && Object.keys(rowDetails as object).length > 0;
       if (data && !hasRowDetails && JSON.stringify(old) !== JSON.stringify(EMPTY_DETAILS)) {
@@ -533,12 +437,11 @@ export function JobseekerPortal() {
     setPhoto(""); setPhotoBusy(false); setPhotoMsg(tx("Photo removed")); haptic("tick");
     setTimeout(() => setPhotoMsg(""), 2200);
   };
-  const list = parts(p, photo, docs, refs, extra, eduRecords, workRecords, travel, health, family, verify, avail);
-  const pct = Math.round((list.filter((x) => x.ok).length / list.length) * 100);
+  const pct = computeProfileScore({ ...p, avatar_url: p.avatar_url || photo }).score;
   const chosen = useMemo(() => p.countries.map((c) => destinations.find((d) => d.code === c)).filter(Boolean) as typeof destinations, [p.countries]);
   const steps = [
     { k: "Create your account", ok: true },
-    { k: "Complete your profile", ok: pct >= 75 },
+    { k: "Complete your profile", ok: pct >= 85 },
     { k: "Say what you want: Rwanda or abroad", ok: p.goals.length > 0 },
     { k: "Choose up to 5 countries", ok: chosen.length > 0 || (p.goals.length > 0 && p.goals.every((g) => g.endsWith("-rw"))) },
     { k: "Send your plan for a written price", ok: mine.length > 0 },
@@ -566,46 +469,23 @@ export function JobseekerPortal() {
     // Read extra fields from the form.
     const extraFromForm: ExtraProfile = {
       skills: String(f.get("extra-skills") || "").split(",").map((s) => s.trim()).filter(Boolean),
-      whatsapp: String(f.get("extra-whatsapp") || "").trim().slice(0, 40),
-      contactMethod: f.getAll("extra-contact-method").map((v) => String(v).trim()).filter(Boolean).join(", "),
-      bestTime: String(f.get("extra-best-time") || "").trim().slice(0, 60),
-      emergencyName: String(f.get("extra-emergency-name") || "").trim().slice(0, 120),
-      emergencyPhone: String(f.get("extra-emergency-phone") || "").trim().slice(0, 40),
-      idNumber: String(f.get("extra-id-number") || "").trim().slice(0, 60),
-      nationality: String(f.get("extra-nationality") || "").trim().slice(0, 60),
-      dateOfBirth: String(f.get("extra-date-of-birth") || ""),
-      currentJob: String(f.get("extra-current-job") || "").trim().slice(0, 120),
-      currentEmployer: String(f.get("extra-current-employer") || "").trim().slice(0, 120),
-      noticePeriod: String(f.get("extra-notice-period") || "").trim().slice(0, 60),
       willingToRelocate: f.get("extra-willing-to-relocate") === "on",
-      shiftPref: f.getAll("extra-shift").map((v) => String(v).trim()).filter(Boolean).join(", "),
       salaryExpect: String(f.get("extra-salary") || "").trim().slice(0, 60),
-      linkedin: String(f.get("extra-linkedin") || "").trim().slice(0, 200),
-      portfolio: String(f.get("extra-portfolio") || "").trim().slice(0, 200),
-      bio: extra.bio,
       city: String(f.get("extra-city") || "").trim().slice(0, 80),
-      prefLang: String(f.get("extra-pref-lang") || "").trim().slice(0, 30),
     };
     // Build the extra fields object for the account row (details) and the local copy.
     const extraSave: ExtraProfile = extraFromForm;
     const docsToSave = docs.map((d) => ({ id: d.id, kind: d.kind, name: d.name, addedAt: d.addedAt, url: d.url }));
-    const refsToSave = refs.map((r) => ({ id: r.id, name: r.name, email: r.email, job: r.job, phone: r.phone, whatsapp: r.whatsapp }));
-    const detailsToSave: ProfileDetails = { docs: docsToSave, refs: refsToSave, extra: extraSave, edu: eduRecords, work: workRecords, travel, health, family, verify, avail };
+    const detailsToSave: ProfileDetails = { docs: docsToSave, extra: extraSave, edu: eduRecords, work: workRecords };
     setBusy(true);
     const { error } = await supa().from("jobseeker_profiles").upsert({ ...row, details: detailsToSave });
     setBusy(false);
     if (error) { setMsg(tx("Could not save. Check your connection and try again.")); haptic("error"); return; }
     // Keep a copy in this browser as a fast fallback. The account row is the source of truth.
     try { localStorage.setItem(`kimo-profile-docs-${user.id}`, JSON.stringify(docsToSave)); } catch {}
-    try { localStorage.setItem(`kimo-profile-refs-${user.id}`, JSON.stringify(refsToSave)); } catch {}
     try { localStorage.setItem(`kimo-profile-extra-${user.id}`, JSON.stringify(extraSave)); } catch {}
     try { localStorage.setItem(`kimo-profile-edu-${user.id}`, JSON.stringify(eduRecords)); } catch {}
     try { localStorage.setItem(`kimo-profile-work-${user.id}`, JSON.stringify(workRecords)); } catch {}
-    try { localStorage.setItem(`kimo-profile-travel-${user.id}`, JSON.stringify(travel)); } catch {}
-    try { localStorage.setItem(`kimo-profile-health-${user.id}`, JSON.stringify(health)); } catch {}
-    try { localStorage.setItem(`kimo-profile-family-${user.id}`, JSON.stringify(family)); } catch {}
-    try { localStorage.setItem(`kimo-profile-verify-${user.id}`, JSON.stringify(verify)); } catch {}
-    try { localStorage.setItem(`kimo-profile-avail-${user.id}`, JSON.stringify(avail)); } catch {}
     setExtra(extraSave);
     setP({ ...p, ...row, gender: genderChoice, avatar_url: row.avatar_url ?? "" }); setMsg(tx("Saved")); haptic("success");
     setTimeout(() => setMsg(""), 2200);
@@ -729,17 +609,10 @@ export function JobseekerPortal() {
   const profileSteps: { title: string; icon: string; done: boolean }[] = [
     { title: "Basics", icon: "users", done: !!(p.full_name && p.phone) },
     { title: "Goals & countries", icon: "globe", done: p.goals.length > 0 && p.countries.length > 0 },
-    { title: "Languages", icon: "chat", done: p.languages.length > 0 },
+    { title: "Languages & skills", icon: "chat", done: p.languages.length > 0 && extra.skills.length > 0 },
+    { title: "Education & work", icon: "book", done: !!(p.education && p.experience) },
     { title: "Documents", icon: "doc", done: docs.length > 0 },
-    { title: "References", icon: "users", done: refs.length >= 2 },
-    { title: "Contact & identity", icon: "chat", done: !!(extra.city && extra.idNumber) },
-    { title: "Skills & work", icon: "work", done: extra.skills.length > 0 },
-    { title: "About", icon: "mail", done: !!p.about },
-    { title: "Education & work", icon: "book", done: eduRecords.length > 0 || workRecords.length > 0 },
-    { title: "Travel & passport", icon: "plane", done: !!(travel.hasPassport || travel.passportNumber) },
-    { title: "Health & family", icon: "heart", done: !!(health.vaccinations || health.insurance) },
-    { title: "Verification", icon: "shield", done: !!(verify.termsAccepted && verify.dataConsent) },
-    { title: "Availability", icon: "clock", done: !!avail.startDate },
+    { title: "About you", icon: "mail", done: !!p.about },
   ];
   const goStep = (n: number) => {
     const next = Math.max(0, Math.min(profileSteps.length - 1, n));
@@ -850,11 +723,9 @@ export function JobseekerPortal() {
             <div hidden={ptab !== 0} className="an-v5-fields">
               <label className="an-v5-f"><span><T>{"Full name"}</T></span><input name="full_name" defaultValue={p.full_name} maxLength={120} className="an-v5-in" autoComplete="name" /></label>
               <label className="an-v5-f"><span><T>{"Phone (WhatsApp)"}</T></span><input name="phone" defaultValue={p.phone} maxLength={40} className="an-v5-in" type="tel" autoComplete="tel" /></label>
+              <label className="an-v5-f"><span><T>{"City or district"}</T></span><input name="extra-city" defaultValue={extra.city} maxLength={80} className="an-v5-in" placeholder={tx("e.g. Kigali, Huye")} /></label>
               <label className="an-v5-f"><span><T>{"Work or studies you want"}</T></span><input name="field" defaultValue={p.field} maxLength={80} className="an-v5-in" placeholder={tx("e.g. Nursing, IT, Hotel work")} /></label>
               <label className="an-v5-f"><span><T>{"Gender"}</T></span><select name="gender" defaultValue={p.gender} className="an-v5-in"><option value="">—</option><option value="female">{tx("Female")}</option><option value="male">{tx("Male")}</option><option value="other">{tx("Other")}</option><option value="prefer_not_to_say">{tx("Prefer not to say")}</option></select></label>
-              <label className="an-v5-f"><span><T>{"Available from"}</T></span><input name="available" defaultValue={p.available} type="month" className="an-v5-in" /></label>
-              <label className="an-v5-f"><span><T>{"Education"}</T></span><select name="education" defaultValue={p.education} className="an-v5-in"><option value="">—</option>{EDU.map((x) => <option key={x} value={x}>{tx(x)}</option>)}</select></label>
-              <label className="an-v5-f"><span><T>{"Experience"}</T></span><select name="experience" defaultValue={p.experience} className="an-v5-in"><option value="">—</option>{EXP.map((x) => <option key={x} value={x}>{tx(x)}</option>)}</select></label>
             </div>
             <fieldset hidden={ptab !== 1}><legend className="an-v5-lab mb-2"><T>{"What I want (choose all that fit)"}</T></legend>
               {(["Rwanda", "Abroad"] as const).map((w) => (
@@ -876,23 +747,9 @@ export function JobseekerPortal() {
                   <button type="button" key={l} aria-pressed={p.languages.includes(l)} onClick={() => toggle("languages", l, 8)} className="an-v5-chip"><T>{l}</T></button>
                 ))}</div>
               </fieldset>
-              <div className="mt-4 flex flex-wrap gap-2">
-                <p className="an-v5-cs mb-2 w-full"><T>{"Set your level for each language"}</T></p>
-                {LANGS.map((l) => (
-                  <div key={`${l}-levels`} className="flex flex-wrap items-center gap-1 text-[12px] mb-1">
-                    <span className="an-v5-lab w-20"><T>{l}</T></span>
-                    {LANGFTS.map((f) => (
-                      <button type="button" key={`${l}-${f}`} onClick={() => {
-                        const others = p.languages.filter((x) => !x.includes(l + " "));
-                        setP({ ...p, languages: [...others, `${l} ${f}`] });
-                        haptic("tick");
-                      }} className={`an-v5-chip an-v5-chip-sm ${p.languages.includes(`${l} ${f}`) ? "an-v5-chip-on" : ""}`}><T>{f}</T></button>
-                    ))}
-                  </div>
-                ))}
-              </div>
+              <label className="an-v5-f mt-4"><span><T>{"Skills (comma separated)"}</T></span><input name="extra-skills" defaultValue={extra.skills.join(", ")} maxLength={200} className="an-v5-in" placeholder={tx("e.g. Excel, Nursing, Driving")} /></label>
             </div>
-                        <div hidden={ptab !== 3}>
+            <div hidden={ptab !== 4}>
                 <fieldset><legend className="an-v5-lab mb-2"><T>{"Documents"}</T></legend>
                 <p className="an-v5-cs mb-2"><T>{"Add your CV, certificates, diplomas and any other document. KIMO uses them for your applications."}</T></p>
                 <div className="an-v5-chips mb-3">
@@ -943,80 +800,20 @@ export function JobseekerPortal() {
                 <input ref={docInput} type="file" accept="image/*,application/pdf" className="sr-only" onChange={readDoc} aria-label={tx("Choose a document")} />
               </fieldset>
             </div>
-            <div hidden={ptab !== 4}>
-                <fieldset><legend className="an-v5-lab mb-2"><T>{"References (2 or more required)"}</T></legend>
-                <p className="an-v5-cs mb-2"><T>{"Add people who can vouch for you. KIMO may contact them by email, phone or WhatsApp."}</T></p>
-                {refs.length === 0 && <p className="an-v5-cs mb-2"><T>{"No references yet. Add at least 2."}</T></p>}
-                {refs.map((r, i) => (
-                  <div key={r.id} className="an-v5-rowbox mb-3">
-                    <p className="an-v5-rowhead mb-1"><T vars={{ n: i + 1 }}>{"Person {n}"}</T></p>
-                    <div className="grid gap-2 sm:grid-cols-2">
-                      <input type="text" value={r.name} placeholder={"Name"} className="an-v5-in" onChange={(e) => setRefs(refs.map((x) => x.id === r.id ? { ...x, name: e.target.value } : x))} />
-                      <input type="email" value={r.email} placeholder={"Email"} className="an-v5-in" onChange={(e) => setRefs(refs.map((x) => x.id === r.id ? { ...x, email: e.target.value } : x))} />
-                      <input type="text" value={r.job} placeholder={"Job title"} className="an-v5-in" onChange={(e) => setRefs(refs.map((x) => x.id === r.id ? { ...x, job: e.target.value } : x))} />
-                      <input type="tel" value={r.phone} placeholder={"Phone"} className="an-v5-in" onChange={(e) => setRefs(refs.map((x) => x.id === r.id ? { ...x, phone: e.target.value } : x))} />
-                      <label className="an-v5-consent"><input type="checkbox" checked={r.whatsapp} onChange={(e) => setRefs(refs.map((x) => x.id === r.id ? { ...x, whatsapp: e.target.checked } : x))} /><T>{"Can reach on WhatsApp"}</T></label>
-                    </div>
-                    <button type="button" className="an-v5btn an-ghost an-v5-btn-xs mt-1" onClick={() => { setRefs(refs.filter((x) => x.id !== r.id)); haptic("tick"); }}>×</button>
-                  </div>
-                ))}
-                <button type="button" className="an-v5btn an-v5btn-p an-v5-btn-sm" data-haptic onClick={() => { setRefs([...refs, { id: Date.now().toString(), name: "", email: "", job: "", phone: "", whatsapp: false }]); haptic("tick"); }}><T>{"Add reference"}</T></button>
-              </fieldset>
-            </div>
             <div hidden={ptab !== 5}>
-                <fieldset><legend className="an-v5-lab mb-2"><T>{"Contact & identity"}</T></legend>
-                <div className="an-v5-fields">
-                  <label className="an-v5-f"><span><T>{"WhatsApp number"}</T></span><input name="extra-whatsapp" defaultValue={extra.whatsapp} type="tel" className="an-v5-in" /></label>
-                  <label className="an-v5-f"><span><T>{"Emergency name"}</T></span><input name="extra-emergency-name" defaultValue={extra.emergencyName} className="an-v5-in" /></label>
-                  <label className="an-v5-f"><span><T>{"Emergency phone"}</T></span><input name="extra-emergency-phone" defaultValue={extra.emergencyPhone} className="an-v5-in" /></label>
-                  <label className="an-v5-f"><span><T>{"ID or passport"}</T></span><input name="extra-id-number" defaultValue={extra.idNumber} className="an-v5-in" /></label>
-                  <label className="an-v5-f"><span><T>{"Date of birth"}</T></span><input name="extra-date-of-birth" defaultValue={extra.dateOfBirth} type="date" className="an-v5-in" /></label>
-                  <label className="an-v5-f"><span><T>{"Nationality"}</T></span><input name="extra-nationality" defaultValue={extra.nationality} className="an-v5-in" /></label>
-                  <label className="an-v5-f"><span><T>{"City or district"}</T></span><input name="extra-city" defaultValue={extra.city || ""} className="an-v5-in" /></label>
-                  <label className="an-v5-f"><span><T>{"Preferred language"}</T></span><select name="extra-pref-lang" defaultValue={extra.prefLang || ""} className="an-v5-in"><option value="">—</option>{LANGS.map((l) => <option key={l} value={l}>{l}</option>)}</select></label>
-                </div>
-              </fieldset>
-            </div>
-            <div hidden={ptab !== 6}>
-                <fieldset><legend className="an-v5-lab mb-2"><T>{"Skills & work"}</T></legend>
-                <div className="an-v5-fields">
-                  <label className="an-v5-f"><span><T>{"Current job"}</T></span><input name="extra-current-job" defaultValue={extra.currentJob} className="an-v5-in" /></label>
-                  <label className="an-v5-f"><span><T>{"Current employer"}</T></span><input name="extra-current-employer" defaultValue={extra.currentEmployer} className="an-v5-in" /></label>
-                  <label className="an-v5-f"><span><T>{"Notice period"}</T></span><input name="extra-notice-period" defaultValue={extra.noticePeriod} className="an-v5-in" placeholder={"e.g. 1 month"} /></label>
-                  <div className="an-v5-f"><span><T>{"Shift preference (tick all that fit)"}</T></span>
-                    <div className="flex flex-wrap gap-2 mt-1">
-                      {(["morning", "afternoon", "evening", "night"] as const).map((s) => (
-                        <label key={s} className="an-v5-chkrow"><input type="checkbox" name="extra-shift" value={s} checked={extra.shiftPref.split(",").map((x) => x.trim()).includes(s)} onChange={(e) => {
-                          const cur = extra.shiftPref.split(",").map((x) => x.trim()).filter((x) => x && x !== s);
-                          setExtra({ ...extra, shiftPref: (e.target.checked ? [...cur, s] : cur).join(", ") });
-                        }} className="an-v5-chk" /><T>{s.charAt(0).toUpperCase() + s.slice(1)}</T></label>
-                      ))}
-                    </div>
-                  </div>
-                  <label className="an-v5-f"><span><T>{"Salary expectation"}</T></span><input name="extra-salary" defaultValue={extra.salaryExpect} className="an-v5-in" /></label>
-                  <label className="an-v5-f"><span><T>{"LinkedIn"}</T></span><input name="extra-linkedin" defaultValue={extra.linkedin} className="an-v5-in" /></label>
-                  <label className="an-v5-f"><span><T>{"Portfolio"}</T></span><input name="extra-portfolio" defaultValue={extra.portfolio} className="an-v5-in" /></label>
-                  <label className="an-v5-f"><span><T>{"Skills (comma separated)"}</T></span><input name="extra-skills" defaultValue={extra.skills.join(", ")} className="an-v5-in" placeholder={"e.g. Excel, Nursing, Driving"} /></label>
-                  <label className="an-v5-f"><span><T>{"Best time to call"}</T></span><input name="extra-best-time" defaultValue={extra.bestTime} className="an-v5-in" placeholder={"e.g. Morning"} /></label>
-                  <div className="an-v5-f"><span><T>{"Contact method (tick all that fit)"}</T></span>
-                    <div className="flex flex-wrap gap-2 mt-1">
-                      {(["whatsapp", "phone", "email"] as const).map((m) => (
-                        <label key={m} className="an-v5-chkrow"><input type="checkbox" name="extra-contact-method" value={m} checked={extra.contactMethod.split(",").map((x) => x.trim()).includes(m)} onChange={(e) => {
-                          const cur = extra.contactMethod.split(",").map((x) => x.trim()).filter((x) => x && x !== m);
-                          setExtra({ ...extra, contactMethod: (e.target.checked ? [...cur, m] : cur).join(", ") });
-                        }} className="an-v5-chk" /><T>{m === "whatsapp" ? "WhatsApp" : m === "phone" ? "Phone call" : "Email"}</T></label>
-                      ))}
-                    </div>
-                  </div>
+                <label className="an-v5-f"><span><T>{"About me (optional)"}</T></span><textarea name="about" defaultValue={p.about} maxLength={1200} rows={3} className="an-v5-in" /></label>
+                <div className="an-v5-fields mt-4">
+                  <label className="an-v5-f"><span><T>{"Salary expectation (optional)"}</T></span><input name="extra-salary" defaultValue={extra.salaryExpect} maxLength={60} className="an-v5-in" placeholder={tx("e.g. 300,000 RWF")} /></label>
                   <label className="an-v5-consent"><input type="checkbox" name="extra-willing-to-relocate" checked={extra.willingToRelocate} onChange={(e) => setExtra({ ...extra, willingToRelocate: e.target.checked })} className="an-v5-chk" /><span><T>{"Willing to relocate"}</T></span></label>
                 </div>
-              </fieldset>
-            </div>
-            <div hidden={ptab !== 7}>
-                <label className="an-v5-f mt-4"><span><T>{"About me (optional)"}</T></span><textarea name="about" defaultValue={p.about} maxLength={1200} rows={3} className="an-v5-in" /></label>
               </div>
-            <div hidden={ptab !== 8}>
-                <fieldset><legend className="an-v5-lab mb-2"><T>{"Education history"}</T></legend>
+            <div hidden={ptab !== 3}>
+                <div className="an-v5-fields">
+                  <label className="an-v5-f"><span><T>{"Education"}</T></span><select name="education" defaultValue={p.education} className="an-v5-in"><option value="">—</option>{EDU.map((x) => <option key={x} value={x}>{tx(x)}</option>)}</select></label>
+                  <label className="an-v5-f"><span><T>{"Experience"}</T></span><select name="experience" defaultValue={p.experience} className="an-v5-in"><option value="">—</option>{EXP.map((x) => <option key={x} value={x}>{tx(x)}</option>)}</select></label>
+                  <label className="an-v5-f"><span><T>{"Available from"}</T></span><input name="available" defaultValue={p.available} type="month" className="an-v5-in" /></label>
+                </div>
+                <fieldset className="mt-4"><legend className="an-v5-lab mb-2"><T>{"Education history"}</T></legend>
                 <p className="an-v5-cs mb-2"><T>{"Add each school or university you attended. KIMO uses this for study and work plans."}</T></p>
                 {eduRecords.map((ed, i) => (
                   <div key={ed.id} className="an-v5-rowbox mb-2 text-[12px]">
@@ -1066,69 +863,6 @@ export function JobseekerPortal() {
                     </div>
                   </div>
                 )}
-              </fieldset>
-            </div>
-            <div hidden={ptab !== 9}>
-                <fieldset><legend className="an-v5-lab mb-2"><T>{"Travel & passport"}</T></legend>
-                <div className="an-v5-fields">
-                  <label className="an-v5-consent"><input type="checkbox" checked={travel.hasPassport} onChange={(e) => setTravel({ ...travel, hasPassport: e.target.checked })} className="an-v5-chk" /><span><T>{"I have a passport"}</T></span></label>
-                  <label className="an-v5-f"><span><T>{"Passport number"}</T></span><input className="an-v5-in" value={travel.passportNumber} onChange={(e) => setTravel({ ...travel, passportNumber: e.target.value })} /></label>
-                  <label className="an-v5-f"><span><T>{"Passport country"}</T></span><input className="an-v5-in" value={travel.passportCountry} onChange={(e) => setTravel({ ...travel, passportCountry: e.target.value })} /></label>
-                  <label className="an-v5-f"><span><T>{"Passport expiry"}</T></span><input type="date" className="an-v5-in" value={travel.passportExpiry} onChange={(e) => setTravel({ ...travel, passportExpiry: e.target.value })} /></label>
-                  <label className="an-v5-f"><span><T>{"Visa history"}</T></span><textarea className="an-v5-in" rows={2} value={travel.visaHistory} onChange={(e) => setTravel({ ...travel, visaHistory: e.target.value })} placeholder={"List visas you have held"} /></label>
-                  <label className="an-v5-f"><span><T>{"Travel experience"}</T></span><select className="an-v5-in" value={travel.travelExperience} onChange={(e) => setTravel({ ...travel, travelExperience: e.target.value })}><option value="">—</option><option value="none">Never travelled abroad</option><option value="some">Travelled 1–2 times</option><option value="frequent">Travelled often</option></select></label>
-                  <label className="an-v5-f an-v5-span2"><span><T>{"Countries visited"}</T></span><input className="an-v5-in" value={travel.countriesVisited} onChange={(e) => setTravel({ ...travel, countriesVisited: e.target.value })} placeholder={"e.g. Kenya, Uganda, UAE"} /></label>
-                </div>
-              </fieldset>
-            </div>
-            <div hidden={ptab !== 10}>
-                <fieldset><legend className="an-v5-lab mb-2"><T>{"Health & family"}</T></legend>
-                <div className="an-v5-fields">
-                  <label className="an-v5-f"><span><T>{"Vaccinations"}</T></span><textarea className="an-v5-in" rows={2} value={health.vaccinations} onChange={(e) => setHealth({ ...health, vaccinations: e.target.value })} placeholder={"e.g. Yellow fever, COVID-19, Hepatitis B"} /></label>
-                  <label className="an-v5-f"><span><T>{"Medical conditions"}</T></span><textarea className="an-v5-in" rows={2} value={health.medicalConditions} onChange={(e) => setHealth({ ...health, medicalConditions: e.target.value })} placeholder={"None, or list them"} /></label>
-                  <label className="an-v5-f"><span><T>{"Allergies"}</T></span><input className="an-v5-in" value={health.allergies} onChange={(e) => setHealth({ ...health, allergies: e.target.value })} /></label>
-                  <label className="an-v5-f"><span><T>{"Blood group"}</T></span><select className="an-v5-in" value={health.bloodGroup} onChange={(e) => setHealth({ ...health, bloodGroup: e.target.value })}><option value="">—</option><option>A+</option><option>A-</option><option>B+</option><option>B-</option><option>AB+</option><option>AB-</option><option>O+</option><option>O-</option></select></label>
-                  <label className="an-v5-f"><span><T>{"Health insurance"}</T></span><input className="an-v5-in" value={health.insurance} onChange={(e) => setHealth({ ...health, insurance: e.target.value })} placeholder={"Provider or none"} /></label>
-                  <label className="an-v5-f"><span><T>{"Disability or special needs"}</T></span><input className="an-v5-in" value={health.disability} onChange={(e) => setHealth({ ...health, disability: e.target.value })} placeholder={"None, or describe"} /></label>
-                </div>
-              </fieldset>
-              <fieldset className="mt-4"><legend className="an-v5-lab mb-2"><T>{"Family & guarantor"}</T></legend>
-                <div className="an-v5-fields">
-                  <label className="an-v5-f"><span><T>{"Marital status"}</T></span><select className="an-v5-in" value={family.maritalStatus} onChange={(e) => setFamily({ ...family, maritalStatus: e.target.value })}><option value="">—</option><option>Single</option><option>Married</option><option>Divorced</option><option>Widowed</option></select></label>
-                  <label className="an-v5-f"><span><T>{"Children"}</T></span><input className="an-v5-in" value={family.children} onChange={(e) => setFamily({ ...family, children: e.target.value })} placeholder={"Number"} /></label>
-                  <label className="an-v5-f"><span><T>{"Dependents"}</T></span><input className="an-v5-in" value={family.dependents} onChange={(e) => setFamily({ ...family, dependents: e.target.value })} placeholder={"Number"} /></label>
-                  <label className="an-v5-f"><span><T>{"Sponsor"}</T></span><input className="an-v5-in" value={family.sponsor} onChange={(e) => setFamily({ ...family, sponsor: e.target.value })} placeholder={"Who funds your trip"} /></label>
-                  <label className="an-v5-f"><span><T>{"Guarantor name"}</T></span><input className="an-v5-in" value={family.guarantorName} onChange={(e) => setFamily({ ...family, guarantorName: e.target.value })} /></label>
-                  <label className="an-v5-f"><span><T>{"Guarantor phone"}</T></span><input className="an-v5-in" value={family.guarantorPhone} onChange={(e) => setFamily({ ...family, guarantorPhone: e.target.value })} /></label>
-                  <label className="an-v5-f"><span><T>{"Guarantor email"}</T></span><input className="an-v5-in" value={family.guarantorEmail} onChange={(e) => setFamily({ ...family, guarantorEmail: e.target.value })} /></label>
-                  <label className="an-v5-f"><span><T>{"Guarantor relation"}</T></span><input className="an-v5-in" value={family.guarantorRelation} onChange={(e) => setFamily({ ...family, guarantorRelation: e.target.value })} placeholder={"e.g. Parent, Employer"} /></label>
-                </div>
-              </fieldset>
-            </div>
-            <div hidden={ptab !== 11}>
-                <fieldset><legend className="an-v5-lab mb-2"><T>{"Verification & consent"}</T></legend>
-                <div className="grid gap-2">
-                  <label className="an-v5-consent"><input type="checkbox" checked={verify.idVerified} onChange={(e) => setVerify({ ...verify, idVerified: e.target.checked })} className="an-v5-chk" /><span><T>{"My ID or passport is verified by KIMO"}</T></span></label>
-                  <label className="an-v5-consent"><input type="checkbox" checked={verify.photoVerified} onChange={(e) => setVerify({ ...verify, photoVerified: e.target.checked })} className="an-v5-chk" /><span><T>{"My profile photo is verified"}</T></span></label>
-                  <label className="an-v5-consent"><input type="checkbox" checked={verify.refsVerified} onChange={(e) => setVerify({ ...verify, refsVerified: e.target.checked })} className="an-v5-chk" /><span><T>{"My references are verified"}</T></span></label>
-                  <label className="an-v5-consent"><input type="checkbox" checked={verify.backgroundConsent} onChange={(e) => setVerify({ ...verify, backgroundConsent: e.target.checked })} className="an-v5-chk" /><span><T>{"I consent to a background check"}</T></span></label>
-                  <label className="an-v5-consent"><input type="checkbox" checked={verify.termsAccepted} onChange={(e) => setVerify({ ...verify, termsAccepted: e.target.checked })} className="an-v5-chk" /><span><T>{"I accept the terms and conditions"}</T></span></label>
-                  <label className="an-v5-consent"><input type="checkbox" checked={verify.dataConsent} onChange={(e) => setVerify({ ...verify, dataConsent: e.target.checked })} className="an-v5-chk" /><span><T>{"I consent to data processing (Rwanda law 058/2021)"}</T></span></label>
-                  <label className="an-v5-consent"><input type="checkbox" checked={verify.interviewReady} onChange={(e) => setVerify({ ...verify, interviewReady: e.target.checked })} className="an-v5-chk" /><span><T>{"I am ready for interviews at short notice"}</T></span></label>
-                </div>
-                <p className="an-v5-cs mt-2"><T>{"Tick a box only after KIMO confirms it. These build your trust score."}</T></p>
-              </fieldset>
-            </div>
-            <div hidden={ptab !== 12}>
-                <fieldset><legend className="an-v5-lab mb-2"><T>{"Availability"}</T></legend>
-                <div className="an-v5-fields">
-                  <label className="an-v5-f"><span><T>{"Start date"}</T></span><input type="date" className="an-v5-in" value={avail.startDate} onChange={(e) => setAvail({ ...avail, startDate: e.target.value })} /></label>
-                  <label className="an-v5-f"><span><T>{"Timezone"}</T></span><input className="an-v5-in" value={avail.timezone} onChange={(e) => setAvail({ ...avail, timezone: e.target.value })} placeholder={"e.g. Africa/Kigali"} /></label>
-                  <label className="an-v5-f"><span><T>{"Preferred interview days"}</T></span><input className="an-v5-in" value={avail.preferredDays} onChange={(e) => setAvail({ ...avail, preferredDays: e.target.value })} placeholder={"e.g. Mon–Fri"} /></label>
-                  <label className="an-v5-f"><span><T>{"Preferred interview time"}</T></span><input className="an-v5-in" value={avail.preferredTime} onChange={(e) => setAvail({ ...avail, preferredTime: e.target.value })} placeholder={"e.g. Morning"} /></label>
-                  <label className="an-v5-f an-v5-span2"><span><T>{"Interview slots"}</T></span><textarea className="an-v5-in" rows={2} value={avail.interviewSlots} onChange={(e) => setAvail({ ...avail, interviewSlots: e.target.value })} placeholder={"e.g. Mon 9–12, Wed 14–17"} /></label>
-                  <label className="an-v5-consent an-v5-span2"><input type="checkbox" checked={avail.flexible} onChange={(e) => setAvail({ ...avail, flexible: e.target.checked })} className="an-v5-chk" /><span><T>{"I am flexible with dates"}</T></span></label>
-                </div>
               </fieldset>
             </div>
           </div>
