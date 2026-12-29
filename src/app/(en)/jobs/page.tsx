@@ -10,7 +10,7 @@ export const metadata: Metadata = { alternates: { canonical: "/jobs", languages:
 export default function Jobs() {
   return (
     <div className="lv">
-      <PageHero photo="px-office" icon="work" eyebrow="Jobs in Rwanda" title="Every open job, with the time left."
+      <PageHero slides="jobs" photo="px-office" icon="work" eyebrow="Jobs in Rwanda" title="Every open job, with the time left."
         intro="Posted by our staff after the employer confirms the job. Open jobs come first; closed ones stay below so you can see what was on offer.">
         <Link href="/jobs/abroad" className="btn btn-ghost"><Icon name="globe" size={18} /><T>{"Jobs abroad"}</T></Link>
         <Link href="/safety" className="btn btn-ghost"><Icon name="shield" size={18} /><T>{"Is this offer real?"}</T></Link>
