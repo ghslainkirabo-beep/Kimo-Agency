@@ -1,0 +1,567 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>KIMO Travel Agency — Live Website Redesign (Desktop)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+  
+  <link rel="stylesheet" href="https://kimotravelagency.com/_next/static/chunks/07o5lkahk0ei-.css">
+  <link rel="stylesheet" href="https://kimotravelagency.com/_next/static/chunks/1v56o1w1cwel4.css">
+  <link rel="stylesheet" href="https://kimotravelagency.com/_next/static/chunks/1q8dsoxtp_s0y.css">
+<style>
+    .navbar, .navbar *, .navbar *::before, .navbar *::after,
+    .hero, .hero *, .hero *::before, .hero *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --navy-header: #0d4473;
+      --navy-deep: #09263e;
+      --cream: #f8f5ec;
+      --cream-card: #ffffff;
+      --sky-accent: #8cbce8;
+      --ink-dark: #0f2438;
+      --ink-muted: #526577;
+      --gold: #d4931d;
+    }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: #091d30;
+      color: var(--ink-dark);
+      overflow-x: hidden;
+    }
+    .page-shell {
+      width: 1280px;
+      margin: 0 auto;
+      background: var(--cream);
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* Sticky Top Navbar */
+    .navbar {
+      height: 68px;
+      background: var(--navy-header);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 36px;
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    .brand { display: flex; align-items: center; gap: 11px; text-decoration: none; color: #ffffff; cursor: pointer; }
+    .brand-mark {
+      width: 36px; height: 36px; border-radius: 50%; background: #ffffff;
+      display: flex; align-items: center; justify-content: center;
+      color: var(--navy-header); font-weight: 800; font-size: 13px; letter-spacing: -0.03em;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+    }
+    .brand-text { display: flex; flex-direction: column; line-height: 1.05; }
+    .brand-text strong { font-size: 16px; font-weight: 800; letter-spacing: 0.04em; }
+    .brand-text span { font-size: 9.5px; font-weight: 600; letter-spacing: 0.14em; opacity: 0.85; margin-top: 2px; }
+
+    .nav-links { display: flex; align-items: center; gap: 22px; font-size: 13.5px; font-weight: 500; color: rgba(255, 255, 255, 0.9); }
+    .nav-link {
+      background: none; border: none; color: inherit; font-family: inherit; font-size: inherit; font-weight: inherit;
+      cursor: pointer; display: inline-flex; align-items: center; gap: 4px; padding: 6px 10px; border-radius: 999px;
+      transition: color 0.15s ease, background 0.15s ease;
+    }
+    .nav-link:hover { color: var(--sky-accent); background: rgba(255, 255, 255, 0.08); }
+    .nav-link.is-current { color: var(--sky-accent); font-weight: 700; background: rgba(140, 188, 232, 0.14); }
+
+    .nav-actions { display: flex; align-items: center; gap: 16px; }
+    .nav-icon-btn { background: none; border: none; color: rgba(255, 255, 255, 0.9); cursor: pointer; font-size: 13.5px; font-weight: 600; font-family: inherit; }
+    .btn-plan {
+      background: var(--cream); color: var(--ink-dark); border: none; padding: 10px 18px;
+      border-radius: 999px; font-size: 13.5px; font-weight: 700; font-family: inherit; cursor: pointer;
+      transition: transform 0.15s ease, background 0.15s ease;
+    }
+    .btn-plan:hover { background: #ffffff; transform: translateY(-1px); }
+
+    /* Hero Section */
+    .hero {
+      position: relative;
+      height: 732px;
+      width: 100%;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      gap: 22px;
+      padding: 36px 36px 20px;
+      background: var(--navy-deep);
+      color: var(--cream);
+    }
+    .hero-slides { position: absolute; inset: 0; z-index: 1; background: #081c30; overflow: hidden; }
+    .hero-slide { position: absolute; inset: 0; background-size: cover; background-position: center; opacity: 0; z-index: 1; will-change: opacity, transform; }
+    .hero-slide.is-under { opacity: 1; z-index: 2; }
+    .hero-slide.is-active { opacity: 1; z-index: 3; animation: gentleDrift 7s ease-out forwards; }
+    @keyframes gentleDrift { 0% { transform: scale(1); } 100% { transform: scale(1.04); } }
+
+    .shutter-grid { position: absolute; inset: 0; z-index: 4; display: grid; grid-template-columns: repeat(6, 1fr); pointer-events: none; opacity: 0; }
+    .shutter-grid.is-animating { opacity: 1; }
+    .shutter-col { height: 100%; background-size: 1280px 732px; background-repeat: no-repeat; transform: scaleY(0); transform-origin: top center; opacity: 0; will-change: transform, opacity; }
+    .shutter-grid.is-animating .shutter-col { transform: scaleY(1); opacity: 1; transition: transform 0.72s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.45s ease; }
+
+    .hero-scrim {
+      position: absolute; inset: 0; z-index: 5; pointer-events: none;
+      background:
+        linear-gradient(90deg, rgba(7, 25, 44, 0.86) 0%, rgba(7, 25, 44, 0.54) 48%, rgba(7, 25, 44, 0.14) 100%),
+        linear-gradient(180deg, rgba(7, 25, 44, 0.42) 0%, rgba(7, 25, 44, 0.04) 45%, rgba(7, 25, 44, 0.72) 100%);
+    }
+
+    .hero-main { position: relative; z-index: 15; max-width: 740px; cursor: pointer; }
+    .eyebrow-row { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; }
+    .eyebrow { font-size: 13.5px; font-weight: 700; letter-spacing: 0.06em; color: var(--sky-accent); display: inline-block; text-transform: uppercase; }
+    h1 { font-size: 64px; line-height: 1.04; font-weight: 800; letter-spacing: -0.028em; color: var(--cream); margin-bottom: 16px; text-shadow: 0 14px 36px rgba(4, 15, 28, 0.45); }
+    h1 .accent { color: var(--sky-accent); }
+    .mask-line { display: block; }
+    .mw { display: inline-block; overflow: hidden; vertical-align: bottom; padding-bottom: 0.09em; margin-bottom: -0.09em; }
+    .mwi { display: inline-block; will-change: transform, opacity; }
+    .trust-strip {
+      display: inline-flex; align-items: center; gap: 14px; font-size: 13px; font-weight: 500;
+      color: rgba(248, 245, 236, 0.88); background: rgba(9, 29, 48, 0.48);
+      backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+      border: 1px solid rgba(255, 255, 255, 0.14); padding: 7px 14px; border-radius: 999px;
+    }
+    .trust-dot { width: 4px; height: 4px; border-radius: 50%; background: var(--sky-accent); opacity: 0.85; }
+
+    /* Compact Figma Pill-Dock Search */
+    .search-card { position: relative; z-index: 20; width: 100%; max-width: 780px; display: flex; flex-direction: column; gap: 10px; }
+    .search-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 0 4px; }
+    .tabs {
+      display: inline-flex; align-items: center; gap: 3px;
+      background: rgba(7, 23, 40, 0.64); backdrop-filter: blur(18px) saturate(150%); -webkit-backdrop-filter: blur(18px) saturate(150%);
+      border: 1px solid rgba(255, 255, 255, 0.18); padding: 4px; border-radius: 999px;
+      box-shadow: 0 10px 28px rgba(3, 12, 24, 0.34);
+    }
+    .tab {
+      border: none; background: transparent; color: rgba(248, 245, 236, 0.8); font-family: inherit;
+      font-size: 12.5px; font-weight: 600; padding: 6px 14px; border-radius: 999px; cursor: pointer;
+      display: inline-flex; align-items: center; gap: 6px; transition: all 0.2s ease;
+    }
+    .tab:hover:not(.active) { color: #ffffff; background: rgba(255, 255, 255, 0.1); }
+    .tab.active { background: #ffffff; color: var(--navy-deep); box-shadow: 0 4px 14px rgba(4, 15, 28, 0.25); }
+
+    .search-row {
+      display: grid; grid-template-columns: 1.4fr 1fr auto; align-items: center;
+      background: rgba(255, 254, 251, 0.98); border-radius: 999px; padding: 6px 6px 6px 8px;
+      outline: 5px solid rgba(255, 255, 255, 0.14);
+      box-shadow: 0 24px 60px rgba(3, 12, 24, 0.56), 0 0 0 1px rgba(255, 255, 255, 0.92), 0 0 36px rgba(140, 188, 232, 0.2);
+    }
+    .field-wrap { position: relative; display: flex; align-items: center; gap: 10px; padding: 4px 14px 4px 6px; border-radius: 999px; }
+    .field-wrap + .field-wrap { padding-left: 14px; }
+    .field-wrap + .field-wrap::before { content: ''; position: absolute; left: 0; top: 18%; bottom: 18%; width: 1px; background: rgba(15, 36, 56, 0.12); }
+    .icon-badge { width: 34px; height: 34px; border-radius: 50%; background: #eaf2fa; color: var(--navy-header); display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    .icon-badge svg { width: 15px; height: 15px; }
+    .field-body { flex: 1; min-width: 0; display: flex; flex-direction: column; justify-content: center; position: relative; }
+    .field-label { font-size: 10px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: #5b7288; margin-bottom: 1px; }
+    .search-input, .search-select { width: 100%; height: 24px; border: none; background: transparent; padding: 0; font-family: inherit; font-size: 14.5px; font-weight: 600; color: var(--ink-dark); outline: none; }
+    .search-input::placeholder { color: #8294a5; font-weight: 500; }
+    .search-select { appearance: none; -webkit-appearance: none; padding-right: 24px; cursor: pointer; }
+    .select-chevron { position: absolute; right: 14px; top: 50%; transform: translateY(-50%); width: 16px; height: 16px; color: #5b7288; pointer-events: none; }
+    .search-submit {
+      height: 46px; padding: 0 24px; border-radius: 999px; border: none;
+      background: linear-gradient(135deg, #1665a8 0%, #09263e 100%); color: #ffffff;
+      font-family: inherit; font-size: 14px; font-weight: 700; cursor: pointer;
+      display: inline-flex; align-items: center; gap: 10px;
+      box-shadow: 0 10px 26px rgba(9, 38, 62, 0.38);
+    }
+    .search-submit svg { width: 17px; height: 17px; }
+    .progress-track { position: absolute; bottom: 0; left: 0; right: 0; height: 3px; background: rgba(255, 255, 255, 0.14); z-index: 25; }
+    .progress-fill { height: 100%; width: 0%; background: var(--sky-accent); transition: width 0.1s linear; }
+
+    /* Live Content Sections Below Hero — Real kimotravelagency.com Structure (Eyebrow + Heading + Clean Cards ONLY, Zero subtitles, Zero card body copy) */
+    .content-band { padding: 40px 36px; border-bottom: 1px solid rgba(15, 36, 56, 0.08); }
+    .content-band.alt { background: #f0ece0; }
+    .section-head { display: flex; align-items: flex-end; justify-content: space-between; margin-bottom: 18px; }
+    .section-eyebrow {
+      display: inline-block; font-size: 11.5px; font-weight: 700; letter-spacing: 0.1em;
+      text-transform: uppercase; color: var(--navy-header); margin-bottom: 4px;
+    }
+    .section-title { font-size: 32px; font-weight: 800; letter-spacing: -0.025em; color: var(--ink-dark); line-height: 1.1; }
+    .section-action {
+      background: transparent; border: 1.5px solid rgba(13, 68, 115, 0.22); color: var(--navy-header);
+      padding: 9px 18px; border-radius: 999px; font-family: inherit; font-size: 13px; font-weight: 700;
+      cursor: pointer; transition: all 0.15s ease;
+    }
+    .section-action:hover { background: var(--navy-header); color: #ffffff; border-color: var(--navy-header); }
+
+    /* Open jobs in Rwanda — Original clean empty/redirect state */
+    .jobs-empty-box {
+      background: #ffffff; border: 1px solid rgba(15, 36, 56, 0.08); border-radius: 18px;
+      padding: 24px 26px; display: flex; align-items: center; justify-content: space-between; gap: 20px;
+      box-shadow: 0 6px 20px rgba(15, 36, 56, 0.04);
+    }
+    .jobs-empty-box strong { font-size: 16px; font-weight: 700; color: var(--ink-dark); }
+
+    /* Original 3-col & 4-col clean KIMO cards (no card body copy) */
+    .cards-grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+    .cards-grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+    .k-card {
+      background: var(--cream-card); border-radius: 18px; padding: 20px;
+      border: 1px solid rgba(15, 36, 56, 0.08); box-shadow: 0 6px 20px rgba(15, 36, 56, 0.04);
+      display: flex; flex-direction: column; justify-content: space-between; gap: 14px;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+    .k-card:hover { transform: translateY(-2px); box-shadow: 0 12px 28px rgba(15, 36, 56, 0.08); }
+    .k-eyebrow { font-size: 11px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--navy-header); margin-bottom: 4px; }
+    .k-title { font-size: 19px; font-weight: 800; color: var(--ink-dark); line-height: 1.2; letter-spacing: -0.015em; }
+    .k-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+    .k-chip { font-size: 11.5px; font-weight: 600; color: var(--ink-muted); background: #f2f5f8; padding: 4px 9px; border-radius: 999px; }
+    .k-link {
+      align-self: flex-start; background: none; border: none; color: var(--navy-header);
+      font-family: inherit; font-size: 13px; font-weight: 700; cursor: pointer; padding: 0;
+      display: inline-flex; align-items: center; gap: 5px;
+    }
+    .k-link:hover { text-decoration: underline; }
+
+    /* Why people come to us — Compact split band */
+    .trust-band { display: flex; align-items: center; justify-content: space-between; gap: 32px; }
+    .btn-dark {
+      background: var(--navy-deep); color: #ffffff; border: none; padding: 12px 22px;
+      border-radius: 999px; font-family: inherit; font-size: 13.5px; font-weight: 700; cursor: pointer; flex-shrink: 0;
+    }
+    .btn-dark:hover { background: var(--navy-header); }
+
+    /* How it works — Dark Navy 4-step band (no card body copy) */
+    .dark-band { background: var(--navy-deep); color: var(--cream); padding: 44px 36px; }
+    .dark-band .section-eyebrow { color: var(--sky-accent); }
+    .dark-band .section-title { color: #ffffff; }
+    .steps-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+    .step-card {
+      background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 16px; padding: 18px; display: flex; flex-direction: column; gap: 10px;
+    }
+    .step-num { font-size: 12px; font-weight: 800; color: var(--sky-accent); letter-spacing: 0.08em; }
+    .step-title { font-size: 17px; font-weight: 700; color: #ffffff; line-height: 1.25; }
+
+    /* Start Today CTA Band */
+    .cta-band {
+      background: linear-gradient(135deg, #103b63 0%, #09263e 100%);
+      color: #ffffff; padding: 42px 36px; display: flex; align-items: center; justify-content: space-between; gap: 24px;
+    }
+    .cta-band .section-eyebrow { color: var(--sky-accent); }
+    .cta-band .section-title { color: #ffffff; }
+    .cta-actions { display: flex; gap: 12px; flex-shrink: 0; }
+    .btn-ghost-light {
+      background: rgba(255, 255, 255, 0.12); color: #ffffff; border: 1px solid rgba(255, 255, 255, 0.25);
+      padding: 10px 18px; border-radius: 999px; font-family: inherit; font-size: 13.5px; font-weight: 700; cursor: pointer;
+    }
+
+    /* Footer */
+    .site-footer {
+      background: #061829; color: rgba(248, 245, 236, 0.8);
+      padding: 36px; display: grid; grid-template-columns: 1.4fr 1fr 1fr 1fr; gap: 24px;
+    }
+    .footer-brand strong { color: #ffffff; font-size: 16px; display: block; margin-bottom: 6px; }
+    .footer-brand span { font-size: 12.5px; opacity: 0.75; display: block; line-height: 1.5; }
+    .footer-col h4 { color: #ffffff; font-size: 12.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 10px; }
+    .footer-col ul { list-style: none; display: flex; flex-direction: column; gap: 7px; font-size: 13px; }
+    .footer-col li { cursor: pointer; opacity: 0.8; }
+    .footer-col li:hover { opacity: 1; color: var(--sky-accent); }
+  
+    /* Ensure untouched kimotravelagency.com sections below hero are visible without scroll-observer JS */
+    .reveal { opacity: 1 !important; transform: none !important; transition: none !important; }
+    .page-shell { width: 1280px; margin: 0 auto; background: #faf7f0; position: relative; overflow: hidden; }
+
+  </style>
+</head>
+<body>
+  <div class="page-shell">
+<header class="navbar">
+      <a class="brand" id="navHome">
+        <div class="brand-mark">KIMO</div>
+        <div class="brand-text"><strong>KIMO</strong><span>TRAVEL AGENCY</span></div>
+      </a>
+      <nav class="nav-links">
+        <button class="nav-link" data-page="jobs" type="button">Jobs / Gigs ▾</button>
+        <button class="nav-link" data-page="abroad" type="button">Abroad ▾</button>
+        <button class="nav-link" data-page="visas" type="button">Visa assistance</button>
+        <button class="nav-link" data-page="travel" type="button">KIMO Travel ▾</button>
+        <button class="nav-link" data-page="home" type="button">FAQs</button>
+        <button class="nav-link" data-page="home" type="button">About us</button>
+      </nav>
+      <div class="nav-actions">
+        <button class="nav-icon-btn" type="button">Join</button>
+        <button class="btn-plan" type="button">Plan my journey</button>
+      </div>
+    </header>
+
+    <!-- Dynamic Live Hero (Switches across all 5 KIMO pages) -->
+    <section class="hero" id="hero">
+      <div class="hero-slides" id="slides">
+        <div class="hero-slide is-active" id="slideA"></div>
+        <div class="hero-slide" id="slideB"></div>
+        <div class="shutter-grid" id="shutterGrid">
+          <div class="shutter-col" style="background-position: 0% 0%; transition-delay: 0ms;"></div>
+          <div class="shutter-col" style="background-position: 20% 0%; transition-delay: 55ms;"></div>
+          <div class="shutter-col" style="background-position: 40% 0%; transition-delay: 110ms;"></div>
+          <div class="shutter-col" style="background-position: 60% 0%; transition-delay: 165ms;"></div>
+          <div class="shutter-col" style="background-position: 80% 0%; transition-delay: 220ms;"></div>
+          <div class="shutter-col" style="background-position: 100% 0%; transition-delay: 275ms;"></div>
+        </div>
+      </div>
+
+      <div class="hero-scrim"></div>
+
+      <div class="hero-main" id="heroMain">
+        <div class="eyebrow-row"><span class="eyebrow" id="heroEyebrow"></span></div>
+        <h1 id="heroHeadline"></h1>
+        <div class="trust-strip" id="heroTrust"></div>
+      </div>
+
+      <div class="search-card">
+        <div class="search-top">
+          <div class="tabs" id="heroTabs"></div>
+        </div>
+        <div class="search-row">
+          <div class="field-wrap">
+            <div class="icon-badge">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><path d="m21 21-4.35-4.35"></path></svg>
+            </div>
+            <div class="field-body">
+              <span class="field-label" id="field1Label">Search</span>
+              <input class="search-input" id="searchInput" type="text" placeholder>
+            </div>
+          </div>
+          <div class="field-wrap">
+            <div class="icon-badge">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><path d="M2 12h20"></path></svg>
+            </div>
+            <div class="field-body">
+              <span class="field-label" id="field2Label">Filter</span>
+              <select class="search-select" id="filterSelect"></select>
+            </div>
+            <svg class="select-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"></path></svg>
+          </div>
+          <button class="search-submit" id="searchSubmit" type="button">
+            <span id="ctaText">Search</span>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"></path><path d="m12 5 7 7-7 7"></path></svg>
+          </button>
+        </div>
+      </div>
+
+      <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+    </section>
+
+    <div class="lv kc-wrap"><section id="jobs-rwanda" class="kc reveal"><div class="kc-head"><p class="lv-eyebrow">Jobs · Gigs · in Rwanda</p><h2 class="mt-3 font-display text-3xl font-bold tracking-tight sm:text-[2.6rem] sm:leading-[1.05]">Open jobs in Rwanda.</h2><p class="mt-3 max-w-2xl text-[15.5px] leading-relaxed text-[var(--lv-muted)]">The top open jobs and gigs in Rwanda, checked by our team. Tap Apply on any card — more jobs are on the Jobs &amp; Gigs page.</p></div><div class="jb-grid home-jobs"><p class="jb-empty">No open job here right now. See the Jobs &amp; Gigs page for the full list.</p></div><div class="kc-open"><a class="kc-open-btn" href="https://kimotravelagency.com/jobs">View more jobs &amp; gigs<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" class="-rotate-45" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></a></div></section><section id="abroad" class="kc reveal"><div class="kc-head"><p class="lv-eyebrow">KIMO go abroad</p><h2 class="mt-3 font-display text-3xl font-bold tracking-tight sm:text-[2.6rem] sm:leading-[1.05]">Work, live or study abroad.</h2><p class="mt-3 max-w-2xl text-[15.5px] leading-relaxed text-[var(--lv-muted)]">Three ways out of Rwanda, each with its own page, documents and checked offers. Pick the card that fits you.</p></div><div class="tall-grid tall-grid-3"><article class="tall-card"><div class="tall-photo"><img src="https://kimotravelagency.com/photos/px-dubai-800.webp" srcset="https://kimotravelagency.com/photos/px-dubai-800.webp 800w, https://kimotravelagency.com/photos/px-dubai-1600.webp 1600w" sizes="(min-width: 1024px) 33vw, 85vw" alt decoding="async"><span class="tall-badge">Work abroad</span></div><div class="tall-body"><h3 class="tall-title">Work abroad</h3><p class="tall-where">Canada · United Kingdom · Germany · Poland · Malta · United Arab Emirates · Qatar</p><p class="tall-text">Checked jobs and countries where KIMO helps with the work permit, the contract and the flight.</p><ul class="tall-points"><li><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" class aria-hidden="true"><path d="M5 12.5 10 17 19 7"></path></svg><span>Employer and contract confirmed before you go</span></li><li><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" class aria-hidden="true"><path d="M5 12.5 10 17 19 7"></path></svg><span>Work permits for Canada, Europe and the Gulf</span></li><li><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" class aria-hidden="true"><path d="M5 12.5 10 17 19 7"></path></svg><span>The price in writing before you pay</span></li></ul><div class="tall-acts"><a class="tall-btn tall-btn-main" href="https://kimotravelagency.com/jobs/abroad">Jobs abroad<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" class="-rotate-45" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></a><a class="tall-btn tall-btn-ghost" href="https://kimotravelagency.com/work">Work abroad guide</a></div></div></article><article class="tall-card"><div class="tall-photo"><img src="https://kimotravelagency.com/photos/px-toronto-800.webp" srcset="https://kimotravelagency.com/photos/px-toronto-800.webp 800w, https://kimotravelagency.com/photos/px-toronto-1600.webp 1600w" sizes="(min-width: 1024px) 33vw, 85vw" alt decoding="async"><span class="tall-badge">Live &amp; relocate</span></div><div class="tall-body"><h3 class="tall-title">Live abroad</h3><p class="tall-where">Canada · Germany · United Kingdom · France</p><p class="tall-text">Move and settle: residence routes, the documents every country asks for, and help with each form.</p><ul class="tall-points"><li><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" class aria-hidden="true"><path d="M5 12.5 10 17 19 7"></path></svg><span>Canada — Permanent-residence routes for skilled workers and graduates</span></li><li><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" class aria-hidden="true"><path d="M5 12.5 10 17 19 7"></path></svg><span>Germany — EU Blue Card for qualified workers</span></li><li><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" class aria-hidden="true"><path d="M5 12.5 10 17 19 7"></path></svg><span>United Kingdom — Skilled Worker visa with a licensed employer</span></li></ul><div class="tall-acts"><a class="tall-btn tall-btn-main" href="https://kimotravelagency.com/relocate">Live &amp; relocate<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" class="-rotate-45" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></a><a class="tall-btn tall-btn-ghost" href="https://kimotravelagency.com/plan?for=live">Plan my move</a></div></div></article><article class="tall-card"><div class="tall-photo"><img src="https://kimotravelagency.com/photos/px-students-800.webp" srcset="https://kimotravelagency.com/photos/px-students-800.webp 800w, https://kimotravelagency.com/photos/px-students-1600.webp 1600w" sizes="(min-width: 1024px) 33vw, 85vw" alt decoding="async"><span class="tall-badge">Study</span></div><div class="tall-body"><h3 class="tall-title">Study abroad</h3><p class="tall-where">United Kingdom · Germany · United States · Türkiye</p><p class="tall-text">Scholarships and study offers, each linked to its official page — plus help to prepare a strong application.</p><ul class="tall-points"><li><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" class aria-hidden="true"><path d="M5 12.5 10 17 19 7"></path></svg><span>United Kingdom — Chevening Scholarships</span></li><li><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" class aria-hidden="true"><path d="M5 12.5 10 17 19 7"></path></svg><span>United Kingdom — Commonwealth Scholarships</span></li><li><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" class aria-hidden="true"><path d="M5 12.5 10 17 19 7"></path></svg><span>Germany — DAAD Scholarships</span></li></ul><div class="tall-acts"><a class="tall-btn tall-btn-main" href="https://kimotravelagency.com/scholarships">All scholarships<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" class="-rotate-45" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></a><a class="tall-btn tall-btn-ghost" href="https://kimotravelagency.com/study">Study guide</a></div></div></article></div></section><section id="services" class="kc reveal"><div class="kc-head"><p class="lv-eyebrow">Our services</p><h2 class="mt-3 font-display text-3xl font-bold tracking-tight sm:text-[2.6rem] sm:leading-[1.05]">Our services.</h2><p class="mt-3 max-w-2xl text-[15.5px] leading-relaxed text-[var(--lv-muted)]">The papers and the travel, done with an advisor. One place for documents, flights, stays and Rwanda trips.</p></div><div class="tall-grid tall-grid-4"><article class="tall-card"><div class="tall-photo"><img src="https://kimotravelagency.com/photos/passport-stamps-800.webp" srcset="https://kimotravelagency.com/photos/passport-stamps-800.webp 800w, https://kimotravelagency.com/photos/passport-stamps-1600.webp 1600w" sizes="(min-width: 1024px) 33vw, 85vw" alt decoding="async"><span class="tall-badge">Visa assistant</span></div><div class="tall-body"><h3 class="tall-title">Visa assistant</h3><p class="tall-where">Passport · CV / cover letter · essential documents</p><p class="tall-text">We check which visa fits, list every document, and help you prepare the full file for the embassy.</p><ul class="tall-points"><li><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" class aria-hidden="true"><path d="M5 12.5 10 17 19 7"></path></svg><span>Passport — new or renewal, prepared and submitted</span></li><li><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" class aria-hidden="true"><path d="M5 12.5 10 17 19 7"></path></svg><span>CV and cover letter that fit the job or school</span></li><li><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" class aria-hidden="true"><path d="M5 12.5 10 17 19 7"></path></svg><span>Other essential documents: police clearance, certificates, translations</span></li></ul><div class="tall-acts"><a class="tall-btn tall-btn-main" href="https://kimotravelagency.com/documents">Visa &amp; documents<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" class="-rotate-45" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></a><a class="tall-btn tall-btn-ghost" href="https://kimotravelagency.com/visas">Visa finder</a></div></div></article><article class="tall-card"><div class="tall-photo"><img src="https://kimotravelagency.com/photos/airport-800.webp" srcset="https://kimotravelagency.com/photos/airport-800.webp 800w, https://kimotravelagency.com/photos/airport-1600.webp 1600w" sizes="(min-width: 1024px) 33vw, 85vw" alt decoding="async"><span class="tall-badge">Travel</span></div><div class="tall-body"><h3 class="tall-title">Flights</h3><p class="tall-where">One-way · return · multi-city</p><p class="tall-text">Best-fare tickets for one person or a whole group. An advisor sends real fares, usually the same working day.</p><ul class="tall-points"><li><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" class aria-hidden="true"><path d="M5 12.5 10 17 19 7"></path></svg><span>Written price before you pay</span></li><li><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" class aria-hidden="true"><path d="M5 12.5 10 17 19 7"></path></svg><span>Reschedules and refunds explained clearly</span></li><li><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" class aria-hidden="true"><path d="M5 12.5 10 17 19 7"></path></svg><span>Group and student fares on request</span></li></ul><div class="tall-acts"><a class="tall-btn tall-btn-main" href="https://kimotravelagency.com/travel#flights">Ask for fares<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" class="-rotate-45" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></a><a class="tall-btn tall-btn-ghost" href="https://kimotravelagency.com/plan">Plan in a minute</a></div></div></article><article class="tall-card"><div class="tall-photo"><img src="https://kimotravelagency.com/photos/px-office-800.webp" srcset="https://kimotravelagency.com/photos/px-office-800.webp 800w, https://kimotravelagency.com/photos/px-office-1600.webp 1600w" sizes="(min-width: 1024px) 33vw, 85vw" alt decoding="async"><span class="tall-badge">Stays</span></div><div class="tall-body"><h3 class="tall-title">Hotels &amp; stays</h3><p class="tall-where">Kigali · abroad · near your school or job</p><p class="tall-text">Hotels, apartments and student housing near where you need to be — checked before you book.</p><ul class="tall-points"><li><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" class aria-hidden="true"><path d="M5 12.5 10 17 19 7"></path></svg><span>Near your employer, school or family</span></li><li><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" class aria-hidden="true"><path d="M5 12.5 10 17 19 7"></path></svg><span>Student housing near universities</span></li><li><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" class aria-hidden="true"><path d="M5 12.5 10 17 19 7"></path></svg><span>Short and long stays</span></li></ul><div class="tall-acts"><a class="tall-btn tall-btn-main" href="https://kimotravelagency.com/travel#stays">Find a stay<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" class="-rotate-45" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></a><a class="tall-btn tall-btn-ghost" href="https://kimotravelagency.com/contact">Talk to an advisor</a></div></div></article><article class="tall-card"><div class="tall-photo"><img src="https://kimotravelagency.com/photos/gorilla-rwanda-800.webp" srcset="https://kimotravelagency.com/photos/gorilla-rwanda-800.webp 800w, https://kimotravelagency.com/photos/gorilla-rwanda-1600.webp 1600w" sizes="(min-width: 1024px) 33vw, 85vw" alt decoding="async"><span class="tall-badge">Rwanda trips</span></div><div class="tall-body"><h3 class="tall-title">Rwanda trips &amp; safaris</h3><p class="tall-where">Gorillas · Akagera · Nyungwe · Lake Kivu</p><p class="tall-text">For visitors and returning families: gorillas, savannah, forest and lake — planned with you, priced in writing.</p><ul class="tall-points"><li><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" class aria-hidden="true"><path d="M5 12.5 10 17 19 7"></path></svg><span>Gorilla permits and park guides arranged</span></li><li><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" class aria-hidden="true"><path d="M5 12.5 10 17 19 7"></path></svg><span>Family and returning-home trips</span></li><li><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" class aria-hidden="true"><path d="M5 12.5 10 17 19 7"></path></svg><span>Fair prices, no hidden extras</span></li></ul><div class="tall-acts"><a class="tall-btn tall-btn-main" href="https://kimotravelagency.com/tours">See trips<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" class="-rotate-45" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></a><a class="tall-btn tall-btn-ghost" href="https://kimotravelagency.com/plan">Plan my journey</a></div></div></article></div></section></div><section class="lv py-16 sm:py-24"><div class="mx-auto grid max-w-7xl items-center gap-12 px-4 sm:px-6 lg:grid-cols-2 lg:gap-20 lg:px-8"><div class="relative"><img src="https://kimotravelagency.com/photos/lv-scholars-1600.webp" srcset="https://kimotravelagency.com/photos/lv-scholars-800.webp 800w, https://kimotravelagency.com/photos/lv-scholars-1600.webp 1600w" sizes="(min-width: 1024px) 50vw, 100vw" alt class="aspect-[4/4.5] w-full rounded-3xl object-cover sm:aspect-[5/4] lg:aspect-[4/4.5]"><div class="absolute bottom-5 left-5 right-5 rounded-2xl bg-[var(--lv-bg-95)] p-5 shadow-lg backdrop-blur sm:bottom-7 sm:left-7 sm:right-auto sm:max-w-xs"><p class="font-display text-xl font-bold">Leaving Rwanda, or coming home</p><p class="mt-1 text-sm leading-relaxed text-[var(--lv-muted)]">Students, workers and families, both ways. Same office, same people.</p></div></div><div><p class="lv-eyebrow">Why people come to us</p><h2 class="mt-4 font-display text-3xl font-bold leading-tight tracking-tight sm:text-5xl">Real people who check every step.</h2><p class="mt-5 max-w-xl text-base leading-relaxed text-[var(--lv-muted)]">You talk to the same advisor from the first question to the day you land. We confirm the employer or school ourselves, and we never ask you to pay to reserve a job.</p><ul class="mt-8 space-y-4"><li class="flex items-start gap-3 text-sm font-medium sm:text-base"><span class="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[var(--lv-primary-10)] text-[var(--lv-primary)]"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" class aria-hidden="true"><path d="M5 12.5 10 17 19 7"></path></svg></span>Clear visa, funding, and timeline details upfront</li><li class="flex items-start gap-3 text-sm font-medium sm:text-base"><span class="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[var(--lv-primary-10)] text-[var(--lv-primary)]"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" class aria-hidden="true"><path d="M5 12.5 10 17 19 7"></path></svg></span>Side-by-side comparisons before you commit</li><li class="flex items-start gap-3 text-sm font-medium sm:text-base"><span class="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[var(--lv-primary-10)] text-[var(--lv-primary)]"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" class aria-hidden="true"><path d="M5 12.5 10 17 19 7"></path></svg></span>Dedicated guidance from application to arrival</li><li class="flex items-start gap-3 text-sm font-medium sm:text-base"><span class="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[var(--lv-primary-10)] text-[var(--lv-primary)]"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" class aria-hidden="true"><path d="M5 12.5 10 17 19 7"></path></svg></span>Every job and school offer checked — and a free Scam shield</li></ul><div class="mt-8 flex flex-wrap gap-3"><a class="lv-btn px-6" href="https://kimotravelagency.com/contact">Talk to an advisor<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" class="-rotate-45" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></a></div></div></div></section><section class="lv bg-[var(--lv-dark)] py-16 text-[var(--lv-on-dark)] sm:py-24"><div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8"><div class="flex flex-col gap-5 md:flex-row md:items-end md:justify-between"><div class="max-w-2xl"><p class="lv-eyebrow text-[var(--lv-sun)]">Four steps</p><h2 class="mt-4 font-display text-3xl font-bold tracking-tight sm:text-5xl">How it works.</h2></div><p class="max-w-md text-sm leading-relaxed text-white/60">You can see each step in your account: what is done, what is next and who is working on it.</p></div><div class="steps"><div data-steps-pin="true" class="steps-pin"><div data-steps-track="true" class="steps-track"><article data-step="true" data-on="true" class="step-card"><div class="step-top"><span class="step-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" class aria-hidden="true"><path d="M4 5.5h16v10H9l-5 4z"></path></svg></span><span class="step-num tnum">0<!-- -->1</span></div><h3 class="step-t">Tell us your plan</h3><p class="step-d">Four short questions, or a WhatsApp message. Takes two minutes.</p></article><article data-step="true" class="step-card"><div class="step-top"><span class="step-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" class aria-hidden="true"><path d="M7 3.5h7l4.5 4.5v12.5H7zM14 3.5V8h4.5M9.5 12.5h6M9.5 16h6"></path></svg></span><span class="step-num tnum">0<!-- -->2</span></div><h3 class="step-t">Get a written price</h3><p class="step-d">An advisor checks your case and sends the steps, the documents and the full price.</p></article><article data-step="true" class="step-card"><div class="step-top"><span class="step-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" class aria-hidden="true"><path d="M12 3 4.5 6v5.5c0 4.5 3.2 8.2 7.5 9.5 4.3-1.3 7.5-5 7.5-9.5V6zM8.5 12l2.5 2.5 4.5-5"></path></svg></span><span class="step-num tnum">0<!-- -->3</span></div><h3 class="step-t">We do the paperwork</h3><p class="step-d">Forms, appointments and checks with the employer or school, together with you.</p></article><article data-step="true" class="step-card"><div class="step-top"><span class="step-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" class aria-hidden="true"><path d="M21 15.5 13.5 11V5.5a1.5 1.5 0 0 0-3 0V11L3 15.5V17l7.5-2.2v3.7L8.5 20v1.2l3.5-1 3.5 1V20l-2-1.5v-3.7L21 17z"></path></svg></span><span class="step-num tnum">0<!-- -->4</span></div><h3 class="step-t">You travel</h3><p class="step-d">Ticket, arrival and the first days, with your advisor still a message away.</p></article></div><div class="steps-line" aria-hidden="true" data-steps-line="true"><i></i></div></div></div></div></section><div class="lv pt-2 sm:pt-4 pb-2"><section aria-roledescription="carousel" aria-label="Featured journeys" class="mx-auto max-w-6xl px-5"><div class="kc-panel kc-panel-feat reveal" role="group" aria-roledescription="slide" aria-label="1 of 5"><div class="kcf-split slide-enter-r"><div class="kcf-body"><div class="kcf-segs" aria-hidden="true"><span class="kcf-seg" aria-current="true"><i style="animation:grow 6000ms linear forwards;animation-play-state:running"></i></span><span class="kcf-seg"><i></i></span><span class="kcf-seg"><i></i></span><span class="kcf-seg"><i></i></span><span class="kcf-seg"><i></i></span></div><p class="kcf-eyebrow">Study abroad</p><h2 class="kcf-title">Your degree in Canada.</h2><p class="kcf-intro">School choice, admission, scholarships search and the study permit — one advisor from start to arrival.</p><div class="kcf-actions"><a class="kcf-btn kcf-btn-main" href="https://kimotravelagency.com/plan?for=study&amp;to=ca">Plan my studies<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" class aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></a><a class="kcf-btn kcf-btn-ghost" href="https://kimotravelagency.com/study">More on Study abroad</a></div><div class="kcf-arrows"><button type="button" aria-label="Previous" class="kcf-arrow"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" class="rotate-180" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></button><button type="button" aria-label="Next" class="kcf-arrow"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" class aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></button></div></div><div class="kcf-photo"><img src="https://kimotravelagency.com/photos/toronto-800.webp" srcset="https://kimotravelagency.com/photos/toronto-800.webp 800w, https://kimotravelagency.com/photos/toronto-1600.webp 1600w" sizes="(min-width: 900px) 46vw, 100vw" data-photo="true" alt="Toronto skyline and CN Tower, Canada" width="1600" height="1067" decoding="async" fetchpriority="auto" class="object-cover kenburns"><span class="kcf-flag"><span class="fi fi-ca"></span></span></div></div></div></section></div><div class="lv lv-kimo"><section id="team" class="cv haze relative mx-auto max-w-6xl scroll-mt-28 px-5 pt-24 haze home-tight"><div class="reveal max-w-2xl"><p class="eyebrow">Why KIMO</p><h2 class="mt-3 text-balance text-3xl font-semibold tracking-[-0.03em] sm:text-5xl"><span class="sr-only">Real people. Real checks.</span><span aria-hidden="true" class="words"><span class="w" style="--i:0">Real<!-- --> </span><span class="w" style="--i:1">people.<!-- --> </span><span class="w" style="--i:2">Real<!-- --> </span><span class="w" style="--i:3">checks<span class="dot-end">.</span></span></span></h2></div><div class="mt-10"><div class="shelf"><div class="shelf-scroll"><div role="tablist" aria-label="Why KIMO" class="shelf-tabs" style="--n:4;--i:0"><span aria-hidden="true" class="shelf-pill"></span><button role="tab" type="button" id="tab-scam" aria-selected="true" aria-controls="panel-scam" tabindex="0" class="shelf-tab"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" class aria-hidden="true"><path d="M12 3 4.5 6v5.5c0 4.5 3.2 8.2 7.5 9.5 4.3-1.3 7.5-5 7.5-9.5V6zM8.5 12l2.5 2.5 4.5-5"></path></svg><span>Scam shield</span></button><button role="tab" type="button" id="tab-team" aria-selected="false" aria-controls="panel-team" tabindex="-1" class="shelf-tab"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" class aria-hidden="true"><path d="M9 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zM2.5 20c.6-3.5 3.3-5.5 6.5-5.5s5.9 2 6.5 5.5M16 4.5a3.5 3.5 0 0 1 0 6.5M18.5 14.8c1.7.8 2.7 2.6 3 5.2"></path></svg><span>Our team</span></button><button role="tab" type="button" id="tab-reviews" aria-selected="false" aria-controls="panel-reviews" tabindex="-1" class="shelf-tab"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" class aria-hidden="true"><path d="M12 20s-7.5-4.6-7.5-10A4.5 4.5 0 0 1 12 7a4.5 4.5 0 0 1 7.5 3c0 5.4-7.5 10-7.5 10z"></path></svg><span>Reviews</span></button><button role="tab" type="button" id="tab-faq" aria-selected="false" aria-controls="panel-faq" tabindex="-1" class="shelf-tab"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" class aria-hidden="true"><path d="M4 5.5h16v10H9l-5 4z"></path></svg><span>Questions</span></button></div></div><div role="tabpanel" id="panel-scam" aria-labelledby="tab-scam" class="shelf-panel"><div class="reveal grid items-center gap-8 overflow-hidden rounded-[36px] border border-line bg-card p-7 shadow-[var(--shadow)] md:grid-cols-[1.1fr_1fr] sm:p-12"><div><p class="eyebrow">Scam shield</p><h2 class="mt-3 text-balance text-3xl font-semibold tracking-[-0.03em] sm:text-4xl">Real offer, or a trap?</h2><p class="mt-4 text-lg text-ink-2">Fake recruiters and fake schools take money from families every year. Check any offer you received in one minute — free, no sign-up.</p><a class="btn btn-primary mt-7" href="https://kimotravelagency.com/safety">Check an offer<!-- --> <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" class aria-hidden="true"><path d="M12 3 4.5 6v5.5c0 4.5 3.2 8.2 7.5 9.5 4.3-1.3 7.5-5 7.5-9.5V6zM8.5 12l2.5 2.5 4.5-5"></path></svg></a></div><ul class="shelf-row-m space-y-3"><li class="reveal flex items-center gap-3 rounded-2xl bg-bg-2 px-4 py-3.5 text-[15px]"><span class="grid size-7 shrink-0 place-items-center rounded-full bg-[#C2412D] text-white"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" class aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"></path></svg></span>They ask you to pay to &#39;reserve&#39; a job</li><li class="reveal flex items-center gap-3 rounded-2xl bg-bg-2 px-4 py-3.5 text-[15px]"><span class="grid size-7 shrink-0 place-items-center rounded-full bg-[#C2412D] text-white"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" class aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"></path></svg></span>The contract arrives only after you pay</li><li class="reveal flex items-center gap-3 rounded-2xl bg-bg-2 px-4 py-3.5 text-[15px]"><span class="grid size-7 shrink-0 place-items-center rounded-full bg-[#C2412D] text-white"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" class aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"></path></svg></span>Pressure: “answer today or lose it”</li><li class="reveal flex items-center gap-3 rounded-2xl bg-bg-2 px-4 py-3.5 text-[15px]"><span class="grid size-7 shrink-0 place-items-center rounded-full bg-[#C2412D] text-white"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" class aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"></path></svg></span>A personal phone number instead of a company</li></ul></div></div></div></div></section></div><section class="lv relative isolate overflow-hidden"><img src="https://kimotravelagency.com/photos/lv-horizon-1600.webp" srcset="https://kimotravelagency.com/photos/lv-horizon-800.webp 800w, https://kimotravelagency.com/photos/lv-horizon-1600.webp 1600w" sizes="100vw" alt class="absolute inset-0 -z-20 h-full w-full object-cover"><div class="lv-scrim absolute inset-0 -z-10"></div><div class="mx-auto max-w-7xl px-4 py-24 text-[var(--lv-on-dark)] sm:px-6 sm:py-32 lg:px-8"><div class="max-w-2xl"><p class="lv-eyebrow text-[var(--lv-sun)]">Start today</p><h2 class="mt-5 font-display text-4xl font-bold leading-tight tracking-tight sm:text-6xl">Tell us where you want to go.</h2><p class="mt-5 max-w-xl text-base leading-relaxed text-white/75">An advisor replies within one working day with a plan and a written price. No payment until you agree.</p><div class="mt-8 flex flex-wrap gap-3"><a class="lv-btn-light" href="https://kimotravelagency.com/plan">Plan my journey<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" class="-rotate-45" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></a><a href="https://wa.me/250736151515" target="_blank" rel="noopener" class="lv-btn-glass"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" class aria-hidden="true"><path d="M4 5.5h16v10H9l-5 4z"></path></svg>WhatsApp us</a></div></div></div></section><!--$--><!--/$-->
+<footer class="imigongo-light mt-16 border-t border-line bg-bg-2 pb-28 pt-10 sm:mt-24 sm:pt-16 lg:pb-12"><div class="mx-auto max-w-6xl px-5"><div class="grid gap-8 sm:gap-12 lg:grid-cols-[1.2fr_2fr]"><div class="space-y-4 sm:space-y-5"><span class="flex items-center gap-2.5"><img src="https://kimotravelagency.com/brand-badge-128.webp?v=2" width="38" height="38" alt="KIMO Traveling Agency" class="block shrink-0 rounded-full drop-shadow-[0_4px_10px_rgba(5,22,54,.25)]" decoding="async"><span class="leading-none"><span class="block text-[17px] font-bold tracking-[-0.02em]">KIMO</span><span class="relative inline-block text-[9.5px] font-semibold tracking-[0.24em] text-ink-2"><span class="sr-only">TRAVEL AGENCY</span><span aria-hidden="true" class="relative block overflow-hidden" style="width:auto;height:1.35em;transition:width .6s cubic-bezier(.32,1.28,.48,1)"><span class="absolute left-0 top-0 whitespace-nowrap leading-[1.35em]" style="transform:translateY(0) scale(1);opacity:1;filter:blur(0);transition:transform .62s cubic-bezier(.32,1.28,.48,1), opacity .42s ease, filter .42s ease">TRAVEL AGENCY</span><span class="absolute left-0 top-0 whitespace-nowrap leading-[1.35em]" style="transform:translateY(110%) scale(.96);opacity:0;filter:blur(5px);transition:none">SAFARIS</span></span><span aria-hidden="true" class="pointer-events-none invisible absolute left-0 top-0 whitespace-nowrap"><span class="absolute left-0 top-0">TRAVEL AGENCY</span><span class="absolute left-0 top-0">SAFARIS</span></span></span></span></span><p class="max-w-sm text-ink-2">Study, work, visit and travel — from Rwanda to the world.</p><ul class="space-y-2.5 text-[15px]"><li class="flex items-center gap-2.5"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" class="text-teal-ink" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21zM12 12a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z"></path></svg>Prince House, 2nd floor, Remera, Kigali</li><li class="flex items-center gap-2.5"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" class="text-teal-ink" aria-hidden="true"><path d="M5 3.5h3.5l1.5 4.5-2 1.5a11 11 0 0 0 6.5 6.5l1.5-2 4.5 1.5V19a1.5 1.5 0 0 1-1.5 1.5A16.5 16.5 0 0 1 3.5 5 1.5 1.5 0 0 1 5 3.5z"></path></svg><a href="tel:+250 736 151 515" class="inline-block py-1">+250 736 151 515</a></li><li class="flex items-center gap-2.5"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" class="text-teal-ink" aria-hidden="true"><path d="M3.5 5.5h17v13h-17zM3.5 6l8.5 7 8.5-7"></path></svg><a href="mailto:kimoagency0@gmail.com" class="inline-block py-1 hover:underline">kimoagency0@gmail.com</a></li><li class="flex items-center gap-2.5"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" class="text-teal-ink" aria-hidden="true"><path d="M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 7v5l3 2"></path></svg>Mon–Sat 09:00 – 18:00</li><li class="flex items-center gap-2.5"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" class="text-teal-ink" aria-hidden="true"><path d="M4 5.5h16v10H9l-5 4z"></path></svg><a href="https://search.google.com/local/writereview?placeid=ChIJdbp3ss-n3BkRjjrh2Y1AeCY" target="_blank" rel="noopener noreferrer" class="inline-block py-1 hover:underline">Review us on Google</a></li></ul><ul class="social-row"><li class="social-cell" style="--i:0"><span aria-disabled="true" title="WhatsApp Channel — coming soon" aria-label="WhatsApp Channel, coming soon" data-social="whatsapp" data-off="true" class="sb sb-whatsapp is-label"><span class="sb-mark relative" data-mark="true"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z" fill="currentColor"></path></svg></span><span class="text-sm font-semibold">WhatsApp Channel</span></span></li><li class="social-cell" style="--i:1"><span aria-disabled="true" title="WhatsApp Group — coming soon" aria-label="WhatsApp Group, coming soon" data-social="whatsapp" data-off="true" class="sb sb-whatsapp is-label"><span class="sb-mark relative" data-mark="true"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z" fill="currentColor"></path></svg></span><span class="text-sm font-semibold">WhatsApp Group</span></span></li><li class="social-cell" style="--i:2"><a href="https://www.instagram.com/kimo_travel_agency" target="_blank" rel="noopener noreferrer" aria-label="Instagram" title="Instagram" data-social="instagram" class="sb sb-instagram is-label"><span class="sb-mark relative" data-mark="true"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path d="M7.0301.084c-1.2768.0602-2.1487.264-2.911.5634-.7888.3075-1.4575.72-2.1228 1.3877-.6652.6677-1.075 1.3368-1.3802 2.127-.2954.7638-.4956 1.6365-.552 2.914-.0564 1.2775-.0689 1.6882-.0626 4.947.0062 3.2586.0206 3.6671.0825 4.9473.061 1.2765.264 2.1482.5635 2.9107.308.7889.72 1.4573 1.388 2.1228.6679.6655 1.3365 1.0743 2.1285 1.38.7632.295 1.6361.4961 2.9134.552 1.2773.056 1.6884.069 4.9462.0627 3.2578-.0062 3.668-.0207 4.9478-.0814 1.28-.0607 2.147-.2652 2.9098-.5633.7889-.3086 1.4578-.72 2.1228-1.3881.665-.6682 1.0745-1.3378 1.3795-2.1284.2957-.7632.4966-1.636.552-2.9124.056-1.2809.0692-1.6898.063-4.948-.0063-3.2583-.021-3.6668-.0817-4.9465-.0607-1.2797-.264-2.1487-.5633-2.9117-.3084-.7889-.72-1.4568-1.3876-2.1228C21.2982 1.33 20.628.9208 19.8378.6165 19.074.321 18.2017.1197 16.9244.0645 15.6471.0093 15.236-.005 11.977.0014 8.718.0076 8.31.0215 7.0301.0839m.1402 21.6932c-1.17-.0509-1.8053-.2453-2.2287-.408-.5606-.216-.96-.4771-1.3819-.895-.422-.4178-.6811-.8186-.9-1.378-.1644-.4234-.3624-1.058-.4171-2.228-.0595-1.2645-.072-1.6442-.079-4.848-.007-3.2037.0053-3.583.0607-4.848.05-1.169.2456-1.805.408-2.2282.216-.5613.4762-.96.895-1.3816.4188-.4217.8184-.6814 1.3783-.9003.423-.1651 1.0575-.3614 2.227-.4171 1.2655-.06 1.6447-.072 4.848-.079 3.2033-.007 3.5835.005 4.8495.0608 1.169.0508 1.8053.2445 2.228.408.5608.216.96.4754 1.3816.895.4217.4194.6816.8176.9005 1.3787.1653.4217.3617 1.056.4169 2.2263.0602 1.2655.0739 1.645.0796 4.848.0058 3.203-.0055 3.5834-.061 4.848-.051 1.17-.245 1.8055-.408 2.2294-.216.5604-.4763.96-.8954 1.3814-.419.4215-.8181.6811-1.3783.9-.4224.1649-1.0577.3617-2.2262.4174-1.2656.0595-1.6448.072-4.8493.079-3.2045.007-3.5825-.006-4.848-.0608M16.953 5.5864A1.44 1.44 0 1 0 18.39 4.144a1.44 1.44 0 0 0-1.437 1.4424M5.8385 12.012c.0067 3.4032 2.7706 6.1557 6.173 6.1493 3.4026-.0065 6.157-2.7701 6.1506-6.1733-.0065-3.4032-2.771-6.1565-6.174-6.1498-3.403.0067-6.156 2.771-6.1496 6.1738M8 12.0077a4 4 0 1 1 4.008 3.9921A3.9996 3.9996 0 0 1 8 12.0077" fill="currentColor"></path></svg></span><span class="text-sm font-semibold">Instagram</span></a></li><li class="social-cell" style="--i:3"><a href="https://www.tiktok.com/@first_option_int" target="_blank" rel="noopener noreferrer" aria-label="TikTok" title="TikTok" data-social="tiktok" class="sb sb-tiktok is-label"><span class="sb-mark relative" data-mark="true"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path d="M12.525.02c1.31-.02 2.61-.01 3.91-.02.08 1.53.63 3.09 1.75 4.17 1.12 1.11 2.7 1.62 4.24 1.79v4.03c-1.44-.05-2.89-.35-4.2-.97-.57-.26-1.1-.59-1.62-.93-.01 2.92.01 5.84-.02 8.75-.08 1.4-.54 2.79-1.35 3.94-1.31 1.92-3.58 3.17-5.91 3.21-1.43.08-2.86-.31-4.08-1.03-2.02-1.19-3.44-3.37-3.65-5.71-.02-.5-.03-1-.01-1.49.18-1.9 1.12-3.72 2.58-4.96 1.66-1.44 3.98-2.13 6.15-1.72.02 1.48-.04 2.96-.04 4.44-.99-.32-2.15-.23-3.02.37-.63.41-1.11 1.04-1.36 1.75-.21.51-.15 1.07-.14 1.61.24 1.64 1.82 3.02 3.5 2.87 1.12-.01 2.19-.66 2.77-1.61.19-.33.4-.67.41-1.06.1-1.79.06-3.57.07-5.36.01-4.03-.01-8.05.02-12.07z" fill="currentColor"></path></svg><svg class="sb-ghost" data-ghost="true" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" style="color:#25F4EE;translate:-2px 0"><path d="M12.525.02c1.31-.02 2.61-.01 3.91-.02.08 1.53.63 3.09 1.75 4.17 1.12 1.11 2.7 1.62 4.24 1.79v4.03c-1.44-.05-2.89-.35-4.2-.97-.57-.26-1.1-.59-1.62-.93-.01 2.92.01 5.84-.02 8.75-.08 1.4-.54 2.79-1.35 3.94-1.31 1.92-3.58 3.17-5.91 3.21-1.43.08-2.86-.31-4.08-1.03-2.02-1.19-3.44-3.37-3.65-5.71-.02-.5-.03-1-.01-1.49.18-1.9 1.12-3.72 2.58-4.96 1.66-1.44 3.98-2.13 6.15-1.72.02 1.48-.04 2.96-.04 4.44-.99-.32-2.15-.23-3.02.37-.63.41-1.11 1.04-1.36 1.75-.21.51-.15 1.07-.14 1.61.24 1.64 1.82 3.02 3.5 2.87 1.12-.01 2.19-.66 2.77-1.61.19-.33.4-.67.41-1.06.1-1.79.06-3.57.07-5.36.01-4.03-.01-8.05.02-12.07z" fill="currentColor"></path></svg><svg class="sb-ghost" data-ghost="true" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" style="color:#FE2C55;translate:2px 0"><path d="M12.525.02c1.31-.02 2.61-.01 3.91-.02.08 1.53.63 3.09 1.75 4.17 1.12 1.11 2.7 1.62 4.24 1.79v4.03c-1.44-.05-2.89-.35-4.2-.97-.57-.26-1.1-.59-1.62-.93-.01 2.92.01 5.84-.02 8.75-.08 1.4-.54 2.79-1.35 3.94-1.31 1.92-3.58 3.17-5.91 3.21-1.43.08-2.86-.31-4.08-1.03-2.02-1.19-3.44-3.37-3.65-5.71-.02-.5-.03-1-.01-1.49.18-1.9 1.12-3.72 2.58-4.96 1.66-1.44 3.98-2.13 6.15-1.72.02 1.48-.04 2.96-.04 4.44-.99-.32-2.15-.23-3.02.37-.63.41-1.11 1.04-1.36 1.75-.21.51-.15 1.07-.14 1.61.24 1.64 1.82 3.02 3.5 2.87 1.12-.01 2.19-.66 2.77-1.61.19-.33.4-.67.41-1.06.1-1.79.06-3.57.07-5.36.01-4.03-.01-8.05.02-12.07z" fill="currentColor"></path></svg></span><span class="text-sm font-semibold">TikTok</span></a></li><li class="social-cell" style="--i:4"><span aria-disabled="true" title="LinkedIn — coming soon" aria-label="LinkedIn, coming soon" data-social="linkedin" data-off="true" class="sb sb-linkedin is-label"><span class="sb-mark relative" data-mark="true"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path d="M4.98 3.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5zM3 9h4v12H3zM10 9h3.8v1.7h.05c.53-.95 1.83-1.95 3.77-1.95 4.03 0 4.78 2.5 4.78 5.75V21h-4v-5.6c0-1.34-.03-3.06-1.9-3.06-1.9 0-2.19 1.45-2.19 2.96V21h-4z" fill="currentColor"></path></svg></span><span class="text-sm font-semibold">LinkedIn</span></span></li></ul><div class="flex flex-wrap items-center gap-3"><div class="langwrap"><nav aria-label="Language" class="langpill"><a href="https://kimotravelagency.com/" hreflang="en" lang="en" aria-current="true" data-cur="true" class="langopt" title="English"><span class="lang-code">EN</span><span class="lang-full">English</span></a><a href="https://kimotravelagency.com/fr" hreflang="fr" lang="fr" class="langopt" title="Français"><span class="lang-code">FR</span><span class="lang-full">Français</span></a><a href="https://kimotravelagency.com/rw" hreflang="rw" lang="rw" class="langopt" title="Kinyarwanda"><span class="lang-code">RW</span><span class="lang-full">Kinyarwanda</span></a></nav><button type="button" class="langphone" aria-expanded="false" aria-label="Language"><span>EN</span><span class="langphone-arrow"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" class aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg></span></button></div></div></div><details class="foot-all sm:hidden"><summary class="flex h-12 cursor-pointer list-none items-center justify-between rounded-2xl bg-card px-4 font-semibold shadow-[var(--shadow)]">All pages<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" class="rotate-90" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></summary><div class="mt-4 grid grid-cols-2 gap-x-6 gap-y-5"><div><p class="mb-1.5 text-sm font-semibold">Go abroad</p><ul><li><a class="inline-block py-1 text-[15px] text-ink-2" href="https://kimotravelagency.com/study">Study abroad</a></li><li><a class="inline-block py-1 text-[15px] text-ink-2" href="https://kimotravelagency.com/work">Work abroad</a></li><li><a class="inline-block py-1 text-[15px] text-ink-2" href="https://kimotravelagency.com/visas">Visas</a></li><li><a class="inline-block py-1 text-[15px] text-ink-2" href="https://kimotravelagency.com/plan?for=live">Live abroad</a></li></ul></div><div><p class="mb-1.5 text-sm font-semibold">Travel</p><ul><li><a class="inline-block py-1 text-[15px] text-ink-2" href="https://kimotravelagency.com/travel#flights">Flights</a></li><li><a class="inline-block py-1 text-[15px] text-ink-2" href="https://kimotravelagency.com/travel#stays">Hotels &amp; stays</a></li><li><a class="inline-block py-1 text-[15px] text-ink-2" href="https://kimotravelagency.com/tours">Tours &amp; safaris</a></li><li><a class="inline-block py-1 text-[15px] text-ink-2" href="https://kimotravelagency.com/travel#extras">Insurance &amp; transfers</a></li></ul></div><div><p class="mb-1.5 text-sm font-semibold">Rwanda</p><ul><li><a class="inline-block py-1 text-[15px] text-ink-2" href="https://kimotravelagency.com/study#rwanda">Study in Rwanda</a></li><li><a class="inline-block py-1 text-[15px] text-ink-2" href="https://kimotravelagency.com/work#rwanda">Work in Rwanda</a></li><li><a class="inline-block py-1 text-[15px] text-ink-2" href="https://kimotravelagency.com/travel#rwanda">Visit Rwanda</a></li></ul></div><div><p class="mb-1.5 text-sm font-semibold">Trust</p><ul><li><a class="inline-block py-1 text-[15px] text-ink-2" href="https://kimotravelagency.com/track">Track my request</a></li><li><a class="inline-block py-1 text-[15px] text-ink-2" href="https://kimotravelagency.com/visas#finder">Visa finder</a></li><li><a class="inline-block py-1 text-[15px] text-ink-2" href="https://kimotravelagency.com/safety">Real offer or scam?</a></li><li><a class="inline-block py-1 text-[15px] text-ink-2" href="https://kimotravelagency.com/saved">My Dream Board</a></li><li><a class="inline-block py-1 text-[15px] text-ink-2" href="https://kimotravelagency.com/privacy">Privacy</a></li><li><a class="inline-block py-1 text-[15px] text-ink-2" href="https://kimotravelagency.com/contact">Contact</a></li></ul></div></div></details><div class="hidden grid-cols-2 gap-x-6 gap-y-5 sm:grid sm:grid-cols-4 sm:gap-8"><div><p class="mb-1.5 text-sm font-semibold sm:mb-3">Go abroad</p><ul class="space-y-0 sm:space-y-2"><li><a class="inline-block py-1 text-[15px] text-ink-2 transition hover:text-ink" href="https://kimotravelagency.com/study">Study abroad</a></li><li><a class="inline-block py-1 text-[15px] text-ink-2 transition hover:text-ink" href="https://kimotravelagency.com/work">Work abroad</a></li><li><a class="inline-block py-1 text-[15px] text-ink-2 transition hover:text-ink" href="https://kimotravelagency.com/visas">Visas</a></li><li><a class="inline-block py-1 text-[15px] text-ink-2 transition hover:text-ink" href="https://kimotravelagency.com/plan?for=live">Live abroad</a></li></ul></div><div><p class="mb-1.5 text-sm font-semibold sm:mb-3">Travel</p><ul class="space-y-0 sm:space-y-2"><li><a class="inline-block py-1 text-[15px] text-ink-2 transition hover:text-ink" href="https://kimotravelagency.com/travel#flights">Flights</a></li><li><a class="inline-block py-1 text-[15px] text-ink-2 transition hover:text-ink" href="https://kimotravelagency.com/travel#stays">Hotels &amp; stays</a></li><li><a class="inline-block py-1 text-[15px] text-ink-2 transition hover:text-ink" href="https://kimotravelagency.com/tours">Tours &amp; safaris</a></li><li><a class="inline-block py-1 text-[15px] text-ink-2 transition hover:text-ink" href="https://kimotravelagency.com/travel#extras">Insurance &amp; transfers</a></li></ul></div><div><p class="mb-1.5 text-sm font-semibold sm:mb-3">Rwanda</p><ul class="space-y-0 sm:space-y-2"><li><a class="inline-block py-1 text-[15px] text-ink-2 transition hover:text-ink" href="https://kimotravelagency.com/study#rwanda">Study in Rwanda</a></li><li><a class="inline-block py-1 text-[15px] text-ink-2 transition hover:text-ink" href="https://kimotravelagency.com/work#rwanda">Work in Rwanda</a></li><li><a class="inline-block py-1 text-[15px] text-ink-2 transition hover:text-ink" href="https://kimotravelagency.com/travel#rwanda">Visit Rwanda</a></li></ul></div><div><p class="mb-1.5 text-sm font-semibold sm:mb-3">Trust</p><ul class="space-y-0 sm:space-y-2"><li><a class="inline-block py-1 text-[15px] text-ink-2 transition hover:text-ink" href="https://kimotravelagency.com/track">Track my request</a></li><li><a class="inline-block py-1 text-[15px] text-ink-2 transition hover:text-ink" href="https://kimotravelagency.com/visas#finder">Visa finder</a></li><li><a class="inline-block py-1 text-[15px] text-ink-2 transition hover:text-ink" href="https://kimotravelagency.com/safety">Real offer or scam?</a></li><li><a class="inline-block py-1 text-[15px] text-ink-2 transition hover:text-ink" href="https://kimotravelagency.com/saved">My Dream Board</a></li><li><a class="inline-block py-1 text-[15px] text-ink-2 transition hover:text-ink" href="https://kimotravelagency.com/privacy">Privacy</a></li><li><a class="inline-block py-1 text-[15px] text-ink-2 transition hover:text-ink" href="https://kimotravelagency.com/contact">Contact</a></li></ul></div></div></div><div class="mt-8 flex flex-col gap-3 border-t sm:mt-14 border-line pt-6 text-sm text-ink-3 sm:flex-row sm:items-center sm:justify-between"><p>© 2026 KIMO Travel Agency · Remera, Kigali, Rwanda</p><p>Every offer checked by two advisors before you see it.</p></div></div></footer>
+  </div>
+  <script data-stitch-original-script="fed3771c8ef6e828===../images/hero_kigali.jpg|||ddb56d8d94acbbe8===../images/hero_study_abroad.jpg|||c35016615af8496f===../images/hero_work_abroad.jpg|||2ed1be1d789405b9===../images/hero_rwanda_safari.jpg|||6766dc84fc8b11bc===../images/jobs_tech_hub.jpg|||5ef427ccc4b06e15===../images/jobs_hospitality.jpg|||80c9d319b04c05b4===../images/jobs_healthcare.jpg|||2f7a68ff7b3e3282===../images/jobs_aviation_logistics.jpg|||82561d33b18b4d33===../images/abroad_canada_campus.jpg|||72373fa60884adb1===../images/abroad_uk_career.jpg|||15760176a2e48d8e===../images/abroad_germany_tech.jpg|||e0d772c587c1c888===../images/abroad_dubai_skyline.jpg|||b8cf78caad763581===../images/visa_consultation.jpg|||2d1ba259711babfc===../images/visa_airport_departure.jpg|||ef966258294ea4f6===../images/visa_embassy_prep.jpg|||e66ec3bcff43e587===../images/visa_family_arrival.jpg|||2b66b07f4a555d2d===../images/travel_kigali_skyline.jpg|||5dab076638a68fd3===../images/travel_akagera_safari.jpg|||9163a247213c2b68===../images/travel_kivu_resort.jpg|||81be1a90da66cffd===../images/travel_nyungwe_canopy.jpg">
+    const PAGES = {
+      home: {
+        eyebrow: 'KIMO SAFARIS · Remera, Kigali',
+        lines: [
+          [{ t: 'Work,' }, { t: 'study' }, { t: 'and' }, { t: 'live' }, { t: 'abroad.' }],
+          [{ t: 'Or', a: true }, { t: 'right', a: true }, { t: 'here', a: true }, { t: 'in', a: true }, { t: 'Rwanda.', a: true }]
+        ],
+        trust: ['Checked offers', 'Written price upfront', 'Direct Kigali support'],
+        tabs: ['Work', 'Study', 'Live'],
+        f1: 'Role, program or trip',
+        ph: 'Search jobs, study abroad or safaris...',
+        f2: 'Destination',
+        opts: ['Every destination', 'Rwanda', 'Canada', 'United Kingdom', 'Germany', 'UAE'],
+        cta: 'Search',
+        imgs: ['https://lh3.googleusercontent.com/aida/ALJJyrAL6fvwM_NdLMQMVB2vwFHTkeuX0rV0j8VkBH1Smt_ITdMLujqgAyEjdhWvnasdRGTLwHD9RQ5rININS1oz_5007hAg40zjx_xeFEGngNGE7z9xtl9HAAiijO6wGXTbeP_psvvzNKzjZQcQW1pVL7BpZA1WvqTdinBOGKxiSv2RK_emBu-8aGAZJ2_FvfLoe09DOjUPZbcFeBd1QIrq6bYDOLWWM53oQIBGlMySJhmcmW5bDvXt', 'https://lh3.googleusercontent.com/aida/ALJJyrARczoOzMmJnOuuTBRkZZxvladALuZJWISiJq_lLeZK9LYbhZdeBJW1xrBLhrxoI7lBU6esjNbM99EBgSE2vAsNgId1r-cvcsH6DoR5Ew6GtdiCcUSegxKiqcP596U1ho0RjWImhXVkxsnp-S_h2kf5DYv1C6SwR8uVN5kz96TA6Hq8L3pFSz9lj0bID-WoG43wgt3pqGYZ7hZaDRRaFfX5BlbkmFbRuuacynXZrNwRAfF2oNdfCe2naK0GBw', 'https://lh3.googleusercontent.com/aida/ALJJyrDOiRmBUbfK8KqqmABqwJYz6rI7dbbK9e_1m0_EKhjcuMDxmL9HnHOcOgksFDX2n5KHWCocwRmsHWze2B7ONqtDv8cxQgVbkklzr57n6vkOkFDHHt6HT9_6sFcP99fZJVgMqptp4VZwldxv41IJsnwHa5jzhYa7w5ruhmP31q5Jpgj68I-Q04iAlPzr8GF5NqUf5E_ZcUsYzoQSogJ1Aoa4yuOfBN56pYOZ6nlYmyN7bPKnzZwPEA9C_wzt', 'https://lh3.googleusercontent.com/aida/ALJJyrBzyY9Xp_LRPTxrHk59Gq9z6mKqMSlTKTBDMGbnZfZYKFQvqPdXR7mc9Q8dRo8VzVg0KvMEHgNqor4S0JHA8xW8Xhnx_-yBz6YAz0kG98SxwqCqaw4nXx16eGULExrUqnEZ9Fe7g0VL8MShVMT_g8pJzsgSGEWQ-iWHC1nUEsyk-fhSSHlWkWeYbpEXgU2KCTSBvOBfr880YyaRHQcFqyiYblACWo7mij0428PQV7IIudB0Uw9sMVIBm7WR5iA']
+      },
+      jobs: {
+        eyebrow: 'JOBS & GIGS · VERIFIED OFFERS',
+        lines: [
+          [{ t: 'Every' }, { t: 'open' }, { t: 'job,' }],
+          [{ t: 'with', a: true }, { t: 'the', a: true }, { t: 'time', a: true }, { t: 'left.', a: true }]
+        ],
+        trust: ['Checked employers', 'Live closing dates', 'Is this offer real?'],
+        tabs: ['All Jobs', 'Full-time', 'Gigs'],
+        f1: 'Job, employer or city',
+        ph: 'Search job, employer or city (e.g. Kigali)',
+        f2: 'Category',
+        opts: ['All categories', 'Tech & Engineering', 'Hospitality', 'Healthcare', 'Logistics & Aviation'],
+        cta: 'Find jobs',
+        imgs: ['https://lh3.googleusercontent.com/aida/ALJJyrCGqGD7EY7VWSLYDc_pSzPsTnESqI7LHbmzpC0kDLvqmKjbwAPIC5xw_yhkpvK8s4Xoyx-Z7QxZrnd0B_lCLejlumeR5wNUuJkFH8Gm6nvozef7Ey7kD4GAqYb7PVcx-EJYSyAasjI3FIs88Jv_QPOzXBzOfF4NtQuQIlE98z3llIUUojZjHKHeGACz3HzxfMaJFvkEiG06c5zcseKq4sDXLWXIF56G50tswO3wsPfAk9FpyQ0y2Q4', 'https://lh3.googleusercontent.com/aida/ALJJyrCbLepQPKgqRwOJ3VuL7Voe552qVYyZ68Aml4dKMMKkcaxoiCZlSKA65QhZukZ_XiyhZZHT3GY7F2NiVcc9kYAFIddLsQOeOzkkUbcq5N27I7Q7kzz1wZm73PKoD2w-sCgfI24SG55Zmt1BmtADrc4EebD0yZtYs7czZ9SXSa3KpIKgZlqhwlPC0gWVNHjRGIVIg-L-DmlP3bhCXz4yNusHkbmvXh0m9YR3myrECLiWnw1KF7R0UT9X4Vnb', 'https://lh3.googleusercontent.com/aida/ALJJyrBSkwGxuD5ZQcXnuWJGn_IC2mcUKfBrq72tMVGOe1q-Ql02OCmq8j6kRka4OR1UOtgJbk_06axfiC6mvUrMvjIhi3qpdWMmVMz-00QYfBjYkHGw5NKAG7OXNM6GvKDsIdZliiT8q5BydalB6u3sWR2fuyjcLzFXDT4KFJUVVxwRqArwr0QfpFM_wuNNsYeBA2F7N0kGbHLG7a9Z6iLHPTjIv3TwKzCyeWy7TRdfbVTa20U7YtN3NY4QkgE', 'https://lh3.googleusercontent.com/aida/ALJJyrC7ZY1pvB0sco4Ip_K4uXwv_dRUtXPFVoHdgV2YdXNOZeiiwUjGwCD4H_MjSeA6n-bHn6gOfZLQPnpiAHfHFR3C1gkIidialTp_wXVRQBIfooBERsCESaup0k4n_Kyc7jr71y1vwsA_qgJahsBi6w__QUqkGKPUN9KjMUl9E_QQ97BHFuXd5PxrUJayGxyXVXSxuzn0u5i9_ncysPxxKcEhImAQlz7d4_DXoiNXzRSrjA5rsOkbniXs77MF5max9ndj_w']
+      },
+      abroad: {
+        eyebrow: 'ABROAD · STUDY, WORK & RELOCATE',
+        lines: [
+          [{ t: 'Clear' }, { t: 'pathways' }],
+          [{ t: 'to' }, { t: 'study' }, { t: 'and' }, { t: 'work' }, { t: 'abroad.', a: true }]
+        ],
+        trust: ['Accredited universities', 'Sponsored employers', 'Written fee breakdown'],
+        tabs: ['Study abroad', 'Work abroad', 'Live & settle'],
+        f1: 'Program, field or role',
+        ph: 'Search degree, scholarship or role (e.g. Nursing)',
+        f2: 'Destination',
+        opts: ['Every country', 'Canada', 'United Kingdom', 'Germany', 'Poland', 'UAE'],
+        cta: 'Explore pathways',
+        imgs: ['https://lh3.googleusercontent.com/aida/ALJJyrByFjZXZGNymGnRoEW-gYUkXKTtBKsyhQaRW-AXkPgl5W90DlhjCVdxaP9ruvfdMe1PrKf0MljPhgp3-jI64AC3NwEOyOR8hCZMHCUaTEvmrpT3q4FW21lOpyM_YRwT_uG_tvFGJ_PoE4bdh8FUSigQTlXXBAn-uEVT9zEzN5jnR7i45yD0nt-jo2bNQQMVlbJ70xctiVjgmNdpxtohbnDw5Wve4z8wPfyrHo4Vp9ReZEDdyGTPcrEjT4avfVEb', 'https://lh3.googleusercontent.com/aida/ALJJyrA4j5fYzmH2UhqCdYcbjQrAHgWdQzEmOy_zAWG05-RMDH2Q92VwjJPKhepCGfamwcWJrOzCQVN34VhdWwTaq4Ct0zjy0b--aUMudyIePCaJ3m59jGKzWs9SNlqBjkeInO7TMgivp6vuJLuTNJuwueJi83593MFnj7PtnyWFfCCY_S6mmuCWOq2ie8MweoRuxb_nVEZUjARb3qmNEBfGjBnt2ArB7mXgUAa-_vPQXJi9ZwOvH_yGnDgV0mSx', 'https://lh3.googleusercontent.com/aida/ALJJyrA65RR0icBDs6oMmgyqgG14B2Q3jkrYhm5L4ltcUUR_rWYN-OYpd1jiZDmfebn0PYyTMU3Du_4mWt0KqhFsRJpqL0c3i8XoLs_dnkcqsdzNvjjBsfNdNb9zxvvwiOYZuVGdgwsPzuW3fwUksPbJURkBy_-GW-fUl5RT5l5EWAzZkmEzxd8qhwmqxMGOk3MGiQ66FPd2MwRg0DzLu_UdSFs9fDhpgtx4m-zgrW1rLSDqHZ1aQZMK7es4LFFRxGR1', 'https://lh3.googleusercontent.com/aida/ALJJyrBpM9uUSrIyydKyTzI1mg10nsE0VXz-hTfEz5uUSlyxJHtLIRzVDcLKf3wrA7TA0Xi2vhK88h3oBqJf82xF5aFvFyFKyCF4fCX3Ct0USSQPp5pA_ABlmnI4-drzeTDXj7oVNLGihAgq0spPQIR6QeIMSUYh7X1iXRkkJ1ciP3E9DxguoS48t0pBaI9zt1q_K4usqasyPDa5gWKZT4Y8xRTJiMbwanHU4vS31uvtYaezINHhhLuy_nbscXxYOg5Dzw']
+      },
+      visas: {
+        eyebrow: 'VISA ASSISTANCE · DOCUMENT-CHECKED',
+        lines: [
+          [{ t: 'Every' }, { t: 'visa' }, { t: 'file,' }],
+          [{ t: 'checked' }, { t: 'before', a: true }, { t: 'you', a: true }, { t: 'apply.', a: true }]
+        ],
+        trust: ['Embassy-ready checklists', 'Written fee schedule', 'Appointment tracking'],
+        tabs: ['Tourist & Visit', 'Student Visa', 'Work Permit'],
+        f1: 'Destination country',
+        ph: 'Search country (e.g. Schengen, Canada, UK)',
+        f2: 'Visa category',
+        opts: ['All visa types', 'Schengen Tourist', 'Canada Study', 'UK Skilled Worker', 'UAE Visit'],
+        cta: 'Check checklist',
+        imgs: ['https://lh3.googleusercontent.com/aida/ALJJyrBpNwtBSM5w0yCHs66MpIluls58pS_YRtG4GrB93Z8xJdU38R32Lcn01ngGfo_xjQC0O4zOVaOUoP1BLJArsWZTkWBlnEWfqQKBG6-wSJHgJVqM0BBgrl3lQdZrmsjGWPl8ekwfqJTXy1NwOKcD4WNHGIKY6xTESfR3ngZuQWFjy1DFfFuic4zQNiUeajvFRqWUMCpUl3Hlj7i7ab8nUh04VdVVsh_jddy637VFVk2lSvTXAUcah-Y6zQsZ', 'https://lh3.googleusercontent.com/aida/ALJJyrC8dujB8o9WRwIKApEkjer97CoBHcG41kW7dBOjAfkWPgkYIHIW05ZmgELkyDLWAygQmtBTR-AjSiQxfBno3Ld3oTx9Ki23-BrImtT2eJOwun4X3-1YAzPZSFRSMv7vFQboBtNiCfE2pe68HHsf4osyXN-UyxGGCvGukA-Ei208BdIzH8gqFvsx-8lwn_P4Mce8sTxfsWwP2LEnD3qOGoFe0_gJmlNR9DDvZKm8u001f3ZwDCRYt7SaXBTjVZWZMK3a', 'https://lh3.googleusercontent.com/aida/ALJJyrDZoxUqIOmNP6jqEZ46iUXThzjNv7rOcfQCJwonNqUBd4ZCO7YH1Hi114Ix81PmqehemCwplQy-pp6cjtKNG6IcVP9bL8I5F50riPDLzXKHxe9GxC7lPme3dXW1uFU9aSdNTH1tTVUusQwJLVgg4F_YdVR2FmEKg3GAXYZ38A-SjZgr3Jhn8ejC1FdH7bttbZg_0g8AwiMER20h2RtGP7i3lxmzntWzCyk2sGU3vUIf9fMDZL5mf6DydxWtSQ', 'https://lh3.googleusercontent.com/aida/ALJJyrBGeOeNJrtToBYpGBPS1FDO3p1JzN1IhIUO9KLr38eMhPzP27vvdNZY-Als9pmx2687LCgxY1aoY6q14kk-m6CscTIvrqmyamgZgMIZwFCyt-rj6mH7vyHaHitdL_dm1d_aMp486-qdMf80FvsgWX9XEwl0-jOIYBAwC__uQbA7u0l6bK6_BiNqWtYEMi81SNonvXukukzErBElPtet3NeuSp6rKMgls902Huidqvmb0hGiEip3twsJmq9h77U3']
+      },
+      travel: {
+        eyebrow: 'KIMO TRAVEL · RWANDA & BEYOND',
+        lines: [
+          [{ t: 'Curated' }, { t: 'safaris,' }],
+          [{ t: 'flights' }, { t: 'and' }, { t: 'stays' }, { t: 'made', a: true }, { t: 'simple.', a: true }]
+        ],
+        trust: ['Licensed Rwanda tours', '24/7 Kigali support', 'All-in written quote'],
+        tabs: ['Safaris & Tours', 'Flights', 'Hotels & Stays'],
+        f1: 'Destination or park',
+        ph: 'Search park, lake or city (e.g. Akagera, Kivu)',
+        f2: 'Experience',
+        opts: ['All experiences', 'Gorilla & Wildlife', 'Lake Kivu & Resorts', 'Flight + Hotel'],
+        cta: 'Plan trip',
+        imgs: ['https://lh3.googleusercontent.com/aida/ALJJyrCi6dA7gHYxgzZV6zfSxvUcCWsoQ7LS0ivSjMXfOo4gmi6Ky269OVs_eIw2S-b5lM7hpqFZhieQkKOY6mTuku1jr7YgIp2R4O-Y03ndIbr3JjFtMM4luyO2qMWrbWXxtF4Bb96n05BFprmIZT3azffjGIP7YVKvUezv8YGP4YkTaKM6G6tTDrD-BkNL_K7_Y3Px6EfJ5-LC_Z2Lw-tkfKeB86boajzvsVeD8ZYZHKdBljfczKBevW_yVlUVzQ_7Eg', 'https://lh3.googleusercontent.com/aida/ALJJyrCGcRFE3jXEGv2L7AcUAheNBVzvvuCUdOAvMeF6mw-BHjwt2YVaUDGfvpfgV_Y6SUyNaBhrHgOsgFeyBqwaTWZP5um8X72UCqzpgHFuodKjLMvFO-P_g3z1wzw2T6qmfy31HFw6QOvE57bSkwC7hUs2yzwyDvIKy54cT_Wf3-dabm4DBbnBh4liOpuhA2ZZC_Bhy5Ij-o54NkGlwMievLwCwNEa7_1h6WwME1AdxGH0rVImvVRZ1ak81x18jeJQWdA', 'https://lh3.googleusercontent.com/aida/ALJJyrBsf-bbMy7otxXsrK9qDNRqQOsa0tgheZCTTmEd90Hnz0_Zoxm_x6fHAeLrBdg7CDjdVjVM_1IOBhvhijH1CFDEO1X2rY8PONkFADa0-h9oSxD9KNML8Yc0_KSpn1vsMpF7BZCzymqgl10YA-7Jju8hA_8FbM4HZfK60RM_l_nFgaw3wIqEm3LP-xmp6VPJBvhzQKcaZzAHgPvoRd2SqyL_iN8z4TaK8vAC9iv95JBMvIAF93Xns1Z-6yX7PZ0', 'https://lh3.googleusercontent.com/aida/ALJJyrAm271M1EzGQOMPKhmunOCFyeuFXfz-xrECOBNYCCRhLRDFC9vsWSdcYO3b5aPRQaT3DbdvqrY4Nsb_pziBe2Wag7vrEZjCHy7wcJq4wHxxNGy73FBR2_ILhxR0Rl20CWhTWztyliPXU1vMF2b021TqxWNKawpNcr7HIAJBtYHFU3-Zw8RqVkwVqF4zSLQ8z_uDUjxvSCnkewyWS0ZPxrqVE_bPzb_unUxVpUHQ6S9c6_4VAdiM3RsjPoIbZRgjbbE']
+      }
+    };
+
+    let activePage = 'home';
+    let slideIdx = 0;
+    let showingA = true;
+    const slideA = document.getElementById('slideA');
+    const slideB = document.getElementById('slideB');
+    const shutterGrid = document.getElementById('shutterGrid');
+    const shutterCols = Array.from(document.querySelectorAll('.shutter-col'));
+    const progressFill = document.getElementById('progressFill');
+    let shutterTimer = null;
+
+    function animateHeadline() {
+      const words = document.querySelectorAll('#heroHeadline .mwi');
+      words.forEach((el, idx) => {
+        el.getAnimations().forEach(a => a.cancel());
+        el.animate([{ transform: 'translateY(115%)', opacity: 0 }, { transform: 'translateY(0%)', opacity: 1 }],
+          { duration: 780, delay: 60 + idx * 50, easing: 'cubic-bezier(0.16, 1, 0.3, 1)', fill: 'both' });
+      });
+    }
+
+    function setSlideImage(imgUrl, withShutter = true) {
+      const incoming = showingA ? slideB : slideA;
+      const outgoing = showingA ? slideA : slideB;
+      incoming.style.backgroundImage = `url('${imgUrl}')`;
+      if (!withShutter) {
+        outgoing.classList.remove('is-active', 'is-under');
+        incoming.classList.add('is-active');
+        showingA = !showingA;
+        return;
+      }
+      clearTimeout(shutterTimer);
+      shutterGrid.classList.remove('is-animating');
+      outgoing.classList.remove('is-active');
+      outgoing.classList.add('is-under');
+      shutterCols.forEach(c => { c.style.backgroundImage = `url('${imgUrl}')`; });
+      void shutterGrid.offsetWidth;
+      shutterGrid.classList.add('is-animating');
+      shutterTimer = setTimeout(() => {
+        outgoing.classList.remove('is-under');
+        incoming.classList.add('is-active');
+        shutterGrid.classList.remove('is-animating');
+        showingA = !showingA;
+      }, 900);
+    }
+
+    function loadPage(pageKey, firstLoad = false) {
+      activePage = pageKey;
+      slideIdx = 0;
+      const cfg = PAGES[pageKey];
+      document.querySelectorAll('.nav-link').forEach(b => b.classList.toggle('is-current', b.dataset.page === pageKey));
+      document.getElementById('heroEyebrow').textContent = cfg.eyebrow;
+      document.getElementById('heroHeadline').innerHTML = cfg.lines.map(line =>
+        `<span class="mask-line">${line.map(w => `<span class="mw"><span class="mwi ${w.a ? 'accent' : ''}">${w.t}</span></span>`).join(' ')}</span>`
+      ).join('');
+      document.getElementById('heroTrust').innerHTML = cfg.trust.map((t, i) => `${i > 0 ? '<span class="trust-dot"></span>' : ''}<span>${t}</span>`).join('');
+      document.getElementById('heroTabs').innerHTML = cfg.tabs.map((t, i) => `<button class="tab ${i === 0 ? 'active' : ''}" type="button">${t}</button>`).join('');
+      document.querySelectorAll('#heroTabs .tab').forEach(btn => btn.addEventListener('click', () => {
+        document.querySelectorAll('#heroTabs .tab').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+      }));
+      document.getElementById('field1Label').textContent = cfg.f1;
+      document.getElementById('searchInput').placeholder = cfg.ph;
+      document.getElementById('field2Label').textContent = cfg.f2;
+      document.getElementById('filterSelect').innerHTML = cfg.opts.map(o => `<option>${o}</option>`).join('');
+      document.getElementById('ctaText').textContent = cfg.cta;
+
+      setSlideImage(cfg.imgs[0], !firstLoad);
+      animateHeadline();
+      elapsed = 0;
+    }
+
+    document.querySelectorAll('.nav-link').forEach(btn => btn.addEventListener('click', () => {
+      loadPage(btn.dataset.page);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }));
+    document.getElementById('navHome').addEventListener('click', () => {
+      loadPage('home');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+    document.querySelectorAll('[data-jump]').forEach(el => el.addEventListener('click', () => {
+      loadPage(el.dataset.jump);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }));
+
+    let elapsed = 0, lastTick = performance.now();
+    const INTERVAL_MS = 4000;
+
+    loadPage('home', true);
+    function tick(now) {
+      const dt = now - lastTick; lastTick = now;
+      elapsed += dt;
+      progressFill.style.width = `${Math.min(100, (elapsed / INTERVAL_MS) * 100)}%`;
+      if (elapsed >= INTERVAL_MS) {
+        const imgs = PAGES[activePage].imgs;
+        slideIdx = (slideIdx + 1) % imgs.length;
+        setSlideImage(imgs[slideIdx], true);
+        animateHeadline();
+        elapsed = 0;
+      }
+      requestAnimationFrame(tick);
+    }
+    requestAnimationFrame(tick);
+
+    // Live interactive feedback for Search & CTA buttons
+    const toastEl = document.createElement('div');
+    toastEl.style.cssText = 'position:fixed;bottom:24px;right:24px;z-index:99;background:#09263e;color:#f8f5ec;padding:12px 18px;border-radius:999px;font-size:13px;font-weight:600;box-shadow:0 12px 32px rgba(4,15,28,0.4);border:1px solid rgba(140,188,232,0.3);opacity:0;transform:translateY(10px);transition:all 0.22s ease;pointer-events:none;';
+    document.body.appendChild(toastEl);
+    let toastTimer = null;
+    function showToast(msg) {
+      toastEl.textContent = msg;
+      toastEl.style.opacity = '1';
+      toastEl.style.transform = 'translateY(0)';
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => { toastEl.style.opacity = '0'; toastEl.style.transform = 'translateY(10px)'; }, 2600);
+    }
+
+    document.getElementById('heroMain').addEventListener('click', () => {
+      const imgs = PAGES[activePage].imgs;
+      slideIdx = (slideIdx + 1) % imgs.length;
+      setSlideImage(imgs[slideIdx], true);
+      animateHeadline();
+      elapsed = 0;
+    });
+
+    document.querySelector('.search-submit').addEventListener('click', () => {
+      const q = document.getElementById('searchInput').value.trim();
+      const targetId = activePage === 'jobs' ? 'sec-jobs' : activePage === 'abroad' ? 'sec-abroad' : 'sec-services';
+      document.getElementById(targetId)?.scrollIntoView({ behavior: 'smooth' });
+      showToast(q ? `Showing matches for "${q}"` : `Browsing ${activePage.toUpperCase()} options`);
+    });
+
+    document.querySelectorAll('.btn-plan, .btn-dark, .btn-ghost-light, .nav-icon-btn').forEach(btn => {
+      btn.addEventListener('click', () => showToast('KIMO Remera, Kigali · +250 736 151 515 — Advisor ready'));
+    });
+  </script>
+
+
+</body></html>
