@@ -1846,7 +1846,19 @@ const fr: Record<string, string> = {
   "A final result needs a reply. Write the reply and send it.": "Un résultat final exige une réponse. Écrivez-la et envoyez-la.",
   "The client closed this request. Only open requests can move.": "Le client a fermé cette demande. Seules les demandes ouvertes peuvent avancer.",
   "KIMO served your request. Read the reply below.": "KIMO a servi votre demande. Lisez la réponse ci-dessous.",
-  "KIMO could not serve this request. Read the reply below.": "KIMO n'a pas pu servir cette demande. Lisez la réponse ci-dessous."
+  "KIMO could not serve this request. Read the reply below.": "KIMO n'a pas pu servir cette demande. Lisez la réponse ci-dessous.",
+  "Meals": "Repas",
+  "Work permit": "Permis de travail",
+  "Never pay to reserve": "Ne payez jamais pour réserver",
+  "Pay period": "Période de paie",
+  "Contract length": "Durée du contrat",
+  "Costs to applicant": "Frais pour le candidat",
+  "Language level": "Niveau de langue",
+  "Working hours": "Heures de travail",
+  "Days off": "Jours de repos",
+  "Employer confirmed": "Employeur confirmé",
+  "Not stated": "Non précisé",
+  "Flight ticket": "Billet d’avion",
 };
 
 export default fr;

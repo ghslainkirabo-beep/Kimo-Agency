@@ -87,3 +87,11 @@ export function publicEmployer(job: Pick<Job, "employer"> & Partial<Pick<Job, "p
   if (!name || staff.includes(name.toLowerCase())) return "KIMO staff";
   return name;
 }
+
+/** Extra facts for jobs abroad, saved in the job text as "Label: value." */
+export const ABROAD_FIELDS = { period: "Pay period", length: "Contract length", costs: "Costs to applicant", level: "Language level", hours: "Working hours", daysOff: "Days off", confirmed: "Employer confirmed" } as const;
+export type AbroadExtra = Record<keyof typeof ABROAD_FIELDS, string>;
+export function parseAbroad(requirements?: string | null): AbroadExtra {
+  const text = (requirements ?? "").trim();
+  return Object.fromEntries(Object.entries(ABROAD_FIELDS).map(([k, label]) => [k, field(text, label)])) as AbroadExtra;
+}

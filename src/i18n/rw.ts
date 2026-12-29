@@ -1848,7 +1848,19 @@ const rw: Record<string, string> = {
   "A final result needs a reply. Write the reply and send it.": "Igisubizo cyanyuma gisaba igisubizo ku mukiriya. Kirandike kandi ukiohereze.",
   "The client closed this request. Only open requests can move.": "Umukiriya yafunze icyifuzo. Gusa ibyifuzo bifunguye bishobora gutera imbere.",
   "KIMO served your request. Read the reply below.": "KIMO yakoreye icyifuzo cyawe. Soma igisubizo hepfo.",
-  "KIMO could not serve this request. Read the reply below.": "KIMO ntiyashoboye gukora iki cyifuzo. Soma igisubizo hepfo."
+  "KIMO could not serve this request. Read the reply below.": "KIMO ntiyashoboye gukora iki cyifuzo. Soma igisubizo hepfo.",
+  "Meals": "Amafunguro",
+  "Work permit": "Uruhushya rw’akazi",
+  "Never pay to reserve": "Ntuzigere wishyura ngo ubike umwanya",
+  "Pay period": "Igihe cyo guhemberwaho",
+  "Contract length": "Igihe amasezerano amara",
+  "Costs to applicant": "Amafaranga usaba yishyura",
+  "Language level": "Urwego rw’ururimi",
+  "Working hours": "Amasaha y’akazi",
+  "Days off": "Iminsi y’ikiruhuko",
+  "Employer confirmed": "Umukoresha yarabyemeje",
+  "Not stated": "Ntibyavuzwe",
+  "Flight ticket": "Itike y’indege",
 };
 
 export default rw;
