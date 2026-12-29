@@ -7,7 +7,7 @@ import { haptic } from "@/lib/haptics";
 import { sendEnquiry } from "@/lib/enquiry";
 import { timeLeft, useJobs } from "@/lib/jobs";
 import { parseJobDetails } from "@/lib/jobDetails";
-import { computeProfileScore } from "@/lib/profileScore";
+import { evaluateProfile, profileReadyForApply, fullNameOk, phoneOk, urlOk } from "@/lib/profileRules";
 import { useAccount, supa } from "@/lib/supabase";
 import { company } from "@/content/site";
 
@@ -21,7 +21,6 @@ export type ApplyJob = {
 const START_OPTS = ["Right away", "In 2 weeks", "In a month"] as const;
 const SEND_STEPS = ["Saving your answers…", "Checking the job is still open…", "Sending it to KIMO staff…"] as const;
 const STEP_LABELS = ["Profile", "Documents", "Review", "Submitted"] as const;
-const onlyDigits = (v: string) => v.replace(/\D/g, "");
 const maskPhone = (v: string) => {
   const s = v.trim();
   if (s.length <= 6) return s;
@@ -37,7 +36,7 @@ const kindForDoc = (name: string): string | null => {
 const docIcon = (name: string) => /cv|resume|résumé/i.test(name) ? "doc" : /photo|passport|id|work/i.test(name) ? "users" : /cert|diploma|degree|licen/i.test(name) ? "shield" : "doc";
 
 type Attached = { name: string; url?: string; from: "profile" | "upload" };
-type SavedDoc = { id?: string; kind?: string; name?: string };
+type SavedDoc = { id?: string; kind?: string; name?: string; url?: string };
 
 /** The apply sheet: Profile → Documents → Review → Submitted, or the eligibility hold. Pops in front with GSAP. */
 export function ApplyNotice({ job, onClose, onApply, signedIn = false }: {
@@ -58,6 +57,9 @@ export function ApplyNotice({ job, onClose, onApply, signedIn = false }: {
   const [email, setEmail] = useState("");
   const [profileExp, setProfileExp] = useState("");
   const [profileScore, setProfileScore] = useState(0);
+  const [profileCanApply, setProfileCanApply] = useState(false);
+  const [profileMissing, setProfileMissing] = useState<string[]>([]);
+  const [profileCv, setProfileCv] = useState(false);
   const [profileGender, setProfileGender] = useState("");
   const [profileEducation, setProfileEducation] = useState("");
   const [start, setStart] = useState<string>("");
@@ -101,7 +103,8 @@ export function ApplyNotice({ job, onClose, onApply, signedIn = false }: {
   const eduMismatchMsg = requiresBachelor
     ? tx("This job requires a Bachelor's degree. Your profile shows a lower education level, so you cannot apply.")
     : tx("This job requires a diploma. Your profile does not show one, so you cannot apply.");
-  const requiredDocs = info.mandatory;
+  // A CV is always required to apply. The job can ask for more documents.
+  const requiredDocs = useMemo(() => Array.from(new Set(["CV", ...info.mandatory])), [info.mandatory]);
   const requestedDocs = useMemo(() => {
     const list = Array.from(new Set([...info.documents, ...info.mandatory]));
     return list.length ? list : ["CV"];
@@ -118,7 +121,7 @@ export function ApplyNotice({ job, onClose, onApply, signedIn = false }: {
         if (next[d]) continue;
         const kind = kindForDoc(d);
         if (!kind) continue;
-        const m = savedDocs.find((s) => (s.kind || "").toLowerCase() === kind.toLowerCase() && (s.name || s.kind));
+        const m = savedDocs.find((s) => (s.kind || "").toLowerCase() === kind.toLowerCase() && (s.name || s.kind) && urlOk(s.url));
         if (m) {
           next[d] = { name: (m.name || "").trim() || `${m.kind} (KIMO profile)`, from: "profile" };
           changed = true;
@@ -189,8 +192,12 @@ export function ApplyNotice({ job, onClose, onApply, signedIn = false }: {
       if (data.gender) setProfileGender(String(data.gender));
       if (data.education) setProfileEducation(String(data.education));
       const accountDocs = (data as { details?: { docs?: SavedDoc[] } }).details?.docs;
-      if (Array.isArray(accountDocs)) setSavedDocs(accountDocs);
-      setProfileScore(computeProfileScore(data as Record<string, unknown>).score);
+      if (Array.isArray(accountDocs)) setSavedDocs(accountDocs.filter((d) => urlOk(d.url)));
+      const chk = evaluateProfile(data as Record<string, unknown>);
+      setProfileScore(chk.score);
+      setProfileCv(chk.cv);
+      setProfileMissing(chk.missing.map((i) => i.label));
+      setProfileCanApply(profileReadyForApply(data as Record<string, unknown>));
     });
     return () => { live = false; };
   }, [signedIn, user]);
@@ -249,8 +256,8 @@ export function ApplyNotice({ job, onClose, onApply, signedIn = false }: {
     });
   };
 
-  const nameOk = name.trim().length >= 2;
-  const phoneDigitsOk = onlyDigits(phone).length >= 7;
+  const nameOk = fullNameOk(name);
+  const phoneDigitsOk = phoneOk(phone);
   const emailOk = !email.trim() || /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim());
   const profileReady = nameOk && phoneDigitsOk && emailOk;
   const activeDoc = docPick && !attached[docPick]
@@ -259,8 +266,8 @@ export function ApplyNotice({ job, onClose, onApply, signedIn = false }: {
   const readyCount = requestedDocs.filter((d) => !!attached[d]).length;
   const attachedList = requestedDocs.filter((d) => attached[d]).map((d) => ({ doc: d, ...attached[d] }));
   const requiredLeft = requiredDocs.filter((d) => !attached[d]);
-  const scoreOk = !signedIn || profileScore >= 85;
-  const canNext = step === 0 ? profileReady && scoreOk : step === 1 ? requiredLeft.length === 0 : consent;
+  const profileOk = !signedIn || profileCanApply;
+  const canNext = step === 0 ? profileReady && profileOk : step === 1 ? requiredLeft.length === 0 : consent;
 
   const next = () => {
     if (!canNext) return;
@@ -510,12 +517,14 @@ export function ApplyNotice({ job, onClose, onApply, signedIn = false }: {
                               </span>
                             )}
                           </header>
-                                                        {signedIn && !scoreOk && (
+                        {signedIn && !profileOk && (
                             <div className="an-v5-warn" style={{ marginTop: ".5rem" }}>
                               <Icon name="clock" size={16} />
                               <div>
-                                <b><T>{"Profile needs to be 85% complete"}</T></b>
-                                <span><T vars={{ score: profileScore }}>{"Your profile is only {score}%. Complete it to at least 85% to apply for jobs."}</T></span>
+                                <b><T>{"Complete your profile to apply"}</T></b>
+                                <span><T vars={{ score: profileScore }}>{"Your profile is {score}%. You need 85% or more and an uploaded CV. Open your profile, fix the items below and save it again."}</T></span>
+                                {!profileCv && <span><T>{"CV missing: upload your CV in your profile before you apply."}</T></span>}
+                                {profileMissing.length > 0 && <span>{profileMissing.slice(0, 4).map((m, i) => <b key={m}>{i > 0 ? " · " : ""}<T>{m}</T></b>)}</span>}
                               </div>
                               <Link href="/portal/jobseeker#profile" className="an-v5-link"><T>{"Complete my profile"}</T><Icon name="arrow" size={13} /></Link>
                             </div>
@@ -535,7 +544,7 @@ export function ApplyNotice({ job, onClose, onApply, signedIn = false }: {
                             <div className="an-v5-fields">
                               <label className="an-v5-f"><span><T>{"Full name"}</T></span><input className="an-v5-in" value={name} onChange={(e) => setName(e.target.value)} autoComplete="name" placeholder={tx("Your name")} /><span style={{ fontSize: ".72rem", color: nameOk ? "#16a34a" : "#dc2626", marginTop: ".2rem" }}>{nameOk ? tx("Valid name") : tx("Enter your full name")}</span></label>
                               <label className="an-v5-f"><span><T>{"Email (optional)"}</T></span><input className="an-v5-in" value={email} onChange={(e) => setEmail(e.target.value)} type="email" autoComplete="email" placeholder="name@email.com" /><span style={{ fontSize: ".72rem", color: emailOk ? "#16a34a" : "#dc2626", marginTop: ".2rem" }}>{email.trim() ? (emailOk ? tx("Valid email address") : tx("Enter a valid email address")) : tx("Optional but helps KIMO reach you")}</span></label>
-                              <label className="an-v5-f"><span><T>{"Phone or WhatsApp"}</T></span><input className="an-v5-in" value={phone} onChange={(e) => setPhone(e.target.value)} type="tel" autoComplete="tel" placeholder="+250 7__ ___ ___" /><span style={{ fontSize: ".72rem", color: phoneDigitsOk ? "#16a34a" : "#dc2626", marginTop: ".2rem" }}>{phoneDigitsOk ? tx("Valid phone") : tx("Enter at least 7 digits (Rwanda: 07… or +250…)")}</span></label>
+                              <label className="an-v5-f"><span><T>{"Phone or WhatsApp"}</T></span><input className="an-v5-in" value={phone} onChange={(e) => setPhone(e.target.value)} type="tel" autoComplete="tel" placeholder="+250 7__ ___ ___" /><span style={{ fontSize: ".72rem", color: phoneDigitsOk ? "#16a34a" : "#dc2626", marginTop: ".2rem" }}>{phoneDigitsOk ? tx("Valid phone") : tx("Enter a valid phone, for example 078… or +250 78…")}</span></label>
                             </div>
                           )}
                         </section>

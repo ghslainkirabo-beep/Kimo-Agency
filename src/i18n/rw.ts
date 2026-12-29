@@ -1861,6 +1861,23 @@ const rw: Record<string, string> = {
   "Employer confirmed": "Umukoresha yarabyemeje",
   "Not stated": "Ntibyavuzwe",
   "Flight ticket": "Itike y’indege",
+  "Reach 85% and upload your CV to apply": "Geraho 85% kandi ushyireho CV yawe kugira ngo usabe akazi",
+  "One last step to apply.": "Intambwe imwe ya nyuma mbere yo gusaba akazi.",
+  "Profile rules changed. Check your details and save again to apply for jobs.": "Amabwiriza ya profili yahindutse. Reba amakuru yawe kandi ubike nanone kugira ngo usabe akazi.",
+  "Finish this step first: {list}": "Banza urangize iyi ntambwe: {list}",
+  "Upload the file for each document. A CV with an uploaded file is required to apply.": "Shyiraho dosiye ya buri nyandiko. CV ifite dosiye yashyizweho ni ngombwa kugira ngo usabe akazi.",
+  "Saved. Your profile is ready to apply for jobs.": "Byabitswe. Profili yawe yiteguye gusaba akazi.",
+  "Saved. Finish the missing items to apply for jobs.": "Byabitswe. Uzuza ibisigaye kugira ngo usabe akazi.",
+  "Complete your profile to apply": "Uzuza profili yawe kugira ngo usabe akazi",
+  "Your profile is {score}%. You need 85% or more and an uploaded CV. Open your profile, fix the items below and save it again.": "Profili yawe iri kuri {score}%. Ukeneye 85% cyangwa arenga n’CV yashyizweho. Fungura profili yawe, kosora ibiri hepfo hanyuma ubike nanone.",
+  "CV missing: upload your CV in your profile before you apply.": "CV ibura: shyiraho CV yawe muri profili mbere yo gusaba akazi.",
+  "Enter a valid phone, for example 078… or +250 78…": "Andika nimero yemewe, urugero 078… cyangwa +250 78…",
+  "Full name: use your real first and last name, letters only.": "Amazina yombi: koresha izina ryawe nyakuri n’irya nyuma, inyuguti gusa.",
+  "Phone: use a real number, for example 078… or +250 78….": "Telefone: koresha nimero nyakuri, urugero 078… cyangwa +250 78….",
+  "About me: write 20–1200 characters.": "Ibyerekeye njye: andika inyuguti 20 kugeza kuri 1200.",
+  "Available from: choose a month from 2020 to five years ahead.": "Uhariraho guhera: hitamo ukwezi kuva 2020 kugeza mu myaka itanu iri imbere.",
+  "Documents: every document needs a file uploaded and a valid type.": "Inyandiko: buri nyandiko ikeneye dosiye yashyizweho n’ubwoko bwemewe.",
+  "Languages: choose only the listed languages.": "Indimi: hitamo gusa indimi ziri ku rutonde.",
 };
 
 export default rw;

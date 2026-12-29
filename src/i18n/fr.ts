@@ -1859,6 +1859,23 @@ const fr: Record<string, string> = {
   "Employer confirmed": "Employeur confirmé",
   "Not stated": "Non précisé",
   "Flight ticket": "Billet d’avion",
+  "Reach 85% and upload your CV to apply": "Atteignez 85 % et téléversez votre CV pour postuler",
+  "One last step to apply.": "Une dernière étape avant de postuler.",
+  "Profile rules changed. Check your details and save again to apply for jobs.": "Les règles du profil ont changé. Vérifiez vos informations et enregistrez à nouveau pour postuler.",
+  "Finish this step first: {list}": "Terminez d’abord cette étape : {list}",
+  "Upload the file for each document. A CV with an uploaded file is required to apply.": "Téléversez le fichier de chaque document. Un CV avec un fichier téléversé est obligatoire pour postuler.",
+  "Saved. Your profile is ready to apply for jobs.": "Enregistré. Votre profil est prêt pour postuler.",
+  "Saved. Finish the missing items to apply for jobs.": "Enregistré. Complétez les éléments manquants pour postuler.",
+  "Complete your profile to apply": "Complétez votre profil pour postuler",
+  "Your profile is {score}%. You need 85% or more and an uploaded CV. Open your profile, fix the items below and save it again.": "Votre profil est à {score} %. Il faut 85 % ou plus et un CV téléversé. Ouvrez votre profil, corrigez les éléments ci-dessous et enregistrez à nouveau.",
+  "CV missing: upload your CV in your profile before you apply.": "CV manquant : téléversez votre CV dans votre profil avant de postuler.",
+  "Enter a valid phone, for example 078… or +250 78…": "Entrez un numéro valide, par exemple 078… ou +250 78…",
+  "Full name: use your real first and last name, letters only.": "Nom complet : utilisez votre vrai prénom et nom, lettres uniquement.",
+  "Phone: use a real number, for example 078… or +250 78….": "Téléphone : utilisez un vrai numéro, par exemple 078… ou +250 78….",
+  "About me: write 20–1200 characters.": "À propos de moi : écrivez entre 20 et 1200 caractères.",
+  "Available from: choose a month from 2020 to five years ahead.": "Disponible à partir de : choisissez un mois entre 2020 et dans cinq ans.",
+  "Documents: every document needs a file uploaded and a valid type.": "Documents : chaque document doit avoir un fichier téléversé et un type valide.",
+  "Languages: choose only the listed languages.": "Langues : choisissez uniquement les langues de la liste.",
 };
 
 export default fr;
