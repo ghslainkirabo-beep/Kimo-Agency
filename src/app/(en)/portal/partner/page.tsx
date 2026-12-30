@@ -1,6 +1,7 @@
 import { languages } from "@/i18n/meta";
 import type { Metadata } from "next";
-import { PageHero, Section } from "@/components/ui";
+import { HeroFrame } from "@/components/HeroFrame";
+import { Section } from "@/components/ui";
 import { Link, T } from "@/i18n/client";
 
 export const metadata: Metadata = {
@@ -12,7 +13,7 @@ export const metadata: Metadata = {
 export default function Portal() {
   return (
     <>
-      <PageHero photo="handshake" icon="globe" eyebrow="Partners portal" title="Work with KIMO." intro="A place for schools, agencies and travel partners to share programmes and follow students. We are building it now; tell us about your organisation and we will call you when it opens." />
+      <HeroFrame set="opportunities" />
       <Section id="soon" eyebrow="Opening soon" title="Be the first to know.">
         <div className="flex flex-wrap gap-3">
           <Link href="/contact" className="btn btn-primary"><T>{"Tell us what you need"}</T></Link>

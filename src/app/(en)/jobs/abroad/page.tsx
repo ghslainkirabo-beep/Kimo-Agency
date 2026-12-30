@@ -2,7 +2,7 @@ import { languages } from "@/i18n/meta";
 import type { Metadata } from "next";
 import { Link, T } from "@/i18n/client";
 import { Icon } from "@/components/Icon";
-import { PageHero } from "@/components/ui";
+import { HeroFrame } from "@/components/HeroFrame";
 import { JobsBoard } from "@/components/jobs/JobsBoard";
 import { destinations, destSlug } from "@/content/site";
 
@@ -12,11 +12,7 @@ export default function JobsAbroad() {
   const work = destinations.filter((d) => d.for.includes("work"));
   return (
     <div className="lv">
-      <PageHero slides="abroad" photo="px-berlin" icon="globe" eyebrow="Jobs abroad" title="Checked jobs abroad, open ones first."
-        intro="Every job is confirmed with the employer before our staff post it. You never pay to reserve a job — a real employer never asks for that.">
-        <Link href="/plan?for=work" className="btn btn-primary"><T>{"Start my work plan"}</T><Icon name="arrow" size={18} /></Link>
-        <Link href="/jobs" className="btn btn-ghost"><Icon name="work" size={18} /><T>{"Jobs in Rwanda"}</T></Link>
-      </PageHero>
+      <HeroFrame set="abroad" />
       <section className="mx-auto max-w-6xl px-5 pt-8"><JobsBoard region="abroad" /></section>
       <section className="mx-auto max-w-6xl px-5 pb-20 pt-16">
         <p className="lv-eyebrow"><T>{"Where we help with work permits"}</T></p>

@@ -1,4 +1,4 @@
-import { HeroSlides } from "@/components/HeroSlides";
+import { HeroFrame } from "@/components/HeroFrame";
 import { languages } from "@/i18n/meta";
 import type { Locale } from "@/i18n/config";
 import { faqPage, ldJson } from "@/lib/schema";
@@ -10,7 +10,6 @@ import { Reviews } from "@/components/Reviews";
 import { Team } from "@/components/Team";
 import { Shelf } from "@/components/Shelf";
 import { FeaturedSlider } from "@/components/FeaturedSlider";
-import { HeroSearch } from "@/components/home/HeroSearch";
 import { HomeCards } from "@/components/home/HomeCards";
 import { StepsRail } from "@/components/home/StepsRail";
 import { company } from "@/content/site";
@@ -25,30 +24,7 @@ export function HomeView({ lang }: { lang: Locale }) {
       <script type="application/ld+json" dangerouslySetInnerHTML={ldJson(faqPage(lang))} />
       {/* The home page of the user's own Lovable build "Rwanda Global Pathways" (5 Dec 2026), ported section by section; KIMO's own sections follow. */}
       <section className="lv relative isolate overflow-hidden bg-[var(--lv-dark)] text-[var(--lv-on-dark)]">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <HeroSlides set="home" />
-        <div className="lv-scrim absolute inset-0 -z-10" />
-        <div className="absolute inset-x-0 bottom-0 -z-10 h-64 bg-gradient-to-t from-[var(--lv-dark-60)] to-transparent" />
-        <div className="mx-auto flex min-h-[820px] max-w-7xl flex-col justify-center px-4 pb-16 pt-32 sm:px-6 lg:min-h-[860px] lg:px-8 lg:pb-20 lg:pt-36">
-          <div className="max-w-4xl">
-            <div className="lv-in mb-5 text-[17px] font-semibold text-[#8DBBDD]">
-              <T>{"KIMO SAFARIS · Remera, Kigali"}</T>
-            </div>
-            <h1 className="lv-in max-w-3xl font-display text-[2.85rem] font-bold leading-[1.02] tracking-[-0.045em] sm:text-6xl lg:text-[5.25rem]" style={{ animationDelay: ".08s" }}>
-              <T>{"Work, study and live abroad."}</T> <span className="text-[var(--lv-sun)]"><T>{"Or right here in Rwanda."}</T></span>
-            </h1>
-            <p className="lv-in mt-6 max-w-2xl text-base leading-relaxed text-white/75 sm:text-lg" style={{ animationDelay: ".16s" }}>
-              <T>{"We are a travel and placement agency in Kigali. We check every job and school offer, fill in the forms with you, and give you the price in writing before you pay anything."}</T>
-            </p>
-          </div>
-          <div className="lv-in" style={{ animationDelay: ".24s" }}><HeroSearch /></div>
-          <div className="lv-in mt-8 flex flex-wrap gap-x-8 gap-y-3 text-xs text-white/65 sm:text-sm" style={{ animationDelay: ".32s" }}>
-            {company.address && <span className="inline-flex items-center gap-2"><Icon name="pin" size={16} className="text-[var(--lv-sun)]" /><T>{company.address}</T></span>}
-            {company.phone && <a href={`tel:${company.phone}`} className="inline-flex items-center gap-2"><Icon name="phone" size={16} className="text-[var(--lv-sun)]" />{company.phone}</a>}
-            {company.hours && <span className="inline-flex items-center gap-2"><Icon name="clock" size={16} className="text-[var(--lv-sun)]" /><T>{company.hours}</T></span>}
-            <span className="inline-flex items-center gap-2"><Icon name="doc" size={16} className="text-[var(--lv-sun)]" /><T>{"A written price before you pay"}</T></span>
-          </div>
-        </div>
+        <HeroFrame set="home" />
       </section>
 
       {/* the boss (9 Dec 2026): jobs in Rwanda comes first, right under the hero photo;

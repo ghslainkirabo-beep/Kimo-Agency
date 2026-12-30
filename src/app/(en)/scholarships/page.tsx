@@ -1,8 +1,8 @@
 import { languages } from "@/i18n/meta";
 import type { Metadata } from "next";
-import { Link, T } from "@/i18n/client";
+import { T } from "@/i18n/client";
 import { Icon } from "@/components/Icon";
-import { PageHero } from "@/components/ui";
+import { HeroFrame } from "@/components/HeroFrame";
 import { scholarships } from "@/content/pathways";
 
 export const metadata: Metadata = { alternates: { canonical: "/scholarships", languages: languages("/scholarships") }, openGraph: { url: "/scholarships", images: ["/opengraph-image"] }, title: "Scholarships & study abroad", description: "Full and partial scholarships around the world, each linked to its official page — and help preparing a strong application." };
@@ -10,11 +10,7 @@ export const metadata: Metadata = { alternates: { canonical: "/scholarships", la
 export default function Scholarships() {
   return (
     <div className="lv">
-      <PageHero photo="px-students" icon="study" eyebrow="Study abroad" title="Scholarships, full and partial."
-        intro="Official scholarship programmes around the world. Each card opens the official page — we never charge for a scholarship, and we help you prepare a strong application.">
-        <Link href="/plan?for=study" className="btn btn-primary"><T>{"Help me apply"}</T><Icon name="arrow" size={18} /></Link>
-        <Link href="/study" className="btn btn-ghost"><Icon name="study" size={18} /><T>{"Study with KIMO"}</T></Link>
-      </PageHero>
+      <HeroFrame set="scholarships" />
       <section className="mx-auto max-w-6xl px-5 pb-20 pt-8">
         <div className="lv-cards">
           {scholarships.map((s) => (

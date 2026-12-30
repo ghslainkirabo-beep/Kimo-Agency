@@ -1,5 +1,6 @@
 import { languages } from "@/i18n/meta";
 import type { Metadata } from "next";
+import { HeroFrame } from "@/components/HeroFrame";
 import { StaffDashboard } from "@/components/staff/StaffDashboard";
 
 export const metadata: Metadata = {
@@ -9,5 +10,10 @@ export const metadata: Metadata = {
 };
 
 export default function StaffPage() {
-  return <StaffDashboard />;
+  return (
+    <>
+      <HeroFrame set="opportunities" />
+      <StaffDashboard />
+    </>
+  );
 }

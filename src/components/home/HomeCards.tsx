@@ -22,12 +22,11 @@ function Photo({ name }: { name: string }) {
   return <img src={`/photos/${name}-800.webp`} srcSet={`/photos/${name}-800.webp 800w, /photos/${name}-1600.webp 1600w`} sizes="(min-width: 1024px) 33vw, 85vw" alt="" loading="lazy" decoding="async" />;
 }
 
-function Head({ eyebrow, title, intro }: { eyebrow: string; title: string; intro: string }) {
+function Head({ eyebrow, title }: { eyebrow: string; title: string }) {
   return (
     <div className="kc-head">
       <p className="lv-eyebrow"><T>{eyebrow}</T></p>
       <h2 className="mt-3 font-display text-3xl font-bold tracking-tight sm:text-[2.6rem] sm:leading-[1.05]"><T>{title}</T></h2>
-      <p className="mt-3 max-w-2xl text-[15.5px] leading-relaxed text-[var(--lv-muted)]"><T>{intro}</T></p>
     </div>
   );
 }
@@ -68,7 +67,7 @@ export function HomeCards() {
     <div className="lv kc-wrap">
       {/* 1 · Open jobs in Rwanda: the same JobCards as the Jobs & Gigs page, top 4 open. */}
       <section id="jobs-rwanda" className="kc reveal">
-        <Head eyebrow="Jobs · Gigs · in Rwanda" title="Open jobs in Rwanda." intro="The top open jobs and gigs in Rwanda, checked by our team. Tap Apply on any card — more jobs are on the Jobs & Gigs page." />
+        <Head eyebrow="Jobs · Gigs · in Rwanda" title="Open jobs in Rwanda." />
         <div className="jb-grid home-jobs">
           {top4.length ? top4.map((j) => <JobCard key={j.id} job={j} now={now} />)
             : <p className="jb-empty"><T>{"No open job here right now. See the Jobs & Gigs page for the full list."}</T></p>}
@@ -80,7 +79,7 @@ export function HomeCards() {
 
       {/* 2 · KIMO go abroad: 3 tall cards, no switch. */}
       <section id="abroad" className="kc reveal">
-        <Head eyebrow="KIMO go abroad" title="Work, live or study abroad." intro="Three ways out of Rwanda, each with its own page, documents and checked offers. Pick the card that fits you." />
+        <Head eyebrow="KIMO go abroad" title="Work, live or study abroad." />
         <div className="tall-grid tall-grid-3">
           <TallCard photo="px-dubai" badge="Work abroad" title="Work abroad" where={workWhere}
             text="Checked jobs and countries where KIMO helps with the work permit, the contract and the flight."
@@ -99,7 +98,7 @@ export function HomeCards() {
 
       {/* 3 · Our services: 4 tall cards. 1st = Visa assistant. */}
       <section id="services" className="kc reveal">
-        <Head eyebrow="Our services" title="Our services." intro="The papers and the travel, done with an advisor. One place for documents, flights, stays and Rwanda trips." />
+        <Head eyebrow="Our services" title="Our services." />
         <div className="tall-grid tall-grid-4">
           <TallCard photo="passport-stamps" badge="Visa assistant" title="Visa assistant" where="Passport · CV / cover letter · essential documents"
             text="We check which visa fits, list every document, and help you prepare the full file for the embassy."

@@ -2,7 +2,7 @@ import { languages } from "@/i18n/meta";
 import type { Metadata } from "next";
 import { Link, T } from "@/i18n/client";
 import { Icon } from "@/components/Icon";
-import { PageHero } from "@/components/ui";
+import { HeroFrame } from "@/components/HeroFrame";
 import { docServices } from "@/content/pathways";
 import { CvBuilder } from "@/components/docs/CvBuilder";
 import { CoverLetter } from "@/components/docs/CoverLetter";
@@ -13,11 +13,7 @@ export default function Documents() {
   const svc = docServices.filter((d) => d.id !== "cv" && d.id !== "cover");
   return (
     <div className="lv">
-      <PageHero photo="px-passport" icon="doc" eyebrow="Documents" title="Every paper your move needs."
-        intro="Visa and passport applications with an advisor, official links for the rest — and a CV and cover letter you can make right here.">
-        <a href="#cv" className="btn btn-primary"><T>{"Build my CV"}</T><Icon name="arrow" size={18} /></a>
-        <a href="#cover" className="btn btn-ghost"><T>{"Free cover letter"}</T></a>
-      </PageHero>
+      <HeroFrame set="documents" />
 
       <section className="mx-auto max-w-6xl px-5 pt-8">
         <div className="lv-cards">

@@ -2,8 +2,8 @@ import { languages } from "@/i18n/meta";
 import type { Metadata } from "next";
 import { Link, T } from "@/i18n/client";
 import { DestinationGrid } from "@/components/DestinationGrid";
-import { Icon } from "@/components/Icon";
-import { Checklist, CtaBand, Faq, Feature, PageHero, Section } from "@/components/ui";
+import { HeroFrame } from "@/components/HeroFrame";
+import { Checklist, CtaBand, Faq, Feature, Section } from "@/components/ui";
 
 export const metadata: Metadata = {
   alternates: { canonical: "/study", languages: languages("/study") }, openGraph: { url: "/study", images: ["/opengraph-image"] }, title: "Study abroad & in Rwanda", description: "University choice, admission, scholarships search and the student visa — planned with you in Kigali." };
@@ -11,11 +11,7 @@ export const metadata: Metadata = {
 export default function Study() {
   return (
     <>
-      <PageHero photo="study-grads" icon="study" eyebrow="Study" title="Your degree abroad, without the guesswork."
-        intro="We help you choose a course you can afford, apply to schools that accept your diploma, find scholarships you qualify for, and build a student-visa file that is complete.">
-        <Link href="/plan?for=study" className="btn btn-primary"><T>{"Start my study plan"}</T> <Icon name="arrow" size={18} /></Link>
-        <Link href="#documents" className="btn btn-ghost"><T>{"What documents do I need?"}</T></Link>
-      </PageHero>
+      <HeroFrame set="study" />
 
       <Section eyebrow="What we do" title="From choosing to arriving.">
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">

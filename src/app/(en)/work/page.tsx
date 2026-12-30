@@ -1,9 +1,10 @@
 import { languages } from "@/i18n/meta";
 import type { Metadata } from "next";
-import { Link, T } from "@/i18n/client";
+import { T } from "@/i18n/client";
 import { DestinationGrid } from "@/components/DestinationGrid";
 import { Icon } from "@/components/Icon";
-import { Checklist, CtaBand, Feature, PageHero, Section } from "@/components/ui";
+import { HeroFrame } from "@/components/HeroFrame";
+import { Checklist, CtaBand, Feature, Section } from "@/components/ui";
 import { company } from "@/content/site";
 
 export const metadata: Metadata = {
@@ -12,11 +13,7 @@ export const metadata: Metadata = {
 export default function Work() {
   return (
     <>
-      <PageHero photo="work-engineer" icon="work" eyebrow="Work" title="A real job abroad. Checked before you go."
-        intro="We help with work permits and only share offers we have confirmed with the employer. You read and understand the contract before you travel — and you never pay to reserve a job.">
-        <Link href="/plan?for=work" className="btn btn-primary"><T>{"Start my work plan"}</T> <Icon name="arrow" size={18} /></Link>
-        <Link href="/safety" className="btn btn-ghost"><Icon name="shield" size={18} /> <T>{"Is my offer real?"}</T></Link>
-      </PageHero>
+      <HeroFrame set="work" />
 
       <section className="mx-auto max-w-6xl px-5 pt-10">
         <div className="card reveal relative flex flex-col gap-4 overflow-hidden p-6 pl-8 sm:flex-row sm:items-center sm:justify-between">
