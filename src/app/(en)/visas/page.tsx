@@ -1,9 +1,9 @@
 import { languages } from "@/i18n/meta";
 import type { Metadata } from "next";
-import { Link, T } from "@/i18n/client";
-import { Icon } from "@/components/Icon";
+import { T } from "@/i18n/client";
 import { VisaFinder } from "@/components/VisaFinder";
-import { Checklist, CtaBand, Faq, Feature, PageHero, Section } from "@/components/ui";
+import { HeroFrame } from "@/components/HeroFrame";
+import { Checklist, CtaBand, Faq, Feature, Section } from "@/components/ui";
 
 export const metadata: Metadata = {
   alternates: { canonical: "/visas", languages: languages("/visas") }, openGraph: { url: "/visas", images: ["/opengraph-image"] }, title: "Visas — documents, forms & appointments", description: "Tourist, business, family-visit, student and work visas — the right documents, forms and appointments." };
@@ -22,10 +22,7 @@ const flow = ["Personal checklist for your visa and country", "Forms filled and 
 export default function Visas() {
   return (
     <>
-      <PageHero slides="visa" photo="visa-passport" icon="visa" eyebrow="Visas" title="The right visa, a complete file." intro="Most refusals come from missing papers, weak proof or the wrong visa type. We get those right with you — then the embassy decides.">
-        <Link href="#finder" className="btn btn-primary"><T>{"Find my visa"}</T> <Icon name="arrow" size={18} /></Link>
-        <Link href="/plan?for=visit" className="btn btn-ghost"><T>{"Start my visa"}</T></Link>
-      </PageHero>
+      <HeroFrame set="visa" />
 
       <Section id="finder" eyebrow="Visa finder" title="Which visa do I need?" intro="Pick your passport, where you are going and why.">
         <VisaFinder />

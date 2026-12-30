@@ -5,8 +5,9 @@ import { Link, T } from "@/i18n/client";
 import { Icon } from "@/components/Icon";
 import { LiveClock } from "@/components/LiveClock";
 import { SaveButton } from "@/components/SaveButton";
-import { Checklist, CtaBand, Feature, PageHero, Section } from "@/components/ui";
-import { company, destinations, destPhoto, destRegion, destSlug, purposes, type Purpose } from "@/content/site";
+import { HeroFrame } from "@/components/HeroFrame";
+import { Checklist, CtaBand, Feature, Section } from "@/components/ui";
+import { destinations, destSlug, purposes, type Purpose } from "@/content/site";
 import { docsFor, VISA_UPDATED, visaInfo, type VisaPurpose } from "@/content/visas";
 import { books } from "@/i18n/books";
 import { isLocale, translate } from "@/i18n/config";
@@ -50,15 +51,10 @@ export default async function Destination({ params }: PageProps<"/destinations/[
   const v = visaInfo.find((x) => x.code === d.code);
   const visaPurposes = (["visit", "study", "work"] as VisaPurpose[]).filter((p) => d.for.includes(p as Purpose));
   const label = (p: Purpose) => purposes.find((x) => x.id === p)?.label ?? p;
-  const wa = company.whatsapp ? `https://wa.me/${company.whatsapp}?text=${encodeURIComponent(`Hello KIMO, about: ${d.country} (${d.city}) — I would like help with my plan.`)}` : null;
 
   return (
     <>
-      <PageHero photo={destPhoto[d.code] ?? "plane-wing"} icon="globe" eyebrow={destRegion[d.code] ?? "Destinations"} title={t("{country}, from Kigali.")}
-        intro={t("Everything about going to {country} in one place: the time there now, money and language, the visa you need and what to prepare. An advisor confirms every detail in writing.")}>
-        <Link href={`/plan?to=${d.code}`} className="btn btn-primary"><T>{"Start my plan"}</T> <Icon name="arrow" size={18} /></Link>
-        {wa && <a href={wa} target="_blank" rel="noopener noreferrer" className="btn btn-ghost"><T>{"Ask about this country on WhatsApp"}</T></a>}
-      </PageHero>
+      <HeroFrame set="destinations" />
 
       <Section eyebrow="At a glance" title={t("{city}, right now.")}>
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">

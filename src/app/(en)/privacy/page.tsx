@@ -1,7 +1,7 @@
 import { T } from "@/i18n/client";
 import { languages } from "@/i18n/meta";
 import type { Metadata } from "next";
-import { PageHero } from "@/components/ui";
+import { HeroFrame } from "@/components/HeroFrame";
 import { company } from "@/content/site";
 
 export const metadata: Metadata = {
@@ -25,7 +25,7 @@ const parts: [string, string][] = [
 export default function Privacy() {
   return (
     <>
-      <PageHero icon="shield" clay="privacy" eyebrow="Privacy" title="Your data, in plain words." intro="What we keep, why, and how to have it deleted." />
+      <HeroFrame set="privacy" />
       <article className="haze mx-auto max-w-3xl space-y-8 px-5 pt-10">
         <p className="text-sm text-ink-3"><T>{"Version 0.9 · November 2026 · final review by our Data Protection Officer in progress"}</T></p>
         {parts.map(([h, t]) => (

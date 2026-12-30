@@ -3,7 +3,8 @@ import { languages } from "@/i18n/meta";
 import type { Metadata } from "next";
 import { ContactForm } from "@/components/ContactForm";
 import { Icon } from "@/components/Icon";
-import { PageHero, Section } from "@/components/ui";
+import { HeroFrame } from "@/components/HeroFrame";
+import { Section } from "@/components/ui";
 import { Team } from "@/components/Team";
 import { CopyButton } from "@/components/CopyButton";
 import { Socials } from "@/components/Socials";
@@ -25,7 +26,7 @@ export default function Contact() {
   ].filter(Boolean) as { icon: string; label: string; value: React.ReactNode }[];
   return (
     <>
-      <PageHero photo="kigali" icon="chat" eyebrow="Contact" title="Come in, call, or write." intro="A real person answers. Bring your passport and diplomas when you visit — we'll tell you what else to bring." />
+      <HeroFrame set="contact" />
       <section className="mx-auto grid max-w-6xl gap-6 px-5 pt-10 lg:grid-cols-[1fr_1.3fr]">
         <div className="space-y-6 self-start">
         <ul className="card divide-y divide-line">

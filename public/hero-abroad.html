@@ -1,10 +1,12 @@
-<!DOCTYPE html><html lang="en"><head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>KIMO Abroad — Hero Redesign</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <style>
     *, *::before, *::after {
       box-sizing: border-box;
@@ -436,15 +438,6 @@
       padding-left: 14px;
     }
 
-    .field-wrap + .field-wrap::before {
-      content: '';
-      position: absolute;
-      left: 0;
-      top: 18%;
-      bottom: 18%;
-      width: 1px;
-      background: rgba(15, 36, 56, 0.12);
-    }
 
     .field-wrap:hover {
       background: rgba(13, 68, 115, 0.045);
@@ -641,39 +634,19 @@
       transition: width 0.1s linear;
     }
   </style>
-</head>
+<script>(function(){try{var ua=navigator.userAgent||'';var isPhone=/Mobi|Android|iPhone|iPod|BlackBerry|IEMobile|Opera Mini/i.test(ua);var narrow=window.innerWidth<768;if(isPhone||narrow){window.location.replace('/hero-abroad-mobile.html');}}catch(e){}})();</script></head>
 <body>
   <div class="page-shell">
     <!-- Header -->
-    <header class="navbar">
-      <a class="brand" href="#">
-        <div class="brand-mark">KIMO</div>
-        <div class="brand-text">
-          <strong>KIMO</strong>
-          <span>TRAVEL AGENCY</span>
-        </div>
-      </a>
-      <nav class="nav-links">
-        <span>Jobs / Gigs ▾</span>
-        <span class="is-current">Abroad ▾</span>
-        <span>Visa assistance</span>
-        <span>KIMO Travel ▾</span>
-        <span>FAQs</span>
-        <span>About us</span>
-      </nav>
-      <div class="nav-actions">
-        <button class="nav-icon-btn" type="button">Join</button>
-        <button class="btn-plan" type="button">Plan my journey</button>
-      </div>
-    </header>
+    
 
     <!-- Abroad Hero with Stripe Blinds Reveal -->
     <section class="hero mode-shutter" id="hero">
       <div class="hero-slides" id="slides">
-        <div class="hero-slide is-active" data-img="../images/abroad_canada_campus.jpg" style="background-image: url(&#39;images/image_1.png&#39;);"></div>
-        <div class="hero-slide" data-img="../images/abroad_uk_career.jpg" style="background-image: url(&#39;images/image_2.png&#39;);"></div>
-        <div class="hero-slide" data-img="../images/abroad_germany_tech.jpg" style="background-image: url(&#39;images/image_3.png&#39;);"></div>
-        <div class="hero-slide" data-img="../images/abroad_dubai_skyline.jpg" style="background-image: url(&#39;images/image_4.png&#39;);"></div>
+        <div class="hero-slide is-active" data-img="../images/hero-abroad-1.png" style="background-image: url('images/hero-abroad-1.png');"></div>
+        <div class="hero-slide" data-img="../images/hero-abroad-4.png" style="background-image: url('images/hero-abroad-2.png');"></div>
+        <div class="hero-slide" data-img="../images/hero-abroad-3.png" style="background-image: url('images/hero-abroad-3.png');"></div>
+        <div class="hero-slide" data-img="../images/hero-abroad-2.png" style="background-image: url('images/hero-abroad-4.png');"></div>
         <div class="shutter-grid" id="shutterGrid">
           <div class="shutter-col" style="background-position: 0% 0%; transition-delay: 0ms;"></div>
           <div class="shutter-col" style="background-position: 20% 0%; transition-delay: 55ms;"></div>
@@ -709,15 +682,15 @@
         <div class="search-top">
           <div class="tabs">
             <button class="tab active" data-mode="study" type="button">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 10v6M2 10l10-5 10 5-10 5z"></path><path d="M6 12v5c3 3 9 3 12 0v-5"></path></svg>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>
               Study abroad
             </button>
             <button class="tab" data-mode="work" type="button">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="14" rx="2"></rect><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"></path></svg>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/></svg>
               Work abroad
             </button>
             <button class="tab" data-mode="live" type="button">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><path d="M2 12h20M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path></svg>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
               Live &amp; settle
             </button>
           </div>
@@ -725,17 +698,17 @@
         <div class="search-row">
           <div class="field-wrap">
             <div class="icon-badge">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><path d="m21 21-4.35-4.35"></path></svg>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
             </div>
             <div class="field-body">
               <span class="field-label">Program, field or role</span>
-              <input class="search-input" id="searchInput" type="text" placeholder="Search degree, scholarship or major (e.g. Nursing)">
+              <input class="search-input" id="searchInput" type="text" placeholder="Search degree, scholarship or major (e.g. Nursing)" />
               <button class="clear-btn" id="clearSearch" type="button" aria-label="Clear search">×</button>
             </div>
           </div>
           <div class="field-wrap">
             <div class="icon-badge">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><path d="M2 12h20"></path></svg>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/></svg>
             </div>
             <div class="field-body">
               <span class="field-label">Destination</span>
@@ -749,11 +722,11 @@
                 <option>United States</option>
               </select>
             </div>
-            <svg class="select-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"></path></svg>
+            <svg class="select-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
           </div>
           <button class="search-submit" id="searchSubmit" type="button">
             <span>Explore pathways</span>
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"></path><path d="m12 5 7 7-7 7"></path></svg>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
           </button>
         </div>
       </div>
@@ -908,6 +881,5 @@
 
     requestAnimationFrame(tick);
   </script>
-
-
-</body></html>
+</body>
+</html>

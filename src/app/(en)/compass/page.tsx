@@ -1,7 +1,8 @@
 import { languages } from "@/i18n/meta";
 import type { Metadata } from "next";
 import { Compass } from "@/components/Compass";
-import { PageHero, Section } from "@/components/ui";
+import { HeroFrame } from "@/components/HeroFrame";
+import { Section } from "@/components/ui";
 
 export const metadata: Metadata = {
   alternates: { canonical: "/compass", languages: languages("/compass") }, openGraph: { url: "/compass", images: ["/opengraph-image"] },
@@ -12,8 +13,7 @@ export const metadata: Metadata = {
 export default function CompassPage() {
   return (
     <>
-      <PageHero photo="traveler" icon="globe" eyebrow="Journey Compass" title="Three taps to your way."
-        intro="Tell us what you want to do, where and when. You get the countries where we help, the usual steps and a plan already filled in." />
+      <HeroFrame set="compass" />
       <Section id="compass" eyebrow="Your compass" title="Let's find your way.">
         <Compass />
       </Section>

@@ -2,7 +2,8 @@ import { languages } from "@/i18n/meta";
 import type { Metadata } from "next";
 import { Link, T } from "@/i18n/client";
 import { Icon } from "@/components/Icon";
-import { Checklist, PageHero } from "@/components/ui";
+import { HeroFrame } from "@/components/HeroFrame";
+import { Checklist } from "@/components/ui";
 import { relocate, relocateDocs } from "@/content/pathways";
 
 export const metadata: Metadata = { alternates: { canonical: "/relocate", languages: languages("/relocate") }, openGraph: { url: "/relocate", images: ["/opengraph-image"] }, title: "Live & relocate abroad", description: "Countries to live and settle in, what they offer, and the documents you will need — with each country's official immigration page." };
@@ -10,10 +11,7 @@ export const metadata: Metadata = { alternates: { canonical: "/relocate", langua
 export default function Relocate() {
   return (
     <div className="lv">
-      <PageHero photo="px-dubai" icon="home" eyebrow="Live & relocate" title="Move for good — with every paper ready."
-        intro="What each country offers, the documents most countries ask for, and the official page that decides. We prepare the file with you.">
-        <Link href="/plan?for=live" className="btn btn-primary"><T>{"Plan my move"}</T><Icon name="arrow" size={18} /></Link>
-      </PageHero>
+      <HeroFrame set="relocate" />
       <section className="mx-auto grid max-w-6xl gap-10 px-5 pt-10 lg:grid-cols-[1fr_22rem]">
         <div className="grid gap-4">
           {relocate.map((c) => (

@@ -2,7 +2,8 @@ import { languages } from "@/i18n/meta";
 import type { Metadata } from "next";
 import { ContactForm } from "@/components/ContactForm";
 import { ScamCheck } from "@/components/ScamCheck";
-import { Checklist, PageHero, Section } from "@/components/ui";
+import { HeroFrame } from "@/components/HeroFrame";
+import { Checklist, Section } from "@/components/ui";
 import { StrikeSwap } from "@/components/TextFx";
 
 export const metadata: Metadata = {
@@ -11,8 +12,7 @@ export const metadata: Metadata = {
 export default function Safety() {
   return (
     <>
-      <PageHero photo="rwanda-hills" icon="shield" eyebrow="Scam shield" title="Check an offer before you pay a franc."
-        intro="Answer eight questions about the offer you received. Your answers stay on your phone — nothing is sent." />
+      <HeroFrame set="safety" />
       <section className="mx-auto max-w-4xl px-5 pt-6"><div className="card min-h-[7.5rem] p-6 sm:p-8"><StrikeSwap /></div></section>
       <section className="mx-auto max-w-4xl px-5 pt-10"><ScamCheck /></section>
 

@@ -1,5 +1,6 @@
 import { languages } from "@/i18n/meta";
 import type { Metadata } from "next";
+import { HeroFrame } from "@/components/HeroFrame";
 import { JobseekerPortal } from "@/components/JobseekerPortal";
 
 export const metadata: Metadata = {
@@ -10,5 +11,10 @@ export const metadata: Metadata = {
 };
 
 export default function JobseekerPage() {
-  return <JobseekerPortal />;
+  return (
+    <>
+      <HeroFrame set="opportunities" />
+      <JobseekerPortal />
+    </>
+  );
 }
