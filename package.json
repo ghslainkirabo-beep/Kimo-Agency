@@ -7,7 +7,7 @@
     "build": "opennextjs-cloudflare build",
     "start": "next start",
     "lint": "eslint src next.config.ts eslint.config.mjs open-next.config.ts",
-    "typecheck": "tsc --noEmit",
+    "typecheck": "next typegen && tsc --noEmit",
     "check": "npm run typecheck && npm run lint && npm run build:next",
     "preview": "opennextjs-cloudflare build && opennextjs-cloudflare preview",
     "deploy": "opennextjs-cloudflare build && opennextjs-cloudflare deploy",
