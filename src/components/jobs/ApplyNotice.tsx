@@ -73,7 +73,19 @@ export function ApplyNotice({ job, onClose, onApply, signedIn = false }: {
   const [ref, setRef] = useState("");
   const [error, setError] = useState("");
   const [copied, setCopied] = useState(false);
-  const t = timeLeft(job.deadline ?? "", Date.now());
+
+  const [now, setNow] = useState(0);
+
+useEffect(() => {
+  setNow(Date.now());
+
+  const interval = window.setInterval(() => {
+    setNow(Date.now());
+  }, 60_000);
+
+  return () => window.clearInterval(interval);
+}, []);
+ const t = timeLeft(job.deadline ?? "", now);
   const info = useMemo(() => parseJobDetails(job.requirements), [job.requirements]);
 
   // A gender requirement holds the listing: KIMO checks it before taking applications.
@@ -150,7 +162,7 @@ export function ApplyNotice({ job, onClose, onApply, signedIn = false }: {
     const cur = `${job.title}||${job.employer}||${job.city ?? ""}`;
     return (allJobs ?? [])
       .filter((j) => `${j.title}||${j.employer}||${j.city ?? ""}` !== cur)
-      .filter((j) => +new Date(j.deadline) > Date.now())
+.filter((j) => now > 0 && +new Date(j.deadline) > now)
       .slice(0, 5);
   }, [allJobs, job.title, job.employer, job.city]);
 
@@ -349,7 +361,7 @@ export function ApplyNotice({ job, onClose, onApply, signedIn = false }: {
     setPhase("sending");
     setSendIdx(0);
     const tick = window.setInterval(() => setSendIdx((i) => Math.min(i + 1, SEND_STEPS.length - 1)), 650);
-    const started = Date.now();
+   
     const docs = attachedList.map((a) => a.doc).join(", ");
     const fileNames = attachedList.map((a) => `${a.doc}: ${a.name}${a.from === "profile" ? " (from KIMO profile)" : ""}${a.url ? ` (${a.url})` : ""}`).join("; ");
     const note = [
@@ -362,7 +374,7 @@ export function ApplyNotice({ job, onClose, onApply, signedIn = false }: {
 
     if (signedIn) {
       onApply?.({ coverLetter: note });
-      await new Promise((r) => setTimeout(r, Math.max(0, 900 - (Date.now() - started))));
+     await new Promise((r) => setTimeout(r, 900));
       window.clearInterval(tick);
       setPhase("done");
       haptic("success");
@@ -386,7 +398,7 @@ export function ApplyNotice({ job, onClose, onApply, signedIn = false }: {
       },
       consent,
     });
-    await new Promise((r2) => setTimeout(r2, Math.max(0, 1500 - (Date.now() - started))));
+   await new Promise((r2) => setTimeout(r2, 1500));
     window.clearInterval(tick);
     if (r.ok) {
       setRef(r.ref);
@@ -896,7 +908,7 @@ export function ApplyNotice({ job, onClose, onApply, signedIn = false }: {
                           <span>{j.salary_label || <T>{"Salary on request"}</T>}</span>
                         </div>
                         <p>{j.employer}{j.city ? ` · ${j.city}` : ""}</p>
-                        <p className="an-sim-time"><Icon name="clock" size={11} />{timeLeft(j.deadline, Date.now()).text}</p>
+                        <p className="an-sim-time"><Icon name="clock" size={11} />{timeLeft(j.deadline, now).text}</p>
                       </li>
                     ))}
                   </ul>

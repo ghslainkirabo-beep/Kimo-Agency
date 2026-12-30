@@ -328,7 +328,7 @@ export function PostingStudio({ d, reload }: { d: StaffData; reload: () => void 
     else {
       const d = new Date(`${deadlineDate}T${deadlineHour.padStart(2, "0")}:00:00`);
       if (isNaN(d.getTime())) e.deadline = tx("Closing date is invalid.");
-      else if (d.getTime() <= Date.now()) e.deadline = tx("Closing date must be in the future.");
+      else if (now > 0 && d.getTime() <= now) e.deadline = tx("Closing date must be in the future.");
     }
     if (salaryMin && (isNaN(Number(salaryMin)) || Number(salaryMin) < 0)) e.salaryMin = tx("Salary min must be a positive number.");
     if (salaryMax && (isNaN(Number(salaryMax)) || Number(salaryMax) < 0)) e.salaryMax = tx("Salary max must be a positive number.");
@@ -513,7 +513,7 @@ export function PostingStudio({ d, reload }: { d: StaffData; reload: () => void 
       deadline, published: true, posted_by: d.me?.full_name ?? "staff", checked_by: d.me?.full_name ?? "staff",
     };
 
-    let error: any = null;
+  let error: { message: string } | null = null;
     if (editingId) {
       const { error: e } = await supa().from("jobs").update(row).eq("id", editingId);
       error = e;

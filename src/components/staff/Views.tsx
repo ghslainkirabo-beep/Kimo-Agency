@@ -228,10 +228,28 @@ export function Applications({ d, reload }: { d: StaffData; reload: () => void }
   const [jobFilter, setJobFilter] = useState<string>("all");
   const [sel, setSel] = useState<string | undefined>();
   const [busy, setBusy] = useState(false);
+  const [now, setNow] = useState(0);
+
+useEffect(() => {
+  setNow(Date.now());
+  const interval = window.setInterval(() => setNow(Date.now()), 60_000);
+  return () => window.clearInterval(interval);
+}, []);
   const group = (s: string) => (s === "submitted" ? "new" : s === "contacted" || s === "in_progress" || s === "offer" ? "open" : "closed");
-  const isToday = (iso: string) => { const d2 = new Date(iso); const n = new Date(); return d2.toDateString() === n.toDateString(); };
-  const isYesterday = (iso: string) => { const d2 = new Date(iso); const n = new Date(); n.setDate(n.getDate() - 1); return d2.toDateString() === n.toDateString(); };
-  const isWeek = (iso: string) => (Date.now() - new Date(iso).getTime()) <= 7 * 24 * 60 * 60 * 1000;
+const isToday = (iso: string) =>
+  now > 0 && new Date(iso).toDateString() === new Date(now).toDateString();
+
+const isYesterday = (iso: string) => {
+  if (!now) return false;
+  const yesterday = new Date(now);
+  yesterday.setDate(yesterday.getDate() - 1);
+  return new Date(iso).toDateString() === yesterday.toDateString();
+};
+
+const isWeek = (iso: string) =>
+  now > 0 &&
+  now - new Date(iso).getTime() <= 7 * 24 * 60 * 60 * 1000 &&
+  now >= new Date(iso).getTime();
   const list = d.applications.filter((a) => {
     if (filter !== "all" && group(a.status) !== filter) return false;
     if (jobFilter !== "all" && a.title !== jobFilter && a.ref !== jobFilter) return false;

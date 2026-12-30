@@ -88,6 +88,19 @@ export default function EmployerPortal() {
   const [success, setSuccess] = useState("");
   const [jobForm, setJobForm] = useState(initialJob);
 
+  const [now, setNow] = useState(0);
+
+useEffect(() => {
+  setNow(Date.now());
+
+  const interval = window.setInterval(() => {
+    setNow(Date.now());
+  }, 60_000);
+
+  return () => window.clearInterval(interval);
+}, []);
+
+
   const [profileForm, setProfileForm] = useState({
     contact_name: "",
     contact_email: "",
@@ -198,10 +211,10 @@ export default function EmployerPortal() {
   const stats = useMemo(() => {
     const published = jobs.filter((job) => job.published).length;
     const pending = jobs.filter((job) => !job.published).length;
-    const recent = applicants.filter((app) => {
-      const date = new Date(app.applied_at).getTime();
-      return Date.now() - date < 7 * 86400000;
-    }).length;
+  const recent = applicants.filter((app) => {
+  const date = new Date(app.applied_at).getTime();
+  return now > 0 && now - date < 7 * 86400000;
+}).length;
 
     return {
       total: jobs.length,
@@ -210,7 +223,7 @@ export default function EmployerPortal() {
       applicants: applicants.length,
       recent,
     };
-  }, [jobs, applicants]);
+  }, [jobs, applicants, now]);
 
   async function submitJob(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -478,7 +491,7 @@ export default function EmployerPortal() {
                           <p className="font-bold text-slate-800">{job.title}</p>
                           <p className="mt-1 text-xs text-slate-500">{job.region === "rwanda" ? "Rwanda" : "Abroad"} · {job.city || job.country_code}</p>
                         </div>
-                        <JobStatus published={job.published} deadline={job.deadline} />
+                      <JobStatus published={job.published} deadline={job.deadline} now={now} />
                       </div>
                     ))}
                   </div>
@@ -544,7 +557,7 @@ export default function EmployerPortal() {
                           <td className="px-5 py-4 text-slate-500">{job.city || job.country_code} · {job.region}</td>
                           <td className="px-5 py-4 text-slate-500">{new Date(job.deadline).toLocaleDateString()}</td>
                           <td className="px-5 py-4 font-bold">{applicants.filter((a) => a.ref === job.id).length}</td>
-                          <td className="px-5 py-4"><JobStatus published={job.published} deadline={job.deadline} /></td>
+                          <td className="px-5 py-4"><JobStatus published={job.published} deadline={job.deadline} now={now} /></td>
                         </tr>
                       ))}
                     </tbody>
@@ -721,9 +734,16 @@ export default function EmployerPortal() {
     </main>
   );
 }
-
-function JobStatus({ published, deadline }: { published: boolean; deadline: string }) {
-  const expired = new Date(deadline).getTime() < Date.now();
+function JobStatus({
+  published,
+  deadline,
+  now,
+}: {
+  published: boolean;
+  deadline: string;
+  now: number;
+}) {
+  const expired = now > 0 && new Date(deadline).getTime() < now;
 
   if (expired) {
     return <span className="rounded-full bg-slate-100 px-3 py-1 text-xs font-bold text-slate-600">Closed</span>;
