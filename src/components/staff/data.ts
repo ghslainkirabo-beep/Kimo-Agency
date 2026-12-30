@@ -23,6 +23,29 @@ export type Client = {
   consent_at: string | null; consent_source: string | null; enquiry_id: number | null; archived: boolean; erased_at: string | null;
   created_at: string; created_by: string | null; updated_at: string;
 };
+export type EmployerProfile = {
+  id: string;
+  user_id: string;
+  employer_type: string;
+  contact_name: string;
+  contact_email: string;
+  contact_phone: string;
+  company_name: string | null;
+  registration_number: string | null;
+  country: string;
+  city: string | null;
+  address: string | null;
+  website: string | null;
+  logo_url: string | null;
+  description: string | null;
+  verification_document_url: string | null;
+  verification_status: string;
+  reviewed_by: string | null;
+  reviewed_at: string | null;
+  rejection_reason: string | null;
+  created_at: string;
+  updated_at: string;
+};
 export type Case = {
   id: number; client_id: number; service: string; region: "rwanda" | "abroad"; destination: string | null; title: string | null;
   stage: number; status: "open" | "paused" | "done" | "lost"; assigned_to: string | null; due_on: string | null;
@@ -34,10 +57,38 @@ export type Task = { id: number; title: string; due_at: string; client_id: numbe
 export type DataRequest = { id: number; client_id: number | null; name: string; contact: string | null; kind: "access" | "correct" | "erase" | "stop-contact"; detail: string | null; status: "open" | "done" | "refused"; received_at: string; due_at: string; handled_by: string | null; handled_at: string | null; response: string | null };
 
 export type StaffData = {
-  me: Staff | null; enquiries: Enquiry[]; jobs: Job[]; reviews: Review[]; profiles: Profile[]; team: Staff[]; activity: Activity[];
-  clients: Client[]; cases: Case[]; notes: Note[]; docs: Doc[]; tasks: Task[]; requests: DataRequest[];
+  me: Staff | null;
+  enquiries: Enquiry[];
+  jobs: Job[];
+  reviews: Review[];
+  profiles: Profile[];
+  team: Staff[];
+  activity: Activity[];
+
+  clients: Client[];
+  employers: EmployerProfile[];
+  employersError: string | null;
+
+  cases: Case[];
+  notes: Note[];
+  docs: Doc[];
+  tasks: Task[];
+  requests: DataRequest[];
+
   /** false until the client-care tables exist in the database */
-  crm: boolean; members: Member[]; isAdmin: boolean; applications: StaffApplication[]; rights: string[]; adminPos: boolean; positions: string[]; positionList: { id: string; label: string; rights?: string[] }[];
+  crm: boolean;
+
+  members: Member[];
+  isAdmin: boolean;
+  applications: StaffApplication[];
+  rights: string[];
+  adminPos: boolean;
+  positions: string[];
+  positionList: {
+    id: string;
+    label: string;
+    rights?: string[];
+  }[];
 };
 
 /** Everything the dashboard shows, read with the signed-in staff member's own rights (row-level security decides). */
@@ -50,13 +101,20 @@ export function useStaffData(userId: string | undefined) {
     const { data: ok, error } = await db.rpc("is_staff");
     if (error) { setState("error"); return; }
     if (!ok) { setState("not-staff"); return; }
-    const [team, enq, jobs, rev, prof, act] = await Promise.all([
+
+    // const [team, enq, jobs, rev, prof, act] = await Promise.all([
+
+    const [team, enq, jobs, rev, prof, act, emp] = await Promise.all([
       db.from("staff").select("user_id, full_name, role, active, email, gender, status").order("full_name"),
       db.from("enquiries").select("*").order("created_at", { ascending: false }).limit(1000),
       db.from("jobs").select("*").order("created_at", { ascending: false }).limit(500),
       db.from("reviews").select("id, name, country, service, rating, body, status, created_at, topic").order("created_at", { ascending: false }).limit(300),
       db.from("jobseeker_profiles").select("user_id, full_name, phone, field, goals, countries, languages, education, experience, available, created_at").order("created_at", { ascending: false }).limit(500),
       db.from("activity").select("*").order("at", { ascending: false }).limit(200),
+      db.from("employer_profiles")
+  .select("id, user_id, employer_type, contact_name, contact_email, contact_phone, company_name, registration_number, country, city, address, website, logo_url, description, verification_document_url, verification_status, reviewed_by, reviewed_at, rejection_reason, created_at, updated_at")
+  .order("created_at", { ascending: false })
+  .limit(1000),
     ]);
     const [cl, cs, nt, dc, tk, rq] = await Promise.all([
       db.from("clients").select("*").order("updated_at", { ascending: false }).limit(2000),
@@ -86,7 +144,12 @@ export function useStaffData(userId: string | undefined) {
       applications: (appRows.data as StaffApplication[]) ?? [], rights: rightsObj.rights ?? [], adminPos: !!rightsObj.admin, positions: rightsObj.positions ?? [], positionList,
       enquiries: (enq.data as Enquiry[]) ?? [], jobs: (jobs.data as Job[]) ?? [], reviews: (rev.data as Review[]) ?? [],
       profiles: (prof.data as Profile[]) ?? [], activity: (act.data as Activity[]) ?? [],
-      clients: (cl.data as Client[]) ?? [], cases: (cs.data as Case[]) ?? [], notes: (nt.data as Note[]) ?? [],
+      
+      clients: (cl.data as Client[]) ?? [],
+employers: (emp.data as EmployerProfile[]) ?? [],
+employersError: emp.error?.message ?? null,
+cases: (cs.data as Case[]) ?? [],
+notes: (nt.data as Note[]) ?? [],
       docs: (dc.data as Doc[]) ?? [], tasks: (tk.data as Task[]) ?? [], requests: (rq.data as DataRequest[]) ?? [],
       crm: !cl.error,
     });

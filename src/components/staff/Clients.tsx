@@ -39,14 +39,37 @@ export function Clients({ d, reload, focus }: { d: StaffData; reload: () => void
   const [region, setRegion] = useState<"all" | "rwanda" | "abroad">("all");
   const [q, setQ] = useState("");
   const [archived, setArchived] = useState(false);
-  const [sel, setSel] = useState<number | undefined>(focus);
-  const [adding, setAdding] = useState(false);
+const [sel, setSel] = useState<number | undefined>(focus);
+const [employerSel, setEmployerSel] = useState<string | undefined>();
+const [adding, setAdding] = useState(false);
   const { run, err, busy } = useWrite(reload);
 
   if (!d.crm) return <Setup />;
-  const list = d.clients.filter((c) => c.kind === kind && c.archived === archived && (region === "all" || c.region === region)
-    && (!q || [c.name, c.org, c.phone, c.email, c.city, ...(c.tags ?? [])].some((v) => v?.toLowerCase().includes(q.toLowerCase()))));
-  const c = d.clients.find((x) => x.id === sel);
+ const employerList = d.employers.filter((e) =>
+  (region === "all" ||
+    (region === "rwanda" ? e.country.toLowerCase() === "rwanda" : e.country.toLowerCase() !== "rwanda")) &&
+  (!q || [
+    e.contact_name,
+    e.company_name,
+    e.contact_email,
+    e.contact_phone,
+    e.country,
+    e.city,
+    e.employer_type,
+    e.verification_status,
+  ].some((v) => v?.toLowerCase().includes(q.toLowerCase())))
+);
+
+const list = d.clients.filter((c) =>
+  c.kind === kind &&
+  c.archived === archived &&
+  (region === "all" || c.region === region) &&
+  (!q || [c.name, c.org, c.phone, c.email, c.city, ...(c.tags ?? [])]
+    .some((v) => v?.toLowerCase().includes(q.toLowerCase())))
+);
+
+const c = d.clients.find((x) => x.id === sel);
+const selectedEmployer = d.employers.find((e) => e.id === employerSel);
 
   const add = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault(); const f = new FormData(e.currentTarget); const s = (k: string) => String(f.get(k) || "").trim() || null;
@@ -62,7 +85,11 @@ export function Clients({ d, reload, focus }: { d: StaffData; reload: () => void
         <div className="sd-seg !mb-0" role="tablist">
           {(["customer", "employer", "partner"] as const).map((k) => (
             <button key={k} role="tab" aria-selected={kind === k} onClick={() => { setKind(k); setSel(undefined); haptic("tick"); }}>
-              <T>{KIND_LABEL[k] + "s"}</T> <span className="tnum">{d.clients.filter((x) => x.kind === k && !x.archived).length}</span>
+              <T>{KIND_LABEL[k] + "s"}</T> <span className="tnum">
+                 {k === "employer"
+  ? d.employers.length
+  : d.clients.filter((x) => x.kind === k && !x.archived).length}
+              </span>
             </button>
           ))}
         </div>
@@ -89,26 +116,260 @@ export function Clients({ d, reload, focus }: { d: StaffData; reload: () => void
           <div className="sm:col-span-2"><button className="sd-btn sd-btn-blue" disabled={busy}><T>{"Save client"}</T></button></div>
         </form>
       )}
-      <div className="sd-split">
-        <section className="sd-card sd-list">
-          {list.length === 0 ? <p className="sd-empty"><T>{q ? "No match." : "No one here yet. Add a client, or turn an enquiry into a client."}</T></p> : (
-            <ul className="sd-rows">
-              {list.map((x) => {
-                const open = d.cases.filter((k) => k.client_id === x.id && k.status === "open");
-                return (
-                  <li key={x.id}><button aria-current={x.id === sel || undefined} onClick={() => { setSel(x.id); haptic("tick"); if (innerWidth < 1024) setTimeout(() => document.querySelector(".sd-detail")?.scrollIntoView({ behavior: "smooth" }), 60); }}>
-                    <span className="sd-av">{initials(x.name)}</span>
-                    <span className="min-w-0 flex-1"><b>{x.name}{x.org ? <span className="font-normal text-[var(--sd-mute)]"> · {x.org}</span> : null}</b>
-                      <small>{x.country_code ? <span className={`fi fi-${x.country_code} mr-1 rounded-[2px]`} /> : null}{open.map((k) => tx(svc(k.service).label)).join(", ") || tx("No open case")}{x.owner ? ` · ${x.owner}` : ""}</small></span>
-                    <span className="sd-when tnum">{ago(x.updated_at)}</span>
-                  </button></li>
-                );
-              })}
-            </ul>
-          )}
-        </section>
-        <section className="sd-card sd-detail">{c ? <ClientCard key={c.id} c={c} d={d} reload={reload} /> : <p className="sd-empty"><T>{"Choose a client to see their cases, timeline, documents and tasks."}</T></p>}</section>
+       {kind === "employer" ? (
+  <div className="sd-split">
+    <section className="sd-card sd-list">
+      {d.employersError ? (
+        <p className="sd-note sd-note-err">
+          Employer loading error: {d.employersError}
+        </p>
+      ) : employerList.length === 0 ? (
+        <p className="sd-empty">
+          <T>{q ? "No match." : "No employer registrations found."}</T>
+        </p>
+      ) : (
+        <ul className="sd-rows">
+          {employerList.map((e) => (
+            <li key={e.id}>
+              <button
+                aria-current={e.id === employerSel || undefined}
+                onClick={() => {
+                  setEmployerSel(e.id);
+                  haptic("tick");
+                  if (innerWidth < 1024) {
+                    setTimeout(() => {
+                      document.querySelector(".sd-detail")?.scrollIntoView({ behavior: "smooth" });
+                    }, 60);
+                  }
+                }}
+              >
+                <span className="sd-av">
+                  {initials(e.company_name || e.contact_name)}
+                </span>
+
+                <span className="min-w-0 flex-1">
+                  <b>
+                    {e.company_name || e.contact_name}
+                  </b>
+                  <small>
+                    {e.contact_name} · {e.contact_email}
+                  </small>
+                  <small>
+                    {e.country}{e.city ? ` · ${e.city}` : ""}
+                  </small>
+                </span>
+
+                <span className="sd-when">
+                  {e.verification_status}
+                </span>
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
+    </section>
+
+    <section className="sd-card sd-detail">
+      {selectedEmployer ? (
+        <EmployerRegistrationCard e={selectedEmployer} />
+      ) : (
+        <p className="sd-empty">
+          <T>{"Choose an employer to see their registration details."}</T>
+        </p>
+      )}
+    </section>
+  </div>
+) : (
+  <div className="sd-split">
+    <section className="sd-card sd-list">
+      {list.length === 0 ? (
+        <p className="sd-empty">
+          <T>{q ? "No match." : "No one here yet. Add a client, or turn an enquiry into a client."}</T>
+        </p>
+      ) : (
+        <ul className="sd-rows">
+          {list.map((x) => {
+            const open = d.cases.filter((k) => k.client_id === x.id && k.status === "open");
+            return (
+              <li key={x.id}>
+                <button
+                  aria-current={x.id === sel || undefined}
+                  onClick={() => {
+                    setSel(x.id);
+                    haptic("tick");
+                    if (innerWidth < 1024) {
+                      setTimeout(() => {
+                        document.querySelector(".sd-detail")?.scrollIntoView({ behavior: "smooth" });
+                      }, 60);
+                    }
+                  }}
+                >
+                  <span className="sd-av">{initials(x.name)}</span>
+                  <span className="min-w-0 flex-1">
+                    <b>
+                      {x.name}
+                      {x.org ? <span className="font-normal text-[var(--sd-mute)]"> · {x.org}</span> : null}
+                    </b>
+                    <small>
+                      {x.country_code ? <span className={`fi fi-${x.country_code} mr-1 rounded-[2px]`} /> : null}
+                      {open.map((k) => tx(svc(k.service).label)).join(", ") || tx("No open case")}
+                      {x.owner ? ` · ${x.owner}` : ""}
+                    </small>
+                  </span>
+                  <span className="sd-when tnum">{ago(x.updated_at)}</span>
+                </button>
+              </li>
+            );
+          })}
+        </ul>
+      )}
+    </section>
+
+    <section className="sd-card sd-detail">
+      {c ? (
+        <ClientCard key={c.id} c={c} d={d} reload={reload} />
+      ) : (
+        <p className="sd-empty">
+          <T>{"Choose a client to see their cases, timeline, documents and tasks."}</T>
+        </p>
+      )}
+    </section>
+  </div>
+)}
+    </div>
+  );
+}
+
+
+function EmployerRegistrationCard({ e }: { e: import("./data").EmployerProfile }) {
+  const tx = useT();
+
+  const status = e.verification_status.toLowerCase();
+
+  return (
+    <div className="grid gap-5">
+      <header className="flex items-start gap-3">
+        {e.logo_url ? (
+          <img
+            src={e.logo_url}
+            alt="Employer logo"
+            className="size-12 rounded-xl object-cover"
+          />
+        ) : (
+          <span className="sd-av !size-11 !text-[14px]">
+            {initials(e.company_name || e.contact_name)}
+          </span>
+        )}
+
+        <div className="min-w-0 flex-1">
+          <h2 className="!text-[17px] font-bold">
+            {e.company_name || e.contact_name}
+          </h2>
+          <p className="text-[12.5px] text-[var(--sd-mute)]">
+            {e.employer_type} · {e.country}
+          </p>
+          <span className="sd-chip" data-s={status}>
+            {e.verification_status}
+          </span>
+        </div>
+      </header>
+
+      <div className="flex flex-wrap gap-2">
+        {e.contact_phone && (
+          <a className="sd-btn" href={`tel:${e.contact_phone}`}>
+            <Icon name="phone" size={15} />
+            {e.contact_phone}
+          </a>
+        )}
+
+        {e.contact_phone && (
+          <a
+            className="sd-btn"
+            href={`https://wa.me/${e.contact_phone.replace(/\D/g, "")}`}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            <Icon name="chat" size={15} />
+            WhatsApp
+          </a>
+        )}
+
+        {e.contact_email && (
+          <a className="sd-btn" href={`mailto:${e.contact_email}`}>
+            <Icon name="mail" size={15} />
+            {e.contact_email}
+          </a>
+        )}
       </div>
+
+      <div>
+        <h3 className="sd-h3 mb-3">
+          <T>{"Contact information"}</T>
+        </h3>
+        <div className="grid gap-3 sm:grid-cols-2">
+          <Info label="Contact person" value={e.contact_name} />
+          <Info label="Email" value={e.contact_email} />
+          <Info label="Phone" value={e.contact_phone} />
+          <Info label="Employer type" value={e.employer_type} />
+          <Info label="Company" value={e.company_name} />
+          <Info label="Registration number" value={e.registration_number} />
+          <Info label="Country" value={e.country} />
+          <Info label="City" value={e.city} />
+          <Info label="Address" value={e.address} />
+          <Info label="Website" value={e.website} />
+          <Info label="Registered on" value={new Date(e.created_at).toLocaleString()} />
+          <Info label="Last updated" value={new Date(e.updated_at).toLocaleString()} />
+        </div>
+      </div>
+
+      {e.description && (
+        <div>
+          <h3 className="sd-h3 mb-2"><T>{"Company description"}</T></h3>
+          <p className="text-[13px] text-[var(--sd-mute)]">{e.description}</p>
+        </div>
+      )}
+
+      {e.verification_document_url && (
+        <div>
+          <h3 className="sd-h3 mb-2"><T>{"Verification document"}</T></h3>
+          <a
+            className="sd-btn"
+            href={e.verification_document_url}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            <Icon name="file-text" size={15} />
+            <T>{"View document"}</T>
+          </a>
+        </div>
+      )}
+
+      {e.rejection_reason && (
+        <div>
+          <h3 className="sd-h3 mb-2"><T>{"Rejection reason"}</T></h3>
+          <p className="text-[13px] text-[var(--sd-mute)]">{e.rejection_reason}</p>
+        </div>
+      )}
+
+      <div className="border-t border-[var(--sd-line)] pt-4">
+        <p className="text-[11.5px] text-[var(--sd-mute)]">
+          Employer ID: {e.id}
+        </p>
+        <p className="text-[11.5px] text-[var(--sd-mute)]">
+          User ID: {e.user_id}
+        </p>
+      </div>
+    </div>
+  );
+}
+
+function Info({ label, value }: { label: string; value: string | null }) {
+  return (
+    <div className="min-w-0">
+      <p className="text-[11px] text-[var(--sd-mute)]">{label}</p>
+      <p className="break-words text-[13px] font-medium">
+        {value || "—"}
+      </p>
     </div>
   );
 }

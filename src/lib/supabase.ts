@@ -16,7 +16,7 @@ export function supa() {
 export type Portal = "jobseeker" | "employer" | "partner";
 export const PORTALS: { id: Portal; label: string; note: string; icon: string; open: boolean }[] = [
   { id: "jobseeker", label: "Jobseeker", note: "Your profile, saved plans and every step", icon: "users", open: true },
-  { id: "employer", label: "Employer", note: "Hire through KIMO — opening soon", icon: "work", open: false },
+{ id: "employer", label: "Employer", note: "Find talent and manage your hiring", icon: "work", open: true },
   { id: "partner", label: "Partner", note: "Schools and agencies — opening soon", icon: "globe", open: false },
 ];
 

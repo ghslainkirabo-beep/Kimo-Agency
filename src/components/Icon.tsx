@@ -1,3 +1,4 @@
+
 const paths: Record<string, string> = {
   home: "M3.5 10.5 12 4l8.5 6.5V20a1 1 0 0 1-1 1h-5v-6h-5v6h-5a1 1 0 0 1-1-1z",
   study: "M2.5 9 12 4.5 21.5 9 12 13.5zM6.5 11v5c0 1.5 2.5 3 5.5 3s5.5-1.5 5.5-3v-5M21.5 9v5.5",
@@ -6,7 +7,7 @@ const paths: Record<string, string> = {
   plane: "M21 15.5 13.5 11V5.5a1.5 1.5 0 0 0-3 0V11L3 15.5V17l7.5-2.2v3.7L8.5 20v1.2l3.5-1 3.5 1V20l-2-1.5v-3.7L21 17z",
   shield: "M12 3 4.5 6v5.5c0 4.5 3.2 8.2 7.5 9.5 4.3-1.3 7.5-5 7.5-9.5V6zM8.5 12l2.5 2.5 4.5-5",
   chat: "M4 5.5h16v10H9l-5 4z",
-    arrow: "M5 12h14M13 6l6 6-6 6",
+  arrow: "M5 12h14M13 6l6 6-6 6",
   chevron: "m6 9 6 6 6-6",
   check: "M5 12.5 10 17 19 7",
   x: "M6 6l12 12M18 6 6 18",
@@ -32,12 +33,37 @@ const paths: Record<string, string> = {
   heart: "M12 20s-7.5-4.6-7.5-10A4.5 4.5 0 0 1 12 7a4.5 4.5 0 0 1 7.5 3c0 5.4-7.5 10-7.5 10z",
   users: "M9 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zM2.5 20c.6-3.5 3.3-5.5 6.5-5.5s5.9 2 6.5 5.5M16 4.5a3.5 3.5 0 0 1 0 6.5M18.5 14.8c1.7.8 2.7 2.6 3 5.2",
   plus: "M12 5v14M5 12h14",
+
+  // Employer registration icons
+  user: "M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4.5 21a7.5 7.5 0 0 1 15 0",
+  "building-2": "M3 21h18M5 21V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16M9 7h2M9 11h2M9 15h2M15 7h-2M15 11h-2M15 15h-2",
+  landmark: "M3 21h18M4 10h16M5 10v8M9 10v8M15 10v8M19 10v8M2 21h20M12 3 2.5 8h19z",
 };
 
-export function Icon({ name, size = 20, className = "", strokeWidth = 1.7 }: { name: keyof typeof paths | string; size?: number; className?: string; strokeWidth?: number }) {
+export function Icon({
+  name,
+  size = 20,
+  className = "",
+  strokeWidth = 1.7,
+}: {
+  name: keyof typeof paths | string;
+  size?: number;
+  className?: string;
+  strokeWidth?: number;
+}) {
   return (
-    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={strokeWidth}
-      strokeLinecap="round" strokeLinejoin="round" className={className} aria-hidden="true">
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={strokeWidth}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      className={className}
+      aria-hidden="true"
+    >
       <path d={paths[name] ?? ""} />
     </svg>
   );
