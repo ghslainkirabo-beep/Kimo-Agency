@@ -557,7 +557,7 @@ useEffect(() => {
                           <td className="px-5 py-4 text-slate-500">{job.city || job.country_code} · {job.region}</td>
                           <td className="px-5 py-4 text-slate-500">{new Date(job.deadline).toLocaleDateString()}</td>
                           <td className="px-5 py-4 font-bold">{applicants.filter((a) => a.ref === job.id).length}</td>
-                          <td className="px-5 py-4"><JobStatus published={job.published} deadline={job.deadline} now={now} /></td>
+                          <td className="px-5 py-4"><JobStatus published={job.published} deadline={job.deadline} now={now} />npm run typecheck</td>
                         </tr>
                       ))}
                     </tbody>
