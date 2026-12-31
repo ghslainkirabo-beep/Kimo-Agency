@@ -484,7 +484,7 @@ export function PostingStudio({ d, reload }: { d: StaffData; reload: () => void 
     setBusy(true); setMsg("");
     const row = buildRow();
 
-    let error: any = null;
+    let error: { message: string } | null = null;
     if (editingId) {
       const { error: e } = await supa().from("jobs").update(row).eq("id", editingId);
       error = e;
