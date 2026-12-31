@@ -45,14 +45,21 @@ export function Overview({ d, days, open }: { d: StaffData; days: number; open: 
   const gTotal = Math.max(1, ok + soon.length + closedR.length);
 
   // received per day
-  const series = useMemo(() => {
-    const n = Math.min(days, 30);
-    return Array.from({ length: n }, (_, i) => {
-      const start = new Date(now - (n - 1 - i) * DAY); start.setHours(0, 0, 0, 0);
-      const end = +start + DAY;
-      return { day: start, n: d.enquiries.filter((e) => +new Date(e.created_at) >= +start && +new Date(e.created_at) < end).length };
-    });
-  }, [d.enquiries, days, now]);
+   const n = Math.min(days, 30);
+  const series = Array.from({ length: n }, (_, i) => {
+    const start = new Date(now - (n - 1 - i) * DAY);
+    start.setHours(0, 0, 0, 0);
+    const end = +start + DAY;
+
+    return {
+      day: start,
+      n: d.enquiries.filter(
+        (e) =>
+          +new Date(e.created_at) >= +start &&
+          +new Date(e.created_at) < end
+      ).length,
+    };
+  });
   const sMax = Math.max(1, ...series.map((s) => s.n));
   const pts = series.map((s, i) => [i / Math.max(1, series.length - 1) * 100, 38 - s.n / sMax * 32] as const);
   const path = pts.map((p, i) => `${i ? "L" : "M"}${p[0].toFixed(2)} ${p[1].toFixed(2)}`).join(" ");

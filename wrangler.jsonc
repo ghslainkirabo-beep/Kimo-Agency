@@ -1,20 +1,34 @@
+
 {
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "kimo-agency",
   "main": ".open-next/worker.js",
   "compatibility_date": "2026-11-20",
-  "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+  "compatibility_flags": [
+    "nodejs_compat",
+    "global_fetch_strictly_public"
+  ],
   "assets": {
     "directory": ".open-next/assets",
     "binding": "ASSETS"
   },
   "services": [
-    { "binding": "WORKER_SELF_REFERENCE", "service": "kimo-agency" }
+    {
+      "binding": "WORKER_SELF_REFERENCE",
+      "service": "kimo-agency"
+    }
   ],
-  // Public, insert-only key (Row Level Security lets it add enquiries, never read them).
   "vars": {
     "SUPABASE_URL": "https://acyevlqalzzlvmrbwywv.supabase.co",
     "SUPABASE_PUBLISHABLE_KEY": "sb_publishable_lq_B10Z9E14Bs6ewC49q1Q_xryjw7IO"
   },
-  "observability": { "enabled": true }
+  "previews": {
+    "vars": {
+      "SUPABASE_URL": "https://acyevlqalzzlvmrbwywv.supabase.co",
+      "SUPABASE_PUBLISHABLE_KEY": "sb_publishable_lq_B10Z9E14Bs6ewC49q1Q_xryjw7IO"
+    }
+  },
+  "observability": {
+    "enabled": true
+  }
 }

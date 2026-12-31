@@ -37,17 +37,32 @@ export function JobDetailSheet({ job, onClose, onApply }: {
   const scrimRef = useRef<HTMLButtonElement>(null);
   const closeRef = useRef(onClose);
   useEffect(() => { closeRef.current = onClose; }, [onClose]);
-  const t = timeLeft(job.deadline, Date.now());
+  const [now, setNow] = useState(0);
+
+useEffect(() => {
+  setNow(Date.now());
+
+  const interval = window.setInterval(() => {
+    setNow(Date.now());
+  }, 60_000);
+
+  return () => window.clearInterval(interval);
+}, []);
+const t = timeLeft(job.deadline, now);
   const info = parseJobDetails(job.requirements);
   const employer = publicEmployer(job);
   const place = Array.from(new Set([job.city, info.sector, info.district, job.country_code ? job.country_code.toUpperCase() : ""].filter(Boolean))).join(", ");
   const docs = Array.from(new Set([...info.documents, ...info.mandatory]));
   const region = (job.region === "abroad" ? "abroad" : "rwanda") as "rwanda" | "abroad";
   const { jobs: allJobs } = useJobs(region);
-  const similar = useMemo(() => {
-    const cur = `${job.title}||${job.employer}||${job.city ?? ""}`;
-    return (allJobs ?? []).filter((j) => `${j.title}||${j.employer}||${j.city ?? ""}` !== cur && +new Date(j.deadline) > Date.now()).slice(0, 5);
-  }, [allJobs, job.title, job.employer, job.city]);
+ const similar = useMemo(() => {
+  const cur = `${job.title}||${job.employer}||${job.city ?? ""}`;
+
+  return (allJobs ?? [])
+    .filter((j) => `${j.title}||${j.employer}||${j.city ?? ""}` !== cur)
+    .filter((j) => now > 0 && +new Date(j.deadline) > now)
+    .slice(0, 5);
+}, [allJobs, job.title, job.employer, job.city, now]);
   const [copied, setCopied] = useState(false);
   const shareUrl = typeof window !== "undefined" ? window.location.origin + "/jobs" : "https://kimotravelagency.com/jobs";
   const shareText = `Check this job: ${job.title} at ${job.employer} — KIMO Travel Agency`;

@@ -197,15 +197,24 @@ export function Applications({ d, reload }: { d: StaffData; reload: () => void }
     try { await supa().from("notifications").insert({ user_id: userId, kind: "status", title, body, ref: refId }); } catch { /* ignore */ }
   };
 
-  const closeJobForRef = async (ref: string) => {
-    if (!ref) return;
-    try {
-      const job = d.jobs.find((x) => x.id === ref);
-      if (job && +new Date(job.deadline) > Date.now()) {
-        await supa().from("jobs").update({ deadline: new Date().toISOString() }).eq("id", ref);
-      }
-    } catch { /* best effort */ }
-  };
+const closeJobForRef = async (ref: string) => {
+  if (!ref) return;
+
+  const currentTime = new Date();
+
+  try {
+    const job = d.jobs.find((x) => x.id === ref);
+
+    if (job && +new Date(job.deadline) > currentTime.getTime()) {
+      await supa()
+        .from("jobs")
+        .update({ deadline: currentTime.toISOString() })
+        .eq("id", ref);
+    }
+  } catch {
+    /* best effort */
+  }
+};
 
   const openApplicant = (id: string) => {
     // release the previously opened applicant first
