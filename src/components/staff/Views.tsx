@@ -508,9 +508,19 @@ export function Team({ d, reload }: { d: StaffData; reload: () => void }) {
   const [msg, setMsg] = useState("");
   const [busy, setBusy] = useState(false);
   const [showPw, setShowPw] = useState<Record<string, boolean>>({});
+  const [copiedId, setCopiedId] = useState<string | null>(null);
   const [editId, setEditId] = useState<string | null>(null);
   const isAdmin = d.isAdmin;
-  const now = Date.now(); // eslint-disable-line react-hooks/purity
+  const copyPw = async (id: string, pw: string) => {
+    try {
+      await navigator.clipboard.writeText(pw);
+      setCopiedId(id);
+      haptic("success");
+      window.setTimeout(() => setCopiedId((cur) => (cur === id ? null : cur)), 1800);
+    } catch {
+      setMsg(tx("Could not copy password. Copy it manually."));
+    }
+  };
   const dormant = (m: { status?: string | null; active: boolean; role: string }) =>
     m.status === "suspended" || !m.active;
   const call = async (fn: string, args: Record<string, unknown>, okMsg: string) => {
@@ -566,7 +576,7 @@ export function Team({ d, reload }: { d: StaffData; reload: () => void }) {
       </section>
       <section className="sd-card">
         <header className="sd-card-h"><h2><T>{"Staff member list"}</T> <span className="sd-chip tnum">{d.members.length}</span></h2></header>
-        <p className="mb-3 text-[13px] text-[var(--sd-mute)]"><T>{"Everyone registered to work in the KIMO system. An automatic password pauses after 24 hours; only the admin can show it or bring it back."}</T></p>
+        <p className="mb-3 text-[13px] text-[var(--sd-mute)]"><T>{"Everyone registered to work in the KIMO system. Only the admin can view, copy, suspend or reset a staff member's access."}</T></p>
         {d.members.length === 0 ? <p className="sd-empty"><T>{"No staff yet."}</T></p> : (
           <ul className="sd-rows">{d.members.map((m) => {
             const isMe = m.user_id === d.me?.user_id;
@@ -580,18 +590,19 @@ export function Team({ d, reload }: { d: StaffData; reload: () => void }) {
                   <span className="min-w-0 flex-1">
                     <b>{m.full_name}</b>
                     <small>{m.email ?? "—"}{sex ? " · " + sex : ""} · <T>{posLabels || m.role}</T>{isMe ? " · " + tx("You") : ""}</small>
-                    <small>{<T>{"Active"}</T>}</small>
+                    <small>{isDormant ? <T>{"Suspended"}</T> : <T>{"Active"}</T>}</small>
                     {isAdmin && m.password && (
                       <span className="sd-pwrow">
                         <code>{showPw[m.user_id] ? m.password : "••••••••••"}</code>
                         <button type="button" className="sd-btn" aria-label={tx(showPw[m.user_id] ? "Hide password" : "Show password")} onClick={() => setShowPw((s) => ({ ...s, [m.user_id]: !s[m.user_id] }))}><Icon name="eye" size={15} /></button>
+                        <button type="button" className="sd-btn" onClick={() => void copyPw(m.user_id, m.password ?? "")}><Icon name={copiedId === m.user_id ? "check" : "copy"} size={14} /><T>{copiedId === m.user_id ? "Copied" : "Copy"}</T></button>
                       </span>
                     )}
                   </span>
                   {isAdmin && !isMe && (
                     <span className="sd-member-acts">
                       {isDormant
-                        ? <button className="sd-btn sd-btn-blue" disabled={busy} onClick={() => void call("activate_staff_member", { p_id: m.user_id }, "Activated. The password works again for 24 hours.")}><T>{"Activate"}</T></button>
+                        ? <button className="sd-btn sd-btn-blue" disabled={busy} onClick={() => void call("activate_staff_member", { p_id: m.user_id }, "Staff member activated.")}><T>{"Activate"}</T></button>
                         : <button className="sd-btn" disabled={busy} onClick={() => void call("suspend_staff_member", { p_id: m.user_id }, "Suspended.")}><T>{"Suspend"}</T></button>}
                       <button className="sd-btn" disabled={busy} onClick={() => setEditId(editId === m.user_id ? null : m.user_id)}><Icon name="pencil" size={14} /><T>{"Update"}</T></button>
                       <button className="sd-btn sd-btn-red" disabled={busy} onClick={() => { if (confirm(tx("Delete this staff member from the system and from this device?"))) void call("delete_staff_member", { p_id: m.user_id }, "Deleted."); }}><Icon name="trash" size={14} /><T>{"Delete"}</T></button>

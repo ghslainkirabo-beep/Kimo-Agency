@@ -52,15 +52,23 @@ export function StaffDashboard() {
     const ls = localStorage.getItem("kimo-staff-days");
     return ls ? Number(ls) : 7;
   });
-  const [savedDays, setSavedDays] = useState(() => {
-    if (typeof window === "undefined") return 7;
-    const ls = localStorage.getItem("kimo-staff-days");
-    return ls ? Number(ls) : 7;
-  });
+  const [filterSaved, setFilterSaved] = useState(false);
   const cmd = useState(false);
   useEffect(() => { const h = location.hash.slice(1); if (h) setView(h); else if (typeof window !== "undefined") { const ls = localStorage.getItem("kimo-staff-view"); if (ls) setView(ls); } }, []);
   useEffect(() => { if (typeof window !== "undefined") { localStorage.setItem("kimo-staff-view", String(view)); } }, [view]);
-  useEffect(() => { if (typeof window !== "undefined") { localStorage.setItem("kimo-staff-days", String(days)); setSavedDays(days); } }, [days]);
+  useEffect(() => {
+    if (typeof window !== "undefined") {
+      localStorage.setItem("kimo-staff-days", String(days));
+    }
+    if (!filterSaved) return;
+    const t = window.setTimeout(() => setFilterSaved(false), 2200);
+    return () => window.clearTimeout(t);
+  }, [days, filterSaved]);
+  const changeDays = (next: number) => {
+    setDays(next);
+    setFilterSaved(true);
+    haptic("tick");
+  };
   const go = (v: string, id?: number) => { setView(v); setFocus(id); haptic("tick"); history.replaceState(null, "", `#${v}`); window.scrollTo({ top: 0 }); };
 
   if (user === undefined || (user && state === "loading")) return <div className="sd-stage grid min-h-[100svh] place-items-center"><span className="sd-spin" aria-label={tx("Loading")} /></div>;
@@ -71,7 +79,7 @@ export function StaffDashboard() {
   const hour = new Date().getHours();
   const hello = hour < 12 ? "Good morning, {n}" : hour < 18 ? "Good afternoon, {n}" : "Good evening, {n}";
   const first = (d.me?.full_name ?? "").split(/\s+/)[0] || "";
-  const can = (id: string) => id === "cvstudio" || id === "posting" || d.rights.length === 0 || d.rights.includes(id === "tasks" ? "followups" : id);
+  const can = (id: string) => id === "cvstudio" || id === "posting" || d.isAdmin || d.rights.includes(id === "tasks" ? "followups" : id) || (d.rights.length === 0 && id === "overview");
   const nav = NAV.filter((n) => can(n.id));
   const man = MANAGE.filter((n) => can(n.id));
   const items = [...nav, ...man];
@@ -114,8 +122,8 @@ export function StaffDashboard() {
           <div className="sd-actions">
             <button className="sd-btn sd-cmd-btn" aria-label={tx("Search")} onClick={() => cmd[1](true)}><Icon name="search" size={15} /></button>
             {view === "overview" && <>
-              <label className="sd-select"><Icon name="clock" size={14} /><select value={days} onChange={(e) => setDays(+e.target.value)} aria-label={tx("Time range")}>{[7, 30, 90].map((n) => <option key={n} value={n}>{tx(`Last ${n} days`)}</option>)}</select></label>
-            {savedDays === days && <span className="sd-chip" data-c="a" aria-live="polite" role="status"><T>{"Filter saved"}</T></span>}
+              <label className="sd-select"><Icon name="clock" size={14} /><select value={days} onChange={(e) => changeDays(+e.target.value)} aria-label={tx("Time range")}>{[7, 30, 90].map((n) => <option key={n} value={n}>{tx(`Last ${n} days`)}</option>)}</select></label>
+            {filterSaved && <span className="sd-chip" data-c="a" aria-live="polite" role="status"><T>{"Filter saved"}</T></span>}
               <button className="sd-btn" onClick={exportCsv}><Icon name="download" size={14} /><T>{"Export"}</T></button>
             </>}
             {view !== "posting" && <button className="sd-btn sd-btn-dark" onClick={() => go("posting")}><Icon name="spark" size={14} /><T>{"Post a job"}</T></button>}

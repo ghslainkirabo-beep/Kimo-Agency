@@ -88,21 +88,54 @@ function writePending(uid: string, list: Pending[]) {
 function queuePending(uid: string, p: Pending) { writePending(uid, [...readPending(uid).filter((x) => !(x.op === "status" && p.op === "status" && x.id === p.id)), p]); }
 
 async function flushPending(userId: string) {
-  const list = readPending(userId);
-  const done: Pending[] = [];
-  for (const p of list) {
+  let list = readPending(userId);
+  let i = 0;
+  for (; i < list.length; i++) {
+    const p = list[i];
     try {
       const db = supa();
-      if (p.op === "add") { const { error } = await db.from("applications").upsert(toRow(p.app, userId), { onConflict: "user_id,ref" }); if (error) throw error; }
-      if (p.op === "status") { const { error } = await db.from("applications").update({ status: p.status }).eq("id", p.id).eq("user_id", userId); if (error) throw error; }
-      if (p.op === "remove") { const { error } = await db.from("applications").delete().eq("id", p.id).eq("user_id", userId); if (error) throw error; }
-      done.push(p);
+      if (p.op === "add") {
+        const { data, error } = await db
+          .from("applications")
+          .upsert(toRow(p.app, userId), { onConflict: "user_id,ref" })
+          .select()
+          .single();
+        if (error) throw error;
+        if (data) {
+          const saved = toApp(data as Row);
+          const oldId = p.app.id;
+          // Swap any local-* id in local cache and remaining queued ops to the real server UUID.
+          if (oldId !== saved.id) {
+            const cur = readLocal(userId);
+            const hasOld = cur.some((x) => x.id === oldId || x.ref === saved.ref);
+            writeLocal(
+              userId,
+              hasOld ? cur.map((x) => (x.id === oldId || x.ref === saved.ref ? saved : x)) : [saved, ...cur],
+            );
+            list = list.map((q, idx) =>
+              idx > i && q.op !== "add" && q.id === oldId ? { ...q, id: saved.id } : q,
+            );
+          }
+        }
+      }
+      if (p.op === "status") {
+        const { error } = await db.from("applications").update({ status: p.status }).eq("id", p.id).eq("user_id", userId);
+        if (error) throw error;
+      }
+      if (p.op === "remove") {
+        const { error } = await db.from("applications").delete().eq("id", p.id).eq("user_id", userId);
+        if (error) throw error;
+      }
     } catch { break; }
   }
-  // The loop stops at the first failure, so the done ops are a prefix of the saved list.
-  // Save only the ops that are still waiting (a fresh JSON read never matches by identity).
-  if (done.length) writePending(userId, done.length === list.length ? [] : list.slice(done.length));
-  return done.length === list.length;
+  // Keep any remaining ops that failed or were queued while flushing was running.
+  if (i > 0) {
+    const remaining = list.slice(i);
+    const latest = readPending(userId);
+    const addedWhileFlushing = latest.slice(list.length);
+    writePending(userId, [...remaining, ...addedWhileFlushing]);
+  }
+  return i === list.length;
 }
 
 // Quiet refresh when the person returns to the tab, so a staff status change shows without a reload.
@@ -203,7 +236,14 @@ export function useApplications() {
     const uid = uidRef.current;
     if (!uid) return;
     writeLocal(uid, readLocal(uid).map((a) => (a.id === id ? { ...a, status } : a)));
-    if (id.startsWith("local-")) return;
+    if (id.startsWith("local-")) {
+      // Update the queued offline add op so the new status reaches Supabase on sync.
+      writePending(
+        uid,
+        readPending(uid).map((p) => (p.op === "add" && p.app.id === id ? { ...p, app: { ...p.app, status } } : p)),
+      );
+      return;
+    }
     queuePending(uid, { op: "status", id, status });
     void flushPending(uid);
   };
