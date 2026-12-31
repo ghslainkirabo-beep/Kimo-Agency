@@ -1,3 +1,4 @@
+import { HeroSlides, type SlideSet } from "./HeroSlides";
 import { Photo } from "./Photo";
 import type { PhotoName } from "@/content/photos";
 import { Link, T } from "@/i18n/client";
@@ -30,7 +31,19 @@ export function Section({ id, eyebrow, title, intro, children, className = "", p
   );
 }
 
-export function PageHero({ eyebrow, title, intro, icon, clay, photo, children }: { eyebrow: string; title: ReactNode; intro: ReactNode; icon: string; clay?: ClayKind; photo?: PhotoName; children?: ReactNode }) {
+export function PageHero({ eyebrow, title, intro, icon, clay, photo, children, slides }: { eyebrow: string; title: ReactNode; intro: ReactNode; icon: string; clay?: ClayKind; photo?: PhotoName; children?: ReactNode; slides?: SlideSet }) {
+  if (slides) return (
+    <div className="hx-hero">
+      <HeroSlides set={slides} />
+      <div className="mx-auto w-full max-w-7xl px-5 pb-14 pt-32">
+        <p className="hx-eyebrow"><T>{eyebrow}</T></p>
+        <h1 className="mt-3 max-w-3xl text-balance text-4xl font-bold tracking-[-0.04em] sm:text-6xl">{typeof title === "string" ? <Words text={title} now /> : title}</h1>
+        <p className="mt-5 max-w-2xl text-pretty text-lg text-white/80"><T>{intro}</T></p>
+        {children && <div className="mt-8 flex flex-wrap gap-3">{children}</div>}
+      </div>
+      <div className="mx-auto w-full max-w-7xl px-5 pb-4"><PageJump /></div>
+    </div>
+  );
   return (
     <div className="sky pb-6 pt-24 sm:pt-32">
       {photo && (

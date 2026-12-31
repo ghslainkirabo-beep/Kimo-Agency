@@ -6,10 +6,9 @@ import { haptic } from "@/lib/haptics";
 import { supa } from "@/lib/supabase";
 import { destinations } from "@/content/site";
 import { jobPhotos, timeLeft, useNow, type Job } from "@/lib/jobs";
-import { parseJobDetails, type JobMeta } from "@/lib/jobDetails";
-import { BenefitFlags, DocFlags, GenderBadge, JobFlags } from "@/components/jobs/JobBits";
+import { parseJobDetails } from "@/lib/jobDetails";
+import { ABROAD_FIELDS, parseAbroad, type AbroadExtra } from "@/lib/jobDetails";
 import { JobCard } from "@/components/jobs/JobCard";
-import { JobPhotoCycle } from "@/components/jobs/JobPhotoCycle";
 import { seedJobs } from "@/content/jobs";
 import { type StaffData } from "./data";
 import { RWANDA_DISTRICTS, sectorsOf } from "@/lib/rwanda";
@@ -37,7 +36,8 @@ const CATEGORIES = [
   "Marketing", "Legal", "Tourism", "Other",
 ];
 
-const CURRENCIES = ["RWF", "USD", "EUR"];
+const NO_EXTRA: AbroadExtra = { period: "", length: "", costs: "", level: "", hours: "", daysOff: "", confirmed: "" };
+const CURRENCIES = ["RWF", "USD", "EUR", "AED", "QAR", "SAR"];
 
 const QUALS = [
   "Secondary school", "TVET certificate", "Diploma", "Bachelor's degree", "Master's degree", "Doctorate",
@@ -281,6 +281,11 @@ export function PostingStudio({ d, reload }: { d: StaffData; reload: () => void 
   const [workplace, setWorkplace] = useState("");
   const [deadlineDate, setDeadlineDate] = useState("");
   const [deadlineHour, setDeadlineHour] = useState("17");
+  const [extra, setExtra] = useState<AbroadExtra>(NO_EXTRA);
+  // On the Abroad tab a new job starts outside Rwanda, so the abroad fields show from step 1.
+  useEffect(() => {
+    if (main === "abroad" && posting && !editingId && country === "rw") setCountry(COUNTRIES.find((c) => c.code === "ae")?.code ?? COUNTRIES[1].code);
+  }, [main, posting, editingId, country]);
   const [benefits, setBenefits] = useState<string[]>([]);
   const [requirements, setRequirements] = useState<string[]>([]);
   const [experience, setExperience] = useState("");
@@ -355,12 +360,6 @@ export function PostingStudio({ d, reload }: { d: StaffData; reload: () => void 
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [jobTitle, category, country, district, sector, deadlineDate, deadlineHour, salaryMin, salaryMax, fixedApplicants, photoUrls, about, requestedTips]);
 
-  const previewMeta: JobMeta = {
-    benefits, employment: empTypes, workplace: workplace || null,
-    fixedApplicants: Number(fixedApplicants) > 0 ? Number(fixedApplicants) : null,
-    gender: gender === "Female only" ? "female" : gender === "Male only" ? "male" : "everyone",
-    experience: experience || null, district: district || null, sector: sector || null,
-  };
 
   const appliedTplRef = useRef<string | null>(null);
   // auto-fill templates when title changes; clear stale template content when switching to a different title
@@ -421,7 +420,7 @@ export function PostingStudio({ d, reload }: { d: StaffData; reload: () => void 
   const resetForm = () => {
     setPart(1); setTitle(""); setCustomTitle(""); setCategory(""); setEmpTypes([]); setSalaryMin(""); setSalaryMax(""); setCurrency("RWF");
     setCountry("rw"); setDistrict(""); setSector(""); setCity(""); setFixedApplicants(""); setGender("Everyone"); setWorkplace("");
-    setDeadlineDate(""); setDeadlineHour("17"); setBenefits([]); setRequirements([]); setExperience("");
+    setDeadlineDate(""); setDeadlineHour("17"); setExtra(NO_EXTRA); setBenefits([]); setRequirements([]); setExperience("");
     setRequestedTips([]); setTipInput(""); setResponsibilities([]); setQualifications([]); setSkills([]);
     setReqInput(""); setRespInput(""); setQualInput(""); setSkillInput("");
     setDocuments([]); setMandatoryMap({}); setPhotos([]); setPhotoUrls([]); setAbout(""); setEditingId(null); setMsg(""); setErrors({}); setTouched({});
@@ -450,6 +449,7 @@ export function PostingStudio({ d, reload }: { d: StaffData; reload: () => void 
     setDistrict(info.district ?? "");
     setSector(info.sector ?? "");
     setPhotoUrls(jobPhotos(j.requirements));
+    setExtra(parseAbroad(j.requirements));
     setCountry(j.country_code);
     setCity(j.city ?? "");
     setSalaryMin(""); setSalaryMax("");
@@ -482,8 +482,25 @@ export function PostingStudio({ d, reload }: { d: StaffData; reload: () => void 
     if (!category) { setMsg(tx("Category is required.")); haptic("error"); return; }
     if (!deadlineDate) { setMsg(tx("Closing date is required.")); haptic("error"); return; }
     setBusy(true); setMsg("");
-    const region = country === "rw" ? "rwanda" : "abroad";
-    const deadline = new Date(`${deadlineDate}T${deadlineHour.padStart(2, "0")}:00:00`).toISOString();
+    const row = buildRow();
+
+    let error: any = null;
+    if (editingId) {
+      const { error: e } = await supa().from("jobs").update(row).eq("id", editingId);
+      error = e;
+    } else {
+      const { error: e } = await supa().from("jobs").insert(row);
+      error = e;
+    }
+    setBusy(false);
+    if (error) { setMsg(tx("Could not save: ") + error.message); haptic("error"); return; }
+    haptic("success"); setMsg(tx(editingId ? "Updated on the website." : "Published on the website."));
+    resetForm(); setPosting(false); reload();
+  };
+
+  function buildRow() {
+    const region: Job["region"] = country === "rw" ? "rwanda" : "abroad";
+    const deadline = new Date(deadlineDate ? `${deadlineDate}T${deadlineHour.padStart(2, "0")}:00:00` : now + 7 * 864e5).toISOString();
     const salary = salaryMin || salaryMax
       ? `${currency} ${salaryMin || "0"}${salaryMax ? ` - ${salaryMax}` : ""}`
       : null;
@@ -503,29 +520,22 @@ export function PostingStudio({ d, reload }: { d: StaffData; reload: () => void 
       gender !== "Everyone" ? `Gender: ${gender}.` : "",
       district ? `District: ${district}.` : "",
       sector ? `Sector: ${sector}.` : "",
+      // Photos stays last: it is read to the end of the text.
+      ...(region === "abroad" ? (Object.keys(ABROAD_FIELDS) as (keyof AbroadExtra)[]).map((k) => {
+        const v = extra[k].replace(/\.(?=\s|$)/g, ";").trim();
+        return v ? `${ABROAD_FIELDS[k]}: ${v}.` : "";
+      }) : []),
       photoUrls.length ? `Photos: ${photoUrls.join("; ")}.` : "",
     ].filter(Boolean).join(" ");
 
-    const row = {
-      title: jt, employer: "KIMO staff", region, country_code: country,
+    return {
+      title: jobTitle, employer: "KIMO staff", region, country_code: country,
       city: city || sector || district || null, category, kind: main === "jobs" ? "job" : main, summary: about.trim() || null,
       requirements: reqText || null, salary_label: salary, apply_url: null, apply_email: null,
       deadline, published: true, posted_by: d.me?.full_name ?? "staff", checked_by: d.me?.full_name ?? "staff",
     };
 
-  let error: { message: string } | null = null;
-    if (editingId) {
-      const { error: e } = await supa().from("jobs").update(row).eq("id", editingId);
-      error = e;
-    } else {
-      const { error: e } = await supa().from("jobs").insert(row);
-      error = e;
-    }
-    setBusy(false);
-    if (error) { setMsg(tx("Could not save: ") + error.message); haptic("error"); return; }
-    haptic("success"); setMsg(tx(editingId ? "Updated on the website." : "Published on the website."));
-    resetForm(); setPosting(false); reload();
-  };
+  }
 
   function mandatoryDocsList() {
     const m = documents.filter((doc) => mandatoryMap[doc]);
@@ -657,7 +667,7 @@ export function PostingStudio({ d, reload }: { d: StaffData; reload: () => void 
       {posting && (
         <div style={{ display: "grid", gridTemplateColumns: "minmax(0,1.4fr) minmax(0,1fr)", gap: "1rem" }} className="sd-postgrid">
           {/* Left: form with process bar */}
-          <form onSubmit={submit} className="an-v5card" style={{ display: "grid", gap: "1rem", padding: "1.25rem 1.3rem" }}>
+          <form onSubmit={submit} className="an-v5card pf-form" style={{ display: "grid", gap: "1rem", padding: "1.25rem 1.3rem" }}>
             <ol className="an-v5prog" aria-label={tx("Posting steps")} style={{ marginBottom: ".25rem" }}>
               {parts.map((p, i) => (
                 <li key={p.n} data-done={p.n < part || undefined} data-now={p.n === part || undefined}>
@@ -722,6 +732,17 @@ export function PostingStudio({ d, reload }: { d: StaffData; reload: () => void 
                 <label className="sd-f"><span><T>{"Currency"}</T></span>
                   <select value={currency} onChange={(e) => setCurrency(e.target.value)}>{CURRENCIES.map((c) => <option key={c} value={c}>{c}</option>)}</select>
                 </label>
+                {country !== "rw" && (<>
+                  <label className="sd-f"><span><T>{"Pay period"}</T></span>
+                    <select value={extra.period} onChange={(e) => setExtra({ ...extra, period: e.target.value })}><option value="">{tx("Not stated")}</option><option value="a week">{tx("a week")}</option><option value="a month">{tx("a month")}</option><option value="a year">{tx("a year")}</option></select>
+                  </label>
+                  <label className="sd-f"><span><T>{"Contract length"}</T></span>
+                    <select value={extra.length} onChange={(e) => setExtra({ ...extra, length: e.target.value })}><option value="">{tx("Not stated")}</option><option value="6 months">{tx("6 months")}</option><option value="1 year">{tx("1 year")}</option><option value="2 years">{tx("2 years")}</option><option value="3 years">{tx("3 years")}</option></select>
+                  </label>
+                  <label className="sd-f"><span><T>{"Working hours"}</T></span><input value={extra.hours} onChange={(e) => setExtra({ ...extra, hours: e.target.value })} placeholder={tx("e.g. 8 hours a day")} /></label>
+                  <label className="sd-f"><span><T>{"Days off"}</T></span><input value={extra.daysOff} onChange={(e) => setExtra({ ...extra, daysOff: e.target.value })} placeholder={tx("e.g. 1 day a week")} /></label>
+                  <label className="sd-f pf-wide"><span><T>{"Costs to applicant"}</T></span><input value={extra.costs} onChange={(e) => setExtra({ ...extra, costs: e.target.value })} placeholder={tx("e.g. Visa fee deducted from salary")} /></label>
+                </>)}
               </div>
             )}
 
@@ -735,7 +756,7 @@ export function PostingStudio({ d, reload }: { d: StaffData; reload: () => void 
                 </header>
                 <label className="sd-f"><span><T>{"Country"}</T></span>
                   <select value={country} onChange={(e) => { setCountry(e.target.value); setDistrict(""); setSector(""); touch("country"); }}>
-                    {COUNTRIES.map((c) => <option key={c.code} value={c.code}>{tx(c.country)}</option>)}
+                    {COUNTRIES.filter((c) => main !== "abroad" || c.code !== "rw").map((c) => <option key={c.code} value={c.code}>{tx(c.country)}</option>)}
                   </select>
                 </label>
                 {country === "rw" && (
@@ -757,6 +778,11 @@ export function PostingStudio({ d, reload }: { d: StaffData; reload: () => void 
                   </>
                 )}
                 <label className="sd-f"><span><T>{"City / place"}</T></span><input value={city} onChange={(e) => setCity(e.target.value)} placeholder={tx("e.g. Remera")} /></label>
+                {country !== "rw" && (
+                  <label className="pf-check pf-wide"><input type="checkbox" checked={extra.confirmed === "yes"} onChange={(e) => setExtra({ ...extra, confirmed: e.target.checked ? "yes" : "" })} />
+                    <span><T>{"I have confirmed this job with the employer"}</T></span>
+                  </label>
+                )}
                 <label className="sd-f"><span><T>{"Fixed applicants (max)"}</T></span><input type="number" min={1} value={fixedApplicants} onChange={(e) => { setFixedApplicants(e.target.value); touch("fixed"); }} placeholder={tx("e.g. 20")} />
                   {(touched.fixed || touched.all) && errors.fixedApplicants && <small style={{ color: "#B94A4A", fontSize: ".75rem" }}>{errors.fixedApplicants}</small>}
                 </label>
@@ -793,9 +819,22 @@ export function PostingStudio({ d, reload }: { d: StaffData; reload: () => void 
                 <div className="sd-f">
                   <span><T>{"Benefits (pick more than one)"}</T></span>
                   <div className="flex flex-wrap gap-2 mt-1">
-                    {BENEFITS.map((b) => chipBtn(b, benefits.includes(b), () => toggleArr(benefits, setBenefits, b)))}
+                    {[...BENEFITS, ...(country !== "rw" ? ["Flight ticket", "Work permit"] : [])].map((b) => chipBtn(b, benefits.includes(b), () => toggleArr(benefits, setBenefits, b)))}
                   </div>
                 </div>
+                {country !== "rw" && (
+                  <div className="sd-f">
+                    <span><T>{"Language"}</T></span>
+                    <div className="flex flex-wrap gap-2 mt-1">
+                      {["English", "French", "Arabic", "German"].map((l) => chipBtn(l, skills.includes(l), () => toggleArr(skills, setSkills, l)))}
+                    </div>
+                  </div>
+                )}
+                {country !== "rw" && (
+                  <label className="sd-f"><span><T>{"Language level"}</T></span>
+                    <select value={extra.level} onChange={(e) => setExtra({ ...extra, level: e.target.value })}><option value="">{tx("Not stated")}</option><option value="Basic">{tx("Basic")}</option><option value="Good">{tx("Good")}</option><option value="Fluent">{tx("Fluent")}</option></select>
+                  </label>
+                )}
                 <div className="sd-f">
                   <span><T>{"Requirements (auto-filled by title, edit freely)"}</T></span>
                   <div className="flex flex-wrap gap-2 mt-1 mb-2">
@@ -984,34 +1023,10 @@ export function PostingStudio({ d, reload }: { d: StaffData; reload: () => void 
           {/* Right: live preview card */}
           <div className="sd-card" style={{ padding: "1rem", alignSelf: "start", position: "sticky", top: "1rem" }}>
             <h3 style={{ margin: "0 0 .6rem", fontSize: "1rem", fontWeight: 600 }}><T>{"Live preview"}</T></h3>
-            <article className="jb-card">
-              <div className="jb-media" style={{ position: "relative" }}>
-                {photoUrls.length > 0 ? (
-                  <JobPhotoCycle srcs={photoUrls} />
-                ) : (
-                  <div style={{ width: "100%", height: "100%", display: "grid", placeItems: "center", color: "var(--sd-mute)", fontSize: ".8rem" }}>{tx("Upload photos to preview")}</div>
-                )}
-                <div className="jb-media-top">
-                  <span className="jb-chip"><span className={`fi fi-${country} rounded-[2px]`} /> {city ? `${city}, ` : ""}{country.toUpperCase()}</span>
-                </div>
-              </div>
-              <div className="jb-body">
-                <h3 className="jb-title">{jobTitle || tx("Job title")}</h3>
-                <p className="jb-emp"><T>{"KIMO staff"}</T></p>
-                <JobFlags category={category} meta={previewMeta} />
-                {about && <p className="jb-sum">{about}</p>}
-                <BenefitFlags benefits={benefits} />
-                <DocFlags documents={documents} mandatory={documents.filter((doc) => mandatoryMap[doc])} />
-                <div className="jb-foot">
-                  <span className="jb-pay"><b>{salaryMin || salaryMax ? `${currency} ${salaryMin || "0"}${salaryMax ? ` - ${salaryMax}` : ""}` : tx("Salary on request")}</b></span>
-                  <span className="jb-closed-tag">{tx("Preview")}</span>
-                </div>
-                <div className="jb-end">
-                  <p className="jb-by"><Icon name="shield" size={12} /><T>{"Posted by KIMO staff"}</T></p>
-                  <GenderBadge kind={previewMeta.gender} />
-                </div>
-              </div>
-            </article>
+            {/* The same card visitors see; inert so nothing is sent from the preview. */}
+            <div inert>
+              <JobCard job={{ ...buildRow(), id: "preview", title: jobTitle || tx("Job title"), created_at: "" }} now={now} />
+            </div>
           </div>
         </div>
       )}

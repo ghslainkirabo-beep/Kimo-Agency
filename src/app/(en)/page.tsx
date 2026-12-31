@@ -1,3 +1,4 @@
+import { HeroSlides } from "@/components/HeroSlides";
 import { languages } from "@/i18n/meta";
 import type { Locale } from "@/i18n/config";
 import { faqPage, ldJson } from "@/lib/schema";
@@ -25,7 +26,7 @@ export function HomeView({ lang }: { lang: Locale }) {
       {/* The home page of the user's own Lovable build "Rwanda Global Pathways" (5 Dec 2026), ported section by section; KIMO's own sections follow. */}
       <section className="lv relative isolate overflow-hidden bg-[var(--lv-dark)] text-[var(--lv-on-dark)]">
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/photos/lv-hero-1600.webp" srcSet="/photos/lv-hero-800.webp 800w, /photos/lv-hero-1600.webp 1600w" sizes="100vw" alt="" fetchPriority="high" className="absolute inset-0 -z-20 h-full w-full object-cover object-center" />
+        <HeroSlides set="home" />
         <div className="lv-scrim absolute inset-0 -z-10" />
         <div className="absolute inset-x-0 bottom-0 -z-10 h-64 bg-gradient-to-t from-[var(--lv-dark-60)] to-transparent" />
         <div className="mx-auto flex min-h-[820px] max-w-7xl flex-col justify-center px-4 pb-16 pt-32 sm:px-6 lg:min-h-[860px] lg:px-8 lg:pb-20 lg:pt-36">

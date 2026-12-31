@@ -12,7 +12,7 @@ export default function JobsAbroad() {
   const work = destinations.filter((d) => d.for.includes("work"));
   return (
     <div className="lv">
-      <PageHero photo="px-berlin" icon="globe" eyebrow="Jobs abroad" title="Checked jobs abroad, open ones first."
+      <PageHero slides="abroad" photo="px-berlin" icon="globe" eyebrow="Jobs abroad" title="Checked jobs abroad, open ones first."
         intro="Every job is confirmed with the employer before our staff post it. You never pay to reserve a job — a real employer never asks for that.">
         <Link href="/plan?for=work" className="btn btn-primary"><T>{"Start my work plan"}</T><Icon name="arrow" size={18} /></Link>
         <Link href="/jobs" className="btn btn-ghost"><Icon name="work" size={18} /><T>{"Jobs in Rwanda"}</T></Link>

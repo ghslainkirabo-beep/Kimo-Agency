@@ -12,6 +12,7 @@ import { tours } from "@/content/tours";
 import { useJobs, type Job } from "@/lib/jobs";
 import { APP_STATUS_TEXT, useApplications, type AppKind, type AppStatus, type Application } from "@/lib/applications";
 import { Icon } from "./Icon";
+import { ProfileStudio } from "./ProfileStudio";
 import { ThemeToggle } from "./ThemeToggle";
 import { BadgeLogo } from "./Logo";
 import { AbroadRoom } from "./portal/AbroadRoom";
@@ -21,12 +22,13 @@ import { MyRequests, type MyRequest } from "./portal/MyRequests";
 import { InsidePlan } from "./portal/InsidePlan";
 import { InsideGuide } from "./portal/InsideGuide";
 import { planIsFinal, planProgress, planStatusClientLabel, planStatusTone } from "@/lib/planProgress";
-import { computeProfileScore } from "@/lib/profileScore";
+import { evaluateProfile, PROFILE_RULES_VERSION, PROFILE_MIN_SCORE } from "@/lib/profileRules";
 
 type Profile = {
   full_name: string; phone: string; field: string; goals: string[]; countries: string[]; languages: string[];
   education: string; experience: string; available: string; about: string; consent_at: string | null; avatar_url: string;
   gender: string;
+  rules_version?: number;
 };
 
 type DocItem = { id: string; kind: string; name: string; addedAt: string; url?: string };
@@ -81,16 +83,6 @@ const LANGS = ["English", "French", "Kinyarwanda", "Swahili", "German", "Arabic"
 const EDU = ["Secondary school", "Diploma (A1)", "Bachelor's degree", "Master's degree", "Doctorate"];
 const EXP = ["No experience yet", "Less than 1 year", "1–3 years", "3–5 years", "More than 5 years"];
 
-// The last profile this device saw. It paints the account at once on the next visit,
-// then the copy from Supabase takes its place. Only the signed-in person's own row is kept.
-const PROFILE_CACHE = "kimo-profile-cache";
-function cachedProfile(uid: string): Profile | null {
-  try { const v = JSON.parse(localStorage.getItem(PROFILE_CACHE) || "null"); return v && v.id === uid && v.p ? (v.p as Profile) : null; } catch { return null; }
-}
-function keepProfile(uid: string, p: Profile) {
-  try { localStorage.setItem(PROFILE_CACHE, JSON.stringify({ id: uid, p })); } catch {}
-}
-
 // Extra profile data kept in jobseeker_profiles.details, so it follows the person to every device.
 type ProfileDetails = {
   docs: DocItem[]; extra: ExtraProfile; edu: EduRecord[]; work: WorkRecord[];
@@ -98,19 +90,6 @@ type ProfileDetails = {
 const EMPTY_DETAILS: ProfileDetails = {
   docs: [], extra: EMPTY_EXTRA, edu: [], work: [],
 };
-// Older copies kept in this browser only. They are a fallback until the account row has its own details.
-function localDetails(uid: string): ProfileDetails {
-  try {
-    const list = <T,>(key: string, fallback: T[]): T[] => { const v = JSON.parse(localStorage.getItem(key) || "null"); return Array.isArray(v) ? (v as T[]) : fallback; };
-    const obj = <T,>(key: string, base: T, fallback: T): T => { const v = JSON.parse(localStorage.getItem(key) || "null"); return v && typeof v === "object" && !Array.isArray(v) ? ({ ...base, ...(v as Record<string, unknown>) } as T) : fallback; };
-    return {
-      docs: list<DocItem>(`kimo-profile-docs-${uid}`, EMPTY_DETAILS.docs),
-      extra: obj<ExtraProfile>(`kimo-profile-extra-${uid}`, EMPTY_EXTRA, EMPTY_DETAILS.extra),
-      edu: list<EduRecord>(`kimo-profile-edu-${uid}`, EMPTY_DETAILS.edu),
-      work: list<WorkRecord>(`kimo-profile-work-${uid}`, EMPTY_DETAILS.work),
-    };
-  } catch { return EMPTY_DETAILS; }
-}
 // Read the account row's details; any part missing falls back to this browser's old copy.
 function detailsFromRow(details: unknown, fallback: ProfileDetails): ProfileDetails {
   const d = details && typeof details === "object" && !Array.isArray(details) ? (details as Record<string, unknown>) : {};
@@ -299,24 +278,14 @@ export function JobseekerPortal() {
     if (profileUserRef.current === user.id) return;
     profileUserRef.current = user.id;
     const meta = user.user_metadata ?? {};
-    // A profile this device already knows shows at once, with no wait for the network.
-    const kept = cachedProfile(user.id);
-    if (kept) { setP(kept); setLoaded(true); }
+    // The account row in Supabase is the only truth. No old browser copy is mixed in.
     const uid = user.id;
     supa().from("jobseeker_profiles").select("*").eq("user_id", uid).maybeSingle().then(({ data }) => {
       setP(data ? { ...EMPTY, ...Object.fromEntries(Object.entries(data).filter(([k]) => k !== "details").map(([k, v]) => [k, v ?? (Array.isArray((EMPTY as Record<string, unknown>)[k]) ? [] : "")])) } as Profile
         : { ...EMPTY, full_name: String(meta.full_name ?? meta.name ?? ""), phone: String(meta.phone ?? ""), consent_at: (meta.consent_at as string) ?? null });
+      const all = detailsFromRow(data?.details, EMPTY_DETAILS);
+      setDocs(all.docs); setExtra({ ...EMPTY_EXTRA, ...all.extra }); setEduRecords(all.edu); setWorkRecords(all.work);
       setLoaded(true);
-      // Documents, references and the extra profile fields come from the account row (details), so they follow
-      // the person to every device. Old browser-only data is a fallback and is copied into the account once.
-      const old = localDetails(uid);
-      const all = detailsFromRow(data?.details, old);
-      setDocs(all.docs); setExtra(all.extra); setEduRecords(all.edu); setWorkRecords(all.work);
-      const rowDetails = data?.details;
-      const hasRowDetails = !!rowDetails && typeof rowDetails === "object" && Object.keys(rowDetails as object).length > 0;
-      if (data && !hasRowDetails && JSON.stringify(old) !== JSON.stringify(EMPTY_DETAILS)) {
-        void supa().from("jobseeker_profiles").update({ details: all }).eq("user_id", uid).then(() => {});
-      }
     });
   }, [user]);
 
@@ -342,13 +311,6 @@ export function JobseekerPortal() {
     return () => { window.removeEventListener("focus", refresh); document.removeEventListener("visibilitychange", refresh); };
   }, [user, view, loadMine, loadNotifs]);
   const replies = mine.filter((r) => r.reply);
-
-  // Keep the fast copy in step with every change the person makes.
-  useEffect(() => {
-    if (!user || !loaded) return;
-    const t = window.setTimeout(() => keepProfile(user.id, p), 300);
-    return () => window.clearTimeout(t);
-  }, [user, loaded, p]);
 
   const go = (v: View) => { setView(v); setPlanFor(null); setMenuOpen(false); setMenuView("main"); setConfirmDelete(false); haptic("tick"); history.replaceState(null, "", `#${v}`); };
   const goExplore = (tab?: string) => { setGuideTab(tab ?? "world"); setPlanFor(null); setView("explore"); haptic("tick"); history.replaceState(null, "", "#explore"); };
@@ -437,11 +399,15 @@ export function JobseekerPortal() {
     setPhoto(""); setPhotoBusy(false); setPhotoMsg(tx("Photo removed")); haptic("tick");
     setTimeout(() => setPhotoMsg(""), 2200);
   };
-  const pct = computeProfileScore({ ...p, avatar_url: p.avatar_url || photo }).score;
+  // Strict check: only valid values count, and a CV must be uploaded to apply.
+  const check = evaluateProfile({ ...p, avatar_url: p.avatar_url || photo, details: { docs, extra, edu: eduRecords, work: workRecords } });
+  const pct = check.score;
+  const savedVersion = Number(p.rules_version) || 1;
+  const ready = check.ready && savedVersion >= PROFILE_RULES_VERSION;
   const chosen = useMemo(() => p.countries.map((c) => destinations.find((d) => d.code === c)).filter(Boolean) as typeof destinations, [p.countries]);
   const steps = [
     { k: "Create your account", ok: true },
-    { k: "Complete your profile", ok: pct >= 85 },
+    { k: "Complete your profile", ok: ready },
     { k: "Say what you want: Rwanda or abroad", ok: p.goals.length > 0 },
     { k: "Choose up to 5 countries", ok: chosen.length > 0 || (p.goals.length > 0 && p.goals.every((g) => g.endsWith("-rw"))) },
     { k: "Send your plan for a written price", ok: mine.length > 0 },
@@ -473,22 +439,21 @@ export function JobseekerPortal() {
       salaryExpect: String(f.get("extra-salary") || "").trim().slice(0, 60),
       city: String(f.get("extra-city") || "").trim().slice(0, 80),
     };
-    // Build the extra fields object for the account row (details) and the local copy.
-    const extraSave: ExtraProfile = extraFromForm;
     const docsToSave = docs.map((d) => ({ id: d.id, kind: d.kind, name: d.name, addedAt: d.addedAt, url: d.url }));
-    const detailsToSave: ProfileDetails = { docs: docsToSave, extra: extraSave, edu: eduRecords, work: workRecords };
+    const detailsToSave: ProfileDetails = { docs: docsToSave, extra: extraFromForm, edu: eduRecords, work: workRecords };
+    // Strict check: every filled value must follow the profile rules before anything is saved.
+    const draftCheck = evaluateProfile({ ...row, rules_version: PROFILE_RULES_VERSION, details: detailsToSave });
+    if (draftCheck.errors.length > 0) { setMsg(tx(draftCheck.errors[0])); haptic("error"); return; }
+    // Version 2 is stored only when the whole profile meets the rules (85% or more, CV uploaded, consent).
+    const nextVersion = draftCheck.ready ? PROFILE_RULES_VERSION : 1;
     setBusy(true);
-    const { error } = await supa().from("jobseeker_profiles").upsert({ ...row, details: detailsToSave });
+    const { error } = await supa().from("jobseeker_profiles").upsert({ ...row, rules_version: nextVersion, details: detailsToSave });
     setBusy(false);
     if (error) { setMsg(tx("Could not save. Check your connection and try again.")); haptic("error"); return; }
-    // Keep a copy in this browser as a fast fallback. The account row is the source of truth.
-    try { localStorage.setItem(`kimo-profile-docs-${user.id}`, JSON.stringify(docsToSave)); } catch {}
-    try { localStorage.setItem(`kimo-profile-extra-${user.id}`, JSON.stringify(extraSave)); } catch {}
-    try { localStorage.setItem(`kimo-profile-edu-${user.id}`, JSON.stringify(eduRecords)); } catch {}
-    try { localStorage.setItem(`kimo-profile-work-${user.id}`, JSON.stringify(workRecords)); } catch {}
-    setExtra(extraSave);
-    setP({ ...p, ...row, gender: genderChoice, avatar_url: row.avatar_url ?? "" }); setMsg(tx("Saved")); haptic("success");
-    setTimeout(() => setMsg(""), 2200);
+    setExtra(extraFromForm);
+    setP({ ...p, ...row, gender: genderChoice, rules_version: nextVersion, avatar_url: row.avatar_url ?? "" });
+    setMsg(tx(draftCheck.ready ? "Saved. Your profile is ready to apply for jobs." : "Saved. Finish the missing items to apply for jobs.")); haptic("success");
+    setTimeout(() => setMsg(""), 2600);
   };
 
   const toggle = (key: "countries" | "languages" | "goals", v: string, max: number) => {
@@ -605,25 +570,11 @@ export function JobseekerPortal() {
     </div>
   ) : null;
 
-  // What each score item needs, which step it sits in, and its points (same weights as computeProfileScore).
-  const guideItems: { key: string; step: number; label: string; pts: number; done: boolean }[] = [
-    { key: "full_name", step: 0, label: "Full name", pts: 10, done: !!p.full_name.trim() },
-    { key: "phone", step: 0, label: "Phone (WhatsApp)", pts: 10, done: !!p.phone.trim() },
-    { key: "field", step: 0, label: "Work or studies you want", pts: 8, done: !!p.field.trim() },
-    { key: "photo", step: 0, label: "Profile photo", pts: 5, done: !!(p.avatar_url || photo) },
-    { key: "goals", step: 1, label: "What I want", pts: 10, done: p.goals.length > 0 },
-    { key: "countries", step: 1, label: "Countries", pts: 8, done: p.countries.length > 0 },
-    { key: "languages", step: 2, label: "Languages I speak", pts: 8, done: p.languages.length > 0 },
-    { key: "education", step: 3, label: "Education", pts: 8, done: !!p.education },
-    { key: "experience", step: 3, label: "Experience", pts: 8, done: !!p.experience },
-    { key: "available", step: 3, label: "Available from", pts: 8, done: !!p.available },
-    { key: "docs", step: 4, label: "CV or certificate", pts: 0, done: docs.length > 0 },
-    { key: "about", step: 5, label: "About me (20 characters or more)", pts: 10, done: p.about.trim().length >= 20 },
-    { key: "consent", step: 5, label: "Privacy consent", pts: 7, done: !!p.consent_at },
-  ];
+  // What each score item needs, which step it sits in, and its points (strict rules in profileRules).
+  const guideItems = check.items;
   const missingItems = guideItems.filter((g) => !g.done);
   const missingIn = (step: number) => missingItems.filter((g) => g.step === step);
-  const need = Math.max(0, 85 - pct);
+  const need = Math.max(0, PROFILE_MIN_SCORE - pct);
   const nextItem = missingItems[0];
   // The fastest way to 85%: the missing items with the most points first.
   const fastItems: typeof guideItems = [];
@@ -642,6 +593,8 @@ export function JobseekerPortal() {
     { title: "Documents", icon: "doc", done: missingIn(4).length === 0, miss: missingIn(4).length },
     { title: "About you", icon: "mail", done: missingIn(5).length === 0, miss: missingIn(5).length },
   ];
+  // A step is complete only when every item in it passes the strict rules.
+  const stepDone = (n: number) => check.items.filter((i) => i.step === n).every((i) => i.done);
   const goStep = (n: number) => {
     const next = Math.max(0, Math.min(profileSteps.length - 1, n));
     if (next === ptab) return;
@@ -686,275 +639,7 @@ export function JobseekerPortal() {
       )}
 
       {view === "profile" && (
-        <form onSubmit={save} className="pf-card">
-          <div className="pf-hero">
-            <div className="pf-hero-glow" aria-hidden />
-            <div className="pf-hero-main">
-              <div className="pf-id">
-                <button type="button" className="an-v5-photo-face pf-avatar" data-haptic onClick={() => { photoInput.current?.click(); }} aria-label={tx(savedPhoto ? "Change photo" : "Add photo")}>
-                  {savedPhoto ? (/* eslint-disable-next-line @next/next/no-img-element -- the person's own profile photo */ <img src={savedPhoto} alt="" />) : <span className="an-v5-photo-initials">{initials}</span>}
-                  <span className="an-v5-photo-cam" aria-hidden><Icon name="users" size={14} /></span>
-                </button>
-                <div className="min-w-0">
-                  <p className="pf-eyebrow"><Icon name="spark" size={13} /> <T>{"My profile"}</T></p>
-                  <h2 className="pf-name">{p.full_name || user.email}</h2>
-                  <p className="pf-sub"><T>{"Filled once, used for every plan you send."}</T></p>
-                  <div className="pf-photo-actions">
-                    <button type="button" className="pf-chipbtn" disabled={photoBusy} onClick={() => { photoInput.current?.click(); }}><Icon name="users" size={14} /><T>{photoBusy ? "Uploading…" : savedPhoto ? "Change photo" : "Add photo"}</T></button>
-                    {savedPhoto && <button type="button" className="pf-chipbtn pf-chipbtn-ghost" disabled={photoBusy} onClick={() => { void removePhoto(); }}><T>{"Remove"}</T></button>}
-                  </div>
-                  {photoMsg && <p role="status" className="pf-photo-msg">{photoMsg}</p>}
-                  <p className="pf-note"><T>{"JPG, PNG or WebP. It shows on your profile."}</T></p>
-                </div>
-                <input ref={photoInput} type="file" accept="image/jpeg,image/png,image/webp" className="sr-only" onChange={readPhoto} aria-label={tx("Choose a photo")} />
-              </div>
-              <div className="pf-score">
-                <div className="pf-ring" style={{ background: `conic-gradient(#E4B55C ${pct * 3.6}deg, rgba(255,255,255,.16) 0deg)` }}>
-                  <div className="pf-ring-in"><b>{pct}%</b><span><T>{"Profile completeness"}</T></span></div>
-                </div>
-                <p className="pf-ready" data-ok={pct >= 85 || undefined}>
-                  <Icon name={pct >= 85 ? "check" : "spark"} size={14} />
-                  <T>{pct >= 85 ? "Ready to apply for jobs" : "Reach 85% to apply for jobs"}</T>
-                </p>
-              </div>
-            </div>
-            <div className="pf-bar" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={pct} aria-label={tx("Profile completeness")}><i style={{ width: `${pct}%` }} /></div>
-          </div>
-          <div className="pf-body">
-            <div className="pf-guide" data-ok={pct >= 85 || undefined}>
-              <div className="pf-guide-head">
-                <span className="pf-guide-ic"><Icon name={pct >= 85 ? "check" : "spark"} size={16} /></span>
-                <div className="pf-guide-txt">
-                  {pct >= 85 ? (
-                    <>
-                      <p className="pf-guide-title"><T>{"You are ready to apply for jobs."}</T></p>
-                      <p className="pf-guide-sub"><T>{"You can still add more details."}</T></p>
-                    </>
-                  ) : (
-                    <>
-                      <p className="pf-guide-title"><T vars={{ need }}>{"You need {need} more points to reach 85%."}</T></p>
-                      {nextItem && <p className="pf-guide-sub"><T vars={{ label: tx(nextItem.label) }}>{"Next: {label}"}</T></p>}
-                    </>
-                  )}
-                </div>
-                {pct < 85 && nextItem && (
-                  <button type="button" className="pf-guide-go" data-haptic onClick={() => goStep(nextItem.step)}><T>{"Go"}</T><Icon name="arrow" size={14} /></button>
-                )}
-              </div>
-              {pct < 85 && fastItems.length > 0 && (
-                <div className="pf-guide-fast">
-                  <p className="pf-guide-fast-t"><T>{"Reach 85% faster: do these first"}</T></p>
-                  <div className="pf-guide-list">
-                    {fastItems.map((g) => (
-                      <button key={g.key} type="button" className="pf-guide-item" data-haptic onClick={() => goStep(g.step)}>
-                        <span className="pf-guide-item-l"><T>{g.label}</T></span>
-                        <span className="pf-guide-item-p"><T vars={{ n: g.pts }}>{"+{n} points"}</T></span>
-                      </button>
-                    ))}
-                  </div>
-                </div>
-              )}
-            </div>
-            <div className="pf-stepper">
-              <div className="pf-stepper-head">
-                <p className="pf-stepper-title"><T>{"Profile sections"}</T></p>
-                <p className="pf-stepper-count"><T vars={{ n: ptab + 1, t: profileSteps.length }}>{"Step {n} of {t}"}</T></p>
-              </div>
-              <div className="pf-tabs" role="tablist" aria-label={tx("Profile sections")} ref={tabsRef}>
-                {profileSteps.map((s, i) => (
-                  <button key={s.title} type="button" role="tab" data-step={i} data-done={s.done || undefined} aria-selected={ptab === i} aria-controls="pf-pane" onClick={() => goStep(i)} className="pf-tab">
-                    <span className="pf-tab-n">{s.done && ptab !== i ? <Icon name="check" size={13} strokeWidth={2.6} /> : i + 1}</span>
-                    <span className="pf-tab-l"><T>{s.title}</T></span>
-                    {s.done && ptab !== i ? <span className="pf-tab-ok" aria-hidden>✓</span> : null}
-                    {!s.done && s.miss > 0 && ptab !== i ? <span className="pf-tab-miss" aria-hidden>{s.miss}</span> : null}
-                  </button>
-                ))}
-              </div>
-            </div>
-            <div className="pf-stephead">
-              <span className="pf-step-ic"><Icon name={profileSteps[ptab].icon} size={20} /></span>
-              <div className="min-w-0">
-                <p className="pf-eyebrow pf-eyebrow-dark"><T vars={{ n: ptab + 1, t: profileSteps.length }}>{"Step {n} of {t}"}</T></p>
-                <h3 className="pf-step-title"><T>{profileSteps[ptab].title}</T></h3>
-              </div>
-              <div className="pf-dots" aria-hidden>
-                {profileSteps.map((s, i) => <span key={s.title} data-on={i <= ptab || undefined} data-now={i === ptab || undefined} />)}
-              </div>
-            </div>
-            <p className={`pf-step-guide${missingIn(ptab).length === 0 ? " pf-step-guide-ok" : ""}`}>
-              <Icon name={missingIn(ptab).length === 0 ? "check" : "spark"} size={14} />
-              {missingIn(ptab).length === 0 ? (
-                <span><T>{"This step is complete."}</T></span>
-              ) : (
-                <span><T>{"Still missing in this step:"}</T> {missingIn(ptab).map((g, i) => <b key={g.key}>{i > 0 ? ", " : ""}<T>{g.label}</T></b>)}</span>
-              )}
-            </p>
-            <div id="pf-pane" ref={paneRef} className="an-v5-pane pf-pane" role="tabpanel" onTouchStart={onPaneTouchStart} onTouchEnd={onPaneTouchEnd}>
-
-            <div hidden={ptab !== 0} className="an-v5-fields">
-              <label className="an-v5-f"><span><T>{"Full name"}</T></span><input name="full_name" defaultValue={p.full_name} maxLength={120} className={`an-v5-in${!p.full_name.trim() ? " pf-missing" : ""}`} autoComplete="name" /></label>
-              <label className="an-v5-f"><span><T>{"Phone (WhatsApp)"}</T></span><input name="phone" defaultValue={p.phone} maxLength={40} className={`an-v5-in${!p.phone.trim() ? " pf-missing" : ""}`} type="tel" autoComplete="tel" /></label>
-              <label className="an-v5-f"><span><T>{"City or district"}</T></span><input name="extra-city" defaultValue={extra.city} maxLength={80} className="an-v5-in" placeholder={tx("e.g. Kigali, Huye")} /></label>
-              <label className="an-v5-f"><span><T>{"Work or studies you want"}</T></span><input name="field" defaultValue={p.field} maxLength={80} className={`an-v5-in${!p.field.trim() ? " pf-missing" : ""}`} placeholder={tx("e.g. Nursing, IT, Hotel work")} /></label>
-              <label className="an-v5-f"><span><T>{"Gender"}</T></span><select name="gender" defaultValue={p.gender} className="an-v5-in"><option value="">—</option><option value="female">{tx("Female")}</option><option value="male">{tx("Male")}</option><option value="other">{tx("Other")}</option><option value="prefer_not_to_say">{tx("Prefer not to say")}</option></select></label>
-            </div>
-            <fieldset hidden={ptab !== 1}><legend className="an-v5-lab mb-2"><T>{"What I want (choose all that fit)"}</T></legend>
-              {(["Rwanda", "Abroad"] as const).map((w) => (
-                <div key={w} className="mb-2 flex flex-wrap items-center gap-2">
-                  <span className="an-v5-lab w-20"><T>{w === "Rwanda" ? "In Rwanda" : "Abroad"}</T></span>
-                  {GOALS.filter((g) => g.where === w).map((g) => (
-                    <button type="button" key={g.id} aria-pressed={p.goals.includes(g.id)} onClick={() => toggle("goals", g.id, 6)} className="an-v5-chip"><T>{g.label}</T></button>
-                  ))}
-                </div>
-              ))}
-              <legend className="an-v5-lab mb-2 mt-3"><T vars={{ n: p.countries.length }}>{"Countries (up to 5) · {n} chosen"}</T></legend>
-              <div className="flex flex-wrap gap-2">{destinations.map((d) => (
-                <button type="button" key={d.code} aria-pressed={p.countries.includes(d.code)} onClick={() => toggle("countries", d.code, 5)} className="an-v5-chip"><span className={`fi fi-${d.code} rounded-[2px]`} /> <T>{d.country}</T></button>
-              ))}</div>
-            </fieldset>
-            <div hidden={ptab !== 2}>
-              <fieldset><legend className="an-v5-lab mb-2"><T>{"Languages I speak"}</T></legend>
-                <div className="flex flex-wrap gap-2">{LANGS.map((l) => (
-                  <button type="button" key={l} aria-pressed={p.languages.includes(l)} onClick={() => toggle("languages", l, 8)} className="an-v5-chip"><T>{l}</T></button>
-                ))}</div>
-              </fieldset>
-              <label className="an-v5-f mt-4"><span><T>{"Skills (comma separated)"}</T></span><input name="extra-skills" defaultValue={extra.skills.join(", ")} maxLength={200} className="an-v5-in" placeholder={tx("e.g. Excel, Nursing, Driving")} /></label>
-            </div>
-            <div hidden={ptab !== 4}>
-                <fieldset><legend className="an-v5-lab mb-2"><T>{"Documents"}</T></legend>
-                <p className="an-v5-cs mb-2"><T>{"Add your CV, certificates, diplomas and any other document. KIMO uses them for your applications."}</T></p>
-                <div className="an-v5-chips mb-3">
-                  {["CV", "Certificate", "Diploma", "Other"].map((kind) => (
-                    <button key={kind} type="button" className="an-v5-chip" data-haptic onClick={() => {
-                      const newDoc: DocItem = { id: `${Date.now()}-${Math.random().toString(36).slice(2, 6)}`, kind, name: "", addedAt: new Date().toISOString() };
-                      setDocs([...docs, newDoc]);
-                      haptic("tick");
-                    }}><T>{kind}</T></button>
-                  ))}
-                </div>
-                {docs.length === 0 && <p className="an-v5-cs"><T>{"No documents yet. Tap a type above to add one."}</T></p>}
-                {docs.length > 0 && (
-                  <div className="an-v5-taglist">
-                    {docs.map((doc) => {
-                      const hasUrl = !!doc.url && doc.url.trim().length > 0;
-                      const uploading = docBusy && docTarget === doc.id;
-                      return (
-                        <div key={doc.id} className="an-v5-docrow text-[12px]">
-                          <span className="an-v5-pill an-pill-info">{doc.kind}</span>
-                          {hasUrl ? (
-                            <>
-                              <a href={doc.url} target="_blank" rel="noopener noreferrer" className="an-v5-change"><T>{"Open document"}</T></a>
-                              <span className="an-v5-pill an-pill-ok"><T>{"Uploaded"}</T></span>
-                            </>
-                          ) : (
-                            <>
-                              <input type="text" defaultValue={doc.name} placeholder={tx("Document name")} className="an-v5-in" aria-label={tx("Document name")} onChange={(e) => {
-                                setDocs(docs.map((d) => d.id === doc.id ? { ...d, name: e.target.value } : d));
-                              }} />
-                              <button type="button" className="an-v5btn an-v5btn-p an-v5-btn-sm" data-haptic disabled={docBusy} onClick={() => {
-                                setDocTarget(doc.id);
-                                docInput.current?.click();
-                              }}><T>{uploading ? "Uploading…" : "Upload"}</T></button>
-                            </>
-                          )}
-                          <button type="button" className="an-v5btn an-ghost an-v5-btn-xs" data-haptic onClick={() => {
-                            setDocs(docs.filter((d) => d.id !== doc.id));
-                            haptic("tick");
-                          }} aria-label={tx("Remove document")}>×</button>
-                        </div>
-                      );
-                    })}
-                  </div>
-                )}
-                {docMsg && <p role="status" className="an-v5-err">{docMsg}</p>}
-                <p className="an-v5-cs mt-2"><T>{"You can upload a PDF or an image."}</T></p>
-                <input ref={docInput} type="file" accept="image/*,application/pdf" className="sr-only" onChange={readDoc} aria-label={tx("Choose a document")} />
-              </fieldset>
-            </div>
-            <div hidden={ptab !== 5}>
-                <label className="an-v5-f"><span><T>{"About me (20 characters or more)"}</T></span><textarea name="about" defaultValue={p.about} maxLength={1200} rows={3} className={`an-v5-in${!p.about.trim() ? " pf-missing" : ""}`} /></label>
-                <div className="an-v5-fields mt-4">
-                  <label className="an-v5-f"><span><T>{"Salary expectation (optional)"}</T></span><input name="extra-salary" defaultValue={extra.salaryExpect} maxLength={60} className="an-v5-in" placeholder={tx("e.g. 300,000 RWF")} /></label>
-                  <label className="an-v5-consent"><input type="checkbox" name="extra-willing-to-relocate" checked={extra.willingToRelocate} onChange={(e) => setExtra({ ...extra, willingToRelocate: e.target.checked })} className="an-v5-chk" /><span><T>{"Willing to relocate"}</T></span></label>
-                </div>
-              </div>
-            <div hidden={ptab !== 3}>
-                <div className="an-v5-fields">
-                  <label className="an-v5-f"><span><T>{"Education"}</T></span><select name="education" defaultValue={p.education} className={`an-v5-in${!p.education ? " pf-missing" : ""}`}><option value="">—</option>{EDU.map((x) => <option key={x} value={x}>{tx(x)}</option>)}</select></label>
-                  <label className="an-v5-f"><span><T>{"Experience"}</T></span><select name="experience" defaultValue={p.experience} className={`an-v5-in${!p.experience ? " pf-missing" : ""}`}><option value="">—</option>{EXP.map((x) => <option key={x} value={x}>{tx(x)}</option>)}</select></label>
-                  <label className="an-v5-f"><span><T>{"Available from"}</T></span><input name="available" defaultValue={p.available} type="month" className={`an-v5-in${!p.available ? " pf-missing" : ""}`} /></label>
-                </div>
-                <fieldset className="mt-4"><legend className="an-v5-lab mb-2"><T>{"Education history"}</T></legend>
-                <p className="an-v5-cs mb-2"><T>{"Add each school or university you attended. KIMO uses this for study and work plans."}</T></p>
-                {eduRecords.map((ed, i) => (
-                  <div key={ed.id} className="an-v5-rowbox mb-2 text-[12px]">
-                    <div className="an-v5-rowhead mb-1"><span><T vars={{ n: i + 1 }}>{"Record {n}"}</T></span><button type="button" className="an-v5btn an-ghost an-v5-btn-xs" onClick={() => { setEduRecords(eduRecords.filter((x) => x.id !== ed.id)); haptic("tick"); }}>×</button></div>
-                    <p className="an-v5-cs">{ed.institution} · {ed.degree} · {ed.field} · {ed.yearFrom}–{ed.yearTo} {ed.grade && `· ${ed.grade}`}</p>
-                  </div>
-                ))}
-                {!showAddEdu ? (
-                  <button type="button" className="an-v5btn an-v5btn-p an-v5-btn-sm" data-haptic onClick={() => { setShowAddEdu(true); setNewEdu({ id: Date.now().toString(), institution: "", degree: "", field: "", yearFrom: "", yearTo: "", grade: "" }); haptic("tick"); }}><T>{"Add education"}</T></button>
-                ) : (
-                  <div className="grid gap-2 sm:grid-cols-2 mt-2">
-                    <input type="text" placeholder={"Institution"} className="an-v5-in" value={newEdu.institution} onChange={(e) => setNewEdu({ ...newEdu, institution: e.target.value })} />
-                    <input type="text" placeholder={"Degree"} className="an-v5-in" value={newEdu.degree} onChange={(e) => setNewEdu({ ...newEdu, degree: e.target.value })} />
-                    <input type="text" placeholder={"Field of study"} className="an-v5-in" value={newEdu.field} onChange={(e) => setNewEdu({ ...newEdu, field: e.target.value })} />
-                    <input type="text" placeholder={"From year"} className="an-v5-in" value={newEdu.yearFrom} onChange={(e) => setNewEdu({ ...newEdu, yearFrom: e.target.value })} />
-                    <input type="text" placeholder={"To year"} className="an-v5-in" value={newEdu.yearTo} onChange={(e) => setNewEdu({ ...newEdu, yearTo: e.target.value })} />
-                    <input type="text" placeholder={"Grade / GPA"} className="an-v5-in" value={newEdu.grade} onChange={(e) => setNewEdu({ ...newEdu, grade: e.target.value })} />
-                    <div className="flex gap-2 sm:col-span-2">
-                      <button type="button" className="an-v5btn an-v5btn-p an-v5-btn-sm" data-haptic onClick={() => { if (newEdu.institution) { setEduRecords([...eduRecords, newEdu]); setShowAddEdu(false); haptic("success"); } }}><T>{"Save record"}</T></button>
-                      <button type="button" className="an-v5btn an-ghost an-v5-btn-sm" data-haptic onClick={() => setShowAddEdu(false)}><T>{"Cancel"}</T></button>
-                    </div>
-                  </div>
-                )}
-              </fieldset>
-              <fieldset className="mt-4"><legend className="an-v5-lab mb-2"><T>{"Work experience"}</T></legend>
-                <p className="an-v5-cs mb-2"><T>{"Add each job you have held. KIMO uses this to match you to roles."}</T></p>
-                {workRecords.map((w, i) => (
-                  <div key={w.id} className="an-v5-rowbox mb-2 text-[12px]">
-                    <div className="an-v5-rowhead mb-1"><span><T vars={{ n: i + 1 }}>{"Job {n}"}</T></span><button type="button" className="an-v5btn an-ghost an-v5-btn-xs" onClick={() => { setWorkRecords(workRecords.filter((x) => x.id !== w.id)); haptic("tick"); }}>×</button></div>
-                    <p className="an-v5-cs">{w.title} at {w.employer} · {w.from}–{w.current ? "present" : w.to}</p>
-                    {w.description && <p className="an-v5-cs mt-1">{w.description}</p>}
-                  </div>
-                ))}
-                {!showAddWork ? (
-                  <button type="button" className="an-v5btn an-v5btn-p an-v5-btn-sm" data-haptic onClick={() => { setShowAddWork(true); setNewWork({ id: Date.now().toString(), employer: "", title: "", from: "", to: "", description: "", current: false }); haptic("tick"); }}><T>{"Add work"}</T></button>
-                ) : (
-                  <div className="grid gap-2 sm:grid-cols-2 mt-2">
-                    <input type="text" placeholder={"Job title"} className="an-v5-in" value={newWork.title} onChange={(e) => setNewWork({ ...newWork, title: e.target.value })} />
-                    <input type="text" placeholder={"Employer"} className="an-v5-in" value={newWork.employer} onChange={(e) => setNewWork({ ...newWork, employer: e.target.value })} />
-                    <input type="text" placeholder={"From"} className="an-v5-in" value={newWork.from} onChange={(e) => setNewWork({ ...newWork, from: e.target.value })} />
-                    <input type="text" placeholder={"To"} className="an-v5-in" value={newWork.to} disabled={newWork.current} onChange={(e) => setNewWork({ ...newWork, to: e.target.value })} />
-                    <label className="an-v5-consent an-v5-span2"><input type="checkbox" checked={newWork.current} onChange={(e) => setNewWork({ ...newWork, current: e.target.checked })} /><T>{"I still work here"}</T></label>
-                    <textarea placeholder={"Description"} className="an-v5-in an-v5-span2" rows={2} value={newWork.description} onChange={(e) => setNewWork({ ...newWork, description: e.target.value })} />
-                    <div className="flex gap-2 sm:col-span-2">
-                      <button type="button" className="an-v5btn an-v5btn-p an-v5-btn-sm" data-haptic onClick={() => { if (newWork.title && newWork.employer) { setWorkRecords([...workRecords, newWork]); setShowAddWork(false); haptic("success"); } }}><T>{"Save record"}</T></button>
-                      <button type="button" className="an-v5btn an-ghost an-v5-btn-sm" data-haptic onClick={() => setShowAddWork(false)}><T>{"Cancel"}</T></button>
-                    </div>
-                  </div>
-                )}
-              </fieldset>
-            </div>
-          </div>
-            {!p.consent_at && (
-              <label className="an-v5-consent"><input type="checkbox" name="consent" />
-                <span><T>{"I agree that KIMO keeps my details to help with my plans, as in the"}</T> <button type="button" className="underline" onClick={(e) => { e.preventDefault(); go("privacy"); }}><T>{"privacy notice"}</T></button>.</span></label>
-            )}
-            <div className="pf-foot">
-              <button type="button" className="pf-btn pf-btn-ghost" disabled={ptab === 0} onClick={() => goStep(ptab - 1)}><Icon name="arrow" size={16} className="rotate-180" /><T>{"Back"}</T></button>
-              <div className="pf-foot-mid">
-                {msg ? <span role="status" className="pf-msg">{msg}</span> : <span className="pf-foot-hint"><T>{"Your answers save to your account."}</T></span>}
-              </div>
-              <div className="pf-foot-actions">
-                <button type="submit" className="pf-btn pf-btn-save" disabled={busy}><Icon name="check" size={16} /><T>{busy ? "Saving…" : "Save"}</T></button>
-                {ptab < profileSteps.length - 1 && (
-                  <button type="button" className="pf-btn pf-btn-next" onClick={() => goStep(ptab + 1)}><T>{"Next"}</T><Icon name="arrow" size={16} /></button>
-                )}
-              </div>
-            </div>
-          </div>
-        </form>
+        <ProfileStudio />
       )}
 
       {view === "abroad" && <AbroadRoom jobs={abroadJobs} now={now.getTime()} applied={apps.has} onApply={applyJob} onExplore={goExplore} onPlan={(f) => openPlan(f)} />}
